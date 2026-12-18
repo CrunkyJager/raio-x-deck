@@ -31,7 +31,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/leituras.ts` | leituras pequenas dos filtros e alvos; `M.perdaTempTs`: "perdem todas as habilidades até o fim do turno" vindo de efeito temporário (Final Showdown, Sudden Spoiling; conjunto preso na resolução) | 613.1f, 611.2c |
 | `estado/equipar-dado.ts` | equipar dado por camada vira habilidade ativada (Puresteel Paladin: "equip {0}") | 702.6, 613.1f |
 | `estado/dano-combate.ts` | dano de combate pelo poder ou pela resistência (Huatli: estática danoPelaResist); kw danoComoNaoBloqueada (Zilortha) | 510.1a, 510.1c |
-| `estado/poder-tripular.ts` | poder que conta para tripular e selar (Piloto do Prodigy's Prototype e do Country Roads: estáticas tripulaComMais/selaComMais) | 702.122a, 702.171a |
+| `estado/poder-tripular.ts` | poder que conta para tripular e selar (Piloto do Prodigy's Prototype e do Country Roads: estáticas tripulaComMais/selaComMais); maior poder das criaturas do jogador | 702.122a, 702.171a |
 | `estado/substzona.ts` | substituições de cemitério/morrer (a escolha do afetado, 616.1), comandante indo à mão/grimório (pergunta `cmdMao`), anular com exílio | 614.1a, 616.1, 903.9b |
 | `estado/compras.ts` | comprar, substituições de compra, dragar, milagre | 121, 614.1a, 702.52, 702.94 |
 | `estado/habilidades.ts` | palavras-chave, habilidades ativadas e desencadeadas que o objeto tem | 113, 702 |

@@ -17,6 +17,12 @@ export function marcadoresTexto(ms: Record<string, number>): string {
 const DE_ZONA: Record<string, string> = { grimorio: 'do topo do grimório', cemiterio: 'do cemitério', exilio: 'do exílio', comando: 'da zona de comando', mao: 'da mão' };
 const TIPO_PT: Record<string, string> = { Creature: 'criatura', Artifact: 'artefato', Land: 'terreno', Enchantment: 'encantamento', Planeswalker: 'planeswalker', permanente: 'permanente' };
 const VOTO_PT: Record<string, string> = { evidencia: 'Evidência (uma Pista)', suborno: 'Suborno (um Tesouro)', tempo: 'Tempo (quem lançou ganha um turno extra)', dinheiro: 'Dinheiro (quem lançou toma uma permanente de quem votou)', fama: 'Fama (quem lançou controla uma criatura sua neste turno)', fortuna: 'Fortuna (quem lançou compra uma carta e cria um Tesouro)' };
+// Lim-Dûl's Vault (op trocarTopo): as três perguntas usam escolherCarta, cada uma com o seu título
+const TOPO_PT: Record<string, string> = {
+  trocarTopo: 'Ficar com estas cartas, ou pagar 1 de vida e trocar todas? (a carta clicada vai para o fundo do grimório)',
+  trocarFundo: 'Qual vai para o fundo do grimório agora? (a primeira fica mais embaixo)',
+  reordenarTopo: 'Ordem no topo: qual fica mais embaixo? (a última fica no topo)',
+};
 const TITULO: Record<string, string> = { voto: 'Votação: qual você escolhe?', vidaFir: 'Phyrexiano: mana ou 2 de vida?', alvo: 'Escolha o alvo', modo: 'Escolha o modo', x: 'Quanto vale X?', talvez: 'Quer usar?', dragar: 'Comprar ou dragar?', custo: 'Pague o custo',
   ordemGatilho: 'Estes gatilhos dispararam juntos, pelo mesmo evento (CR 603.3b). Escolha qual vai para a pilha primeiro: ele resolve por ÚLTIMO.', bloquear: 'Bloqueio: quem bloqueia quem?', ordemDano: 'Ordem do dano', videncia: 'Vidência',
   buscar: 'Busca no grimório', escolherCarta: 'Escolha a carta', destino: 'Para onde vai?', sacrificar: 'Escolha o que sacrificar', lenda: 'Regra da lenda: qual fica?',
@@ -82,7 +88,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'sim': return 'Sim'; case 'nao': return 'Não';
       case 'modo': { const fx = p.ctx && p.ctx.modos ? p.ctx.modos[op.m] : null, oq = fx ? [...new Set((Array.isArray(fx) ? fx : fx.fx || [fx]).map((x: any) => x && x.op).filter(Boolean))].join(', ') : ''; return 'Modo ' + (op.m + 1) + (oq ? ' — ' + oq : ''); }
       case 'x': return 'X = ' + op.v;
-      case 'nenhum': return 'Nenhum';
+      case 'nenhum': return p.ctx?.op === 'trocarTopo' ? 'Ficar com estas' : 'Nenhum';
       case 'comprar': return 'Comprar normalmente';
       case 'dragar': return `Dragar ${op.n}: moer ${op.n} e ${nomeOp(ob)} volta à mão`;
       case 'cor': return { W: 'Branco', U: 'Azul', B: 'Preto', R: 'Vermelho', G: 'Verde' }[op.v as string] || op.v;
@@ -270,6 +276,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
           ? `${e.objs[p.ctx.fonte].n}: pôr ${e.objs[p.ctx.id].n} ${({ grimorio: "no topo do grimório", exilio: "no exílio", mao: "na mão" } as any)[p.ctx.para] || p.ctx.para} em vez do cemitério?`
           : p.tipo === 'talvez' && p.ctx && p.ctx.op === 'desvirar' && e.objs[p.ctx.id] ? `${e.objs[p.ctx.id].n}: desvirar agora? (não = continua virada)`
           : p.tipo === 'talvez' && p.ctx && p.ctx.op === 'comoNaoBloqueada' && e.objs[p.ctx.id] ? `${e.objs[p.ctx.id].n}: dar todo o dano ao atacado, como se não estivesse bloqueada?`
+          : p.tipo === 'escolherCarta' && TOPO_PT[p.ctx?.op] ? TOPO_PT[p.ctx.op]
           // Oubliette (reporte jNYQyAt4, Safana): a regra manda 1 de cada tipo, todos juntos; o jogador escolheu o terreno e não entendeu a criatura indo junto
           : p.tipo === 'sacrificar' && p.ctx && p.ctx.op === '_sacUmDeCada' && Array.isArray(p.ctx.tipos)
           ? `Sacrifique 1 ${p.ctx.tipos.map((t: string) => TIPO_PT[t] || t).join(', 1 ').replace(/, 1 ([^,]*)$/, ' e 1 $1')}: vão todos juntos (se só tiver uma carta de um tipo, ela vai)` : '';

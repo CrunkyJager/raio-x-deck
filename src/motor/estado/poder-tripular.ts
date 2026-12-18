@@ -11,3 +11,7 @@ M.poderTripular = (e: Estado, o: Obj) => M.poder(e, o) + mais(e, o, 'tripulaComM
 // ou virarOutros.selar; sem marca (custo escrito na carta), o poder de verdade
 M.poderNoCusto = (e: Estado, o: Obj, vo: { tripular?: boolean, selar?: boolean }) =>
   M.poder(e, o) + (!vo ? 0 : vo.tripular ? mais(e, o, 'tripulaComMais') : vo.selar ? mais(e, o, 'selaComMais') : 0);
+// "the greatest power among creatures you control" agora (0 sem criatura): pilha.ts guarda ao conjurar (Lifestream's Blessing)
+M.maiorPoderDe = (e: Estado, j: number) => e.campo.reduce((m: number, id: number) => {
+  const o = e.objs[id]; return o.ctrl === j && M.temTipo(e, o, 'Creature') ? Math.max(m, M.poder(e, o)) : m;
+}, 0);

@@ -98,7 +98,9 @@ Object.assign(H, {
       const j = ctx.voce, J = e.jogs[j], g = J.zonas.grimorio;
       const emOrdem = (ids: number[], op: string) => {   // uma por vez, a de baixo primeiro
         const resto = ids.slice(), nova: number[] = [];
-        while (resto.length > 1) { const [id] = escolherN(ask, j, 'escolherCarta', resto, 1, { ctx: { op } }); resto.splice(resto.indexOf(id), 1); nova.push(id); }
+        while (resto.length > 1) {
+          const [id] = escolherN(ask, j, 'escolherCarta', resto, 1, { ctx: { op } }); resto.splice(resto.indexOf(id), 1); nova.push(id);
+        }
         return [...nova, ...resto];
       };
       for (;;) {

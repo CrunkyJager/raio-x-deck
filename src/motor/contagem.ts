@@ -112,8 +112,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'kicker') {                       // vezes que o chute foi pago: na pilha o.pil.opc / ctx.opc; no campo o conjCom guardado ao entrar
         const q = ctx.opc && ctx.opc.chute !== undefined ? ctx.opc.chute : ob && ob.zona === 'pilha' && ob.pil && ob.pil.opc ? ob.pil.opc.chute : ob && ob.conjCom ? ob.conjCom.kicker : 0;
         return q === true ? 1 : typeof q === 'number' ? q : 0;
-      }
-      if (o === 'maiorPoderConj') return (ctx.item !== undefined && (e.objs[ctx.item]?.pil as any)?.maiorPoder) || 0;   // "as you cast this spell" (Lifestream's Blessing)
+      } if (o === 'maiorPoderConj') return (e.objs[ctx.item]?.pil as any)?.maiorPoder || 0;   // "as you cast this spell" (Lifestream's Blessing)
       if (o === 'coresPagas') return (ob && ob.zona === 'pilha' && ob.coresPagas) || L?.este?.coresPagas || 0; if (!este) return 0;   // convergir
       if (o === 'marcadores') return c.marc ? este.marc[c.marc] || 0 : Object.values<any>(este.marc).reduce((s, n) => s + n, 0);
       if (!L && (o === 'poder' || o === 'resist')) return o === 'poder' ? M.poder(e, ob) : M.resistencia(e, ob);   // fora da resolução (condição do gatilho): o de agora
