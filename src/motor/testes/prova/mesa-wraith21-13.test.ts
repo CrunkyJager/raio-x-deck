@@ -52,3 +52,10 @@ prova(WK, '−8: o jogador alvo ganha um emblema que copia cada instantânea ou 
   leal(e, WK, 8); ativa(e, WK, 2); resolveTudo(e, alvoJ(0)); M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim));
   igual(v - e.jogs[1].vida, 6, 'Bolt e a cópia');
 });
+
+// ── Caso: "To solve — five colors among permanents you control" (gatilho na etapa final + conta cores diferentes, peças que já existiam) ──
+const CP = 'Case of the Shattered Pact', CINCO = ['Serra Angel', 'Merfolk Looter', 'Vampire Nighthawk', 'Hill Giant', 'Llanowar Elves'];
+for (const n of [5, 4]) prova(CP, `${n} cores entre as suas permanentes: na sua etapa final ${n === 5 ? 'resolve' : 'não resolve'}`, () => {
+  const e = cena({ campo: [[0, CP], ...CINCO.slice(0, n).map(c => [0, c])] }); const o = objN(e, 0, CP);
+  andaAte(e, 'final', sim); M.avancar(e); resolveTudo(e, sim); igual(o.solved === o.ts, n === 5);
+});
