@@ -1651,6 +1651,7 @@
             "jogar",
             "faseExtra",
             "turnoExtra",
+            "pularTurno",
             "ganharJogo",
             "perderJogo",
             "regenerar",

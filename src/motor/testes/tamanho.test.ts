@@ -37,7 +37,7 @@ const BASE: Record<string, [number, number]> = {
   'pilha/pagar.ts': [150, 7],
   'pilha/permissoes.ts': [75, 10],
   'pilha/prioridade.ts': [150, 22],
-  'turno.ts': [367, 22],   // 21/12: desvirar no turno de outro foi para desvirar.ts
+  'turno.ts': [362, 21],   // 21/12 (WRAITHSEER): o próximo ativo foi para fx/turnos.ts; 21/12: desvirar no turno de outro foi para desvirar.ts
 };
 
 function arquivos(d: string): string[] {

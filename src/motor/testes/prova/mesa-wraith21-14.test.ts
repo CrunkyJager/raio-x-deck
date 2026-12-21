@@ -24,3 +24,29 @@ prova('Chandra, the Firebrand', '−2: copia a próxima instantânea ou feitiço
   bolt(e); igual(v - e.jogs[1].vida, 6, 'Bolt e a cópia'); bolt(e); igual(v - e.jogs[1].vida, 9, 'só a próxima');
   const f = cena({ campo: [[0, 'Mountain']], mao: [[0, LB]] }); const w = f.jogs[1].vida; bolt(f); igual(w - f.jogs[1].vida, 3, 'controle: sem o −2, sem cópia');
 });
+
+// ── família "pular turno" (op pularTurno: o jogador deve N turnos; fx/turnos.ts M.proximoAtivo, 500.11/614.10) ──
+const MG = 'Magosi, the Waterveil';
+const proximos = (e: any, k: number) => { const r: number[] = []; for (let i = 0; i < k; i++) { const t = e.turno.n; andaAte(e, 'final', sim); while (e.turno.n === t) andaAte(e, 'manutencao', sim); r.push(e.turno.ativo); } return r; };
+prova(MG, '{U},{T}: põe marcador eon e você pula o seu próximo turno; o seguinte acontece', () => {
+  const e = cena({ campo: [[0, MG], [0, 'Island']] }); ativa(e, MG, 0); resolveTudo(e);
+  igual((objN(e, 0, MG).marc as any).eon, 1, 'marcador eon'); igual(proximos(e, 3), [1, 1, 0], 'oponente, (meu pulado) oponente, eu');
+  const f = cena({ campo: [[0, 'Island']] }); igual(proximos(f, 2), [1, 0], 'controle: sem Magosi, alterna');
+});
+prova(MG, '{T}, tirar marcador eon e voltar à mão do dono: você joga um turno extra depois deste', () => {
+  const e = cena({ campo: [[0, MG]] }); (objN(e, 0, MG).marc as any).eon = 1; ativa(e, MG, 0); resolveTudo(e);
+  igual(naZona(e, 0, 'mao'), [MG], 'voltou à mão'); igual(proximos(e, 2), [0, 1], 'turno extra meu, depois o oponente');
+  const f = cena({ campo: [[0, MG]] }); M.avancar(f); ok(!(f.perg?.ops || []).some((o: any) => o.a === 'ativar'), 'controle: sem marcador eon (e sem {U}) não ativa');
+});
+prova('Chronatog Totem', 'regra: {0} só se for criatura e uma vez por turno: +3/+3 até o fim do turno e você pula o próximo turno', () => {
+  const e = cena({ campo: [[0, 'Chronatog Totem'], [0, 'Island'], [0, 'Island']] }); M.avancar(e);
+  igual(e.perg.ops.filter((o: any) => o.a === 'ativar').length, 1, 'artefato: só a de animar');
+  ativa(e, 'Chronatog Totem', 0); resolveTudo(e); ativa(e, 'Chronatog Totem', 0); resolveTudo(e);
+  const o = objN(e, 0, 'Chronatog Totem'); igual([M.poder(e, o), M.resistencia(e, o)], [4, 5], '1/2 +3/+3');
+  M.avancar(e); igual(e.perg.ops.filter((x: any) => x.a === 'ativar' && e.objs[x.id].n === 'Chronatog Totem').length, 0, 'o {0} só uma vez por turno');
+  igual(proximos(e, 2), [1, 1], 'meu próximo turno pulado');
+});
+prova('Stranglehold', 'turno extra de oponente é pulado; o seu não', () => {
+  const e = cena({ campo: [[0, 'Stranglehold']] }); e.turnosExtra = [1]; igual(proximos(e, 2), [1, 0], 'o extra do oponente some');
+  const f = cena({ campo: [[0, 'Stranglehold']] }); f.turnosExtra = [0]; igual(proximos(f, 2), [0, 1], 'o meu fica');
+});
