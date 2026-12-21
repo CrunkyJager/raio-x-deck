@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-4.test.ts — WRAITHSEER nuvem 21/12: famílias de "falta" consertadas pela causa.
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, cena, M, ok, igual, ativa, resolveTudo, objN, ate, atacaCom, fecha, andaAte, terrenos } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, objN, ate, atacaCom, fecha, andaAte, terrenos, conj } from './ajuda';
 
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const nomeN = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => (o.o ?? o.id) !== undefined && e.objs[o.o ?? o.id]?.n === n);
@@ -68,3 +68,41 @@ prova('Requiem Monolith', 'na sua criatura recusando: nada de dano agora, mas o 
   const g = objN(r.e, 0, 'Hill Giant'); M.executar(r.e, { op: 'dano', em: 'este', qtd: 2 } as any, { voce: 1, este: g.id, alvos: [], ilegal: {}, lki: {} } as any, null);
   M.avancar(r.e); resolveTudo(r.e); igual([r.e.jogs[0].zonas.mao.length, 40 - r.e.jogs[0].vida], [2, 2], 'compra 2 e perde 2');
 });
+
+// ---------- família: cópia com lealdade inicial trocada (ficha copiaDe com leal, 707.9b) ----------
+// "Kicker {2}. When Jace, Mirror Mage enters, if Jace was kicked, create a token that's a copy of Jace, Mirror Mage, except
+// it's not legendary and its starting loyalty is 1."
+const jace = (chute: boolean) => {
+  const e = cena({ mao: [[0, 'Jace, Mirror Mage']], campo: terrenos(5, 0, 'Island') as [number, string][] });
+  M.avancar(e); conj(e, 'Jace, Mirror Mage');
+  resolveTudo(e, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => chute ? o.v && o.v.chute : !(o.v && o.v.chute)) : -1);
+  return { e, jaces: e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === 'Jace, Mirror Mage') };
+};
+prova('Jace, Mirror Mage', 'com chute: a cópia não é lendária e entra com lealdade 1 (as duas ficam: sem regra da lenda)', () => {
+  const { e, jaces } = jace(true); igual(jaces.length, 2);
+  const tok: any = jaces.find((o: any) => o.ficha), ori: any = jaces.find((o: any) => !o.ficha);
+  ok(tok && ori, 'uma ficha e o original');
+  igual([tok.marc.loyalty, ori.marc.loyalty], [1, 4]); ok(!(M.dadoDe(e, tok).super || []).includes('Legendary'), 'ficha não lendária');
+  ok((M.dadoDe(e, ori).super || []).includes('Legendary'), 'o original continua lendário');
+});
+prova('Jace, Mirror Mage', 'controle: sem chute não há cópia', () => { igual(jace(false).jaces.length, 1); });
+prova('regra 707.9b', 'cópia "exceto a lealdade inicial é N": o leal da ficha troca o copiado (qualquer planeswalker)', () => {
+  const e = cena({ campo: [[0, 'Vronos, Masked Inquisitor']] }); const v = objN(e, 0, 'Vronos, Masked Inquisitor');
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: 'este', naoLendaria: true, leal: 2 } } as any,
+    { voce: 0, este: v.id, alvos: [], ilegal: {}, lki: {} } as any, null);
+  const tok: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ficha); ok(tok, 'ficha'); igual(tok.marc.loyalty, 2);
+});
+// "0: Draw a card, then reveal it. Remove a number of loyalty counters from Jace, Mirror Mage equal to the revealed card's mana value."
+const jace0 = (topo: string) => {
+  const e = cena({ campo: [[0, 'Jace, Mirror Mage']] }); e.jogs[0].zonas.grimorio.length = 0;
+  e.por(0, 'Island', { zona: 'grimorio' }); e.por(0, topo, { zona: 'grimorio' });   // o último é o topo
+  M.avancar(e); ativa(e, 'Jace, Mirror Mage', 1); resolveTudo(e);
+  return { e, mao: e.jogs[0].zonas.mao.map((id: number) => e.objs[id].n), jace: objN(e, 0, 'Jace, Mirror Mage') };
+};
+prova('Jace, Mirror Mage', '0: compra, revela e tira de Jace lealdade igual ao VM da comprada (Grizzly Bears: 4 − 2 = 2)', () => {
+  const r = jace0('Grizzly Bears'); igual(r.mao, ['Grizzly Bears']); igual(r.jace.marc.loyalty, 2);
+});
+prova('Jace, Mirror Mage', '0: comprando Hill Giant (VM 4) Jace fica com 0 e vai ao cemitério (704.5i)', () => {
+  const r = jace0('Hill Giant'); igual(r.mao, ['Hill Giant']); ok(!r.jace, 'saiu do campo'); ok(r.e.jogs[0].zonas.cemiterio.some((id: number) => r.e.objs[id].n === 'Jace, Mirror Mage'), 'no cemitério');
+});
+prova('Jace, Mirror Mage', 'controle: terreno (VM 0) não tira nada', () => { igual(jace0('Forest').jace.marc.loyalty, 4); });

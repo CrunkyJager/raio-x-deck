@@ -2709,6 +2709,10 @@
           "pattern": "^W?U?B?R?G?$",
           "description": "com copiaDe: cores além das da cópia (707.9b: \"it's a 2/2 black Zombie in addition to its other colors\", Ratadrabik of Urborg)"
         },
+        "leal": {
+          "type": "integer",
+          "description": "com copiaDe: \"except its starting loyalty is N\" (707.9b, Jace, Mirror Mage); sem copiaDe: lealdade inicial da ficha planeswalker"
+        },
         "naoLendaria": {
           "type": "boolean",
           "description": "cópia sem o supertipo lendário"
