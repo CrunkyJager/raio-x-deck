@@ -2245,9 +2245,13 @@
                 "cemiterio",
                 "exilio"
               ]
+            },
+            "virada": {
+              "const": true,
+              "description": "só no op buscar: a que bate entra virada (Archdruid's Charm)"
             }
           },
-          "description": "mover com f: das cartas escolhidas, as que batem neste filtro vão para esta outra zona (\"If it's a creature card, put it onto the battlefield. Otherwise, put it into your hand\", Deadbridge Chant)"
+          "description": "op buscar: a carta achada que bate em f vai para esta zona e a outra para o para (\"put it onto the battlefield if its mana value is 2 or less. Otherwise, put it into your hand\": Guidelight Pathmaker) · mover com f: das cartas escolhidas, as que batem neste filtro vão para esta outra zona (\"If it's a creature card, put it onto the battlefield. Otherwise, put it into your hand\", Deadbridge Chant)"
         },
         "aleatorio": {
           "type": "boolean",

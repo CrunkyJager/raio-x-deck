@@ -58,3 +58,26 @@ prova(GK, '−4: até seu próximo turno, criatura que ataca um oponente ganha +
   ate(e, 'atacar'); atacaCom(e, u); atacaCom(e, l, { o: jc.id }); fecha(e, 'atacar'); resolveTudo(e);
   igual([M.poder(e, u), M.temKw(e, u, 'atropelar'), M.poder(e, l)], [4, true, 1], 'só o Urso, que ataca o jogador');
 });
+
+// ── família "destino da busca depende da carta achada" (buscar paraSe: bate no filtro → aquela zona; senão o para) ──
+const GP = 'Guidelight Pathmaker';
+const acha = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === n);
+const entraGP = (achar: string) => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Plains'), ...terrenos(3, 0, 'Island')], mao: [[0, GP]] }); e.perg = null;
+  e.por(0, achar, { zona: 'grimorio' }); conj(e, GP); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.tipo === 'buscar' ? acha(e, achar)(p) : -1);
+  return e;
+};
+prova(GP, 'ao entrar: artefato de VM ≤ 2 achado vai para o campo', () => {
+  const e = entraGP('Sol Ring'); ok(objN(e, 0, 'Sol Ring'), 'Sol Ring no campo');
+});
+prova(GP, 'ao entrar: artefato de VM ≥ 3 achado vai para a mão (antes só achava VM ≤ 2)', () => {
+  const e = entraGP('Gilded Lotus'); ok(!objN(e, 0, 'Gilded Lotus'), 'não no campo');
+  ok(e.jogs[0].zonas.mao.some((id: number) => e.objs[id].n === 'Gilded Lotus'), 'na mão');
+});
+prova('regra: buscar paraSe', 'só aceita filtro + zona (+ virada); a outra vai para o para', () => {
+  ok(M.fxSuportado([{ op: 'buscar', f: { tipo: ['Land'] }, qtd: 1, para: 'mao', paraSe: { f: { tipo: ['Land'] }, para: 'campo', virada: true } }]), 'aceito');
+  ok(!M.fxSuportado([{ op: 'buscar', f: {}, qtd: 1, paraSe: { f: {}, para: 'campo', x: 1 } }]), 'campo estranho');
+  const e = cena({}); e.perg = null; e.por(0, 'Forest', { zona: 'grimorio' });
+  M.executar(e, { op: 'buscar', f: { tipo: ['Land'] }, qtd: 1, para: 'mao', paraSe: { f: { tipo: ['Land'] }, para: 'campo', virada: true } }, ctx0, (_j: any, _t: any, ops: any[]) => ops[acha(e, 'Forest')({ ops })]);
+  const f = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Forest'); ok(f && f.virada, 'terreno no campo virado');
+});
