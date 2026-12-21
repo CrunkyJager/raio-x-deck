@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova2.test.ts — 18/12: cartas que ganharam habilidade nova nas famílias 1–5 e não tinham prova própria.
 // O esperado vem do texto Oracle (db/*.json), não do banco/cartas. O grimório da cena é só Wastes; o Ornithopter na mão segura a cena na principal1.
-import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, andaAte, podeConjurar, tipos, atacaCom, fecha } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, andaAte, podeConjurar, tipos, atacaCom, fecha } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const marc = (o: any, t: string) => (o.marc as any)?.[t] || 0, leal = (o: any) => marc(o, 'loyalty');
@@ -146,4 +146,26 @@ prova('Dazzling Theater', 'EXARCH: Wall of Omens {1}{W} NÃO sai sem criatura br
   const e = teatro([[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Serra Angel']], [[0, 'Wall of Omens']]); ok(podeConjurar(e, 'Wall of Omens')); M.avancar(e); e.perg = null; M.avancar(e);
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Wall of Omens'); resolveTudo(e, (p: any) => p.tipo === 'convocar' ? 0 : -1);
   ok(noCampo(e, 0).includes('Wall of Omens'), 'Wall entrou'); ok(objN(e, 0, 'Serra Angel').virada, 'a Serra pagou o {W}');
+});
+const jogaTerr2 = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === n); ok(k >= 0, 'terreno ' + n + ' não oferecido'); M.responder(e, k);
+  if (!e.perg) M.avancar(e);
+  for (let g = 0; g < 40 && e.perg && !(e.perg.tipo === 'acao' && !e.pilha.length); g++) { const p = e.perg; const c = p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : f(p); M.responder(e, c >= 0 ? c : M.agenteBasico()(e, p)); } };
+prova('Earthbender Ascension', 'EXARCH: atropelar na criatura ALVO (a outra não ganha), lido sem forçar nova camada, e a criatura sem o alvo não ganha +1/+1', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Forest'), [0, 'Exploration'], [0, 'Exploration'], [0, 'Grizzly Bears'], [0, 'Hill Giant']], mao: [[0, 'Earthbender Ascension'], [0, 'Plains'], [0, 'Mountain'], [0, 'Swamp'], A] });
+  joga(e, 'Earthbender Ascension', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Forest') : -1);
+  const alvoHG = (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1;
+  jogaTerr2(e, 'Plains', alvoHG); jogaTerr2(e, 'Mountain', alvoHG); jogaTerr2(e, 'Swamp', alvoHG);
+  const hg = objN(e, 0, 'Hill Giant'), gb = objN(e, 0, 'Grizzly Bears'); igual(objN(e, 0, 'Earthbender Ascension').marc.quest, 4);
+  ok(M.temKw(e, hg, 'atropelar'), 'o alvo ganhou atropelar (sem bump de camada)'); ok(!M.temKw(e, gb, 'atropelar'), 'a outra não'); igual(pt(e, gb), [2, 2]); igual(pt(e, hg), [4, 4]);
+});
+prova('Everybody Lives!', 'EXARCH: vale para o OPONENTE e para dano de combate/dreno: o oponente em 0 de vida não sai até a limpeza, e o dano que eu causo não o faz perder vida', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Plains'], [0, 'Hill Giant']], mao: [[0, 'Everybody Lives!']] }); joga(e, 'Everybody Lives!'); e.jogs[1].vida = 1; e.perg = null; M.avancar(e);
+  const hg = objN(e, 0, 'Hill Giant'); hg.doente = false; ate(e, 'atacar'); atacaCom(e, hg); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
+  igual(vidaDe(e, 1), 1, 'não perdeu vida com 3 de combate'); ok(!e.fim && !e.jogs[1].saiu, 'e não foi eliminado');
+  e.jogs[1].vida = 0; M.avancar(e, (x: any) => x.turno.passo === 'final'); ok(!e.fim && !e.jogs[1].saiu, 'vida 0 dele: segue vivo até o passo final'); e.perg = null; M.avancar(e); ok(!!e.fim, 'na limpeza o efeito acaba e ele é eliminado (514.3a)');
+});
+reprovada("Ezuri's Predation", 'EXARCH: três jogadores (2 criaturas de um oponente + 1 do outro) = 3 Feras, cada uma luta com UMA diferente', 'com 3 jogadores nasce uma Fera a menos que o número de criaturas dos oponentes (a contagem ctrl oponente parece ler só um oponente): 2 Feras para 3 criaturas', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(8, 0, 'Forest'), [1, 'Hill Giant'], [1, 'Llanowar Elves'], [2, 'Grizzly Bears']], mao: [[0, "Ezuri's Predation"], A] }); joga(e, "Ezuri's Predation");
+  const f = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.ficha); igual(f.length, 3, 'três fichas'); ok(f.every((o: any) => pt(e, o)[0] === 4 && pt(e, o)[1] === 4));
+  igual(e.campo.filter((i: number) => e.objs[i].ctrl !== 0).length, 0, 'as três criaturas deles morreram'); igual(f.map((o: any) => o.dano).sort(), [1, 2, 3], 'danos 3 (Giant), 2 (Urso), 1 (Elfo): cada Fera luta com uma');
 });
