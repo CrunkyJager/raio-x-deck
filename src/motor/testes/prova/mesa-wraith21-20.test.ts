@@ -36,3 +36,27 @@ prova(AA, 'ao entrar devolve outro Deserto (Desert of the Fervent): vigiar 1', (
 prova(AA, 'controle: devolve terreno que não é Deserto (Forest): sem vigiar', () => {
   const { vi, mao } = archway('Forest'); ok(mao.includes('Forest'), 'voltou'); ok(!vi.some(t => /vigi/i.test(t)), 'não vigia: ' + vi);
 });
+
+// ── família "não pode ter nem ganhar palavra-chave" (est continuo barraKw: tira a de qualquer timestamp e de marcador) ──
+const AI = 'Archetype of Imagination';
+const voa = (e: any, j: number, n: string) => M.kwDe(e, objN(e, j, n)).some((k: any) => k.k === 'voar');
+prova(AI, 'as do oponente não ganham voar nem de estática mais nova (o Archetype dele) nem de marcador; as suas voam', () => {
+  const e = cena({ campo: [[0, AI], [0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, AI], [1, 'Serra Angel']] });
+  objN(e, 1, 'Hill Giant').marc = { flying: 1 }; e.vCamada = (e.vCamada || 0) + 1;
+  igual([voa(e, 0, 'Grizzly Bears'), voa(e, 1, 'Hill Giant'), voa(e, 1, 'Serra Angel'), voa(e, 0, AI)], [false, false, false, false], 'os dois Archetype barram um ao outro');
+});
+prova(AI, 'controle: sozinho, as suas criaturas ganham voar e as do oponente perdem o voar impresso', () => {
+  const e = cena({ campo: [[0, AI], [0, 'Grizzly Bears'], [1, 'Serra Angel']] });
+  igual([voa(e, 0, 'Grizzly Bears'), voa(e, 0, AI), voa(e, 1, 'Serra Angel')], [true, true, false]);
+});
+prova('regra: barraKw na estática (613.1f, "can\'t have or gain")', 'sem barraKw a perda é por timestamp (a dada depois fica); com barraKw nem ela', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Serra Angel']] }); const u = objN(e, 0, 'Grizzly Bears');
+  const perde = (barra: boolean) => ({ modo: 'continuo', afeta: { tipo: ['Creature'], ctrl: 'oponente', zona: 'campo' }, tiraKw: [{ k: 'voar' }], ...(barra ? { barraKw: true } : {}) });
+  igual([M.estContOk(perde(true)), M.estContOk({ ...perde(false), barraKw: true, tiraKw: [] })], [true, false], 'barraKw só com tiraKw');
+  const dados = M.dadoDe; u.ts = 1; objN(e, 1, 'Serra Angel').ts = 5;
+  for (const [barra, esperado] of [[false, true], [true, false]] as const) {
+    M.dadoDe = (ee: any, o: any) => o.id === u.id ? { ...dados(ee, o), est: [perde(barra)] } : dados(ee, o);
+    try { e.vCamada = (e.vCamada || 0) + 1; igual(voa(e, 1, 'Serra Angel'), barra ? false : false, 'impresso sai nos dois'); objN(e, 1, 'Serra Angel').marc = { flying: 1 }; e.vCamada++;
+      igual(voa(e, 1, 'Serra Angel'), esperado, 'marcador: ' + barra); objN(e, 1, 'Serra Angel').marc = {}; } finally { M.dadoDe = dados; }
+  }
+});

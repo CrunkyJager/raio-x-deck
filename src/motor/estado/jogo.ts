@@ -146,7 +146,7 @@ export const equiparDe = (kw: PalavraChave) => {
 // Dependência (CR 613.8): tipo/cor (camadas 4/5) com PARCIAL no M.dadoDe; palavra-chave (camada 6) com TRAVA.KW_PARC no
 // M.kwDe (filtro com kw vale depois e vê as dadas). P/R lido num filtro/contagem de estática usa só a carta: no banco
 // nenhuma estática filtra por P/R (conferido 30/11), então não há dependência na 7c para tratar.
-const CONT_OK = new Set(['modo', 'afeta', 'p', 'r', 'kw', 'se', 'habil', 'cores', 'tiraKw', 'tiraTudo', 'primeiraNoTurno']);   // tiraTudo: "perdem todas as habilidades" (Poppet Factory, 613.1f; lido no M.dadoDe)   // tiraKw: "e perde voar" (Colossus Hammer, 613.1f)
+const CONT_OK = new Set(['modo', 'afeta', 'p', 'r', 'kw', 'se', 'habil', 'cores', 'tiraKw', 'barraKw', 'tiraTudo', 'primeiraNoTurno']);   // tiraTudo: "perdem todas as habilidades" (Poppet Factory, 613.1f; lido no M.dadoDe)   // tiraKw: "e perde voar" (Colossus Hammer, 613.1f)
 const TIPOS_CARTA = new Set(['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle']);
 // tipo/sub dado a 'este' (camada 4): lido no M.dadoDe; com filtro (Ashaya, Dryad): M.estTipoFiltroOk, também no M.dadoDe
 M.estTipoOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'tiraTipo', 'se', 'pBase', 'rBase'].includes(k)) && ptBaseOk(s)
@@ -188,7 +188,7 @@ M.estContOk = s => M.estTipoOk(s) || M.estTipoFiltroOk(s) || (!!s && estTipoFilt
   : contOk(s));
 const contOk = (s: Estatica) => !!s && s.modo === 'continuo' && Object.keys(s).every(k => CONT_OK.has(k) || k.startsWith('_'))
   && (s.afeta === 'este' || s.afeta === 'equipada' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
-  && qtdEstOk(s.p) && qtdEstOk(s.r) && M.kwListaOk(s.kw) && M.kwListaOk(s.tiraKw) && habilOk(s.habil)
+  && qtdEstOk(s.p) && qtdEstOk(s.r) && M.kwListaOk(s.kw) && M.kwListaOk(s.tiraKw) && M.barraKwOk(s) && habilOk(s.habil)
   && (s.p !== undefined || s.r !== undefined || (s.kw || []).length > 0 || (s.tiraKw || []).length > 0 || s.habil !== undefined || s.cores !== undefined || s.tiraTudo === true)
   && (s.primeiraNoTurno === undefined || (s.primeiraNoTurno === true && (s.afeta as any)?.zona === 'pilha'))
   && (s.tiraTudo === undefined || s.tiraTudo === true) && (s.cores === undefined || (typeof s.cores === 'string' && /^[WUBRG]*$/.test(s.cores)))
