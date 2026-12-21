@@ -106,3 +106,46 @@ prova('Jace, Mirror Mage', '0: comprando Hill Giant (VM 4) Jace fica com 0 e vai
   const r = jace0('Hill Giant'); igual(r.mao, ['Hill Giant']); ok(!r.jace, 'saiu do campo'); ok(r.e.jogs[0].zonas.cemiterio.some((id: number) => r.e.objs[id].n === 'Jace, Mirror Mage'), 'no cemitério');
 });
 prova('Jace, Mirror Mage', 'controle: terreno (VM 0) não tira nada', () => { igual(jace0('Forest').jace.marc.loyalty, 4); });
+
+// ---------- Kaya the Inexorable: só dado (gatilho "sai para o exílio" dado + emblema com jogar em várias zonas) ----------
+// "+1: Put a ghostform counter on up to one target nontoken creature. It gains "When this creature dies or is put into exile,
+// return it to its owner's hand and create a 1/1 white Spirit creature token with flying.""
+// "−7: You get an emblem with "At the beginning of your upkeep, you may cast a legendary spell from your hand, from your
+// graveyard, or from among cards you own in exile without paying its mana cost.""
+const kaya1 = (sai: 'exilio' | 'cemiterio') => {
+  const e = cena({ campo: [[0, 'Kaya the Inexorable'], [0, 'Grizzly Bears']] });
+  M.avancar(e); ativa(e, 'Kaya the Inexorable', 0); resolveTudo(e, ou(nomeN(e, 'Grizzly Bears'), sim));
+  const u = objN(e, 0, 'Grizzly Bears'); igual(u.marc.ghostform, 1, 'ghostform');
+  M.mover(e, u.id, sai); M.avancar(e); resolveTudo(e, sim);
+  return { e, mao: e.jogs[0].zonas.mao.map((id: number) => e.objs[id].n), espiritos: e.campo.filter((id: number) => (M.dadoDe(e, e.objs[id]).sub || []).includes('Spirit')).length };
+};
+prova('Kaya the Inexorable', '+1: exilada, a criatura volta para a mão e cria o Espírito 1/1 voador', () => {
+  const r = kaya1('exilio'); igual(r.mao, ['Grizzly Bears']); igual(r.espiritos, 1);
+});
+prova('Kaya the Inexorable', '+1: controle: morrendo também volta e cria o Espírito', () => {
+  const r = kaya1('cemiterio'); igual(r.mao, ['Grizzly Bears']); igual(r.espiritos, 1);
+});
+const kaya7 = (zona: 'mao' | 'cemiterio' | 'exilio', carta: string) => {
+  const e = cena({ campo: [[0, 'Kaya the Inexorable']] }); objN(e, 0, 'Kaya the Inexorable').marc.loyalty = 7;
+  M.avancar(e); ativa(e, 'Kaya the Inexorable', 2); resolveTudo(e, sim);
+  e.por(0, carta, { zona });
+  const n0 = e.turno.n; let ofereceu = false;
+  for (let g = 0; g < 800 && !(e.turno.ativo === 0 && e.turno.n > n0 && e.turno.passo === 'principal1'); g++) {
+    if (!e.perg) { M.avancar(e); continue; }
+    const p = e.perg; let k = p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+    if (k < 0) k = p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === carta && o.a !== 'ativar' && o.a !== 'terreno' && p.tipo !== 'acao'));
+    if (k >= 0 && p.tipo !== 'talvez') ofereceu = true;
+    if (k < 0) k = p.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto' || o.a === 'nenhum');
+    M.responder(e, k >= 0 ? k : 0, () => false);
+  }
+  return { e, ofereceu, noCampo: e.campo.some((id: number) => e.objs[id].n === carta && e.objs[id].ctrl === 0) };
+};
+prova('Kaya the Inexorable', '−7: emblema — na sua manutenção conjura de graça uma lendária do cemitério', () => {
+  const r = kaya7('cemiterio', 'Sram, Senior Edificer'); ok(r.noCampo, 'Sram entrou sem pagar');
+});
+prova('Kaya the Inexorable', '−7: emblema — também do exílio (carta sua)', () => {
+  const r = kaya7('exilio', 'Sram, Senior Edificer'); ok(r.noCampo, 'Sram entrou');
+});
+prova('Kaya the Inexorable', '−7: controle — criatura não lendária no cemitério não é oferecida', () => {
+  const r = kaya7('cemiterio', 'Grizzly Bears'); ok(!r.noCampo && !r.ofereceu, 'Grizzly Bears fica');
+});
