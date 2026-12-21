@@ -93,3 +93,19 @@ prova('Omnath, Locus of the Void', 'controle: sem Omnath a mana esvazia', () => 
   const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.jogs[0].reserva.G = 1; M.esvaziarReservas(e);
   igual((e.jogs[0].reserva.C || 0) + (e.jogs[0].reserva.G || 0), 0);
 });
+
+// ---------- família: "ao causar dano (de combate) a um jogador, ele perde o jogo" dado a ficha/criatura: gat com perderJogo quem doEvento (já havia: op modificar/token com gat) ----------
+prova('Vraska the Unseen', '−7: três Assassinos 1/1; um deles causa dano de combate ao oponente e ele perde o jogo', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Vraska the Unseen']] }); objN(e, 0, 'Vraska the Unseen').marc.loyalty = 8;
+  M.avancar(e); ativa(e, 'Vraska the Unseen', 1); resolveTudo(e);   // o +1 (ainda sem efeito: falta) não é oferecido; o 2º é o −7
+  const as = e.campo.map((i: number) => e.objs[i]).filter((o: any) => M.dadoDe(e, o).sub.includes('Assassin')); igual(as.length, 3);
+  for (const o of as) o.doente = false;
+  ate(e, 'atacar'); atacaCom(e, as[0], { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio);
+  ok(e.jogs[1].saiu, 'o jogador 1 perdeu'); ok(!e.jogs[2].saiu, 'o 2 não foi atacado');
+});
+prova('Vraska, Scheming Gorgon', '−10: até o fim do turno suas criaturas têm toque mortífero e "ao causar dano a um oponente, ele perde o jogo"', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Vraska, Scheming Gorgon'], [0, 'Grizzly Bears']] }); objN(e, 0, 'Vraska, Scheming Gorgon').marc.loyalty = 11;
+  M.avancar(e); ativa(e, 'Vraska, Scheming Gorgon', 2); resolveTudo(e); const u = objN(e, 0, 'Grizzly Bears'); ok(M.temKw(e, u, 'toqueMortifero'));
+  ate(e, 'atacar'); atacaCom(e, u, { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio);
+  ok(e.jogs[2].saiu, 'o jogador 2 perdeu'); ok(!e.jogs[1].saiu);
+});
