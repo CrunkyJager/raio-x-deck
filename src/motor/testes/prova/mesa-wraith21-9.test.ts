@@ -51,3 +51,17 @@ prova('regra: substituição temporária em "este" vale só para aquele objeto (
   igual(M.substDano(e, 2, { fonte: u, o: g2 }), 2);
 });
 
+// ── família "uma carta saiu do seu cemitério neste turno" (palavra saiuCemiterio; M.mover guarda saiuCemT do dono) ──
+const EA = 'Essence Anchor';
+const ofereceEA = (e: any) => { e.perg = null; M.avancar(e); return e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === EA); };
+prova(EA, '{T}: ficha Zumbi Druida 2/2 só no seu turno e só se uma carta saiu do seu cemitério neste turno', () => {
+  const e = cena({ campo: [[0, EA]], mao: [[0, 'Forest']] }); const b = e.por(0, URSO2, { zona: 'cemiterio' });
+  ok(!ofereceEA(e), 'nada saiu ainda'); M.mover(e, b.id, 'exilio'); ok(ofereceEA(e), 'saiu: pode');
+  ativa(e, EA, 0); resolveTudo(e); igual(noCampo(e, 0).filter((n: string) => n !== EA).length, 1, 'uma ficha');
+  e.turno.n += 2; objN(e, 0, EA).virada = false; ok(!ofereceEA(e), 'outro turno: não');
+});
+prova('regra: "saiu do seu cemitério" é do cemitério do dono (palavra saiuCemiterio)', 'carta do oponente saindo do cemitério dele não conta para você', () => {
+  const e = cena({ campo: [[0, EA]], mao: [[0, 'Forest']] }); const b = e.por(1, URSO2, { zona: 'cemiterio' }); M.mover(e, b.id, 'exilio'); ok(!ofereceEA(e));
+  const c = e.por(0, URSO2, { zona: 'cemiterio' }); M.mover(e, c.id, 'mao'); ok(ofereceEA(e), 'do seu para a mão: conta');
+});
+
