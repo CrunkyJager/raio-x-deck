@@ -57,7 +57,7 @@ M.manaEscOps = (e: Estado, j: number) => {
   const ve = (id: number) => {
     const o = e.objs[id];
     M.atvDe(e, o).forEach((a, k) => {
-      if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a, tirMin(a)).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i }));
+      if (!M.desistiuEsc(e, id, k) && M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a, tirMin(a)).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i }));
     });
   };
   for (const id of e.campo) if (e.objs[id].ctrl === j) ve(id);
