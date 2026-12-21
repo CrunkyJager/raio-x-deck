@@ -59,3 +59,4 @@ prova('regra: menor grimório da mesa (junta menor)', 'jogador que saiu da parti
   igual(M.qtd(e, q, { voce: 0 }), 5); e.jogs[2].saiu = true; igual(M.qtd(e, q, { voce: 0 }), 25, 'saiu: o menor dos que ficaram');
   ok(!M.fxSuportado([{ op: 'comprar', quem: 'voce', qtd: { conta: { de: 'jogadores', o: 'vida', junta: 'menor' } } }]), 'vida menor: não existe');
 });
+
