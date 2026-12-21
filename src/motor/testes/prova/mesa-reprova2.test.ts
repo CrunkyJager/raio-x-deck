@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova2.test.ts — 18/12: cartas que ganharam habilidade nova nas famílias 1–5 e não tinham prova própria.
 // O esperado vem do texto Oracle (db/*.json), não do banco/cartas. O grimório da cena é só Wastes; o Ornithopter na mão segura a cena na principal1.
-import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, andaAte, podeConjurar, tipos } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, andaAte, podeConjurar, tipos, atacaCom, fecha } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const marc = (o: any, t: string) => (o.marc as any)?.[t] || 0, leal = (o: any) => marc(o, 'loyalty');
@@ -99,4 +99,51 @@ prova(TS, 'gastando a 8ª mana do turno em mágicas: devolve a permanente alvo d
 });
 prova(TS, '"até um alvo": posso não devolver nada', () => {
   const e = gasta8([['Meteor Golem', 7], ['Sol Ring', 1]], [GB]); joga(e, 'Meteor Golem', semAlvo); joga(e, 'Sol Ring', semAlvo); ok(cemit(e).includes(GB)); ok(noCampo(e, 0).includes('Sol Ring'));
+});
+
+// ───────── EXARCH nuvem 21/12: reprova das cartas consertadas (ângulos que faltavam)
+const vidaDe = (e: any, j = 0) => e.jogs[j].vida;
+const virados2 = (e: any, n: string) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n === n && o.virada).length;
+prova('Birthing Pod', 'EXARCH: com Floresta livre a escolha do híbrido É oferecida (vidaFir 0 e 2) e escolher 2 de vida deixa a Floresta desvirada', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Forest']], mao: [[0, 'Birthing Pod']] }); const vistas: number[] = [];
+  joga(e, 'Birthing Pod', (p: any) => { if (p.tipo === 'vidaFir') { vistas.push(...p.ops.map((o: any) => o.v)); return p.ops.findIndex((o: any) => o.v === 2); } return -1; });
+  ok(vistas.includes(0) && vistas.includes(2), 'ofereceu 0 e 2 de vida: ' + vistas); ok(noCampo(e, 0).includes('Birthing Pod')); igual(vidaDe(e), 38, 'pagou 2 de vida'); igual(virados2(e, 'Forest'), 0, 'Floresta ficou livre');
+});
+prova('Baird, Steward of Argive', 'EXARCH: duas criaturas e DUAS Wastes: as duas atacam pagando {1} cada (4 de dano, as duas Wastes viradas)', () => {
+  const e = cena({ campo: [[0, 'Baird, Steward of Argive'], [1, 'Grizzly Bears'], [1, 'Grizzly Bears'], [1, 'Wastes'], [1, 'Wastes']], mao: [A] });
+  for (const i of e.campo) if (e.objs[i].ctrl === 1) e.objs[i].doente = false; e.turno.ativo = 1; e.perg = null; const v = vidaDe(e, 0); ate(e, 'atacar');
+  const ursos = e.perg.ops.filter((o: any) => o.a === 'atacar').map((o: any) => o.id); ok(ursos.length >= 2, 'dois Ursos oferecidos'); atacaCom(e, e.objs[ursos[0]], { jog: 0 });
+  ok(e.perg.ops.some((o: any) => o.a === 'atacar'), 'a segunda ainda é oferecida (sobra {1})'); atacaCom(e, e.objs[ursos[1]], { jog: 0 }); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); igual(vidaDe(e, 0), v - 4, 'dois Ursos causaram dano');
+  igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 1 && o.n === 'Wastes' && o.virada).length, 2, 'pagou com as duas Wastes');
+});
+const grimDe = (e: any, j: number) => e.jogs[j].zonas.grimorio.length;
+prova('Coveted Jewel', 'EXARCH: duas criaturas sem bloqueio disparam UMA vez (compra três, não seis)', () => {
+  const e = cena({ campo: [[0, 'Coveted Jewel', { virada: true }], [1, 'Hill Giant'], [1, 'Hill Giant']], mao: [A] }); e.turno.ativo = 1; const g = grimDe(e, 1);
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1);
+  ok(noCampo(e, 1).includes('Coveted Jewel'), 'a joia passou'); igual(grimDe(e, 1), g - 3, 'uma vez só: três cartas');
+});
+prova('Coveted Jewel', 'EXARCH: criatura BLOQUEADA não dispara (a joia fica comigo e ele não compra)', () => {
+  const e = cena({ campo: [[0, 'Coveted Jewel', { virada: true }], [0, 'Grizzly Bears'], [1, 'Hill Giant']], mao: [A] }); e.turno.ativo = 1; const g = grimDe(e, 1);
+  for (const i of e.campo) if (e.objs[i].ctrl === 1) e.objs[i].doente = false; let bloqueou = false;
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear'); if (k >= 0 && !bloqueou) { bloqueou = true; return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); });
+  ok(bloqueou, 'bloqueei'); ok(noCampo(e, 0).includes('Coveted Jewel'), 'a joia continua comigo'); igual(grimDe(e, 1), g, 'ele não comprou');
+});
+prova('Crackling Doom', 'EXARCH: três jogadores, o maior poder do campo é de um só oponente, mas CADA um sacrifica a sua de maior poder (o outro perde o Urso)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Mountain'], [0, 'Plains'], [0, 'Swamp'], [1, 'Serra Angel'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']], mao: [[0, 'Crackling Doom'], A] }); joga(e, 'Crackling Doom');
+  ok(!noCampo(e, 1).includes('Serra Angel') && noCampo(e, 1).includes('Grizzly Bears'), 'oponente 1: perde só a Serra'); ok(!noCampo(e, 2).includes('Grizzly Bears'), 'oponente 2 sacrifica o Urso (a maior que ele controla)');
+});
+prova('Cunning Rhetoric', 'EXARCH: três jogadores, o oponente 1 ataca o jogador 2 (não a mim): nada é exilado', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Cunning Rhetoric'], [1, 'Grizzly Bears']], mao: [A] }); e.por(1, 'Lightning Bolt', { zona: 'grimorio', topo: true });
+  e.turno.ativo = 1; e.perg = null; let atacouOutro = false;
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'atacar') { const k = p.ops.findIndex((o: any) => o.a === 'atacar' && o.jog === 2); if (k >= 0 && !atacouOutro) { atacouOutro = true; return k; } } return p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1; });
+  ok(atacouOutro, 'atacou o jogador 2'); igual(exilio(e, 1).length, 0, 'nada exilado do grimório dele');
+});
+const teatro = (extra: any[], mao: any[]) => { const e = cena({ campo: [...terrenos(4, 0, 'Plains'), ...extra], mao: [[0, 'Dazzling Theater'], ...mao] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Dazzling Theater' && o.face === 'esq'); resolveTudo(e); return e; };
+prova('Dazzling Theater', 'EXARCH: Wall of Omens {1}{W} NÃO sai sem criatura branca (só verdes/vermelhas viram {1}, falta o {W}); e com a Serra por último a conjuração acontece e vira as certas', () => {
+  ok(!podeConjurar(teatro([[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Llanowar Elves']], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'sem branca não paga {W}');
+  ok(!podeConjurar(teatro([[0, 'Serra Angel']], [[0, 'Wall of Omens']]), 'Wall of Omens'), 'uma criatura só paga um símbolo: falta o {1}');
+  const e = teatro([[0, 'Grizzly Bears'], [0, 'Hill Giant'], [0, 'Serra Angel']], [[0, 'Wall of Omens']]); ok(podeConjurar(e, 'Wall of Omens')); M.avancar(e); e.perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Wall of Omens'); resolveTudo(e, (p: any) => p.tipo === 'convocar' ? 0 : -1);
+  ok(noCampo(e, 0).includes('Wall of Omens'), 'Wall entrou'); ok(objN(e, 0, 'Serra Angel').virada, 'a Serra pagou o {W}');
 });
