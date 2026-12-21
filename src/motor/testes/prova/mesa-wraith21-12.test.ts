@@ -100,3 +100,20 @@ prova(INP, 'Teferi +1: sem descartar criatura, descarta duas (controle)', () => 
   const e = teferiMais1(['Sol Ring', 'Plains'], 'Sol Ring');
   igual(e.jogs[0].zonas.mao.length, 2, '2 + 2 − 2'); igual(e.jogs[0].zonas.cemiterio.length, 2);
 });
+
+// ── Hostile Hostel: "remove those counters, transform it, then untap it" — mesma condição (lida antes de tirar) em desvirar,
+// transformar e tirar os marcadores; resultado igual ao Oracle (sem marcadores, transformada, desvirada) ──
+const HH = 'Hostile Hostel';
+const hostel = (almas: number, virada = false) => {
+  const e = cena({ campo: [[0, HH], [0, 'Swamp'], [0, 'Grizzly Bears']] }); e.perg = null; const h = objN(e, 0, HH); h.marc.soul = almas; h.virada = virada;
+  const ctx = { ...ctx0, este: h.id, lki: {} }; for (const f of M.carta(HH).atv![1].fx) M.executar(e, f, ctx, ((_j: any, _t: any, ops: any[]) => ops[0]) as any);
+  return { e, h: e.objs[h.id] };
+};
+prova(HH, 'com a 3ª alma: tira os marcadores, transforma e desvira', () => {
+  const { h } = hostel(2, true);
+  igual([h.marc.soul || 0, h.face === 0, h.virada], [0, true, false]);
+});
+prova(HH, 'com a 2ª alma (controle): fica com 2, não transforma', () => {
+  const { h } = hostel(1);
+  igual([h.marc.soul, h.face === 0], [2, false]);
+});
