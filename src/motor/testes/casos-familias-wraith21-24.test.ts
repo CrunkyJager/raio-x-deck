@@ -48,3 +48,12 @@ test("122 — marcador tirar tipoMarc quaisquer: até qtd marcadores, de tipos m
   M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
   expect([g.marc['+1/+1'], g.marc.charge, ctx.resultado]).toEqual([0, 0, 2]);
 });
+
+// 118.12/603.5: "its controller may pay N. If they do, …" — pagando com quem controlador: paga (e decide) o controlador do objeto
+test("118.12 — pagando com quem controlador em doEvento: a vida sai do controlador do objeto do evento, não de quem tem a habilidade (Gix)", () => {
+  const e: any = cena({ campo: [[1, 'Grizzly Bears']] }); const u = objN(e, 1, 'Grizzly Bears'); const v0 = e.jogs[0].vida, v1 = e.jogs[1].vida, m1 = e.jogs[1].zonas.mao.length;
+  const f = { op: 'comprar', quem: 'controlador', em: 'doEvento', qtd: 1, pagando: { vida: 1 } };
+  const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] }, ev: { ev: 'dano', fonte: u.id, id: u.id, combate: true, jog: 2 } };
+  M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.a === 'pagar') || ops[0]);
+  expect([v0 - e.jogs[0].vida, v1 - e.jogs[1].vida, e.jogs[1].zonas.mao.length - m1]).toEqual([0, 1, 1]);
+});

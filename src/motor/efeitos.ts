@@ -362,7 +362,7 @@ export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray
 // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];   export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
-import { pagouParaImpedir, desviradas, pagarXAte } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
+import { pagouParaImpedir, desviradas, pagarXAte, pagandoComo } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 
 // ---------- executar um efeito ----------
 // e.nAcao: número da ação (eventos ao mesmo tempo, 603.2c/603.3: "uma ou mais" dispara uma vez por ação). Cada efeito de
@@ -385,7 +385,7 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
   if (f.pagando && f.xAte !== undefined) { if (!pagarXAte(e, f, ctx, ask)) return;   // "you may pay {X}, where X ≤ N" (fx/amenosque.ts)
   } else if (f.pagando) {   // "você pode pagar X. Se pagar, …"; decide 'ativo': paga o do turno (Dance of the Dead)
-    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }, ctx, ask);
+    const pagou = pagouParaImpedir(e, pagandoComo(f), ctx, ask);
     ctx.pagou = pagou; if (!pagou) return;
   }
   const h = H[f.op];

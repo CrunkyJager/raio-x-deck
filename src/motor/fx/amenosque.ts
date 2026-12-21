@@ -87,3 +87,7 @@ export function pagarXAte(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
   ctx.x = X; ctx.pagou = true; memo[chave] = X; (ask as any)?.etapa?.();   // pagou: etapa nova
   return true;
 }
+/** o "você pode pagar; se pagar" como aMenosQue: paga você; decide 'ativo' = o do turno (Dance of the Dead); quem controlador/dono
+ *  sem decide = esse jogador paga ("its controller may pay 1 life. If they do, they draw a card", Gix, Yawgmoth Praetor) */
+export const pagandoComo = (f: Efeito): Efeito => { const dele = !f.decide && ['controlador', 'dono'].includes(f.quem);
+  return { op: 'pagando', em: dele ? f.em : undefined, aMenosQue: { quem: dele ? f.quem : f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }; };

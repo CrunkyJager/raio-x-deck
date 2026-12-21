@@ -75,3 +75,18 @@ prova(GL, '"up to": pode parar antes (escolhe parar logo: nada sai); controle do
   glissaAtaca(h, (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 0) : -1);
   igual([h.jogs[0].zonas.mao.length - mao, v0 - vida(h, 0), v1 - vida(h, 1)], [1, 1, 3]);
 });
+
+// ───────── Gix, Yawgmoth Praetor (família: "its controller may pay N. If they do, …" = pagando com quem controlador/dono: paga quem faz)
+const GX = 'Gix, Yawgmoth Praetor';
+const pagaGix = (sim: boolean) => (p: any) => semBloqueio(p) >= 0 ? semBloqueio(p) : p.tipo === 'pagarImpedir' || (p.ops || []).some((o: any) => o.a === 'naoPagar')
+  ? p.ops.findIndex((o: any) => o.a === (sim ? 'pagar' : 'naoPagar')) : -1;
+prova(GX, 'criatura minha causa dano de combate a oponente: pago 1 de vida e compro 1', () => {
+  const e = cena({ campo: [[0, GX], [0, 'Grizzly Bears']] }); const v0 = vida(e, 0), mao = e.jogs[0].zonas.mao.length;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); andaAte(e, 'principal2', pagaGix(true));
+  igual([v0 - vida(e, 0), e.jogs[0].zonas.mao.length - mao], [1, 1], 'perdi 1, comprei 1');
+});
+prova(GX, 'controle: se não pago, não compro nem perco vida', () => {
+  const e = cena({ campo: [[0, GX], [0, 'Grizzly Bears']] }); const v0 = vida(e, 0), mao = e.jogs[0].zonas.mao.length;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); andaAte(e, 'principal2', pagaGix(false));
+  igual([v0 - vida(e, 0), e.jogs[0].zonas.mao.length - mao], [0, 0]);
+});
