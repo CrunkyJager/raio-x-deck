@@ -40,3 +40,17 @@ prova(GS, 'início do combate, modo 2: o terreno alvo ganha "{T}: Add {G}{G}{G}"
   andaAte(e, 'manutencao'); ok(!ggg(e, w), 'acabou no fim do turno');
 });
 
+// ───────── Gond Gate (família: "any color that a [X] could produce" = prod {poderiaProduzir: filtro, soCores}; refletida/deSeusTerrenos são atalhos)
+const GG = 'Gond Gate';
+const coresDa = (e: any, n: string) => { const o = objN(e, 0, n); const a = M.atvDe(e, o).filter((x: any) => x.deMana); return a.map((x: any) => M.coresDeProd(e, o, x.fx[0].prod)); };
+prova(GG, '"{T}: Add one mana of any color that a Gate you control could produce": Azorius Guildgate → W ou U; a Montanha (não é Portão) não conta', () => {
+  const e = cena({ campo: [[0, GG], [0, 'Azorius Guildgate'], [0, 'Mountain'], [1, 'Boros Guildgate']] });
+  igual(coresDa(e, GG), [['C'], ['W', 'U']], '{C} + as cores dos meus Portões (sem o R da Montanha nem o do Portão do oponente)');
+});
+prova(GG, 'controle: só com o próprio Gond Gate (incolor) a segunda habilidade não dá cor nenhuma', () => {
+  const e = cena({ campo: [[0, GG], [0, 'Forest']] }); igual(coresDa(e, GG), [['C'], []]);
+});
+prova('Exotic Orchard', 'controle do atalho refletida: as cores dos terrenos do oponente, sem incolor', () => {
+  const e = cena({ campo: [[0, 'Exotic Orchard'], [1, 'Boros Guildgate'], [1, 'Wastes'], [0, 'Forest']] });
+  igual(coresDa(e, 'Exotic Orchard').flat(), ['W', 'R']);
+});

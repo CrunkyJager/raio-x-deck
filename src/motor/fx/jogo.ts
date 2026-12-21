@@ -55,7 +55,7 @@ Object.assign(H, {
   // mana na resolução (CR 106.3: Neheb, Birgi). prod em lista = uma cor à escolha (combinar: cada mana a sua, Radha); ficaNoTurno: até o fim do turno
   mana: {
     campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
-    ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
+    ok: f => f.prod !== undefined && !M.ehReflexo(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       if (f.quem === 'alvoJogador') { for (const j of jogsDe(e, f, ctx)) H.mana.fx(e, { ...f, quem: undefined }, { ...ctx, voce: j }, ask); return; }   // 106.4
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;

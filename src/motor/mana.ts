@@ -5,6 +5,8 @@ import { M, type Ativada, type Ctx, type Custo, type Estado, type Estatica, type
 import { pagarSimbolos } from './pagar-simbolos';
 const CORES: string[] = M.CORES;
 export const TIPOS = ['W', 'U', 'B', 'R', 'G', 'C'];
+M.ehReflexo = (prod: any) => prod === 'refletida' || prod === 'deSeusTerrenos'   // lê o que outras fontes produziriam (106.7)
+  || (!!prod && typeof prod === 'object' && !!prod.poderiaProduzir);
 
 // ---- o que uma habilidade de mana produz: lista de "pacotes" (cada pacote = uma escolha completa) ----
 // prod: lista = escolher 1 (Temple: B ou G) · 'qualquer' · 'comandante' (identidade, CR 903.4f: sem cor → nada)
@@ -26,17 +28,15 @@ M.coresDeProd = (e: Estado, o: Obj, prod: Efeito['prod']) => {
     const s = new Set(M.objetosQue(e, prod.cadaCor, { voce: o.ctrl, este: o.id }).flatMap(x => (M.dadoDe(e, x).cores || '').split('')));
     return CORES.filter(c => s.has(c));
   }
-  if (prod === 'refletida' || prod === 'deSeusTerrenos') {
-    // refletida (Exotic Orchard): terrenos dos oponentes, só cores. deSeusTerrenos (Incubation Druid): "any TYPE that a
-    // land you control could produce" — terrenos seus, incolor conta (CR 106.7, 106.1b)
-    const meus = prod === 'deSeusTerrenos', s = new Set<any>();
-    for (const id of e.campo) {
-      const t = e.objs[id];
-      if ((t.ctrl === o.ctrl) !== meus || !M.temTipo(e, t, 'Land')) continue;
-      for (const a of M.atvDe(e, t)) if (a.deMana) for (const f of a.fx || [])
-        if (f.op === 'mana' && f.prod !== 'refletida' && f.prod !== 'deSeusTerrenos') (M.coresDeProd(e, t, f.prod) || []).forEach((c: string) => s.add(c));
-    }
-    return TIPOS.filter(c => s.has(c) && (meus || c !== 'C'));
+  // "any color/type that a [filtro] could produce" (106.7): {poderiaProduzir, soCores} = o que as de mana do filtro produziriam (Gond Gate);
+  // atalhos: refletida (Exotic Orchard: terrenos dos oponentes, só cores), deSeusTerrenos (Incubation Druid: "any TYPE", incolor conta)
+  const pp = prod === 'refletida' ? { poderiaProduzir: { tipo: ['Land'], ctrl: 'oponente' }, soCores: true } : prod === 'deSeusTerrenos'
+    ? { poderiaProduzir: { tipo: ['Land'], ctrl: 'voce' } } : prod && typeof prod === 'object' && (prod as any).poderiaProduzir ? prod as any : null;
+  if (pp) {
+    const s = new Set<any>();
+    for (const t of M.objetosQue(e, { zona: 'campo', ...pp.poderiaProduzir }, { voce: o.ctrl, este: o.id })) for (const a of M.atvDe(e, t)) if (a.deMana)
+      for (const f of a.fx || []) if (f.op === 'mana' && !M.ehReflexo(f.prod)) (M.coresDeProd(e, t, f.prod) || []).forEach((c: string) => s.add(c));
+    return TIPOS.filter(c => s.has(c) && (!pp.soCores || c !== 'C'));
   }
   return null;
 };

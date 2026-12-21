@@ -30,3 +30,11 @@ test("514.2 — modificar habil.atv com dura fimDoTurno: o alvo ganha a ativada 
   andaAte(e, 'manutencao'); expect(M.atvDe(e, w).length).toBe(1);
 });
 
+// 106.7: "any color/type that a [filtro] could produce" — {poderiaProduzir: filtro, soCores}; os que leem outras fontes não contam
+test("106.7 — prod poderiaProduzir lê as habilidades de mana só dos objetos do filtro; soCores tira o incolor (Gond Gate)", () => {
+  const e: any = cena({ campo: [[0, 'Azorius Guildgate'], [0, 'Wastes'], [0, 'Mountain']] }); const w = objN(e, 0, 'Wastes');
+  expect(M.coresDeProd(e, w, { poderiaProduzir: { sub: ['Gate'], ctrl: 'voce' }, soCores: true })).toEqual(['W', 'U']);
+  expect(M.coresDeProd(e, w, { poderiaProduzir: { tipo: ['Land'], ctrl: 'voce' } })).toEqual(['W', 'U', 'R', 'C']);
+  expect(M.coresDeProd(e, w, { poderiaProduzir: { tipo: ['Land'], ctrl: 'voce' }, soCores: true })).toEqual(['W', 'U', 'R']);
+  expect(M.coresDeProd(e, w, 'deSeusTerrenos')).toEqual(['W', 'U', 'R', 'C']);
+});

@@ -1012,6 +1012,10 @@ export interface RxFx {
     | string[]
     | {
         cadaCor: RxFiltro;
+      }
+    | {
+        poderiaProduzir: RxFiltro;
+        soCores?: true;
       };
   /**
    * mana do gatilho viraParaMana: só soma se aquela fonte já produziu essa cor (Caged Sun: 'mana of the chosen color'; Forsaken Monument: 'tap a permanent for {C}')
@@ -2387,12 +2391,12 @@ export interface RxEst {
   /**
    * CR 613: '1','2','3','4','5','6','7a'…'7d'; o conversor preenche
    */
+  /** danoNaoPrevenivel: só o dano de combate ("combat damage can't be prevented", Frenzied Baloth) */
+  soCombate?: true;
   camada?: string;
   /**
    * zona de origem (reduzCusto/podeJogar); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})
    */
-  /** danoNaoPrevenivel: só o dano de combate ("combat damage can't be prevented", Frenzied Baloth) */
-  soCombate?: true;
   de?: RxZona | RxFiltro;
   /**
    * podeJogar: custo adicional ao conjurar daquela zona (Exploration Broodship: sacrificar um terreno, 601.2b)

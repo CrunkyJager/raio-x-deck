@@ -1793,6 +1793,22 @@
                 }
               },
               "description": "uma mana de CADA cor entre os objetos que batem (Faeburrow Elder, Bloom Tender: 'for each color among permanents you control, add one mana of that color'); qtd multiplica cada uma"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "poderiaProduzir"
+              ],
+              "properties": {
+                "poderiaProduzir": {
+                  "$ref": "#/$defs/filtro"
+                },
+                "soCores": {
+                  "const": true
+                }
+              },
+              "description": "um tipo de mana que um objeto do filtro poderia produzir (106.7; Gond Gate: 'any color that a Gate you control could produce' = {poderiaProduzir:{sub:[Gate],ctrl:voce},soCores:true}); soCores: sem incolor ('any color')"
             }
           ]
         },
@@ -3977,6 +3993,10 @@
           "type": "boolean",
           "description": "reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)"
         },
+        "soCombate": {
+          "const": true,
+          "description": "danoNaoPrevenivel: só o dano de combate (\"combat damage can't be prevented\", Frenzied Baloth); sem ele vale para todo dano"
+        },
         "soVida": {
           "const": true,
           "description": "naoPerdeJogo: só não perde por vida ≤ 0 (704.5a: \"don't lose the game for having 0 or less life\", Pact Weapon); veneno, grimório vazio e dano de comandante continuam"
@@ -3993,10 +4013,6 @@
           "const": true,
           "description": "podeJogar: só conjurar (\"you may cast … spells from\"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)"
         }
-        "soCombate": {
-          "const": true,
-          "description": "danoNaoPrevenivel: só o dano de combate (\"combat damage can't be prevented\", Frenzied Baloth); sem ele vale para todo dano"
-        },
       }
     },
     "subst": {
