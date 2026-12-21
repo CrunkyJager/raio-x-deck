@@ -127,3 +127,8 @@ M.escolherAura = (e: Estado, p: any) => {
   p.ops.forEach((op: any, i: number) => { const v = nota(e.objs[op.o]); if (v > bv) { bv = v; b = i; } });
   return b;
 };
+
+// deQuem 'ctrlAnexada': quem controla o objeto a que esta Aura/Equipamento está presa ("the upkeep of enchanted creature's
+// controller", Dance of the Dead); solta ou o objeto já é outro (400.7): ninguém
+M.ctrlDoAnexo = (e: Estado, ctx: Ctx) => { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id];
+  return X && X.ts === A.ts && X.zona === 'campo' ? X.ctrl : undefined; };

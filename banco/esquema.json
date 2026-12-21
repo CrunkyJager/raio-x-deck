@@ -3349,9 +3349,10 @@
             "oponente",
             "oponenteEscolhido",
             "donoDoAlvo",
-            "encantado"
+            "encantado",
+            "ctrlAnexada"
           ],
-          "description": "ev fase: no turno de quem (sempre escrever: \"your upkeep\" = voce; \"each upkeep\" e \"the next end step\" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
+          "description": "ev fase: no turno de quem (sempre escrever: \"your upkeep\" = voce; \"each upkeep\" e \"the next end step\" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); ctrlAnexada: quem controla o objeto a que esta Aura/Equipamento está presa (\"the upkeep of enchanted creature's controller\", Dance of the Dead); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
         },
         "combate": {
           "type": "boolean",

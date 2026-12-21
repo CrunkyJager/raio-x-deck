@@ -14347,6 +14347,12 @@ caso('510.1c', 'conserto nuvem 16/12: kw danoComoNaoBloqueada ("as though it wer
   andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && !(p as any)._b?.includes(o.id) && ((p as any)._b = [...((p as any)._b || []), o.id])) : p.tipo === 'talvez' ? 0 : -1);
   igual(e.jogs[1].vida, 37, 'os 3 do Gigante no jogador'); ok(objN(e, 1, 'Grizzly Bears') && objN(e, 1, 'Llanowar Elves'), 'os bloqueadores vivos'); ok(e.jogs[0].zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), 'o Gigante levou 2 + 1 e morreu (510.1d)');
 });
+caso('303.4e', 'conserto nuvem 21/12: deQuem ctrlAnexada — o gatilho de manutenção é o de quem controla o objeto anexado (muda se outro o toma); solta: de ninguém', () => {
+  const e = cena({ campo: [[0, 'Dance of the Dead'], [1, 'Grizzly Bears']] }); const D = objN(e, 0, 'Dance of the Dead'), u = objN(e, 1, 'Grizzly Bears');
+  const ctx = { voce: 0, este: D.id } as any; igual(M.ctrlDoAnexo(e, ctx), undefined, 'solta');
+  D.anexo = { id: u.id, ts: u.ts }; igual(M.ctrlDoAnexo(e, ctx), 1); u.ctrl = 0; igual(M.ctrlDoAnexo(e, ctx), 0);
+  D.anexo = { id: u.id, ts: u.ts - 1 }; igual(M.ctrlDoAnexo(e, ctx), undefined, 'objeto novo (400.7)');
+});
 caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) ficam em zonas.foraDoJogo, fora de "qualquer zona"; mover/buscar só as alcançam pedindo a zona (Karn, the Great Creator −2)', () => {
   const e = novoJogo([{ cartas: enche(99, 'Mountain'), foraDoJogo: ['Sol Ring'] }, { cartas: enche(99, 'Forest') }]);
   const sr = e.jogs[0].zonas.foraDoJogo.map(id => e.objs[id]);

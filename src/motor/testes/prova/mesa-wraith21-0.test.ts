@@ -43,3 +43,30 @@ prova('Invasion of Arcavios', 'ao entrar: busca instantânea/feitiço no grimór
   resolveTudo(e, ou(nomeN(e, 'Counterspell'), sim));
   igual(naZona(e, 0, 'mao'), ['Counterspell']); igual(naZona(e, 0, 'cemiterio'), ['Lightning Bolt']);
 });
+
+// ---------- família: manutenção do controlador do objeto anexado (deQuem ctrlAnexada) ----------
+// "At the beginning of the upkeep of enchanted creature's controller, that player may pay {1}{B}. If the player does, untap that creature."
+const danca = (dono: number) => {
+  const e = cena({ campo: [[0, 'Dance of the Dead'], [dono, 'Grizzly Bears', { virada: true }], [0, 'Swamp'], [0, 'Swamp'], [1, 'Swamp'], [1, 'Swamp']] });
+  const D = objN(e, 0, 'Dance of the Dead'), u = objN(e, dono, 'Grizzly Bears'); D.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  return { e, u };
+};
+// até a manutenção do jogador j, pagando o que pedirem e anotando quem foi perguntado
+const ateManutencao = (e: any, j: number, perguntados: number[]) => {
+  for (let g = 0; g < 600 && !(e.turno.ativo === j && e.turno.passo === 'principal1'); g++) {
+    if (!e.perg) { M.avancar(e); continue; }
+    const k = e.perg.ops.findIndex((o: any) => o.a === 'pagar');
+    if (k >= 0) { perguntados.push(e.perg.j); M.responder(e, k, () => false); continue; }
+    const p = e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto'); M.responder(e, p >= 0 ? p : 0, () => false);
+  }
+};
+prova('Dance of the Dead', 'na manutenção de quem controla a criatura encantada, ESSE jogador pode pagar {1}{B} e desvirá-la', () => {
+  const { e, u } = danca(1); const quem: number[] = [];
+  ateManutencao(e, 1, quem);
+  igual(quem, [1], 'só o oponente (controlador da criatura) foi perguntado, no turno dele'); igual(u.virada, false, 'desvirou');
+});
+prova('Dance of the Dead', 'controle: criatura sua — paga você, na sua manutenção (não na do oponente)', () => {
+  const { e, u } = danca(0); const quem: number[] = [];
+  ateManutencao(e, 1, quem); igual(quem, [], 'na manutenção do oponente nada'); igual(u.virada, true);
+  ateManutencao(e, 0, quem); igual(quem, [0]); igual(u.virada, false);
+});
