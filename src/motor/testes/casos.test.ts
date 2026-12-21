@@ -14016,7 +14016,7 @@ caso('601.2', "lote 134 — Chandra, Hope's Beacon: +1 deixa conjurar UMA mágic
   ok(hg.dano === 3, '−X com X=3: 3 de dano em cada um dos dois alvos');
 });
 caso('115.1', "lote 134 — Tasha, the Witch Queen +1: compra uma e exila até uma instantânea/feitiço do cemitério de CADA oponente, com marcador de página", () => {
-  const C = M.carta('Tasha, the Witch Queen'); igual((C.falta || []).length, 1, 'sobra só o pode ser comandante'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
+  const C = M.carta('Tasha, the Witch Queen'); igual((C.falta || []).length, 0, 'texto completo, inclusive pode ser comandante (v0.340)'); ok(M.fxSuportado(C.atv[0].fx), 'efeito aceito');
   const e = cena({ jogs: 3, campo: [[0, 'Tasha, the Witch Queen']] }); const ta = objN(e, 0, 'Tasha, the Witch Queen'), m0 = e.jogs[0].zonas.mao.length;
   e.por(1, 'Lightning Bolt', { zona: 'cemiterio' }); e.por(1, 'Shock', { zona: 'cemiterio' }); e.por(2, 'Shock', { zona: 'cemiterio' }); e.por(2, 'Grizzly Bears', { zona: 'cemiterio' });
   M.avancar(e); respE(e, o => o.a === 'ativar' && o.id === ta.id && o.k === 0); let n = 0;

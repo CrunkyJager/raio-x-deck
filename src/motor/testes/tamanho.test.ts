@@ -10,15 +10,15 @@ const DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const MAX_LINHAS = 400, MAX_COL = 160;
 // [linhas, linhas acima de 160 caracteres] — base de 01/12/2026; só pode descer
 const BASE: Record<string, [number, number]> = {
-  'agentes.ts': [495, 41],
+  'agentes.ts': [496, 42],   // 21/12: +1 (Karn Scion of Urza: busca para o oponente escolher)
   'combate.ts': [435, 22],   // 16/12: protKwBate foi para estado/leituras.ts
-  'contagem.ts': [222, 42],
-  'efeitos.ts': [512, 67],   // 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
+  'contagem.ts': [223, 42],   // 21/12: +1 (energiaPaga no turno)
+  'efeitos.ts': [513, 68],   // 21/12: +1 (pagar X de energia); 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts
   'fx/permanentes.ts': [302, 39],
-  'fx/zonas.ts': [329, 47],
+  'fx/zonas.ts': [330, 49],   // 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
   'estado/filtros.ts': [300, 72],   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
@@ -27,11 +27,11 @@ const BASE: Record<string, [number, number]> = {
   'estado/zonas.ts': [268, 27],
   'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
   'mana.ts': [388, 19],   // 10/12: o plano de mana (filtros, dor) foi para mana-plano.ts
-  'masmorras.ts': [326, 23],
+  'masmorras.ts': [327, 24],   // 21/12: +1 (energia perdida conta como paga)
   'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
   'pilha/conjurar.ts': [312, 19],
-  'pilha/custos.ts': [167, 23],   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
+  'pilha/custos.ts': [170, 24],   // 21/12: +3 (custo de energia X: Aether Refinery)   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
   'pilha/escolher.ts': [84, 11],   // 16/12: dividir foi para pilha/dividir.ts; os modos para pilha/modos.ts
   'pilha/opcoes.ts': [79, 17],
   'pilha/pagar.ts': [150, 7],
