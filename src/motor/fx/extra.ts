@@ -172,7 +172,7 @@ M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
 /** alvo magicaOuHab com mira {voce, f}: "spell or ability that targets you or a creature you control" (Siren Stormtamer) */
 M.miraOk = (e: Estado, o: Obj, a: any, ctx: any) => {
   if (!a.mira) return true;
-  const bate = (x: AlvoEscolhido) => x.jog !== undefined ? !!a.mira.voce && x.jog === ctx.voce
+  const bate = (x: AlvoEscolhido) => a.mira.algum ? true : x.jog !== undefined ? !!a.mira.voce && x.jog === ctx.voce   // algum: Wyll's Reversal
     : !!a.mira.f && !!e.objs[x.o!] && M.bate(e, e.objs[x.o!], { ...a.mira.f, zona: 'campo' }, ctx);
   return !!o.pil && (o.pil.alvos || []).flat().some((x: AlvoEscolhido) => !!x && bate(x));
 };

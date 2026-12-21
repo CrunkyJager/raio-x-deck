@@ -1181,10 +1181,13 @@
             },
             "f": {
               "$ref": "#/$defs/filtro"
+            },
+            "algum": {
+              "const": true
             }
           },
           "additionalProperties": false,
-          "description": "magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer)"
+          "description": "magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer); algum: a que tem um ou mais alvos, quaisquer (\"target spell or ability with one or more targets\", Wyll's Reversal)"
         },
         "seMagica": {
           "$ref": "#/$defs/filtro",

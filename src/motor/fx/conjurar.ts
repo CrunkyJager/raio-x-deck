@@ -154,7 +154,7 @@ Object.assign(H, {
       if (f.em === 'doEvento') o = objsDe(e, { em: 'doEvento', de: 'pilha' }, ctx)[0];          // a mágica conjurada (Archmage, Zada)
       else if (f.em === 'este') { const S = e.objs[ctx.este]; o = S && S.zona === 'pilha' && !S.hab && (!ctx.lki.este || S.ts === ctx.lki.este.ts) ? S : null; }   // ela mesma na pilha (Bygone Marvels)
       else o = objsDe(e, f, ctx).find(x => x.zona === 'pilha') || null;                      // a mágica alvo (Dualcaster)
-      if (!o || o.zona !== 'pilha' || o.hab || !o.pil) return;
+      if (!o || o.zona !== 'pilha' || !o.pil) return; if (o.hab) return void (f.em?.alvo !== undefined && H.copiarHabilidade.fx(e, { ...f }, ctx, ask));
       if (f.cadaOutroAlvo) {                                         // "copy that spell for each other creature you control that the spell could target" (Zada): cada cópia mira uma delas
         const d = M.dadoDe(e, o), F = e.objs[ctx.este], i = (o.pil.alvos || []).findIndex((l: Escolhidos) => l && l.length === 1 && F && l[0].o === F.id);
         const a = i >= 0 && (d.alvos || [])[i]; if (!a) return;

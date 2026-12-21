@@ -14358,6 +14358,12 @@ caso('701.19', 'conserto nuvem 21/12: buscar com fica — acha a carta e a deixa
   M.executar(e, { op: 'buscar', f: { tipo: ['Instant'] }, qtd: 1, fica: true } as any, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.id === b.id) || ops[0]);
   igual(b.zona, 'grimorio'); igual((ctx.movidos || []).map((m: any) => m.id), [b.id]);
 });
+caso('115.1', 'conserto nuvem 21/12: alvo magicaOuHab com mira {algum} — só mágica/habilidade com um ou mais alvos; soma contada na quantidade ("add the greatest power", Wyll\'s Reversal)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }]] });
+  const com: any = { zona: 'pilha', pil: { alvos: [[{ jog: 1 }]] } }, sem: any = { zona: 'pilha', pil: { alvos: [] } }, a = { f: 'magicaOuHab', mira: { algum: true } };
+  ok(M.miraOk(e, com, a, { voce: 0 }), 'com alvo'); ok(!M.miraOk(e, sem, a, { voce: 0 }), 'sem alvo');
+  igual(M.qtd(e, { conta: { de: 'dado' }, soma: { conta: { de: { f: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }, o: 'poder', junta: 'maior' } } }, { voce: 0, dado: 12 }), 15);
+});
 caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) ficam em zonas.foraDoJogo, fora de "qualquer zona"; mover/buscar só as alcançam pedindo a zona (Karn, the Great Creator −2)', () => {
   const e = novoJogo([{ cartas: enche(99, 'Mountain'), foraDoJogo: ['Sol Ring'] }, { cartas: enche(99, 'Forest') }]);
   const sr = e.jogs[0].zonas.foraDoJogo.map(id => e.objs[id]);

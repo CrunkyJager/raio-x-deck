@@ -95,3 +95,62 @@ prova('Sunforger', 'controle: sem instantânea válida nada é conjurado e o gri
   ativa(e, 'Sunforger'); resolveTudo(e);
   igual(naZona(e, 0, 'exilio'), []); ok(naZona(e, 0, 'grimorio').includes('Counterspell'), 'fica no grimório');
 });
+
+// ---------- família: alvo que mira (mira {f} / mira {algum}) ----------
+// o oponente conjura Lightning Bolt mirando `alvo` (objeto id ou {jog}); devolve com a prioridade comigo e o Bolt na pilha
+const boltFoi = (x: any, nome = 'Lightning Bolt') => x.jogs[1].zonas.cemiterio.some((id: number) => x.objs[id].n === nome);
+const boltDoOponente = (e: any, alvo: { o?: number; jog?: number }, esperaPrioridade = true, nome = 'Lightning Bolt', terra = 'Mountain') => {
+  e.por(1, nome, { zona: 'mao' }); e.por(1, terra); e.turno.ativo = 1; M.avancar(e);
+  let viu = false;
+  for (let g = 0; e.perg && g < 30 && !(e.pilha.length && e.perg.j === 0) && !boltFoi(e, nome); g++) {
+    const p = e.perg; let k = -1; if (e.pilha.length && p.tipo !== 'alvo') viu = true;
+    if (p.j === 1 && p.tipo === 'alvo') k = p.ops.findIndex((o: any) => alvo.o !== undefined ? o.o === alvo.o : o.jog === alvo.jog);
+    else if (p.j === 1 && !e.pilha.length) k = p.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome);
+    if (k < 0) k = p.ops.findIndex((o: any) => o.a === 'passar'); M.responder(e, k >= 0 ? k : 0, (x: any) => (x.perg && x.perg.j === 0 && x.pilha.length > 0) || boltFoi(x, nome));
+  }
+  if (esperaPrioridade) ok(e.pilha.length && e.perg && e.perg.j === 0, 'Bolt do oponente na pilha e prioridade comigo ' + JSON.stringify(e.log.slice(-12)));
+};
+const minhaResposta = (e: any, nome: string) => e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome);
+const respondoCom = (e: any, nome: string, f = (_p: any) => -1) => {
+  const k = minhaResposta(e, nome); ok(k >= 0, nome + ' oferecida'); M.responder(e, k, () => false);
+  resolveTudo(e, ou(f, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === 'Lightning Bolt') : -1));
+};
+// "Counter target spell or ability that targets a permanent you control."
+prova('Not of This World', 'anula a mágica do oponente que mira uma permanente sua', () => {
+  const e = cena({ campo: [...terr(7, 'Wastes'), [0, 'Grizzly Bears', { doente: true }]], mao: [[0, 'Not of This World']] });
+  const u = objN(e, 0, 'Grizzly Bears'); boltDoOponente(e, { o: u.id });
+  respondoCom(e, 'Not of This World'); ok(noCampoN(e, 0).includes('Grizzly Bears'), 'urso vivo'); igual(naZona(e, 1, 'cemiterio'), ['Lightning Bolt']);
+});
+prova('Not of This World', 'controle: Bolt mirando você (jogador), não permanente — não é alvo válido (o Bolt resolve)', () => {
+  const e = cena({ campo: [...terr(7, 'Wastes')], mao: [[0, 'Not of This World']] });
+  boltDoOponente(e, { jog: 0 }, false);   // se fosse oferecida, a prioridade parava comigo com o Bolt na pilha
+  igual(e.jogs[0].vida, 37, 'o Bolt resolveu'); igual(naZona(e, 0, 'mao'), ['Not of This World']);
+});
+// "Choose target spell or ability with one or more targets. Roll a d20 and add the greatest power among creatures you control.
+// 1—14 | You may choose new targets for that spell or ability. 15+ | … Then copy it. You may choose new targets for the copy."
+const comDado = (v: number, fn: () => void) => { const a = M.aleat; M.aleat = () => (v - 1) / 20; try { fn(); } finally { M.aleat = a; } };
+// Grizzly Bears 2/2; com 4 marcadores +1/+1 o maior poder é 6
+const wyll = (marc = 0) => cena({ campo: [...terr(3, 'Mountain'), [0, 'Grizzly Bears', { doente: true, obj: { marc: marc ? { '+1/+1': marc } : {} } }], [1, 'Hill Giant']], mao: [[0, "Wyll's Reversal"]] });
+const paraGigante = (e: any) => (p: any) => p.tipo === 'alvo' || p.tipo === 'novoAlvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === 'Hill Giant') : -1;
+prova("Wyll's Reversal", '1—14 (d20 1 + poder 2): troca o alvo do Bolt para o Hill Giant, sem cópia', () => {
+  const e = wyll(); const u = objN(e, 0, 'Grizzly Bears'); boltDoOponente(e, { o: u.id });
+  comDado(1, () => respondoCom(e, "Wyll's Reversal", paraGigante(e)));
+  ok(noCampoN(e, 0).includes('Grizzly Bears'), 'urso vivo'); ok(!noCampoN(e, 1).includes('Hill Giant'), 'gigante (3/3) morreu ao Bolt');
+  igual(e.jogs[0].vida, 40); igual(e.jogs[1].vida, 40, 'sem cópia');
+});
+prova("Wyll's Reversal", '15+ (d20 10 + poder 6): troca o alvo e copia; a cópia ganha novo alvo (o oponente)', () => {
+  const e = wyll(4); const u = objN(e, 0, 'Grizzly Bears'); boltDoOponente(e, { o: u.id }); let alvosVistos = 0;
+  comDado(10, () => respondoCom(e, "Wyll's Reversal", (p: any) => { if (p.tipo !== 'alvo') return -1; alvosVistos++;   // 1º: novo alvo do Bolt; 2º: o da cópia
+    return alvosVistos === 1 ? paraGigante(e)(p) : p.ops.findIndex((o: any) => o.jog === 1); }));
+  igual(alvosVistos, 2, 'escolheu alvo do original e da cópia'); ok(!noCampoN(e, 1).includes('Hill Giant'), 'gigante morreu'); ok(noCampoN(e, 0).includes('Grizzly Bears'), 'urso vivo');
+  igual(e.jogs[1].vida, 37, 'a cópia foi no oponente');
+});
+prova("Wyll's Reversal", 'controle 15+: d20 9 + poder 6 não chega a 15 — sem cópia', () => {
+  const e = wyll(4); const u = objN(e, 0, 'Grizzly Bears'); boltDoOponente(e, { o: u.id });
+  comDado(8, () => respondoCom(e, "Wyll's Reversal", ou(paraGigante(e), (p: any) => p.ops.findIndex((o: any) => o.jog === 1))));
+  ok(!noCampoN(e, 1).includes('Hill Giant'), 'gigante morreu'); igual(e.jogs[1].vida, 40, 'sem cópia');
+});
+prova("Wyll's Reversal", 'controle: mágica sem alvo (Opt) não pode ser o alvo (o Opt resolve)', () => {
+  const e = wyll(); boltDoOponente(e, {}, false, 'Opt', 'Island');   // se fosse oferecida, a prioridade parava comigo com o Opt na pilha
+  ok(boltFoi(e, 'Opt'), 'o Opt resolveu'); igual(naZona(e, 0, 'mao'), ["Wyll's Reversal"]);
+});
