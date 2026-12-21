@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-18.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, naZona, noCampo, objN, conj, resolveTudo, ativa, terrenos, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, naZona, noCampo, objN, conj, resolveTudo, ativa, terrenos, andaAte } from './ajuda';
 const URSO = 'Grizzly Bears', ELFO = 'Llanowar Elves';
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
@@ -86,3 +86,7 @@ prova(SV, '−8: até o fim do turno seus Vampiros ganham "{T}: ganhe o controle
   ativa(e, VN, 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => e.objs[o.o]?.n === URSO) : -1);
   ok(noCampo(e, 0).includes(URSO), 'o urso é meu');
 });
+
+// ── reprovadas nesta rodada (sem peça segura no motor; motivo no provas-falhas.md) ──
+reprovada('Tolaria', '{T}: criatura alvo perde agrupar e "agrupa com outras" até o fim do turno, só na manutenção', 'o motor não tem agrupar (banding, 702.22): perder algo que não existe seria um efeito vazio', () => {});
+reprovada('Unscythe, Killer of Kings', 'quando morre uma criatura ferida pela equipada neste turno, pode exilá-la e criar um Zumbi 2/2 preto', 'falta o registro "ferida pela criatura equipada neste turno" (só há feridaPorEsteNoTurno, da própria fonte)', () => {});
