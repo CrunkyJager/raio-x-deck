@@ -85,3 +85,26 @@ prova('regra: deveSerBloqueada (509.1c, requisito do atacante)', 'sem bloqueador
   igual(M.devemSerBloqueados(e, C, [0], [u.id], {}, { 0: 1 }, new Set()), [], 'já bloqueada: cumprido');
   const mb = M.minBloq; M.minBloq = () => 2; try { igual(M.devemSerBloqueados(e, C, [0], [u.id], {}, {}, new Set()), [], 'ameaça com uma só: não dá'); } finally { M.minBloq = mb; }
 });
+
+// ── família "o resultado do dado passa ao gatilho reflexo" (reflexo leva ctx.dado no mem: "roll a d20. When you do") ──
+const ABD = 'Ancient Bronze Dragon';
+prova(ABD, 'dano de combate a jogador: rola UM d20 e as duas criaturas alvo ganham o mesmo X de marcadores', () => {
+  const e = cena({ campo: [[0, ABD], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const d = objN(e, 0, ABD); d.doente = false;
+  let rolou = 0; const al = M.aleat; M.aleat = (x: any) => { rolou++; return 0.5; };   // 1 + floor(0.5 × 20) = 11
+  try {
+    ate(e, 'atacar'); atacaCom(e, d); fecha(e, 'atacar');
+    const vi: string[] = [];
+    andaAte(e, 'principal2', (p: any) => { vi.push(p.tipo + ':' + p.ops.map((o: any) => o.a + (o.o !== undefined ? e.objs[o.o].n : '')).join(','));
+      if (p.tipo === 'bloquear') return p.ops.findIndex((o: any) => o.a === 'pronto');
+      if (p.tipo === 'alvo') { const k = p.ops.findIndex((o: any) => o.o !== undefined && ['Grizzly Bears', 'Hill Giant'].includes(e.objs[o.o].n) && !(p.ctx?.ja || []).includes(o.o)); return k; }
+      return -1; });
+  } finally { M.aleat = al; }
+  const m = (n: string) => objN(e, 0, n).marc['+1/+1'] || 0;
+  igual([m('Grizzly Bears') + m('Hill Giant') + m(ABD), [m('Grizzly Bears'), m('Hill Giant'), m(ABD)].filter(x => x > 0).length, rolou >= 1], [22, 2, true]);
+});
+prova('regra: reflexo herda o dado (603.12)', 'sem rolar antes, o reflexo lê dado 0 (controle: só o mem do reflexo leva o resultado)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.pend = []; const u = objN(e, 0, 'Grizzly Bears');
+  const fx = { op: 'reflexo', quando: { ev: 'reflexo', fx: [{ op: 'marcador', em: 'este', tipoMarc: '+1/+1', qtd: { conta: { de: 'dado' } } }] } };
+  M.executar(e, fx as any, { voce: 0, este: u.id, alvos: [], ilegal: {}, lki: {}, dado: 7 } as any, () => ({ a: 'nao' }));
+  igual(e.pend[0].mem, { dado: 7 }); M.executar(e, fx as any, { voce: 0, este: u.id, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' })); igual(e.pend[1].mem, null);
+});
