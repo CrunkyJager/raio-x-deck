@@ -266,8 +266,8 @@ prova('Will of the Jeskai', '{3}{R} feitiço: cada instantânea e feitiço do ME
 prova('Will of the Jeskai', 'a retrospectiva dura só até o fim do turno: no meu próximo turno o Raio do cemitério não é conjurável', () => {
   const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ]] }); e.por(0, LB, { zona: 'cemiterio' }); joga(e, WJ, modosSeq(1)); ok(podeConjurar(e, LB), 'neste turno sim'); proximoMeu(e); ok(!podeConjurar(e, LB), 'no próximo não');
 });
-prova('Will of the Jeskai', 'só vale para quem já está no cemitério na resolução: o Raio que lanço depois da Will entra no cemitério e também tem retrospectiva (efeito contínuo até o fim do turno)', () => {
-  const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ], [0, LB]] }); joga(e, WJ, modosSeq(1)); joga(e, LB, alvoJ(1)); ok(cemit(e).includes(LB), 'Raio no cemitério'); ok(podeConjurar(e, LB), 'ganha retrospectiva');
+prova('Will of the Jeskai', 'só vale para quem já está no cemitério na resolução: o Raio que lanço depois da Will entra no cemitério depois e NÃO tem retrospectiva (611.2c: o conjunto fica preso na resolução)', () => {
+  const e = cena({ campo: terrenos(6, 0, MT), mao: [[0, WJ], [0, LB]] }); joga(e, WJ, modosSeq(1)); joga(e, LB, alvoJ(1)); ok(cemit(e).includes(LB), 'Raio no cemitério'); ok(!podeConjurar(e, LB), 'não ganha retrospectiva');
 });
 prova('Will of the Jeskai', 'modo 1: cada jogador pode descartar a mão e comprar cinco; o oponente e eu', () => {
   const e = cena({ campo: terrenos(4, 0, MT), mao: [[0, WJ], [0, GB], [0, HG]] }); e.por(1, SA, { zona: 'mao' }); const l: any[] = [];

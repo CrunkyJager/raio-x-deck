@@ -357,7 +357,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
     const umaFonte = (x: number | Obj, s: Estatica) => {
       const F = typeof x === 'object' ? x : e.objs[x];
       const ctx = { voce: F.ctrl, este: F.id };
-      if (!afeta(e, F, s, o, ctx)) return false;
+      if (!afeta(e, F, s, o, ctx) || (s._presos && !M.tempTem({ ids: s._presos }, o))) return false;   // _presos: 611.2c (fx/temporario.ts)
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) return false; }
       if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = ptBase(e, s, ctx); baseTs = F.ts || 0; } return true; }
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
@@ -374,7 +374,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       if (s.afeta && typeof s.afeta === 'object' && s.afeta.kw) { if (!(typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim || perdaTemp(e)) && perdeTs(e, F, FC))) depois.push([x, s]); continue; }
       if (typeof x !== 'object' && F.zona === 'campo' && (FC.ph.length || F.anim || perdaTemp(e)) && perdeTs(e, F, FC)) continue;   // a fonte sem estáticas
       const ctx = { voce: F.ctrl, este: F.id };
-      if (!afeta(e, F, s, o, ctx)) continue;
+      if (!afeta(e, F, s, o, ctx) || (s._presos && !M.tempTem({ ids: s._presos }, o))) continue;
       if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
       if (s.modo === 'ptDefinido') { if ((F.ts || 0) >= baseTs) { base = ptBase(e, s, ctx); baseTs = F.ts || 0; } continue; }   // 7b: o mais novo vale (613.7)
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);

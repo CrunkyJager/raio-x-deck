@@ -297,8 +297,7 @@ prova('The Black Gate', 'três jogadores, EU empatado com o maior (40/40/30): a 
   const b = mk(1); ok(bloqueadores2(b.e, GB, 2).includes(HG), 'o 2 (não escolhido) bloqueia normalmente');
 });
 
-reprovada('Will of the Jeskai', 'retrospectiva só nas cartas que JÁ estão no meu cemitério quando a mágica resolve (611.2c): o Raio que lanço depois da Will não ganha retrospectiva',
-  'o motor dá retrospectiva também ao Raio que entra no cemitério depois (efeito contínuo de mágica resolvida vira filtro vivo, não conjunto fixado); o caso de mesa-lote96 afirma o contrário', () => {
+prova('Will of the Jeskai', 'retrospectiva só nas cartas que JÁ estão no meu cemitério quando a mágica resolve (611.2c): o Raio que lanço depois da Will não ganha retrospectiva', () => {
     const e = cena({ campo: terrenos(6, 0, 'Mountain'), mao: [[0, 'Will of the Jeskai'], [0, 'Lightning Bolt']] }); joga(e, 'Will of the Jeskai', (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 1) : -1);
     joga(e, 'Lightning Bolt', alvoJ2(1)); ok(!podeConjurar(e, 'Lightning Bolt'), 'o Raio posterior NÃO tem retrospectiva');
   });

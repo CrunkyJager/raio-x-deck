@@ -65,6 +65,8 @@ const proxOk = (f: Efeito) => !f.proximaMagica || (f.em === undefined && !(f.gat
 const gatOkT = (f: Efeito, g: Gatilho) => (f.em === undefined || (typeof f.em === 'object' && !!g.quem && g.quem.lembrada === true))
   && M.gatOk(g) && !(g.quem && g.quem.este);
 
+const foraDoCampo = (z: any) => ['cemiterio', 'exilio', 'mao', 'grimorio'].includes(z);
+
 // "jogar do cemitério" dado por efeito temporário ou emblema (611.2, 114.4): Tarrian's Journal ("once this turn": t.pjUso,
 // marcado ao conjurar em pilha.ts), Walk-In Closet, Wrenn and Realmbreaker. Lido em pilha/permissoes.ts.
 M.permTemp = (e: Estado, j: number) => (e.efTemp || []).filter(t => t.ctrl === j).flatMap(t => t.est
@@ -113,7 +115,9 @@ Object.assign(H, {
         if (os.length) (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: 0, r: 0, kw: [], base: [s.pBase, s.rBase], ts: ++e.ts });
       }
       const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
-        : { ...x, _presos: M.objetosQue(e, { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) });   // 611.2c: as de agora
+        : { ...x, _presos: M.objetosQue(e, { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) })   // 611.2c: as de agora
+        .map((x: Estatica) => x.modo !== 'continuo' || x._presos || f.emblema || !ehFiltro(x.afeta) || !foraDoCampo(x.afeta.zona) ? x
+          : { ...x, _presos: M.objetosQue(e, x.afeta, ctx).map(o => ({ id: o.id, ts: o.ts })) });   // 611.2c fora do campo: só as cartas que já estão lá (Will of the Jeskai, Past in Flames)
       if (!est.length && !subst.length && !(f.gat || []).length) return;
       const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)
