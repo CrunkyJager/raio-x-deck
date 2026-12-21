@@ -19,11 +19,11 @@ prova('Bitter Work', 'Terra dobrada que morre volta ao campo virada (Oracle: "re
   const e = cena({ campo: [[0, 'Bitter Work'], ...terrenos(5, 0, 'Forest')] });
   ativa(e, 'Bitter Work'); resolveTudo(e);
   const f: any = e.campo.map((i: number) => e.objs[i]).find((o: any) => (o.marc?.['+1/+1'] || 0) === 4); ok(f, 'terra dobrada');
-  M.mover(e, f.id, 'cemiterio'); e.perg = null; M.avancar(e); resolveTudo(e);
+  M.mover(e, f.id, 'cemiterio'); e.perg = null!; M.avancar(e); resolveTudo(e);
   const volta = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.n === 'Forest' && o.virada && !(o.marc?.['+1/+1']));
   ok(volta.length >= 1, 'a Floresta voltou virada');
   e.turno.n += 2;
-  e.perg = null; M.avancar(e); ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Bitter Work'), 'exaurido para sempre');
+  e.perg = null!; M.avancar(e); ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Bitter Work'), 'exaurido para sempre');
 });
 
 // ---------- Blitzball Stadium: "can't be blocked this turn" de verdade (o caso do banco só recusa bloquear) ----------
@@ -56,7 +56,7 @@ prova('Hourglass of the Lost', '{T}: {W} põe um marcador de tempo (Oracle); sem
 });
 prova('Hourglass of the Lost', 'com 1 marcador de tempo não dá para pagar X = 2: o Urso (VM 2) fica no cemitério', () => {
   const e = cena({ campo: [[0, 'Hourglass of the Lost', { marc: { time: 1 } }]], mao: [[0, 'Grizzly Bears']] }); const h = objN(e, 0, 'Hourglass of the Lost'); h.marc.time = 1;
-  const u = e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === 'Grizzly Bears'); M.mover(e, u, 'cemiterio');
+  const u = e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === 'Grizzly Bears'); M.mover(e, u!, 'cemiterio');
   let maxX = -1; M.avancar(e); ativa(e, 'Hourglass of the Lost', 0); resolveTudo(e, (p: any) => { if (p.tipo === 'x') { maxX = Math.max(...p.ops.map((o: any) => o.v)); return p.ops.findIndex((o: any) => o.v === 1); } return -1; });
   ok(maxX <= 1, 'X até 1: ' + maxX); ok(!noCampo(e, 0).includes('Grizzly Bears'), 'Urso não voltou');
 });
@@ -81,7 +81,7 @@ prova('Jace Reawakened', '3 jogadores: no meu 2º turno (turno 4 da mesa) ainda 
 prova('Jace, Architect of Thought', '−2 com só 2 cartas no grimório: revela as 2, nenhuma se perde (mão + fundo = 2)', () => {
   const e = cena({ campo: [['0' as any, ''] as any].slice(1).concat([[0, 'Jace, Architect of Thought']]), grimorio: 0 });
   for (const n of ['Grizzly Bears', 'Lightning Bolt']) e.por(0, n, { zona: 'grimorio' }); objN(e, 0, 'Jace, Architect of Thought').marc.loyalty = 4;
-  const m = naZona(e, 0, 'mao').length; e.perg = null; M.avancar(e); ativa(e, 'Jace, Architect of Thought', 1); resolveTudo(e);
+  const m = naZona(e, 0, 'mao').length; e.perg = null!; M.avancar(e); ativa(e, 'Jace, Architect of Thought', 1); resolveTudo(e);
   igual([naZona(e, 0, 'mao').length - m + e.jogs[0].zonas.grimorio.length, naZona(e, 0, 'cemiterio').length, objN(e, 0, 'Jace, Architect of Thought').marc.loyalty], [2, 0, 2]);
 });
 
@@ -89,14 +89,14 @@ prova('Jace, Architect of Thought', '−2 com só 2 cartas no grimório: revela 
 prova('Karn, Living Legacy', '−1 pagando 3 com só 2 cartas no grimório: olha as 2, uma para a mão, a outra no fundo (nada se perde)', () => {
   const e = cena({ campo: [[0, 'Karn, Living Legacy'], ...terrenos(3, 0, 'Wastes')], mao: [A], grimorio: 0 });
   for (const n of ['Grizzly Bears', 'Lightning Bolt']) e.por(0, n, { zona: 'grimorio' }); objN(e, 0, 'Karn, Living Legacy').marc.loyalty = 4;
-  const m = naZona(e, 0, 'mao').length; e.perg = null; M.avancar(e); ativa(e, 'Karn, Living Legacy', 1); resolveTudo(e, escolheX(3));
+  const m = naZona(e, 0, 'mao').length; e.perg = null!; M.avancar(e); ativa(e, 'Karn, Living Legacy', 1); resolveTudo(e, escolheX(3));
   igual([naZona(e, 0, 'mao').length - m, e.jogs[0].zonas.grimorio.length, naZona(e, 0, 'cemiterio').length], [1, 1, 0]);
 });
 
 // ---------- Leyline Tyrant: pagar menos que o máximo; recusar ----------
 prova('Leyline Tyrant', 'morre com 2 Montanhas: pago só {R} (X=1) → 1 de dano, só uma Montanha virada; pago 0 → nenhum dano', () => {
   const morre = (x: number) => { const e = cena({ campo: [[0, 'Leyline Tyrant'], [0, 'Mountain'], [0, 'Mountain']], mao: [A] }); const v = e.jogs[1].vida;
-    M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null); e.perg = null; M.avancar(e);
+    M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null); e.perg = null!; M.avancar(e);
     resolveTudo(e, ou(escolheX(x), (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1, sim));
     return [v - e.jogs[1].vida, e.campo.filter((i: number) => e.objs[i].n === 'Mountain' && e.objs[i].virada).length]; };
   igual(morre(1), [1, 1]); igual(morre(0), [0, 0]);
@@ -141,7 +141,7 @@ prova("Ugin's Mastery", 'poder total 5 (Hill Giant 3 + Urso 2) não chega a 6; e
   M.executar(e, { op: 'manifestar', quem: 'voce' } as any, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null);
   const m: any = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.faceBaixo && o.ctrl === 0); ok(m, 'manifestada');
   ate(e, 'atacar'); for (const n of ['Hill Giant', 'Grizzly Bears']) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); resolveTudo(e, ou(sim, semBloqueio)); ok(m.faceBaixo, '5 < 6: continua virada para baixo');
-  const f = cena({ campo: [[0, "Ugin's Mastery"], [0, 'Wastes']], mao: [[0, 'Sol Ring']] }); f.por(0, 'Serra Angel', { zona: 'grimorio' }); f.perg = null; M.avancar(f); conj(f, 'Sol Ring'); resolveTudo(f);
+  const f = cena({ campo: [[0, "Ugin's Mastery"], [0, 'Wastes']], mao: [[0, 'Sol Ring']] }); f.por(0, 'Serra Angel', { zona: 'grimorio' }); f.perg = null!; M.avancar(f); conj(f, 'Sol Ring'); resolveTudo(f);
   igual(f.campo.filter((i: number) => f.objs[i].faceBaixo).length, 0);
 });
 
@@ -166,7 +166,7 @@ prova('The Kami War', 'III: a Saga volta transformada no mesmo turno e não pode
   const e: any = cena({ campo: [[0, 'The Kami War'], [1, 'Grizzly Bears']] }); const s = objN(e, 0, 'The Kami War'); (s.marc as any).lore = 2;
   for (const p of ['final', 'principal1', 'final', 'principal1']) andaAte(e, p); igual(e.turno.ativo, 0); M.avancar(e); resolveTudo(e);
   const v = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.ctrl === 0 && M.dadoDe(e, o).n === 'O-Kagachi Made Manifest'); ok(v, 'voltou transformada');
-  e.perg = null; M.avancar(e); ate(e, 'atacar'); ok(!e.perg.ops.some((o: any) => o.a === 'atacar' && o.id === v.id), 'enjoada: não aparece para atacar');
+  e.perg = null!; M.avancar(e); ate(e, 'atacar'); ok(!e.perg.ops.some((o: any) => o.a === 'atacar' && o.id === v.id), 'enjoada: não aparece para atacar');
 });
 
 // ---------- Fire Nation Turret: "up to one" (sem alvo é legal) e só no MEU combate ----------
