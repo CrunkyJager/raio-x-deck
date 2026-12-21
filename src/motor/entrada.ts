@@ -20,6 +20,9 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
       if (c.vida && e.jogs[ctrl].vida >= c.vida && !M.vidaFixa(e, ctrl)) ops.push({ a: 'pagar' });   // CR 119.4, 119.8
       const rev = c.revelar ? M.objetosQue(e, { ...c.revelar.f, dono: 'voce', zona: 'mao' }, ctx).filter(r => r.id !== id) : [];
       for (const r of rev) ops.push({ a: 'revelar', rid: r.id });
+      if (c.revelar && c.revelar.ouControla) {   // contemplar (behold): ou uma sua no campo (Theorist's Sanctum)
+        for (const r of M.objetosQue(e, { ...c.revelar.f, ctrl: 'voce', zona: 'campo' }, ctx)) ops.push({ a: 'revelar', rid: r.id });
+      }
       const r = ask(ctrl, 'aMenosQue', ops, { id, vida: c.vida || 0 });
       if (r.a === 'naoPagar') vir = true; else if (r.a === 'pagar') pagaVida = c.vida;
     } else if (s.talvez) {   // "you may have this land enter tapped" (Mariposa Military Base)

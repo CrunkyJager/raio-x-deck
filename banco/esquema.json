@@ -1376,6 +1376,10 @@
             "f": {
               "$ref": "#/$defs/filtro"
             },
+            "ouControla": {
+              "const": true,
+              "description": "contemplar (behold): escolher uma permanente SUA que bate no f também paga, além de revelar da mão (Theorist's Sanctum: \"you may behold a Jace\")"
+            },
             "qtd": {
               "type": "integer"
             }
@@ -3186,7 +3190,8 @@
           "type": "string"
         },
         "f": {
-          "$ref": "#/$defs/filtro"
+          "$ref": "#/$defs/filtro",
+          "description": "proteção de: filtro lido contra o OBJETO fonte (\"protection from permanents that have corruption counters on them\": Geyadrone Dihada; zona campo = só permanentes)"
         },
         "pagar": {
           "$ref": "#/$defs/custoAtv",

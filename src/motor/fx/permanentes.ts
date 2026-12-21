@@ -259,7 +259,7 @@ Object.assign(H, {
         if (o.zona !== 'campo' || o.id === t.id) continue;
         const d = M.dadoDe(e, o), sub = d.sub || [];
         if (f.a === 'anterior') o.trouxe = { id: t.id, ts: t.ts };   // "that creature" (Animate Dead): a que este efeito trouxe, presa ou não
-        if ((sub.includes('Aura') || sub.includes('Equipment') || sub.includes('Fortification')) && M.protegeDe(e, t, d)) continue;   // 702.16c-d: proteção, não pode ser encantada/equipada pelo que tem a qualidade
+        if ((sub.includes('Aura') || sub.includes('Equipment') || sub.includes('Fortification')) && M.protegeDe(e, t, d, o)) continue;   // 702.16c-d: proteção, não pode ser encantada/equipada pelo que tem a qualidade
         if (sub.includes('Equipment')) { if (!M.temTipo(e, t, 'Creature') || (M.temTipo(e, o, 'Creature') && !f.reconf)) continue; }   // reconfigurar: anexa mesmo sendo criatura (702.151a)
         else if (sub.includes('Aura')) { const k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar'); if (!k || !k.f || !M.bate(e, t, { ...k.f, zona: 'campo' }, ctx)) continue; }
         else if (!M.viraAuraOk(e, f, o, t)) continue;   // virarAura: Necromancy (estado/auras.ts)

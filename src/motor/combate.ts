@@ -27,20 +27,7 @@ M.estEste = estEste;
 const emCombate = (e: Estado, r: Ref, ctrl?: number) => { const o = e.objs[r.id]; return o?.zona === 'campo' && o.ts === r.ts && (ctrl ?? o.ctrl) === o.ctrl; };
 M.emCombate = emCombate;
 
-// proteção (CR 702.16): cor da fonte bate com "de"? 'tudo'/'everything' pega qualquer fonte; o resto (texto que o
-// conversor não separou) ainda não é lido — fica anotado em NOTAS.md.
-function protegeDe(e: Estado, alvo: Obj, fonteDado: Dado) {
-  const cores = fonteDado.cores || '';
-  for (const x of M.kwDe(e, alvo)) {
-    if (x.k !== 'protecao') continue;
-    if (x.de === 'tudo' || x.de === 'everything') return true; if (x.de === 'multicolorida' && M.nCores(fonteDado) > 1) return true;   // Stonecoil
-    if ((x.de === 'cadaCor' || x.de === 'each color') && cores) return true; if (x.de === 'foraDaIdentidade' && M.foraDaId(e, alvo, cores)) return true;
-    if (x.de && M.protKwBate(x.de, fonteDado)) return true;
-  }
-  return false;
-}
-M.protegeDe = protegeDe;
-// M.protKwBate (o "de" bate com a fonte?) fica em estado/leituras.ts
+// proteção (CR 702.16): M.protegeDe em protecao.ts
 
 // ---------- atacantes (CR 508.1) ----------
 // "[criaturas que batem] não podem atacar", de outra permanente (est naoPodeAtacar com afeta filtro; seJog: o controlador
@@ -398,7 +385,7 @@ function aplicarGolpes(e: Estado, golpes: Golpe[]) {
       { const C = e.jogs[g.fonte.ctrl], s = M.dadoDe(e, g.fonte).sub || []; const D0 = C.danoCombT && C.danoCombT.t === e.turno.n ? C.danoCombT : null; C.danoCombT = { t: e.turno.n, sub: [...new Set([...(D0 ? D0.sub : []), ...s])], cmd: !!(D0 && D0.cmd) || !!g.fonte.cmd }; }   // rondar (702.76) e freerunning (702.173): tipos de quem causou dano de combate a um jogador, e se foi o comandante
     } else {
       const o = e.objs[g.alvo.o];
-      if (protegeDe(e, o, fd)) continue;                                                   // 702.16e
+      if (M.protegeDe(e, o, fd, g.fonte)) continue;                                                   // 702.16e
       g.exc = M.danoEm(e, o, g.q, { ...fd, kw: M.kwDe(e, g.fonte), o: g.fonte });   // toque mortífero dado por camada conta; o evento logo abaixo (510.3a)
     }
     if (g.alvo.jog !== undefined && g.q > 0) { const J = e.jogs[g.alvo.jog]; J.danoCombateEm = e.turno.n; (J.feridoPorNome || (J.feridoPorNome = {}))[g.fonte.n] = true; }   // "dealt combat damage this game by a creature named X" (Gollum); danoCombateEm: se semDanoCombate (Marchesa)

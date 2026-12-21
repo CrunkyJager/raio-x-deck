@@ -92,6 +92,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `pilha/manaesc.ts` | mana com escolha no custo (altares, Gilded Goose), mana restrita | 605.3, 106.6 |
 | `combate-bloqueio.ts` | quem pode bloquear quem, bloquear uma a mais (bloqueiaMais), bloqueio obrigatório | 509.1b, 509.1c |
 | `combate.ts` | atacar, bloquear, dano de combate, palavras-chave de combate | 506–511, 702 |
+| `protecao.ts` | proteção de (cor, tipo, tudo, multicolorida, fora da identidade; `f` = filtro lido no objeto fonte: Geyadrone Dihada) | 702.16 |
 | `turno.ts` | início, mulligan, fases, ações baseadas em estado, jogador que sai | 103, 500–514, 704, 800 |
 | `ajuste.ts` | `M.ajustar`: corrigir a mesa à mão na Mesa (vida, veneno, marcador, virar, mover de zona) com a prioridade aberta; sem substituição nem gatilho, depois as ações de estado | 704 |
 | `mao-max.ts` | tamanho máximo de mão (est maoMax de voce, cadaJogador e cadaOponente) | 402.2 |

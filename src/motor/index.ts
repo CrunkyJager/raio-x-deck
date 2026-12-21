@@ -51,6 +51,7 @@ import './mao-max';   // 402.2: tamanho máximo de mão (est maoMax de voce/cada
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
 import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate-bloqueio';   // quem pode e quem deve bloquear (509.1b/c)
+import './protecao';   // proteção de (702.16), lida contra o dado e o objeto fonte
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)
 import './gatilhos';

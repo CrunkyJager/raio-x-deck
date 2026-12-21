@@ -761,6 +761,8 @@ export interface RxCustoAtv {
   revelar?: {
     f?: RxFiltro;
     qtd?: number;
+    /** contemplar (behold): uma permanente sua que bate no f também paga (Theorist's Sanctum) */
+    ouControla?: true;
   };
   exilarEste?: boolean;
   /**
