@@ -2391,6 +2391,8 @@ export interface RxEst {
   /**
    * zona de origem (reduzCusto/podeJogar); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})
    */
+  /** danoNaoPrevenivel: só o dano de combate ("combat damage can't be prevented", Frenzied Baloth) */
+  soCombate?: true;
   de?: RxZona | RxFiltro;
   /**
    * podeJogar: custo adicional ao conjurar daquela zona (Exploration Broodship: sacrificar um terreno, 601.2b)

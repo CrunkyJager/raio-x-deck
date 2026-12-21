@@ -3993,6 +3993,10 @@
           "const": true,
           "description": "podeJogar: só conjurar (\"you may cast … spells from\"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)"
         }
+        "soCombate": {
+          "const": true,
+          "description": "danoNaoPrevenivel: só o dano de combate (\"combat damage can't be prevented\", Frenzied Baloth); sem ele vale para todo dano"
+        },
       }
     },
     "subst": {
