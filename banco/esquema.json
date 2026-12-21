@@ -2150,6 +2150,7 @@
           "type": "boolean",
           "description": "op buscar: as cartas achadas têm um tipo de terreno em comum (Myriad Landscape: \"that share a land type\")"
         },
+        "fica": { "const": true, "description": "op buscar: acha e deixa a carta no grimório (sem para); o efeito seguinte usa em 'anterior' (\"search your library for … and cast that card\", Sunforger: conjura direto do grimório)" },
         "ouForaDoJogo": { "type": "boolean", "description": "op buscar: também nas suas cartas de fora do jogo (400.11; Invasion of Arcavios: \"search your library, graveyard, and/or outside the game\"); o motor guarda em zonas.foraDoJogo (Deck.foraDoJogo)" },
         "ouCemiterio": {
           "type": "boolean",

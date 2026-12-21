@@ -70,3 +70,28 @@ prova('Dance of the Dead', 'controle: criatura sua — paga você, na sua manute
   ateManutencao(e, 1, quem); igual(quem, [], 'na manutenção do oponente nada'); igual(u.virada, true);
   ateManutencao(e, 0, quem); igual(quem, [0]); igual(u.virada, false);
 });
+
+// ---------- família: buscar e conjurar direto do grimório (buscar fica) ----------
+// "{R/W}, Unattach Sunforger: Search your library for a red or white instant card with mana value 4 or less and cast that card
+// without paying its mana cost. Then shuffle."
+const forja = () => {
+  const e = cena({ campo: [[0, 'Sunforger'], [0, 'Grizzly Bears', { doente: true }], [0, 'Mountain'], [1, 'Hill Giant']] });
+  const S = objN(e, 0, 'Sunforger'), u = objN(e, 0, 'Grizzly Bears'); S.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  return e;
+};
+prova('Sunforger', 'busca instantânea vermelha/branca de VM ≤ 4 e a conjura de graça direto do grimório (não passa pelo exílio)', () => {
+  const e = forja(); e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); e.por(0, 'Counterspell', { zona: 'grimorio' });
+  const B = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Lightning Bolt')!; const ex: string[] = []; const de: string[] = [];
+  ativa(e, 'Sunforger'); resolveTudo(e, (p: any) => {
+    ex.push(...naZona(e, 0, 'exilio')); de.push(p.tipo + ':' + B.zona);
+    const k = p.ops.findIndex((o: any) => o.id === B.id); return k >= 0 ? k : p.ops.findIndex((o: any) => o.jog === 1);
+  });
+  igual(de, ['buscar:grimorio', 'alvo:grimorio'], 'achada e conjurada do grimório (alvos antes de ir à pilha)'); igual(ex, [], 'nada passou pelo exílio'); igual(e.jogs[1].vida, 37, 'Bolt no oponente');
+  igual(naZona(e, 0, 'cemiterio'), ['Lightning Bolt']); ok(naZona(e, 0, 'grimorio').includes('Counterspell'), 'Counterspell (azul) fica');
+  igual(objN(e, 0, 'Sunforger').anexo ?? null, null, 'desanexou');
+});
+prova('Sunforger', 'controle: sem instantânea válida nada é conjurado e o grimório é embaralhado', () => {
+  const e = forja(); e.por(0, 'Counterspell', { zona: 'grimorio' });
+  ativa(e, 'Sunforger'); resolveTudo(e);
+  igual(naZona(e, 0, 'exilio'), []); ok(naZona(e, 0, 'grimorio').includes('Counterspell'), 'fica no grimório');
+});

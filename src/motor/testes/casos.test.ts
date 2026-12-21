@@ -14353,6 +14353,11 @@ caso('303.4e', 'conserto nuvem 21/12: deQuem ctrlAnexada — o gatilho de manute
   D.anexo = { id: u.id, ts: u.ts }; igual(M.ctrlDoAnexo(e, ctx), 1); u.ctrl = 0; igual(M.ctrlDoAnexo(e, ctx), 0);
   D.anexo = { id: u.id, ts: u.ts - 1 }; igual(M.ctrlDoAnexo(e, ctx), undefined, 'objeto novo (400.7)');
 });
+caso('701.19', 'conserto nuvem 21/12: buscar com fica — acha a carta e a deixa no grimório; o efeito seguinte a vê em anterior (Sunforger conjura de lá)', () => {
+  const e = cena({}); const b = e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); const ctx: any = { voce: 0, alvos: [], ilegal: {} };
+  M.executar(e, { op: 'buscar', f: { tipo: ['Instant'] }, qtd: 1, fica: true } as any, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.id === b.id) || ops[0]);
+  igual(b.zona, 'grimorio'); igual((ctx.movidos || []).map((m: any) => m.id), [b.id]);
+});
 caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) ficam em zonas.foraDoJogo, fora de "qualquer zona"; mover/buscar só as alcançam pedindo a zona (Karn, the Great Creator −2)', () => {
   const e = novoJogo([{ cartas: enche(99, 'Mountain'), foraDoJogo: ['Sol Ring'] }, { cartas: enche(99, 'Forest') }]);
   const sr = e.jogs[0].zonas.foraDoJogo.map(id => e.objs[id]);
