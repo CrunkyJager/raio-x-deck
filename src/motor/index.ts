@@ -27,7 +27,7 @@ import './substeventos';
 import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
-import './fx/permanentes'; import './fx/amassar'; import './fx/pularturno';
+import './fx/permanentes'; import './fx/amassar'; import './fx/pularturno'; import './fx/fasear';
 import './fx/controle';   // op ganharControle (troca, ao acaso, jogador alvo)
 import './fx/temporario';
 import './fx/animar';

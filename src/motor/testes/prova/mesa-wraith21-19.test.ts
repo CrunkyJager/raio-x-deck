@@ -56,3 +56,20 @@ prova('regra: pular turno (614.10)', 'pular 2 consome um por turno; turno extra 
   ok(M.fxSuportado([{ op: 'pularTurno', quem: 'voce' }]), 'aceito'); igual(proxTurnos(e2, 3), [0, 0, 1]);
   const e3 = cena({}); e3.perg = null; e3.turnosExtra = [1]; e3.jogs[1].pulaTurnos = 1; igual(proxTurnos(e3, 2), [1, 0], 'pulou o extra, depois o normal dele');
 });
+
+// ── família "sai de fase e não volta até o fim do seu próximo turno" (fasear dura fimProximoTurnoSeu: trava no objeto) ──
+const TF = 'Teferi, Timeless Voyager';
+const zonaUrso = (e: any) => (Object.values(e.objs).find((o: any) => o.n === 'Grizzly Bears') as any).zona;
+prova(TF, '−8: as criaturas do oponente alvo saem de fase; no desvirar dele não voltam; voltam no desvirar seguinte (depois do fim do meu próximo turno)', () => {
+  const e = cena({ campo: [[0, TF], [1, 'Grizzly Bears'], [1, 'Forest']] }); e.perg = null; const t = objN(e, 0, TF); t.marc.loyalty = 8;
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && o.id === t.id && o.k === 2); resolveTudo(e);
+  igual([zonaUrso(e), noCampo(e, 1).includes('Forest')], ['faseado', true], 'só criatura');
+  igual(proxTurnos(e, 1), [1]); igual(zonaUrso(e), 'faseado', 'desvirar do oponente: travada');
+  igual(proxTurnos(e, 1), [0]); igual(zonaUrso(e), 'faseado', 'meu próximo turno');
+  igual(proxTurnos(e, 1), [1]); igual(zonaUrso(e), 'campo', 'voltou no desvirar seguinte');
+});
+prova('regra: fasear sem prazo (702.26)', 'controle: volta no próximo desvirar de quem controla', () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears']] }); e.perg = null;
+  M.executar(e, { op: 'fasear', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, { voce: 0, alvos: [], ilegal: {}, lki: {} } as any, null);
+  igual(zonaUrso(e), 'faseado'); igual(proxTurnos(e, 1), [1]); igual(zonaUrso(e), 'campo');
+});

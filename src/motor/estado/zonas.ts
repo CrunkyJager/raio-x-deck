@@ -68,19 +68,19 @@ M.porHistoria = (e: Estado, o: Obj, n: number) => {
 // Faseada = como se não existisse (702.26b), mas é o mesmo objeto (702.26d: sem mudar de zona, sem evento, ts igual).
 // Fica na lista e.faseados com zona 'faseado'; o que está preso a ela fase junto (702.26g, indireto). Volta no
 // desvirar de quem a controlava (702.26c, 502.1), antes de desvirar; quem estava em combate já saiu (emCombate olha a zona).
-M.fasearFora = (e: Estado, id: number, quando?: number) => {
+M.fasearFora = (e: Estado, id: number, quando?: number, trava?: any) => {   // trava: fx/fasear.ts
   const o = e.objs[id]; if (!o || o.zona !== 'campo') return;
   const k = e.campo.lastIndexOf(id); if (k < 0) return;
   const presos = e.campo.filter(x => { const a = e.objs[x].anexo; return x !== id && a && a.id === id && a.ts === o.ts; });
   e.campo.splice(k, 1); M.campoSai(e, id);
-  o.zona = 'faseado'; o.faseVolta = quando === undefined ? o.ctrl : quando; (e.faseados || (e.faseados = [])).push(id);
-  for (const x of presos) M.fasearFora(e, x, o.faseVolta);
+  o.zona = 'faseado'; o.faseVolta = quando === undefined ? o.ctrl : quando; o.faseTrava = trava || null; (e.faseados || (e.faseados = [])).push(id);
+  for (const x of presos) M.fasearFora(e, x, o.faseVolta, trava);
 };
 M.fasearDentro = (e: Estado, j: number) => {
-  for (const id of (e.faseados || []).filter((x: number) => e.objs[x].faseVolta === j)) {
+  for (const id of (e.faseados || []).filter((x: number) => e.objs[x].faseVolta === j && M.faseLivre(e, e.objs[x]))) {
     const o = e.objs[id];
     e.faseados.splice(e.faseados.indexOf(id), 1);
-    o.zona = 'campo'; o.faseVolta = null; e.campo.push(id); M.campoEntra(e, id);
+    o.zona = 'campo'; o.faseVolta = null; o.faseTrava = null; e.campo.push(id); M.campoEntra(e, id);
     M.log(e, o.n, 'volta (fase)');
   }
 };
