@@ -1703,6 +1703,14 @@
           ],
           "description": "trocarTopo (qtd N): olha as N do topo; quantas vezes quiser, paga 1 de vida, põe as N no fundo e olha as N seguintes; depois embaralha e devolve as últimas N ao topo em qualquer ordem (Lim-Dûl's Vault); preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); olharTopo: você olha as qtd (padrão 1) do topo do grimório de quem (só informação, vai ao log: Mishra's Bauble); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser (\"You may repeat this process any number of times\": Ad Nauseam); com enquanto (condição, ex. {pagou: true}) não pergunta: repete enquanto ela valer depois de cada passo (\"If you do, draw a card and repeat this process\": Cultivator Colossus)"
         },
+        "perguntaTambem": {
+          "type": "boolean",
+          "description": "repetirTalvez com enquanto: além da condição, pergunta se repete (\"if you roll 15 or higher… you may roll again\", Delina, Wild Mage)"
+        },
+        "juntaCriadas": {
+          "type": "boolean",
+          "description": "repetirTalvez: no fim, criadas = as fichas criadas em todas as voltas (\"exile those tokens\", Delina, Wild Mage)"
+        },
         "enquanto": {
           "$ref": "#/$defs/cond",
           "description": "repetirTalvez: repete sem perguntar enquanto a condição valer depois de cada passo (\"If you do, … repeat this process\": Cultivator Colossus)"
@@ -2129,6 +2137,10 @@
         "recebido": {
           "type": "boolean",
           "description": "semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)"
+        },
+        "suspender": {
+          "type": "integer",
+          "description": "op anular com para 'exilio': exilada com N marcadores de tempo; se não tem suspender, ganha (\"exile it with three time counters on it… it gains suspend\", Delay; 702.62)"
         },
         "perdeFonte": {
           "type": "object",
@@ -3449,7 +3461,7 @@
               ]
             }
           ],
-          "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)"
+          "description": "dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador; atacantesDeclarados: alguma das que batem em quem atacou um jogador (\"attack a player\", Dollmaker's Shop; 506.2) · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)"
         },
         "porVoce": {
           "type": "boolean",
@@ -3553,6 +3565,10 @@
         "de": {
           "$ref": "#/$defs/zona",
           "description": "zona de origem do objeto que mudou de zona"
+        },
+        "naoJogado": {
+          "type": "boolean",
+          "description": "entra: não vale para terreno jogado (305.1); \"enters ... without being played\" (Deep Gnome Terramancer)"
         },
         "naoPorEste": {
           "type": "boolean",
@@ -3793,7 +3809,7 @@
               "$ref": "#/$defs/filtro"
             }
           ],
-          "description": "zona de origem (reduzCusto/podeJogar); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})"
+          "description": "zona de origem (reduzCusto/aumentaCusto/podeJogar; com afeta filtro: só a mágica conjurada dessa zona, \"spells you cast from exile\" — uma estática por zona: Doc Aurlock, Aven Interrupter); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})"
         },
         "custoAd": {
           "$ref": "#/$defs/custoAtv",

@@ -187,24 +187,7 @@ M.porOponente = (e: Estado, f: any, ctx: any): number[] => {
 /** agente básico, pergunta 'pilha': ao separar, põe na mais leve; escolher a sacrificada (Liliana of the Veil): a mais leve;
  *  pega (Fact or Fiction): a mais pesada */
 M.pilhaAgente = (p: Pergunta) => { const S = (p.ctx && p.ctx.somas) || [0, 0]; return p.ctx && p.ctx.pega ? (S[0] >= S[1] ? 0 : 1) : S[0] <= S[1] ? 0 : 1; };
-/** agente básico, 'talvez' do repetirTalvez (Ad Nauseam): repete com vida acima de 12 e grimório com carta */
-M.querRepetir = (e: Estado, p: Pergunta) => e.jogs[p.j].vida > 12 && e.jogs[p.j].zonas.grimorio.length > 0;
 Object.assign(H, {
-  // "You may repeat this process any number of times" (Ad Nauseam): faz o fx e pergunta se repete (fase no ctx, pilha.ts rodarProc)
-  repetirTalvez: {
-    campos: ['fx', 'enquanto'],   // enquanto {pagou}: "If you do, … repeat this process" (Cultivator Colossus), sem pergunta
-    ok: (f: Efeito) => Array.isArray(f.fx) && f.fx.length > 0 && M.fxSuportado(f.fx, { topo: false })
-      && (f.enquanto === undefined || (!!f.enquanto && typeof f.enquanto === 'object' && M.seOk(f.enquanto))),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
-      const R = ctx.repT || (ctx.repT = { fase: 'fazer', n: 0 }), fonte = (e.objs[ctx.este] || {}).n;
-      for (;;) {
-        if (R.fase === 'fazer') { for (const g of f.fx) M.executar(e, g, ctx, ask); R.fase = 'perguntar'; R.n++; if (ask.etapa) ask.etapa(); }
-        const para = f.enquanto ? !M.condicao(e, f.enquanto, ctx) : ask(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'repetir', fonte }).a !== 'sim';
-        if (R.n > 500 || para) { ctx.repT = null; return; }
-        R.fase = 'fazer'; if (ask.etapa) ask.etapa();
-      }
-    },
-  },
   // "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your
   // hand and the other into your graveyard" (Fact or Fiction): o oponente escolhido separa carta a carta; você escolhe a pilha
   pilhasTopo: {
