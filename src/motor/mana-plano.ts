@@ -8,8 +8,11 @@ import { TIPOS, soma, simbolos, temSo } from './mana';
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
 M.ehExtraMana = (f: Efeito) => {
   if (M.ehExtraDaFonte(f)) return M.fxSuportado([f]);   // marcador na fonte, sacrificá-la (mana-custo.ts)
-  if (!f || !['dano', 'ganharVida', 'efeitoTemporario'].includes(f.op)) return false;
+  if (!f || !['dano', 'ganharVida', 'efeitoTemporario', 'gatilhoAtrasado'].includes(f.op)) return false;
   let r = EXTRA.get(f);
+  // gatilho atrasado deste turno (603.7c, dispara uma vez: Ether "when you cast your next instant or sorcery spell this turn, copy it")
+  const atrasadoOk = () => !!f.quando && f.quando.nesteTurno === true && Object.keys(f).every(k => k === 'op' || k === 'quando') && M.fxSuportado([f]);
+  if (f.op === 'gatilhoAtrasado') { if (r === undefined) EXTRA.set(f, r = atrasadoOk()); return r; }
   // efeitoTemporario só de gatilhos até o fim do turno (Magus Lucea Kane: "{T}: {C}{C}. When you next cast a spell with {X}… this turn, copy it")
   const chaves = f.op === 'efeitoTemporario' ? ['op', 'quem', 'dura', 'gat'] : null;
   const ok = chaves ? f.dura === 'fimDoTurno' && Array.isArray(f.gat) && Object.keys(f).every(k => chaves.includes(k))
