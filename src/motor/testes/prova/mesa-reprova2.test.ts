@@ -197,7 +197,7 @@ prova('Everybody Lives!', 'EXARCH: vale para o OPONENTE e para dano de combate/d
   igual(vidaDe(e, 1), 1, 'não perdeu vida com 3 de combate'); ok(!e.fim && !e.jogs[1].saiu, 'e não foi eliminado');
   e.jogs[1].vida = 0; M.avancar(e, (x: any) => x.turno.passo === 'final'); ok(!e.fim && !e.jogs[1].saiu, 'vida 0 dele: segue vivo até o passo final'); e.perg = null; M.avancar(e); ok(!!e.fim, 'na limpeza o efeito acaba e ele é eliminado (514.3a)');
 });
-reprovada("Ezuri's Predation", 'EXARCH: três jogadores (2 criaturas de um oponente + 1 do outro) = 3 Feras, cada uma luta com UMA diferente', 'com 3 jogadores nasce uma Fera a menos que o número de criaturas dos oponentes (a contagem ctrl oponente parece ler só um oponente): 2 Feras para 3 criaturas', () => {
+prova("Ezuri's Predation", 'EXARCH: três jogadores (2 criaturas de um oponente + 1 do outro) = 3 Feras, cada uma luta com UMA diferente', () => {
   const e = cena({ jogs: 3, campo: [...terrenos(8, 0, 'Forest'), [1, 'Hill Giant'], [1, 'Llanowar Elves'], [2, 'Grizzly Bears']], mao: [[0, "Ezuri's Predation"], A] }); joga(e, "Ezuri's Predation");
   const f = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.ficha); igual(f.length, 3, 'três fichas'); ok(f.every((o: any) => pt(e, o)[0] === 4 && pt(e, o)[1] === 4));
   igual(e.campo.filter((i: number) => e.objs[i].ctrl !== 0).length, 0, 'as três criaturas deles morreram'); igual(f.map((o: any) => o.dano).sort(), [1, 2, 3], 'danos 3 (Giant), 2 (Urso), 1 (Elfo): cada Fera luta com uma');

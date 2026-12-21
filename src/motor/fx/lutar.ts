@@ -14,13 +14,16 @@ Object.assign(H, {
     ok: f => f.em !== undefined && f.com !== undefined && emOk(f.com) && (f.pares === undefined || f.pares === true),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       if (!f.pares) { ctx.resultado = lutarPar(e, objsDe(e, f, ctx)[0], objsDe(e, { em: f.com }, ctx)[0]); return; }
-      let resto = objsDe(e, { em: f.com }, ctx);
+      let resto = objsDe(e, { em: f.com }, ctx); const pares: [Obj, Obj][] = [];
       for (const A of objsDe(e, f, ctx)) {
         if (!resto.length) break;
         const ops = resto.map(o => ({ a: 'um', id: o.id }));
         const B = resto.length === 1 || !ask ? resto[0] : e.objs[ask(ctx.voce, 'um', ops, { op: 'lutar', id: A.id }).id];
-        resto = resto.filter(o => o !== B); lutarPar(e, A, B);
+        resto = resto.filter(o => o.id !== B.id); pares.push([A, B]);
       }
+      // escolhe todos os pares antes de qualquer luta: a pergunta pode suspender e refazer o efeito, e luta já feita
+      // repetia (3 jogadores: o Hill Giant lutava duas vezes e uma Fera morria, Ezuri's Predation)
+      for (const [A, B] of pares) lutarPar(e, A, B);
     },
   },
 } satisfies Record<string, Manipulador>);
