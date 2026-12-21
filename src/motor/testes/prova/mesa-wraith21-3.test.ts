@@ -1,0 +1,35 @@
+// src/motor/testes/prova/mesa-wraith21-3.test.ts — WRAITHSEER nuvem 21/12 (ramo wraith-faltas21-3): 8 cartas com "falta", consertadas pela CAUSA (família).
+// O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
+import { prova, reprovada, cena, M, ok, igual, ativa, resolveTudo, objN, andaAte, ate, atacaCom, fecha, opsDe, mais1, respE, podeConjurar, conj } from './ajuda';
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && (j === undefined || e.objs[o.o].ctrl === j)) : -1;
+const terr = (n: number, t: string, j = 0) => Array(n).fill([j, t]);
+const temAtivar = (e: any, n: string) => { if (!e.perg) M.avancar(e); return opsDe(e, 'ativar').some((o: any) => e.objs[o.id].n === n); };
+
+// ---------- família 1: dobra de terra / dobra de fogo (earthbend e firebending se escrevem com peças que já existem) ----------
+prova('Bitter Work', 'Exhaust — {4}: Earthbend 4 só no seu turno: Floresta vira criatura 0/0 com pressa + quatro +1/+1 (4/4, ainda terreno); exaurir: não ativa de novo', () => {
+  const e = cena({ campo: [[0, 'Bitter Work'], ...terr(5, 'Forest')] });
+  ativa(e, 'Bitter Work'); resolveTudo(e);
+  const f = e.campo.map((id: number) => e.objs[id]).find((o: any) => mais1(o) === 4) as any;
+  ok(f, 'um terreno com 4 marcadores'); igual([...pt(e, f), M.temTipo(e, f, 'Creature'), M.temTipo(e, f, 'Land'), M.temKw(e, f, 'pressa')], [4, 4, true, true, true]);
+  ok(!temAtivar(e, 'Bitter Work'), 'exaurir: uma vez só');
+});
+prova('Bitter Work', 'controle: no turno do oponente não ativa (Activate only during your turn)', () => {
+  const e = cena({ campo: [[0, 'Bitter Work'], ...terr(5, 'Forest')] }); const b = objN(e, 0, 'Bitter Work'), a = M.carta('Bitter Work').atv[0];
+  ok(M.atvSeOk(e, a, b), 'no meu turno pode'); e.turno.ativo = 1; ok(!M.atvSeOk(e, a, b), 'no turno do oponente não');
+});
+prova('The Legend of Kyoshi', 'II — Earthbend X (X = cartas na mão: 3) e o terreno vira Island também', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Ornithopter'], [0, 'Ornithopter'], [0, 'Ornithopter']] });
+  const k = M.carta('The Legend of Kyoshi').gat.find((g: any) => g.n === 2); ok(k && M.gatOk(k), 'capítulo II aceito');
+  const t = objN(e, 0, 'Forest');
+  const cx = { voce: 0, este: t.id, ilegal: {}, alvos: [[{ o: t.id, ts: t.ts }]], defAlvos: [{}], lki: { alvos: [[M.lkiDe(e, t)]] } } as any;
+  for (const f of k.fx) M.executar(e, f, cx, null);
+  igual([...pt(e, t), M.temTipo(e, t, 'Creature'), M.temTipo(e, t, 'Land'), (M.dadoDe(e, t).sub || []).includes('Island'), (M.dadoDe(e, t).sub || []).includes('Forest')], [3, 3, true, true, true, true]);
+});
+prova('Fire Nation Turret', 'início do combate: o alvo ganha +2/+0 e dobra de fogo 2 — ao atacar, {R}{R} que ficam até o fim do combate', () => {
+  const e = cena({ campo: [[0, 'Fire Nation Turret'], [0, 'Grizzly Bears']] }); const u = objN(e, 0, 'Grizzly Bears');
+  andaAte(e, 'inicioCombate', alvoN(e, 'Grizzly Bears', 0)); M.avancar(e); resolveTudo(e, alvoN(e, 'Grizzly Bears', 0));
+  igual(pt(e, u), [4, 2], '+2/+0');
+  ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar'); resolveTudo(e);
+  const fc = e.jogs[0].ficaC; ok(fc && fc.m.R === 2, 'firebending 2: {R}{R} ' + JSON.stringify(fc));
+});
