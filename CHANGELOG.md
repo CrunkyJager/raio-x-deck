@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.342.0 — 21/12/2026 · 158 cartas provadas a mais e o erro do deck Breya (junto com a v0.340 e a v0.341)
+- Cartas provadas em jogo (conferidas pelo Oracle): 140 → 298. Entre elas Kaito, Wrenn and Six, Ugin's Mastery, Jace, Architect of Thought, Karn, Living Legacy, Teferi, Who Slows the Sunset, Vraska the Unseen, Pact Weapon, Urborg e Hammerheim.
+- O motor ganhou peças que valem para várias cartas de uma vez: trocar poder e resistência, fortalecer (ficha de planeswalker), cartas de fora do jogo, jogar do topo do grimório até o fim do turno, mana que só paga habilidade, "saiu do seu cemitério neste turno", tripular/selar, retrospectiva e fuga dadas por emblema.
+- Deck Breya (banco de 30): com 1 de vida, o pagamento usava o Talismã (que tira 1 de vida) antes da Spire of Industry (que cobra 1 de vida) e a partida travava. Agora quem cobra vida paga primeiro.
+- Cartas que ainda não dá para fazer direito ficam marcadas como reprovadas, com o motivo, em planejamento/provas-falhas.md.
+
 ## v0.341.0 — 21/12/2026 · Karn, Aether Refinery e mais 3 cartas completas (junto com a v0.340)
 - Karn, Scion of Urza: no +1, o oponente escolhe qual das cartas reveladas vai para a sua mão.
 - Izzet Generatorium: compra quando você pagou ou perdeu 4 de energia no turno (Aether Refinery paga X de energia e conta).
