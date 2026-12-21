@@ -76,3 +76,13 @@ prova(PR, '{4}{W}{U},{T}: previne TODO o dano que a fonte escolhida causaria nes
   igual([M.substDano(e, 2, { fonte: pp, jog: 0 }), M.substDano(e, 2, { fonte: pp, jog: 0 }), M.substDano(e, 1, { fonte: pp, o: urso })], [0, 0, 0], 'a fonte escolhida: tudo, o turno todo');
   igual([M.substDano(e, 3, { fonte: hg, jog: 0 }), M.substDano(e, 1, { fonte: pp, jog: 1 })], [3, 0], 'outra fonte passa; dano a qualquer um é prevenido');
 });
+
+// ── Sorin −8: "each Vampire you control gains '{T}: Gain control of target creature'" (modificar habil.atv em todos, peça que já existia) ──
+const SV = 'Sorin, Vampire Lord', VN = 'Vampire Nighthawk';
+prova(SV, '−8: até o fim do turno seus Vampiros ganham "{T}: ganhe o controle da criatura alvo" (o controle fica); o não-Vampiro não ganha', () => {
+  const e = cena({ campo: [[0, SV], [0, VN], [0, ELFO], [1, URSO]] }); ok(!e.perg || !e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === VN), 'controle: antes, sem a habilidade');
+  leal(e, SV, 8); ativa(e, SV, 2); resolveTudo(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === ELFO), 'o Elfo não ganha');
+  ativa(e, VN, 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => e.objs[o.o]?.n === URSO) : -1);
+  ok(noCampo(e, 0).includes(URSO), 'o urso é meu');
+});

@@ -38,7 +38,7 @@ Object.assign(H, {
       && (f.barraKw === undefined || (f.barraKw === true && (f.tiraKw || []).length > 0))
       && (f.ptVivo === undefined || (f.ptVivo === true && f.p !== undefined))
       && (f.p !== undefined || (f.tipos || []).length > 0 || (f.sub || []).length > 0 || (f.kw || []).length > 0 || (f.tiraKw || []).length > 0
-        || !!f.tiraTudo),   // só perder tudo, "loses all abilities until end of turn" (Primordial Plasm)
+        || !!f.tiraTudo || !!f.habil),   // só perder tudo (Primordial Plasm) ou só ganhar a habilidade (Sorin −8)
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const os = objsDe(e, f, ctx).filter(o => o.zona === 'campo'); if (!os.length) return;
       const F0 = e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? e.objs[ctx.este] : null;
