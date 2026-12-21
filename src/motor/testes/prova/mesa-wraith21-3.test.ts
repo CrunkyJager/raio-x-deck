@@ -33,3 +33,22 @@ prova('Fire Nation Turret', 'início do combate: o alvo ganha +2/+0 e dobra de f
   ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar'); resolveTudo(e);
   const fc = e.jogs[0].ficaC; ok(fc && fc.m.R === 2, 'firebending 2: {R}{R} ' + JSON.stringify(fc));
 });
+
+// ---------- família 2: equipar com custo que não é mana (kw equipar com pagar e limite) ----------
+const ehEquipar = (e: any, n: string) => { if (!e.perg) M.avancar(e); return opsDe(e, 'ativar').filter((o: any) => e.objs[o.id].n === n && M.atvDe(e, e.objs[o.id])[o.k]._equipar); };
+prova('Pact Weapon', 'Equip—Discard a card: é a palavra-chave equipar (só como feitiço); descarta 1 e anexa ao Urso', () => {
+  const e = cena({ campo: [[0, 'Pact Weapon'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] });
+  ok(ehEquipar(e, 'Pact Weapon').length === 1, 'equipar oferecido');
+  ativa(e, 'Pact Weapon'); resolveTudo(e, alvoN(e, 'Grizzly Bears', 0));
+  const w = objN(e, 0, 'Pact Weapon'); igual([M.anexadoA(e, w)?.id === objN(e, 0, 'Grizzly Bears').id, e.jogs[0].zonas.mao.length, e.jogs[0].zonas.cemiterio.length], [true, 0, 1], 'anexou e descartou');
+});
+prova('Pact Weapon', 'controle: sem carta na mão não equipa; fora da fase principal (combate) também não', () => {
+  ok(!ehEquipar(cena({ campo: [[0, 'Pact Weapon'], [0, 'Grizzly Bears']] }), 'Pact Weapon').length, 'mão vazia');
+  ok(!ehEquipar(cena({ campo: [[0, 'Pact Weapon'], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']], passo: 'inicioCombate' }), 'Pact Weapon').length, 'só como feitiço');
+});
+prova("Dark Knight's Greatsword", 'Equip—Pay 3 life. Activate only once each turn: equipa uma vez (−3 de vida), a 2ª no mesmo turno não', () => {
+  const e = cena({ campo: [[0, "Dark Knight's Greatsword"], [0, 'Grizzly Bears'], [0, 'Hill Giant']] });
+  const v0 = e.jogs[0].vida; ativa(e, "Dark Knight's Greatsword"); resolveTudo(e, alvoN(e, 'Grizzly Bears', 0));
+  igual([M.anexadoA(e, objN(e, 0, "Dark Knight's Greatsword"))?.id === objN(e, 0, 'Grizzly Bears').id, v0 - e.jogs[0].vida], [true, 3]);
+  ok(!ehEquipar(e, "Dark Knight's Greatsword").length, 'uma vez por turno');
+});

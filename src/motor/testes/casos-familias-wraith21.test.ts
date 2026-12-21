@@ -14,3 +14,11 @@ test('firebending dado por efeito — Fire Nation Palace dá dobra de fogo 4 ao 
   expect(fogo.map((g: any) => g.fx[0].qtd)).toEqual([4]);
   expect(M.gatDe(e, objN(e, 0, 'Fire Nation Palace')).length).toBe(0);
 });
+
+// 702.6a: "Equip—[custo]" é a palavra-chave equipar mesmo sem mana (pagar) e "Activate only once each turn" fica na
+// palavra-chave (limite). Família "equipar com custo que não é mana": Pact Weapon, Dark Knight's Greatsword, My Precious
+test('702.6a — kw equipar com pagar {descartar:1} e limite umaPorTurno vira habilidade de feitiço com esse custo e limite', () => {
+  const a = equiparDe({ k: 'equipar', custo: {}, pagar: { descartar: 1 }, limite: 'umaPorTurno' } as any);
+  expect([a._equipar, a.vel, a.custo.descartar, a.limite, M.custoSuportado(a.custo)]).toEqual([true, 'feitico', 1, 'umaPorTurno', true]);
+  expect(equiparDe({ k: 'equipar', custo: { g: 1 } } as any).limite).toBeUndefined();
+});

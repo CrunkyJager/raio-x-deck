@@ -3133,7 +3133,11 @@
         },
         "pagar": {
           "$ref": "#/$defs/custoAtv",
-          "description": "custo que não é mana: recompra paga com permanente (Buyback—Sacrifice a land, Constant Mists: {sacrificar:{f:{tipo:[Land]}}}); resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2})"
+          "description": "custo que não é mana: recompra paga com permanente (Buyback—Sacrifice a land, Constant Mists: {sacrificar:{f:{tipo:[Land]}}}); resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2}); equipar só com custo que não é mana (Equip—Discard a card, Pact Weapon: custo {} e pagar {descartar: 1})"
+        },
+        "limite": {
+          "enum": ["umaPorTurno"],
+          "description": "equipar: \"Activate only once each turn\" na própria palavra-chave (Dark Knight's Greatsword); vai para o limite da habilidade ativada que ela vira"
         },
         "exilar": {
           "type": "integer",
