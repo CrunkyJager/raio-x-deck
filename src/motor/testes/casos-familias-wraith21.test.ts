@@ -38,3 +38,13 @@ test('613 — Gideon Blackblade é criatura 4/4 indestrutível no turno do contr
   expect([M.temTipo(e, g, 'Creature'), M.poder(e, g), M.temKw(e, g, 'indestrutivel')]).toEqual([true, 4, true]);
   e.turno.ativo = 1; expect(M.temTipo(e, g, 'Creature')).toBe(false);
 });
+
+// 702.51a + 611.2: "the next spell you cast this turn has convoke" — o convocar dado por efeito temporário proximaMagica
+// vale para a mágica que está sendo conjurada (M.kwDaProxima, o mesmo do improvisar do Archway of Innovation) e só para ela
+test('702.51a — convocar da próxima mágica: vale para quem fez, enquanto nenhuma mágica o gastou', () => {
+  const e: any = cena({ mao: [[0, 'Hill Giant'], [1, 'Hill Giant']] });
+  const t: any = { ctrl: 0, proxMag: true, mag: null, est: [{ modo: 'continuo', afeta: { ctrl: 'voce', zona: 'pilha' }, kw: [{ k: 'convocar' }] }], subst: [], gat: [], fim: 'turno', ts: ++e.ts };
+  e.efTemp = [t]; const meu = e.objs[e.jogs[0].zonas.mao[0]], dele = e.objs[e.jogs[1].zonas.mao[0]];
+  expect([M.convoca(e, 0, meu), M.convoca(e, 1, dele), M.improvisa(e, 0, meu)]).toEqual([true, false, false]);
+  t.mag = { id: -5, ts: 0 }; expect(M.convoca(e, 0, meu)).toBe(false);
+});

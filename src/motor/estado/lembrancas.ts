@@ -84,9 +84,11 @@ const daImprov = (e: Estado, o: Obj, s: Estatica, j: number, este: number) => s.
 // Inspiring Statuary; j = quem conjura (a mágica pode ainda não ter ctrl)
 M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && e.campo.some(id => { const F = e.objs[id];
   return F.ctrl === j && (M.dadoDe(e, F).est || []).some((s: Estatica) => daImprov(e, o, s, F.ctrl, F.id)); }))
-  || (!o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
-  && t.ctrl === j && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === 'improvisar')
-    && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: t.ctrl, este: -1 }))));
+  || M.kwDaProxima(e, j, o, 'improvisar');
+// "the next spell you cast this turn has <kw>" (efeito temporário proximaMagica ainda sem mágica): improvisar (Archway), convocar (Wand of the Worldsoul)
+M.kwDaProxima = (e: Estado, j: number, o: Obj, kw: string) => !o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
+  && t.ctrl === j && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === kw)
+    && M.bate(e, o, { ...s.afeta, zona: undefined }, { voce: t.ctrl, este: -1 })));
 
 // "As Pramikon enters, choose left or right. Each player may attack only the nearest opponent in the last chosen direction
 // and planeswalkers controlled by that opponent." A ordem do turno anda para a esquerda (101.4): esquerda = o próximo vivo

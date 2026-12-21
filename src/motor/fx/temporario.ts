@@ -12,7 +12,7 @@ const protOk = (s: Estatica) => s.de === 'tudo' || ((s.kw || []).length === 1
 // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
 const contraVoce = (s: Estatica) => s.afeta === undefined && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';
 
-const KW_PILHA = ['cascata', 'tempestade', 'improvisar'];   // lidas no M.kwNaPilha: Yidris, Storm; improvisar: M.improvisa (Archway of Innovation)
+const KW_PILHA = ['cascata', 'tempestade', 'improvisar', 'convocar'];   // M.kwNaPilha: Yidris, Storm; M.kwDaProxima: Archway, Wand of the Worldsoul
 // estática dada por efeitoTemporario que algum leitor conhece (estado.ts: M.tempNoObj, M.vidaFixa, M.protegeJog)
 function tempEstOk(s: Estatica, f: Efeito) {
   const ks = Object.keys(s), so = (...a: string[]) => ks.every(k => ['modo', 'afeta', ...a].includes(k));

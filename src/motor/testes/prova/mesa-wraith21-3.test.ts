@@ -86,3 +86,20 @@ prova(KB, 'controle: no turno do oponente não é criatura; no meu turno sem mar
   e.turno.ativo = 1; ok(!M.temTipo(e, k, 'Creature'), 'turno do oponente'); ok(!M.temKw(e, k, 'resguardo'), 'sem resguardo');
   e.turno.ativo = 0; k.marc.loyalty = 0; ok(!M.temTipo(e, k, 'Creature'), 'sem lealdade');
 });
+
+// ---------- família 5: "a próxima mágica que você conjurar neste turno tem <palavra-chave>" (efeito temporário proximaMagica) ----------
+const WW = 'Wand of the Worldsoul';
+const desvira = (e: any) => { objN(e, 0, WW).virada = false; return e; };
+const cenaWand = () => desvira(cena({ campo: [[0, WW], [0, 'Mountain'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears']], mao: [[0, 'Hill Giant'], [0, 'Hill Giant']] }));
+prova(WW, '{T}: a próxima mágica tem convocar — Hill Giant {3}{R} sai com uma Montanha e três Ursos virados', () => {
+  const e = cenaWand(); ok(!podeConjurar(e, 'Hill Giant'), 'antes: uma Montanha não paga {3}{R}');
+  ativa(e, WW); resolveTudo(e); ok(podeConjurar(e, 'Hill Giant'), 'com convocar');
+  conj(e, 'Hill Giant'); resolveTudo(e);
+  igual([e.campo.filter((id: number) => e.objs[id].n === 'Hill Giant').length, e.campo.filter((id: number) => e.objs[id].n === 'Grizzly Bears' && e.objs[id].virada).length], [1, 3]);
+});
+prova(WW, 'controle: só a PRÓXIMA mágica — o 2º Hill Giant não tem convocar; {T}: {W} continua', () => {
+  const e = desvira(cena({ campo: [[0, WW], [0, 'Mountain'], [0, 'Mountain'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears'], [0, 'Grizzly Bears']], mao: [[0, 'Hill Giant'], [0, 'Hill Giant']] }));
+  ativa(e, WW); resolveTudo(e); conj(e, 'Hill Giant'); resolveTudo(e);
+  ok(!podeConjurar(e, 'Hill Giant'), 'a 2ª sem convocar: uma Montanha não paga {3}{R}');
+  const f = desvira(cena({ campo: [[0, WW], [1, 'Grizzly Bears']], mao: [[0, 'Swords to Plowshares']] })); ok(podeConjurar(f, 'Swords to Plowshares'), '{T}: {W}');
+});

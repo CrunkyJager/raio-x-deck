@@ -194,7 +194,7 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
 // improvisar: M.improvisa em estado/lembrancas.ts (palavra-chave, permanente que dá — Inspiring Statuary — e 'the next spell' — Archway of Innovation)
 // convocar na mágica o: a palavra-chave dela ou a dada por uma permanente sua ("Noncreature spells you cast have
 // convoke", Caetus, Sea Tyrant of Segovia; 702.51): vale já ao pagar (601.2f), como o improvisar acima
-M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || e.campo.some(id => {
+M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || M.kwDaProxima(e, j, o, 'convocar') || e.campo.some(id => {
   const p = e.objs[id];
   return p.ctrl === j && (M.dadoDe(e, p).est || []).some((s: any) => s.modo === 'continuo' && s.afeta && s.afeta.zona === 'pilha'
     && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j, este: id }));
