@@ -2663,6 +2663,10 @@
           "const": true,
           "description": "prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)"
         },
+        "todo": {
+          "const": true,
+          "description": "prevenirDeFonte: previne TODO o dano que a fonte escolhida causaria neste turno, a qualquer jogador ou permanente (Prahv, Spires of Order); sem ele, só a próxima vez e só a você"
+        },
         "incolor": {
           "const": true,
           "description": "escolher o 'cor': 'C' (incolor) também é opção (\"protection from colorless or from the color of your choice\": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor"

@@ -64,3 +64,15 @@ prova('Invasion of Azgol', 'regra: a conta doCampoAoCemiterio pega ficha e perma
   igual(M.qtdDe(e, q, { voce: 0 } as any), 0); M.mover(e, objN(e, 1, URSO).id, 'cemiterio'); igual(M.qtdDe(e, q, { voce: 0 } as any), 1, 'urso do oponente');
   e.turno.n++; igual(M.qtdDe(e, q, { voce: 0 } as any), 0, 'outro turno');
 });
+
+// ── família "prevenir o dano de uma fonte à sua escolha" (prevenirDeFonte; todo: todo o dano dela no turno, a qualquer um — sem ele, só a próxima vez em você) ──
+const PR = 'Prahv, Spires of Order', PP = 'Prodigal Pyromancer';
+const escolheFonte = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => e.objs[o.o]?.n === n) : -1;
+prova(PR, '{4}{W}{U},{T}: previne TODO o dano que a fonte escolhida causaria neste turno (a você e a criaturas, mais de uma vez); outra fonte passa', () => {
+  const e = cena({ campo: [[0, PR], ...terrenos(3, 0, 'Plains'), ...terrenos(3, 0, 'Island'), [0, URSO], [1, PP], [1, 'Hill Giant']] });
+  const pp = objN(e, 1, PP), hg = objN(e, 1, 'Hill Giant'), urso = objN(e, 0, URSO);
+  igual(M.substDano(e, 2, { fonte: pp, jog: 0 }), 2, 'controle: antes, o dano passa');
+  ativa(e, PR, 0); resolveTudo(e, escolheFonte(e, PP));
+  igual([M.substDano(e, 2, { fonte: pp, jog: 0 }), M.substDano(e, 2, { fonte: pp, jog: 0 }), M.substDano(e, 1, { fonte: pp, o: urso })], [0, 0, 0], 'a fonte escolhida: tudo, o turno todo');
+  igual([M.substDano(e, 3, { fonte: hg, jog: 0 }), M.substDano(e, 1, { fonte: pp, jog: 1 })], [3, 0], 'outra fonte passa; dano a qualquer um é prevenido');
+});
