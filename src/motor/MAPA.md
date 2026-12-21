@@ -42,6 +42,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
 | `mana-plano.ts` | o plano automático de mana (quais fontes virar; fonte sem {T} — vida, vire outra permanente — entra uma vez por uso possível, campo `uso`), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |
+| `mana-reducao.ts` | redução de custo com prazo: estática reduzCusto dada por efeitoTemporario (Will Kenrith −2), lida no reducoes do mana.ts; o 'voce' é quem recebeu | 601.2f, 611.2a |
 | `mana-custo.ts` | fonte de mana cujo custo extra é pago com ela mesma (exilar esta, tirar marcador dela, '{1}, {T}, sacrifique esta', pôr marcador nela) entra no plano automático (Ether, Chromatic Star, baterias, Vivid, depletion) | 605.3, 118.3 |
 | `mana-sac.ts` | fonte de mana que sacrifica outra ficha não criatura (Gilded Goose: Comida) entra no plano, por último; criatura fica para a IA (manaEsc) | 605.1a, 605.3a |
 | `talvez.ts` | quem responde o "pode" de um efeito (`M.quemDecide`: "its controller may search" = o controlador; `decide:'voce'` = você) | 608.2d |

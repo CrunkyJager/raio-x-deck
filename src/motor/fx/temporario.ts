@@ -49,6 +49,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && s.gratis === true && !s.limite && M.estAltOk(s);
     case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
       : (s.afeta === 'cadaOponente' || s.afeta === 'cadaJogador') && so('f') && (!s.f || M.filtroOk(s.f));
+    // "spells that player casts cost {2} less until your next turn" (Will Kenrith −2): mana-reducao.ts
+    case 'reduzCusto': return f.em === undefined && ehFiltro(s.afeta) && !s.deHabil && !s.se && !s.de && M.estReduzOk(s);
     case 'conjurarComLampejo': return s.afeta === 'voce' && so('f') && (!s.f || M.filtroOk(s.f));     // pilha.ts (M.lampejoDado)
     // emblema do Sorin: lido nas camadas; com habil: emblema da Liliana of the Dark Realms (M.temHabil olha o e.efTemp)
     case 'continuo': return f.em === undefined && ehFiltro(s.afeta)

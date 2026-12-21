@@ -371,6 +371,7 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada)
     else if (s.minimo) r.lim.push({ g: Math.max(0, M.qtdEst(e, s.qtd, ctx)), min: s.minimo });   // "can't reduce the mana in that cost to less than one mana" (Forensic Gadgeteer)
     else r.g += Math.max(0, M.qtdEst(e, s.qtd, ctx));
   }
+  if (!deHabil) M.reducoesTemp(e, j, o, r);   // com prazo (efeitoTemporario): mana-reducao.ts
   return r;
 }
 function reduz(c: Custo, r: Reducoes) {
