@@ -107,8 +107,8 @@ M.PALAVRA.segundaDoNome = (e: Estado, ctx: Ctx) => {
 const evento0 = M.evento;
 M.evento = (e: Estado, ev: any, ...r: any[]) => {
   if (ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0) {
-    const J = e.jogs[ev.jog], T = J.danoT, hoje = T && T.t === e.turno.n;   // comb: levou dano de combate no turno (Tymna)
-    J.danoT = { t: e.turno.n, q: (hoje ? T.q : 0) + ev.q, comb: !!(hoje && T.comb) || !!ev.combate };
+    const J = e.jogs[ev.jog], T = J.danoT, n = T && T.t === e.turno.n ? T : { q: 0, nc: 0, comb: false };   // comb: Tymna; nc: fora de combate (Chandra)
+    J.danoT = { t: e.turno.n, q: n.q + ev.q, comb: !!n.comb || !!ev.combate, nc: (n.nc || 0) + (ev.combate ? 0 : ev.q) };
   }
   return evento0(e, ev, ...r);
 };

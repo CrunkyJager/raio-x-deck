@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-21.test.ts — WRAITHSEER nuvem 21/12 (rodada 21): faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, objN, respE, resolveTudo, ate, atacaCom, fecha } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, objN, respE, resolveTudo, ate, atacaCom, fecha, terrenos, conj, podeConjurar } from './ajuda';
 const alvoN = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
 const ctx0 = { voce: 0, alvos: [], ilegal: {}, lki: {} };
 const cena = (cfg?: any): any => cenaBase(cfg);
@@ -89,4 +89,20 @@ prova('regra: anexar em anterior com f e a {um}', 'só o que bate em f é anexad
   ok(!s.anexo && !b.anexo, 'Sol Ring não é Equipamento: nada');
   M.executar(e, f, { ...ctx0, criadas: [], movidos: [{ id: b.id, ts: b.ts }] }, () => ({ a: 'nao' }));
   igual(M.anexadoA(e, b)?.n, 'Grizzly Bears', 'Bonesplitter anexado (uma criatura só: sem pergunta)');
+});
+
+// ── família "contagem do turno: dano fora de combate nos oponentes" (J.danoT.nc + conta de turno danoForaCombateOponentes) ──
+const CI = "Chandra's Incinerator";
+prova(CI, 'custa {X} a menos, X = dano fora de combate causado aos oponentes no turno: Bolt no oponente (3) → conjura com 3 terrenos', () => {
+  const e = cena({ campo: terrenos(4, 0), mao: [[0, 'Lightning Bolt'], [0, CI]] }); e.perg = null;
+  ok(!podeConjurar(e, CI), 'antes: 6 de custo, 4 terrenos');
+  conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual(e.jogs[1].vida, 37, 'Bolt no oponente');
+  ok(podeConjurar(e, CI), 'depois: {2}{R} com os 3 terrenos que sobraram');
+});
+prova('regra: conta turno danoForaCombateOponentes', 'soma só o dano fora de combate nos oponentes do turno; combate e dano em você não contam; turno seguinte zera', () => {
+  const e = cena({}); e.perg = null; const c = { de: 'turno', o: 'danoForaCombateOponentes' };
+  M.evento(e, { ev: 'dano', jog: 1, q: 2, combate: false }); M.evento(e, { ev: 'dano', jog: 1, q: 5, combate: true }); M.evento(e, { ev: 'dano', jog: 0, q: 4, combate: false });
+  igual([M.contar(e, c, { voce: 0 }), M.contar(e, c, { voce: 1 })], [2, 4], 'só fora de combate, só oponentes');
+  e.turno.n++; igual(M.contar(e, c, { voce: 0 }), 0, 'outro turno');
 });
