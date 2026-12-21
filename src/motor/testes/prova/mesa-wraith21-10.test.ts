@@ -26,3 +26,17 @@ prova('regra: lutar marca as duas criaturas (701.14a), mesmo com dano 0', 'a cri
   const t = objN(e, 0, 'Ornithopter'); M.mover(e, t.id, 'mao'); M.mover(e, t.id, 'campo'); ok(!oferece(e, BR), 'voltou: outro objeto');
 });
 
+// ── família "comandante sai da zona de comando" (903.9b não vale para quem já está no comando: o agente o devolvia ao comando) ──
+const NA = 'Netherborn Altar';
+prova(NA, '{T}, pôr marcador de alma: comandante da zona de comando para a mão; depois perde 3 por marcador de alma', () => {
+  const e = cena({ campo: [[0, NA]], mao: [[0, 'Forest']] }); const c = e.por(0, 'Grizzly Bears', { zona: 'grimorio', obj: { cmd: true } }); M.mover(e, c.id, 'comando');
+  const v0 = e.jogs[0].vida; ativa(e, NA, 0); resolveTudo(e);
+  igual([e.objs[c.id].zona, objN(e, 0, NA).marc.soul, e.jogs[0].vida], ['mao', 1, v0 - 3], '1º uso');
+  M.mover(e, c.id, 'comando'); objN(e, 0, NA).virada = false; igual([e.objs[c.id].zona, e.jogs[0].zonas.comando.includes(c.id)], ['comando', true], 'de volta'); e.perg = null; ativa(e, NA, 0); resolveTudo(e);
+  igual([e.objs[c.id].zona, objN(e, 0, NA).marc.soul, e.jogs[0].vida], ['mao', 2, v0 - 3 - 6], '2º uso: 6');
+});
+prova('regra: comandante já na zona de comando não tem a escolha 903.9b', 'Command Beacon põe o comandante na mão (antes o agente escolhia "comando" e ele ficava lá)', () => {
+  const e = cena({ campo: [[0, 'Command Beacon']], mao: [[0, 'Forest']] }); const c = e.por(0, 'Grizzly Bears', { zona: 'grimorio', obj: { cmd: true } }); M.mover(e, c.id, 'comando');
+  ativa(e, 'Command Beacon', 0); resolveTudo(e); igual(e.objs[c.id].zona, 'mao');
+});
+
