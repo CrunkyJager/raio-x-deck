@@ -72,3 +72,11 @@ for (const [n, pode] of [['Raven Clan War-Axe', false], ['Grizzly Bears', true],
     igual(noCampo(e, 1).includes(alvo), !pode);
   });
 
+// ── família "if you sacrificed a creature this way" (sacrificar de cada jogador): se + conta sacrificadas com f ctrl 'voce' (peças que já existiam) ──
+const GV = 'Garruk, Veiled Butcher';
+const fichasBesta = (e: any) => noCampo(e, 0).filter((n: string) => n !== GV && n !== URSO).length;
+for (const minha of [true, false]) prova(GV, `−2: cada jogador sacrifica uma criatura; a Besta 4/4 só se você sacrificou (${minha ? 'com' : 'sem'} criatura sua)`, () => {
+  const e = cena({ campo: [[0, GV], ...(minha ? [[0, URSO]] : []), [1, URSO]] }); leal(e, GV, 5); ativa(e, GV, 1); resolveTudo(e, sim);
+  igual([noCampo(e, 1).includes(URSO), noCampo(e, 0).includes(URSO), fichasBesta(e)], [false, false, minha ? 1 : 0]);
+});
+
