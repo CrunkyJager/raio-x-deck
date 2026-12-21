@@ -139,8 +139,8 @@ prova(CH, '+1 vigiar 1 com o grimório vazio: sem erro, lealdade 4', () => {
   const e = pw(CH, 3); e.jogs[0].zonas.grimorio.length = 0; usa(e, CH, 0, ou(proCem, pegaCarta)); igual(leal(objN(e, 0, CH)), 4);
 });
 
-prova(TS, 'uma mágica de {8} sozinha gasta a 8ª mana e dispara (Sundering Titan)', () => {
-  const e = gasta8([['Sundering Titan', 8]], [GB]); joga(e, 'Sundering Titan', ou(alvoN(e, GB), diz('alvo', 'pronto'), semAlvo)); ok(mao(e).includes(GB), 'Urso voltou à mão');
+prova(TS, 'uma mágica de {8} sozinha gasta a 8ª mana e dispara (Darksteel Monolith)', () => {
+  const e = gasta8([['Darksteel Monolith', 8]], [GB]); joga(e, 'Darksteel Monolith', ou(alvoN(e, GB), diz('alvo', 'pronto'), semAlvo)); ok(mao(e).includes(GB), 'Urso voltou à mão');
 });
 prova(TS, 'dispara uma vez só por turno: a 9ª e a 10ª mana não devolvem outra carta', () => {
   const e = cena({ campo: [[0, TS], ...terrenos(10, 0, 'Wastes')], mao: [[0, 'Meteor Golem'], [0, 'Sol Ring'], [0, 'Mind Stone'], A] }); objN(e, 0, TS).virada = true; noCemit(e, GB); noCemit(e, HG);
@@ -176,4 +176,44 @@ prova('Echoing Deeps', 'recusando a cópia (há Mountain no cemitério): entra d
 prova('Pearl-Ear, Imperial Advisor', 'Aura num permanente EQUIPADO meu (Bonesplitter anexado ao Urso): conta como modificado e compro', () => {
   const PE = 'Pearl-Ear, Imperial Advisor', RC = 'Rancor'; const e = cena({ campo: [[0, PE], [0, GB], [0, 'Bonesplitter'], [0, 'Wastes'], [0, 'Forest']], mao: [[0, RC], A] }); M.avancar(e); ativa(e, 'Bonesplitter', 0); resolveTudo(e, alvoN(e, GB, 0)); ok(objN(e, 0, 'Bonesplitter').anexo, 'equipado'); e.perg = null;
   const n0 = mao(e).length; joga(e, RC, (p: any) => p.tipo === 'encantar' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1); igual(mao(e).length, n0, 'gastei a Rancor e comprei uma'); ok(M.anexosDe(e, objN(e, 0, GB)).some((x: any) => x.n === RC), 'a Rancor está no Urso');
+});
+
+// ───────── Folio of Fancies / Lier (EXARCH nuvem 21/12)
+prova('Folio of Fancies', 'três jogadores: nenhum dos três descarta no fim do PRÓPRIO turno (10 cartas na mão de cada); sem o Folio descartam', () => {
+  const FF = 'Folio of Fancies';
+  for (const comFolio of [true, false]) {
+    const e = cena({ campo: comFolio ? [[0, FF]] : [], mao: [A], jogs: 3 }); for (let i = 0; i < 10; i++) for (const j of [0, 1, 2]) e.por(j, GB, { zona: 'mao' }); const antes = [0, 1, 2].map(j => mao(e, j).length);
+    for (let g = 0; g < 3; g++) proxTurno(e);
+    const depois = [0, 1, 2].map(j => mao(e, j).length);
+    if (comFolio) { for (const j of [0, 1, 2]) ok(depois[j] >= 9, 'jogador ' + j + ' manteve a mão: ' + antes[j] + ' → ' + depois[j]); ok([0, 1, 2].every(j => !cemit(e, j).includes(GB)), 'ninguém descartou'); }
+    else ok([0, 1, 2].every(j => depois[j] <= 8), 'controle: sem o Folio o excesso é descartado ' + depois);
+  }
+});
+const lierCena = (campo: any[] = [], resto: any = {}) => cena({ campo: [[0, 'Lier, Disciple of the Drowned'], ...campo], mao: [A], ...resto });
+const doCemit = (e: any, n: string) => e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === 'cemiterio');
+prova('Lier, Disciple of the Drowned', 'só instantânea/feitiço e só do MEU cemitério: criatura minha e Bolt no cemitério do oponente não têm flashback', () => {
+  const e = lierCena([[0, 'Mountain'], [0, 'Forest']]); e.por(0, GB, { zona: 'cemiterio' }); e.por(1, 'Lightning Bolt', { zona: 'cemiterio' }); M.avancar(e); ok(!doCemit(e, GB), 'criatura não'); ok(!doCemit(e, 'Lightning Bolt'), 'cemitério do oponente não');
+  const f = lierCena([[0, 'Mountain']]); f.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); M.avancar(f); ok(doCemit(f, 'Lightning Bolt'), 'controle: a minha Bolt sim');
+});
+prova('Lier, Disciple of the Drowned', 'sem a Lier em campo (morreu) a Bolt do cemitério deixa de ser conjurável', () => {
+  const e = lierCena([[0, 'Mountain']]); e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); M.avancar(e); ok(doCemit(e, 'Lightning Bolt'), 'com a Lier'); const l = objN(e, 0, 'Lier, Disciple of the Drowned'); e.perg = null; M.mover(e, l.id, 'cemiterio'); M.avancar(e); ok(!doCemit(e, 'Bolt') && !doCemit(e, 'Lightning Bolt'), 'sem a Lier não');
+});
+
+// ───────── Fomori Vault: "the rest on the bottom of your library in a random order" (EXARCH nuvem 21/12)
+prova('Fomori Vault', 'o resto vai ao fundo em ordem ALEATÓRIA: o motor não pergunta a ordem (nenhuma pergunta ordemFundo)', () => {
+  const e = cena({ campo: [[0, 'Fomori Vault'], ...terrenos(3, 0, 'Wastes'), [0, 'Mind Stone'], [0, 'Ornithopter'], [0, 'Sol Ring']], mao: [[0, 'Dark Ritual'], A] }); for (const n of ['Hill Giant', 'Serra Angel', GB]) noTopo(e, n);
+  const vistas: string[] = []; M.avancar(e); ativa(e, 'Fomori Vault', 0); resolveTudo(e, (p: any) => { vistas.push(p.tipo); return p.tipo === 'acao' || p.tipo === 'x' ? -1 : (p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === GB)); });
+  ok(naZona(e, 0, 'mao').includes(GB), 'escolhi o Urso (' + vistas + ')'); ok(!vistas.some(t => /ordem/i.test(t)), 'perguntou a ordem: ' + vistas); const gr = naZona(e, 0, 'grimorio'); ok(gr.slice(0, 2).sort().join() === ['Hill Giant', 'Serra Angel'].join(), 'as duas no fundo');
+});
+
+// ───────── Fury / Parasitic Impetus com três jogadores (EXARCH nuvem 21/12)
+prova('Fury', 'três jogadores: 2 + 2 em criaturas de OPONENTES diferentes — as duas morrem; minhas ficam', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(5, 0, 'Mountain'), [0, HG], [1, GB], [2, 'Storm Crow']], mao: [[0, 'Fury'], A] }); let k = 0; const ordem = [GB, 'Storm Crow']; let d = 0;
+  joga(e, 'Fury', (p: any) => { if (p.tipo === 'alvo') { const n = ordem[k++]; return n === undefined ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n); } if (p.tipo === 'dividir') { d++; return p.ops.findIndex((o: any) => o.v === 2); } return -1; });
+  ok(!objN(e, 1, GB), 'Urso do jogador 1 morreu'); ok(!objN(e, 2, 'Storm Crow'), 'Corvo do jogador 2 morreu'); ok(objN(e, 0, HG) && objN(e, 0, HG).dano === 0, 'meu Gigante intacto'); ok(objN(e, 0, 'Fury'), 'Fury fica');
+});
+prova('Parasitic Impetus', 'três jogadores: a encantada do jogador 1 é incitada (não ataca a mim), o controlador perde 2 e eu ganho 2; o jogador 2 não perde nada', () => {
+  const PI = 'Parasitic Impetus'; const e = cena({ jogs: 3, campo: [...terrenos(3, 0, 'Swamp'), [1, GB]], mao: [[0, PI], A] });
+  joga(e, PI, (p: any) => p.tipo === 'encantar' || p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1); ok(M.anexosDe(e, objN(e, 1, GB)).some((x: any) => x.n === PI), 'Aura no Urso do jogador 1'); objN(e, 1, GB).doente = false;
+  proxTurno(e); proxTurno(e); igual(e.jogs[1].vida, 38, 'o controlador perdeu 2'); igual(e.jogs[0].vida, 42, 'ganhei 2 e não fui atacado (incitada)'); ok(e.jogs[2].vida <= 40, 'jogador 2 só pode ter levado dano de combate');
 });
