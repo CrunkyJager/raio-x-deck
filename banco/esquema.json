@@ -1372,6 +1372,10 @@
             "f": {
               "$ref": "#/$defs/filtro"
             },
+            "ouControla": {
+              "const": true,
+              "description": "contemplar (behold): escolher uma permanente SUA que bate no f também paga, além de revelar da mão (Theorist's Sanctum: \"you may behold a Jace\")"
+            },
             "qtd": {
               "type": "integer"
             }

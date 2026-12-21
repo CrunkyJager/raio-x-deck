@@ -61,3 +61,27 @@ prova('regra: proteção de filtro (702.16, kw protecao f)', 'a criatura com pro
   const kwDe = M.kwDe; M.kwDe = (ee: any, o: any) => o.id === hg.id ? [k] : kwDe(ee, o);
   try { igual(prot(u), false); u.virada = true; igual(prot(u), true); ok(!M.protegeDe(e, hg, M.dadoDe(e, hg), hg), 'a própria não conta'); } finally { M.kwDe = kwDe; }
 });
+
+// ── família "contemplar (behold) no entra virado a menos que" (aMenosQue.custo.revelar.ouControla: sua no campo OU revelada da mão) ──
+const TS = "Theorist's Sanctum", JRS = 'Jace, Reality Sculptor';
+const sanctum = (campo: any[], mao: any[], escolhe: string) => {
+  const e = cena({ campo, mao: [[0, TS], ...mao] }); M.avancar(e); const vi: string[] = [];
+  const k = e.perg.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === TS); ok(k >= 0, 'jogar o terreno'); M.responder(e, k);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'aMenosQue') return -1; vi.push(...p.ops.map((o: any) => o.a + (o.rid !== undefined ? ':' + e.objs[o.rid].zona : '')));
+    return p.ops.findIndex((o: any) => o.a === escolhe); });
+  return [vi, objN(e, 0, TS).virada];
+};
+prova(TS, 'contemplar um Jace: o Jace que você controla OU uma carta Jace revelada da mão; sem contemplar entra virada', () => {
+  igual(sanctum([[0, JRS]], [], 'revelar'), [['naoPagar', 'revelar:campo'], false], 'Jace no campo');
+  igual(sanctum([], [[0, JRS]], 'revelar'), [['naoPagar', 'revelar:mao'], false], 'Jace na mão');
+  igual(sanctum([[0, JRS]], [], 'naoPagar'), [['naoPagar', 'revelar:campo'], true], 'pode não contemplar');
+});
+prova(TS, 'controle: sem Jace (nem no campo nem na mão; um Urso não serve) entra virada', () => {
+  igual(sanctum([[0, URSO]], [[0, 'Hill Giant']], 'revelar'), [[], true], 'só não pagar: nem pergunta');
+});
+prova('regra: contemplar (revelar.ouControla)', 'sem ouControla (Gilt-Leaf Palace) a permanente do campo não paga: só revelar da mão', () => {
+  const e = cena({ campo: [[0, 'Llanowar Elves']], mao: [[0, 'Gilt-Leaf Palace']] }); M.avancar(e); const vi: string[] = [];
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Gilt-Leaf Palace'));
+  resolveTudo(e, (p: any) => { if (p.tipo === 'aMenosQue') vi.push(...p.ops.map((o: any) => o.a)); return -1; });
+  igual(vi, [], 'só não pagar: nem pergunta'); igual(objN(e, 0, 'Gilt-Leaf Palace').virada, true);
+});
