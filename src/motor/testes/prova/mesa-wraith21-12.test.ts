@@ -40,3 +40,11 @@ prova('regra: estática de emblema com se', 'naoPerdeJogo com se só é aceito e
   M.executar(e, { op: 'efeitoTemporario', emblema: true, quem: 'voce', dura: 'sempre', est: [{ modo: 'naoPerdeJogo', afeta: 'voce', se }] }, ctx0, () => ({ a: 'nao' }));
   ok(!M.naoPerde(e, 0, true), 'o planeswalker do oponente não conta');
 });
+
+// ── Gideon Jura 0 (substituição temporária na própria fonte, peça que já existia) ──
+const GJ = 'Gideon Jura';
+prova(GJ, '0: vira 6/6 e previne todo dano que seria causado a ele neste turno', () => {
+  const e = cena({ campo: [[0, GJ], [1, 'Grizzly Bears']] }); e.perg = null; const u = objN(e, 1, 'Grizzly Bears');
+  respE(e, (o: any) => o.a === 'ativar' && o.k === 2); resolveTudo(e); const g = objN(e, 0, GJ);
+  igual([M.poder(e, g), M.substDano(e, 4, { fonte: u, o: g }), M.substDano(e, 4, { fonte: u, jog: 0 })], [6, 0, 4], 'só nele');
+});
