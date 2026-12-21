@@ -3944,6 +3944,10 @@
           "type": "boolean",
           "description": "reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)"
         },
+        "soVida": {
+          "const": true,
+          "description": "naoPerdeJogo: só não perde por vida ≤ 0 (704.5a: \"don't lose the game for having 0 or less life\", Pact Weapon); veneno, grimório vazio e dano de comandante continuam"
+        },
         "soEquipar": {
           "const": true,
           "description": "reduzCusto deHabil aoMirar: só as habilidades de equipar (\"equip abilities you activate that target enchanted creature cost {3} less\", Strong Back)"
