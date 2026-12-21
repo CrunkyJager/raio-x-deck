@@ -85,3 +85,13 @@ prova('regra: contemplar (revelar.ouControla)', 'sem ouControla (Gilt-Leaf Palac
   resolveTudo(e, (p: any) => { if (p.tipo === 'aMenosQue') vi.push(...p.ops.map((o: any) => o.a)); return -1; });
   igual(vi, [], 'só não pagar: nem pergunta'); igual(objN(e, 0, 'Gilt-Leaf Palace').virada, true);
 });
+
+// ── família "filtro já existente não escrito no json" (tipoEmComum doEvento, como Shared Animosity) ──
+const IC = 'Invasion of New Capenna';
+prova(IC, 'Holy Frazzle-Cannon: a equipada ataca → +1/+1 nela e em cada OUTRA criatura sua que compartilha um tipo de criatura com ela', () => {
+  const e = cena({ campo: [[0, IC], [0, 'Llanowar Elves'], [0, 'Elvish Mystic'], [0, URSO], [1, 'Elvish Visionary']] }); e.pend = [];
+  const c = objN(e, 0, IC), le = objN(e, 0, 'Llanowar Elves'); c.face = 0; c.anexo = { id: le.id, ts: le.ts }; e.vCamada = (e.vCamada || 0) + 1; le.doente = false;
+  ate(e, 'atacar'); atacaCom(e, le); fecha(e, 'atacar'); resolveTudo(e);
+  const m = (j: number, n: string) => objN(e, j, n).marc['+1/+1'] || 0;
+  igual([m(0, 'Llanowar Elves'), m(0, 'Elvish Mystic'), m(0, URSO), m(1, 'Elvish Visionary')], [1, 1, 0, 0]);
+});
