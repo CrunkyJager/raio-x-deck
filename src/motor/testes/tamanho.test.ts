@@ -17,7 +17,7 @@ const BASE: Record<string, [number, number]> = {
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts
-  'fx/permanentes.ts': [302, 39],
+  'fx/permanentes.ts': [281, 36],   // 21/12 (WRAITHSEER): amassar foi para fx/amassar.ts (com o fortalecer)
   'fx/zonas.ts': [333, 49],   // 21/12: +3 (buscar ouForaDoJogo, 400.11; buscar fica, Sunforger); 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
