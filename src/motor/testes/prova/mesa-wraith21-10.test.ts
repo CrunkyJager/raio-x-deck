@@ -71,3 +71,14 @@ prova('regra: anexar com qtd {ate} escolhe (Ardenn: quantos quiser)', 'pode esco
   M.executar(e, fx, cx(), () => ({ a: 'nao' })); igual(presos(e, 'Grizzly Bears'), ['Basilisk Collar', 'Bonesplitter'], 'todos');
 });
 
+// ── família "ataca você ou um planeswalker seu" (gatilho ataca com defensor voceOuPw: já existia; o dado não usava) ──
+const JR = 'Jace, Reality Sculptor';
+const jaceAtacado = (alvo: (e: any) => any) => {
+  const e = cena({ jogs: 3, campo: [[0, JR], [1, 'Hill Giant'], [2, 'Forest']] }); e.perg = null; objN(e, 0, JR).marc.loyalty = 5;
+  ativa(e, JR, 1); resolveTudo(e); e.turno.ativo = 1; const g = objN(e, 1, 'Hill Giant');
+  ate(e, 'atacar'); atacaCom(e, g, alvo(e)); fecha(e, 'atacar'); resolveTudo(e); return M.poder(e, objN(e, 1, 'Hill Giant'));
+};
+prova(JR, '−3: até seu próximo turno, criatura de oponente que ataca você ou um planeswalker seu recebe −5/−0; atacar outro jogador não', () => {
+  igual([jaceAtacado(() => ({ jog: 0 })), jaceAtacado((e: any) => ({ o: objN(e, 0, JR).id })), jaceAtacado(() => ({ jog: 2 }))], [-2, -2, 3]);
+});
+
