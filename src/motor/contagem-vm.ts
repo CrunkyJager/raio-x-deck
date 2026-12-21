@@ -15,9 +15,11 @@ M.vmRepetidas = (vms: number[], ate: number) => {
 };
 // 608.2h: alvo que segue no campo vale o P/R de agora (Archdruid's Charm: marcador e depois o dano)
 const coresDe = (s?: string) => new Set((s || '').replace(/[^WUBRG]/g, '')).size;
-M.alvoAgora = (e: Estado, ctx: Ctx, i: number, o: string) => {
+M.alvoAgora = (e: Estado, ctx: Ctx, i: number, o: string, marc?: string) => {
   const al = ctx.alvos?.[i]?.[0], ob = al && al.o !== undefined ? e.objs[al.o] : null;
   if (o === 'cores') return !ob || ob.ts !== al!.ts ? 0 : coresDe(M.dadoDe(e, ob).cores);   // "the number of colors it is" (Jared Carthalion)
   if (!ob || ob.zona !== 'campo' || ob.ts !== al.ts) return undefined;
+  // 608.2h: ainda no campo = os marcadores de agora ("then double the counters on it": Fangs of Kalonia)
+  if (o === 'marcadores' && marc) return (ob.marc as any)?.[marc] || 0;
   return o === 'poder' ? M.poder(e, ob) : o === 'resist' ? M.resistencia(e, ob) : undefined;
 };

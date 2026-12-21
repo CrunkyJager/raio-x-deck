@@ -19,8 +19,11 @@ export const alvoAtivo = (a: Alvo, opc: OpcConj) => opc && opc.sobrecarga ? fals
 // sobrecarga (CR 702.96): custo alternativo em que "alvo" vira "cada" (702.96b). Lido: um alvo só, com filtro de objeto;
 // repetirCada sobre o que caberia no alvo (em {alvo:0} vira 'cadaAtual') até o último efeito que fala dele; o resto, 1 vez.
 const sobrecargaDe = (d: Dado) => (d.kw || []).find((k: PalavraChave) => k.k === 'sobrecarga' && k.custo);
+// na conta (de: {alvo: 0}), o alvo vira 'cada' — o objeto da vez do repetirCada (contagem.ts), não o jogador 'cadaAtual'
+// ("then double the counters on it": Fangs of Kalonia com sobrecarga dobra em cada criatura)
+const ehAlvo0 = (v: any) => !!v && typeof v === 'object' && Object.keys(v).length === 1 && v.alvo === 0;
 const trocaAlvo0 = (v: any): any => Array.isArray(v) ? v.map(trocaAlvo0) : v && typeof v === 'object'
-  ? (Object.keys(v).length === 1 && v.alvo === 0 ? 'cadaAtual' : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trocaAlvo0(x)]))) : v;
+  ? (ehAlvo0(v) ? 'cadaAtual' : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'de' && v.o && ehAlvo0(x) ? 'cada' : trocaAlvo0(x)]))) : v;
 M.fxSobrecarga = (d: Dado, fx: Efeito[]) => {
   const a = (d.alvos || [])[0], k = fx.length - [...fx].reverse().findIndex(f => /"alvo"|"anterior"/.test(JSON.stringify(f)));
   if (!sobrecargaDe(d) || (d.alvos || []).length !== 1 || !a || !a.f || typeof a.f !== 'object' || (a.max ?? 1) !== 1) return null;

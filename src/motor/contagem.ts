@@ -102,7 +102,7 @@ M.contar = (e, c, ctx: any = {}) => {
       const ob = e.objs[ctx.este], este = ob && ob.zona === 'campo' ? M.lkiDe(e, ob) : L && L.este;
       return a && este ? Math.max(0, a.poder - este.poder) : 0;
     }
-    return a ? M.alvoAgora(e, ctx, i, o) ?? a[o] ?? 0 : 0;   // manaGasta: a mana gasta para conjurar a mágica alvo (LKI na pilha, Mana Sculpt)
+    return a ? M.alvoAgora(e, ctx, i, o, c.marc) ?? a[o] ?? 0 : 0;   // manaGasta: a mana gasta para conjurar a mágica alvo (LKI na pilha, Mana Sculpt)
   }
   const J = e.jogs[ctx.voce];
   switch (c.de) {

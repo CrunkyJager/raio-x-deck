@@ -3196,7 +3196,7 @@
         },
         "f": {
           "$ref": "#/$defs/filtro",
-          "description": "proteção de: filtro lido contra o OBJETO fonte (\"protection from permanents that have corruption counters on them\": Geyadrone Dihada; zona campo = só permanentes)"
+          "description": "proteção de: filtro lido contra o OBJETO fonte (\"protection from permanents that have corruption counters on them\": Geyadrone Dihada; zona campo = só permanentes) · antimagia: o mesmo filtro contra a fonte (nCores 1 = de monocoloridas: Dragonfire Blade; zona fora da pilha = de habilidades: Volatile Stormdrake)"
         },
         "pagar": {
           "$ref": "#/$defs/custoAtv",
