@@ -60,7 +60,7 @@ Object.assign(H, {
   // f (sem em): "ponha N marcadores numa criatura que você controla" — escolhida na resolução, sem alvo (Finality), como o sacrificar
   marcador: {   // CR 122; tipoMarc 'escolhido': fx/dobrar-marcadores.ts
     campos: ['tipoMarc', 'tirar', 'f', 'cadaCor', 'aoEntrar'],
-    ok: f => (f.cadaCor === undefined || (f.cadaCor === true && !!f.f && !f.tirar)) && (f.f === undefined || (f.em === undefined && f.quem === undefined && M.filtroOk(f.f))),
+    ok: f => (f.tipoMarc !== 'todos' || (f.tirar === true && !f.f)) && (f.cadaCor === undefined || (f.cadaCor === true && !!f.f && !f.tirar)) && (f.f === undefined || (f.em === undefined && f.quem === undefined && M.filtroOk(f.f))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx);
       if (f.cadaCor) {   // "for each color, put a +1/+1 counter on a Dragon you control of that color" (Call the Spirit Dragons; 105.1): uma escolha por cor
@@ -86,7 +86,7 @@ Object.assign(H, {
       }
       if (f.aoEntrar) { for (const o of objsDe(e, { em: f.em, de: 'pilha' }, ctx)) if (o.zona === 'pilha' && o.pil) { const m = o.pil.marcEntra || (o.pil.marcEntra = {}); m[f.tipoMarc] = (m[f.tipoMarc] || 0) + q; } return; }   if (f.em === undefined && f.quem !== undefined) { for (const j of jogsDe(e, f, ctx)) M.marcadorJogador(e, j, f.tipoMarc, q, !!f.tirar); return; }   // "it enters with N additional counters" (Opal Palace): a mágica leva para a entrada (614.1c)   // no jogador (122.1: poison, rad, experience)
       let tirou = 0;
-      for (const o of objsDe(e, f, ctx)) { const pd = M.parteDividida(ctx, f, o), q1 = pd === null ? q : pd; const t = M.tipoMarcDe(e, f, o, ctx, ask); if (!t) continue; if (!f.tirar) { M.porMarcadores(e, o, t, q1); continue; } const antes = o.marc[t] || 0; o.marc[t] = Math.max(0, antes - q1); tirou += antes - o.marc[t]; }   // porta-ok: tirar marcador; pôr vai pela porta
+      for (const o of objsDe(e, f, ctx)) { const pd = M.parteDividida(ctx, f, o), q1 = pd === null ? q : pd; if (f.tipoMarc === 'todos') { for (const k in o.marc) { tirou += o.marc[k] || 0; o.marc[k] = 0; } continue; } const t = M.tipoMarcDe(e, f, o, ctx, ask); if (!t) continue; if (!f.tirar) { M.porMarcadores(e, o, t, q1); continue; } const antes = o.marc[t] || 0; o.marc[t] = Math.max(0, antes - q1); tirou += antes - o.marc[t]; }   // porta-ok: tirar marcador; pôr vai pela porta
       if (f.tirar) ctx.resultado = tirou;                            // "for each counter removed this way" (Bloatfly Swarm)
     },
   },

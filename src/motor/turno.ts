@@ -180,7 +180,7 @@ function proximoPasso(e: Estado) {
   while (e.turnosExtra && e.turnosExtra.length && (j => e.jogs[j].saiu || M.pulaTurnoExtra(e, j))(e.turnosExtra[e.turnosExtra.length - 1])) e.turnosExtra.pop();
   if (e.turnosExtra && e.turnosExtra.length) { T.baseOrdem = p; p = e.turnosExtra.pop(); }
   else do p = (p + 1) % n; while (e.jogs[p].saiu);
-  T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
+  T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; e.jogs[p].turnoAnt = e.jogs[p].turnoN; e.jogs[p].turnoN = T.n; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== p0(p, T.ativo));   // "até o seu próximo turno"
   M.fimAtrasados(e);                                                // 603.7: "neste turno" que não disparou acaba
   M.fimProxTurno(e, p);   // "até o seu próximo turno" (611.2b): efeitos temporários e animar (fx/temporario.ts)

@@ -1,7 +1,8 @@
 // src/motor/testes/prova/mesa-wraith21-5.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, ativa, resolveTudo, objN, respE, terrenos, podeConjurar, andaAte } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, ativa, resolveTudo, objN, respE, terrenos, podeConjurar, andaAte, ate, atacaCom, fecha } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
+const idx = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id].n === n) || (o.o !== undefined && e.objs[o.o].n === n));
 const doCemit = (e: any, n: string) => { const o = e.jogs[0].zonas.cemiterio.map((id: number) => e.objs[id]).find((x: any) => x.n === n); M.avancar(e); return !!e.perg && e.perg.ops.some((p: any) => p.a === 'conjurar' && p.id === o.id); };
 
 // ── família retrace/fuga dados por emblema ou efeito temporário (darRetrace/darFuga no e.efTemp) ──
@@ -55,4 +56,25 @@ prova(JR, 'regra: carta tramada por efeito só como feitiço; terreno tramado n�
   M.ficaTramada(e, [b.id, t.id]); e.turno.n += 2; e.perg = null; ok(podeConjurar(e, LB), 'na principal sim');
   ok(!(e.perg?.ops || []).some((o: any) => o.id === t.id), 'Forest não');
   andaAte(e, 'final'); igual([e.turno.passo, M.podeConjurar(e, 0, b), M.podeConjurar(e, 0, t)], ['final', false, false], 'fora da principal não');
+});
+
+// ── família "tirar todos os marcadores" (tipoMarc 'todos' com tirar) e "sem dano de combate desde o seu último turno" (se semDanoCombate) ──
+const IF = 'Invasion of Fiora', MAR = { obj: { face: 1 } };
+prova(IF, 'Marchesa: ao atacar tira todos os marcadores de até um permanente alvo (de todos os tipos)', () => {
+  const e = cena({ campo: [[0, IF, MAR], [1, 'Hill Giant']] }); const g = objN(e, 1, 'Hill Giant'); g.marc['+1/+1'] = 2; g.marc.stun = 1;
+  igual(M.dadoDe(e, objN(e, 0, IF)).n, 'Marchesa, Resolute Monarch');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, IF)); fecha(e, 'atacar'); resolveTudo(e, idx(e, 'Hill Giant'));
+  igual([g.marc['+1/+1'] || 0, g.marc.stun || 0], [0, 0]);
+});
+for (const [levou, compra] of [[false, true], [true, false]] as const)
+  prova(IF, `Marchesa: na sua manutenção, ${levou ? 'tendo' : 'sem ter'} levado dano de combate desde o seu último turno: ${compra ? 'compra 1 e perde 1' : 'nada'}`, () => {
+    const e = cena({ campo: [[0, IF, MAR], [1, URSO]] }); const v = e.jogs[0].vida, vez = (j: number) => { for (let k = 0; k < 4 && e.turno.ativo !== j; k++) andaAte(e, 'manutencao'); };
+    vez(1); ate(e, 'atacar'); igual(e.turno.ativo, 1); if (levou) atacaCom(e, objN(e, 1, URSO), { jog: 0 }); fecha(e, 'atacar'); resolveTudo(e); igual(e.jogs[0].vida, levou ? v - 2 : v, 'o Urso bateu?');
+    const m = naZona(e, 0, 'mao').length; vez(0); andaAte(e, 'principal1'); igual(e.turno.ativo, 0);
+    igual([naZona(e, 0, 'mao').length - m, e.jogs[0].vida], compra ? [2, v - 1] : [1, v - 2]);   // + a do passo de compra
+  });
+prova(IF, 'regra: dano de combate em turno anterior ao seu último turno não conta ("since your last turn")', () => {
+  const e = cena({ campo: [[0, IF, MAR]] }); e.jogs[0].danoCombateEm = 3; e.jogs[0].turnoAnt = 5;
+  ok(M.condicao(e, { semDanoCombate: true }, { voce: 0, este: -1 }), 'turno 3 < último turno 5'); e.jogs[0].danoCombateEm = 6;
+  ok(!M.condicao(e, { semDanoCombate: true }, { voce: 0, este: -1 }), 'turno 6: depois do último');
 });
