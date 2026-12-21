@@ -13902,7 +13902,7 @@ caso('603.4', "lote 131 — Aerial Surveyor: só busca a Planície se o jogador 
   e.por(0, 'Plains'); e.por(0, 'Plains'); ok(!vale(1), 'você tem mais: não busca');
 });
 caso('119.3', "lote 131 — Kaito, Bane of Nightmares 0: compra uma carta por oponente que perdeu vida no turno", () => {
-  const C = M.carta('Kaito, Bane of Nightmares'); const A = C.atv[1]; ok(M.fxSuportado(A.fx), 'efeito aceito'); igual((C.falta || []).length, 1, 'sobra só a falta de virar criatura');
+  const C = M.carta('Kaito, Bane of Nightmares'); const A = C.atv[1]; ok(M.fxSuportado(A.fx), 'efeito aceito'); igual((C.falta || []).length, 0, 'sem falta: criatura no seu turno escrita (WRAITHSEER 21/12)');
   const e = cena({ jogs: 3, campo: [[0, 'Kaito, Bane of Nightmares']] }); const kt = objN(e, 0, 'Kaito, Bane of Nightmares');
   const ctx = () => ({ voce: 0, este: kt.id, alvos: [], ilegal: {}, lki: { alvos: [] } }), mao = () => e.jogs[0].zonas.mao.length;
   let m0 = mao(); M.executar(e, A.fx[1], ctx(), null); igual(mao() - m0, 0, 'ninguém perdeu vida: não compra');
