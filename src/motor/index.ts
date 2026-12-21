@@ -5,6 +5,7 @@ import './contagem-vm';
 import './historia';   // storied: história duradoura (Óin)   // junta 'repetidas' (Vault 21)
 import './mana';
 import './mana-plano';
+import './mana-reducao';
 import './mana-sac';
 import './mana-custo';   // custo pago com a própria fonte (exilar, tirar marcador) e o marcador a mais
 import './mana-origem';   // de que fonte veio a mana gasta (Tesouro, criatura)

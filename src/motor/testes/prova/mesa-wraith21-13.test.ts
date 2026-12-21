@@ -35,3 +35,20 @@ prova(CH, '−8: descarta a mão, compra sete e neste turno conjura da mão sem 
   ok(noCampo(e, 0).includes('Craterhoof Behemoth'), 'entrou'); 
   const f = cena({ campo: [[0, CH]], mao: [[0, 'Craterhoof Behemoth']] }); ok(!podeConjurar(f, 'Craterhoof Behemoth'), 'controle: sem o −8, sem mana não conjura');
 });
+
+// ── família "redução de custo com prazo" (efeitoTemporario com estática reduzCusto: lida em mana.ts reducoes, do e.efTemp) ──
+const WK = 'Will Kenrith', DV = 'Divination';
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+prova(WK, 'regra: redução com prazo vale só para quem recebeu e só para os tipos dela; o prazo é o próximo turno de quem ativou', () => {
+  const e = cena({ campo: [[0, WK], [0, 'Island']], mao: [[0, DV], [0, 'Grizzly Bears']] }); for (let k = 0; k < 4; k++) e.por(0, 'Island', { zona: 'grimorio' });
+  ok(!podeConjurar(e, DV), 'controle: com uma Island não conjura Divination');
+  leal(e, WK, 4); ativa(e, WK, 1); resolveTudo(e, alvoJ(0));
+  igual(naZona(e, 0, 'mao').length, 4, 'comprou duas'); ok(podeConjurar(e, DV), 'feitiço custa {2} a menos'); ok(!podeConjurar(e, 'Grizzly Bears'), 'criatura não');
+  const f = cena({ campo: [[0, WK], [1, 'Island']], mao: [[1, DV]] }); for (let k = 0; k < 4; k++) f.por(1, 'Island', { zona: 'grimorio' });
+  leal(f, WK, 4); ativa(f, WK, 1); resolveTudo(f, alvoJ(1)); ok((f.efTemp || []).some((t: any) => t.ctrl === 1 && t.fim === 0), 'do oponente alvo, até o próximo turno do Will');
+});
+prova(WK, '−8: o jogador alvo ganha um emblema que copia cada instantânea ou feitiço que ele conjura', () => {
+  const e = cena({ campo: [[0, WK], [0, 'Mountain']], mao: [[0, LB]] }); const v = e.jogs[1].vida;
+  leal(e, WK, 8); ativa(e, WK, 2); resolveTudo(e, alvoJ(0)); M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim));
+  igual(v - e.jogs[1].vida, 6, 'Bolt e a cópia');
+});
