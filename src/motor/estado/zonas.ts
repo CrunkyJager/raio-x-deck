@@ -103,7 +103,7 @@ function estJog(e: Estado, j: number, ok: (s: Estatica) => boolean) {
   for (const t of e.efTemp || []) if (t.est.some((s: Estatica) => (s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador') && ok(s))) return true;
   for (const id of indice(e).est) {
     const o = e.objs[id]; if (o.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, o).est || []) if (s.afeta === 'voce' && !s.se && ok(s)) return true;
+    for (const s of M.dadoDe(e, o).est || []) if (s.afeta === 'voce' && ok(s) && (!s.se || M.condicao(e, s.se, { voce: o.ctrl, este: o.id }))) return true;
   }
   for (const id of indice(e).ge) { const o = e.objs[id]; if (o.ctrl === j && o.ganhos && o.ganhos.est && o.ganhos.est.some((s: Estatica) => s.afeta === 'voce' && ok(s))) return true; }   // ganhas por efeito (modificar dura sempre); índice ge: varrer mil fichas por golpe de combate pesava
   return false;
@@ -123,7 +123,7 @@ M.enjooAtv = (e: Estado, o: Obj) => {
 };
 M.vidaFixa = (e: Estado, j: number, ganho = false) => estJog(e, j, s => s.modo === 'vidaNaoMuda' || (!ganho && s.modo === 'naoPerdeVida'));   // ganho: deixa
 // "you can't lose the game and your opponents can't win the game" (Darksteel/Platinum Angel, CR 104.3 / 104.2)
-M.naoPerde = (e: Estado, j: number) => estJog(e, j, s => s.modo === 'naoPerdeJogo');
+M.naoPerde = (e: Estado, j: number, porVida = false) => estJog(e, j, s => s.modo === 'naoPerdeJogo' && (!s.soVida || porVida));   // soVida: só 704.5a
 M.naoVence = (e: Estado, j: number) => e.jogs.some(J => J.i !== j && !J.saiu && M.naoPerde(e, J.i));
 // "você tem proteção contra tudo" (702.16j, 702.16b): não é alvo, dano a você é prevenido. Só 'tudo' por ora.
 M.protegeJog = (e: Estado, j: number, fonte?: Obj) => estJog(e, j, s => s.modo === 'protecaoJogador' && protTudo(s)) || (!!fonte && protJogDe(e, j, fonte));

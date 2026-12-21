@@ -19,7 +19,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
   const objOk = s.afeta === 'este' || (s.afeta === undefined && f.em !== undefined) || ehFiltro(s.afeta);
   switch (s.modo) {
     // naoPodeAtivar: M.ativBloqueada (Koma). naoPerdeJogo neste turno: Angel's Grace; cadaJogador: Everybody Lives! (M.naoPerde, M.vidaFixa)
-    case 'vidaNaoMuda': case 'naoPerdeVida': case 'naoPerdeJogo': return voceOuTodos(s) && so();
+    case 'vidaNaoMuda': case 'naoPerdeVida': return voceOuTodos(s) && so();
+    case 'naoPerdeJogo': return voceOuTodos(s) && so('soVida') && (s.soVida === undefined || s.soVida === true);
     case 'protecaoJogador': return voceOuTodos(s) && so('kw', 'de') && protOk(s);
     case 'naoPodeSerBloqueada': case 'naoPodeBloquear': case 'deveAtacar': case 'incitado': case 'naoPodeAtivar': return objOk && so();
     case 'lealdadeInstantanea': return s.afeta === 'voce' && so();   // emblema (Teferi, Temporal Archmage): M.lealInstantanea

@@ -18,7 +18,7 @@ Object.assign(H, {
     campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um', 'umDoGrupo', 'umPorTipo', 'custoJogar'],
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
-      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || (f.exilaAoSair === true && !!f.dura)) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoJogar === undefined || (!!f.dura && !f.gratis)),
+      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoJogar === undefined || (!!f.dura && !f.gratis)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem === 'controlador' ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
@@ -49,7 +49,7 @@ Object.assign(H, {
         }
         M.PROC.conjurar(e, { j, id, agora: true, gratis: !!f.gratis, resp: [], ...(f.transformada ? { face: 0 } : {}) }, ask); e.proc = P0;   // face de trás
         if (f.copia) { (ctx.copiasFeitas || (ctx.copiasFeitas = new Set())).add(r.id); if (e.objs[id].zona !== 'pilha') M.mover(e, id, 'fora'); }   // desistiu: a cópia some
-        feitos.set(f, n + 1); if (f.talvez) ctx.pagou = true;
+        feitos.set(f, n + 1); if (f.talvez) ctx.pagou = true; if (f.exilaAoSair && e.objs[id].zona === 'pilha') e.objs[id].exPerm = true;   // Gearhulk
         ask.etapa();                                                // o conjurar mexeu no estado: a próxima pergunta começa do zero
       }
     },
