@@ -3867,7 +3867,7 @@
         },
         "exilar": {
           "type": "integer",
-          "description": "darFuga: exilar N outras do cemitério (Underworld Breach) · podeJogar: custo a mais de exilar N outras do cemitério (Kotis)"
+          "description": "darFuga: exilar N outras do cemitério (Underworld Breach; com custo: fuga de custo fixo, The Grim Captain's Locker; em efeitoTemporario/emblema também vale, como darRetrace) · podeJogar: custo a mais de exilar N outras do cemitério (Kotis)"
         },
         "proibe": {
           "type": "array",
