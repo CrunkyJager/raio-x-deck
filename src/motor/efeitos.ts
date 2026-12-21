@@ -383,22 +383,9 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   const h0 = H[f.op];
   if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(M.quemDecide(e, f, ctx), 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
-<<<<<<< HEAD
-  if (f.pagando && f.xAte !== undefined) {                           // "you may pay {X}, where X ≤ N. If you do, … X" (Well of Lost Dreams): escolhe o X
-    const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana; let max = mana ? 0 : Math.min(cap, (e.jogs[ctx.voce].marc || {}).energy || 0);   // energia 'X': "pay one or more {E}" (Aether Refinery)
-    if (mana) for (let k = cap; k > 0; k--) if (M.planoMana(e, ctx.voce, mana, { x: k })) { max = k; break; }
-    const ops = Array.from({ length: max + 1 }, (_, i) => ({ a: 'escolha', v: max - i }));   // do maior ao 0 (o agente básico pega o primeiro)
-    const X = max ? ask!(ctx.voce, 'escolha', ops, { op: 'pagarX', id: ctx.este }).v : 0;
-    if (!X) { ctx.pagou = false; return; }
-    if (mana) M.pagarComPlano(e, ctx.voce, mana, { x: X }); else M.marcadorJogador(e, ctx.voce, 'energy', X, true);
-    ctx.x = X; ctx.pagou = true;
-  } else if (f.pagando) {   // "você pode pagar X. Se pagar, …" (antes do efeito); decide 'ativo': paga o jogador do turno (Dance of the Dead)
-    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }, ctx, ask);
-=======
   if (f.pagando && f.xAte !== undefined) { if (!pagarXAte(e, f, ctx, ask)) return;   // "you may pay {X}, where X ≤ N" (fx/amenosque.ts)
-  } else if (f.pagando) {                                            // "você pode pagar X. Se pagar, …" (pergunta e paga antes do efeito)
-    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: 'voce', custo: f.pagando } }, ctx, ask);
->>>>>>> origin/wraith-faltas21-2
+  } else if (f.pagando) {   // "você pode pagar X. Se pagar, …"; decide 'ativo': paga o do turno (Dance of the Dead)
+    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }, ctx, ask);
     ctx.pagou = pagou; if (!pagou) return;
   }
   const h = H[f.op];
