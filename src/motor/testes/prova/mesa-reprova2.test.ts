@@ -100,3 +100,35 @@ prova(TS, 'gastando a 8ª mana do turno em mágicas: devolve a permanente alvo d
 prova(TS, '"até um alvo": posso não devolver nada', () => {
   const e = gasta8([['Meteor Golem', 7], ['Sol Ring', 1]], [GB]); joga(e, 'Meteor Golem', semAlvo); joga(e, 'Sol Ring', semAlvo); ok(cemit(e).includes(GB)); ok(noCampo(e, 0).includes('Sol Ring'));
 });
+
+// ───────── 21/12 (EXARCH nuvem): ângulos que faltavam nas provas das cartas consertadas (X=0, 3 jogadores, uma vez por turno)
+const vidaJ = (e: any, j: number) => e.jogs[j].vida;
+const xisN = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
+const porNome = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n));
+
+prova('Genesis Wave', 'X=0: não revela nada, nada entra no campo e o grimório não muda', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Forest'), mao: [[0, 'Genesis Wave'], A] }); const g0 = e.jogs[0].zonas.grimorio.length, c0 = noCampo(e, 0).length;
+  joga(e, 'Genesis Wave', xisN(0)); igual(e.jogs[0].zonas.grimorio.length, g0, 'grimório igual'); igual(noCampo(e, 0).length, c0, 'campo igual'); ok(cemit(e).includes('Genesis Wave') && cemit(e).length === 1, 'só a mágica no cemitério: ' + cemit(e));
+});
+prova('Ingenious Artillerist', '3 jogadores, dois Tesouros ao mesmo tempo (Pirate\'s Pillage): cada oponente perde 2, eu não perco nada', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Ingenious Artillerist'], ...terrenos(4, 0, 'Mountain')], mao: [[0, "Pirate's Pillage"], [0, 'Hill Giant'], A] });
+  joga(e, "Pirate's Pillage", porNome(e, 'Hill Giant')); igual(vidaJ(e, 1), 38, 'oponente 1'); igual(vidaJ(e, 2), 38, 'oponente 2'); igual(vidaJ(e, 0), 40, 'eu');
+});
+prova('Kambal, Profiteering Mayor', '"só uma vez por turno": um segundo grupo de fichas do oponente no mesmo turno não é copiado (mas as copias do primeiro seguem minhas)', () => {
+  const gob = (e: any, j: number) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === j && o.sub?.includes?.('Goblin') || (o.ficha && o.ctrl === j && M.dadoDe(e, o).sub?.includes('Goblin')));
+  const t = cena({ campo: [[0, 'Kambal, Profiteering Mayor']], mao: [A] }); t.perg = null;
+  M.criarFichas(t, 1, { pt: [1, 1], cores: 'R', tipos: ['Creature'], sub: ['Goblin'] }, 2); M.avancar(t); resolveTudo(t); igual(gob(t, 0).length, 2, 'primeiro grupo: duas cópias');
+  const turno = t.turno.n; M.criarFichas(t, 1, { pt: [1, 1], cores: 'R', tipos: ['Creature'], sub: ['Goblin'] }, 2); M.avancar(t); resolveTudo(t);
+  igual(t.turno.n, turno, 'mesmo turno'); igual(gob(t, 1).length, 4, 'ele tem quatro'); igual(gob(t, 0).length, 2, 'o segundo grupo não gera cópias');
+});
+prova('Shark Typhoon', 'ciclar com X=0: o Tubarão 0/0 não fica no campo (morre na ação de estado) e eu compro a carta', () => {
+  const e = cena({ campo: [[0, 'Island'], ...terrenos(2, 0, 'Wastes')], mao: [[0, 'Shark Typhoon'], A] }); const g = e.jogs[0].zonas.grimorio.length; e.perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Shark Typhoon' && e.objs[o.id].zona === 'mao'); resolveTudo(e, xisN(0));
+  ok(cemit(e).includes('Shark Typhoon'), 'descartada'); igual(e.jogs[0].zonas.grimorio.length, g - 1, 'comprei'); igual(e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 0).length, 0, 'sem Tubarão');
+});
+prova('Gonti, Lord of Luxury', '3 jogadores: miro o oponente 2; EU escolho a carta e ela sai do exílio-dono 2 (o oponente 1 não é tocado)', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(2, 0, 'Wastes'), [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Gonti, Lord of Luxury'], A] }); for (const n of ['Sol Ring', 'Forest', 'Grizzly Bears', 'Hill Giant']) e.por(2, n, { zona: 'grimorio' });
+  const g1 = e.jogs[1].zonas.grimorio.length; let quem = -1;
+  joga(e, 'Gonti, Lord of Luxury', (p: any) => { if (p.tipo === 'alvo') return p.ops.findIndex((o: any) => o.jog === 2); if (p.tipo === 'cavar') { quem = p.j; return p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Hill Giant'); } return -1; });
+  igual(quem, 0, 'quem escolhe sou eu'); igual(exilio(e, 2), ['Hill Giant'], 'exilada do oponente 2'); igual(exilio(e, 1), [], 'oponente 1 intocado'); igual(e.jogs[1].zonas.grimorio.length, g1, 'grimório do 1 igual');
+});
