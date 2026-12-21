@@ -52,7 +52,7 @@ export const candExi = (e: Estado, j: number, c: Custo, fora: Id): Obj[] => {
 };
 export const candDesc = (e: Estado, j: number, fora: Id, f?: Filtro) => e.jogs[j].zonas.mao.filter(id => id !== fora && (!f || M.bate(e, e.objs[id], { ...f, zona: 'mao' }, { voce: j })));   // descartarF: "discard a creature card" (Tortured Existence)
 // custo fora da mana dá para pagar agora? (antes da mana: o que sai daqui não paga mana)
-const nSac = (c: Custo) => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X
+const nSac = (c: Custo) => c.sacrificar.todos ? 0 : c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // X: o mínimo; todos: pode 0
 export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { daMao }: any = {}) {
   if (!c) return true; const J = e.jogs[j];
   if ((c.virar || c.desvirar) && o) {                              // CR 302.6: criatura sem pressa não usa {T}/{Q}

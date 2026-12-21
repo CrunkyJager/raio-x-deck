@@ -1,5 +1,7 @@
 // src/motor/testes/prova/mesa-wraith21-17.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
 import { prova, cena as cenaBase, M, ok, igual, noCampo, ativa, resolveTudo, objN } from './ajuda';
+import { custoFisicoOk } from '../../pilha/custos';
+import { escolherCustoFisico } from '../../pilha/pagar';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const mira = (e: any, f: (o: any) => boolean) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && f(o)) : -1;
 
@@ -28,3 +30,16 @@ prova('regra: "that player or that planeswalker\'s controller" (ctrl alvo)', 's�
   ok(!M.bate(e, D, f, ctx({ f: { tipo: ['Creature'] } })), 'alvo sem jog: não');
 });
 
+// ── família "Sacrifice all … you control" como CUSTO (custo sacrificar.todos: todas as que batem, sem escolha, pode ser zero) ──
+const TU = 'Tomb of Urami';
+prova(TU, '{2}{B}{B}, {T}, sacrificar todos os seus terrenos: ficha Urami 5/5 voadora; os terrenos vão ao cemitério antes de resolver', () => {
+  const e = cena({ campo: [[0, TU], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Forest'], [0, 'Grizzly Bears'], [1, 'Swamp']] }); e.perg = null;
+  ativa(e, TU, 0); resolveTudo(e); igual([noCampo(e, 0).sort(), noCampo(e, 1)], [['Grizzly Bears', 'Urami'], ['Swamp']]);
+  igual(e.jogs[0].zonas.cemiterio.length, 6, 'os 6 terrenos (a Tomb também)');
+});
+prova('regra: "sacrifice all" como custo (601.2h, 118.3)', 'sem escolha e não depende de quantas: com zero permanentes do tipo o custo também se paga', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); e.perg = null; const c = { sacrificar: { f: { tipo: ['Artifact'] }, todos: true } };
+  ok(M.custoSuportado(c), 'aceito'); ok(custoFisicoOk(e, 0, null, c), 'zero artefatos: paga');
+  const esc = escolherCustoFisico(e, 0, { sacrificar: { f: { tipo: ['Creature'] }, todos: true } }, null as any, null as any, ((() => { throw new Error('não pergunta'); }) as any));
+  igual(esc.sac.length, 2, 'as duas, sem perguntar');
+});

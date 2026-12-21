@@ -1346,6 +1346,10 @@
                   },
                   "description": "uma permanente para cada filtro, todas diferentes (Jarad: 'Sacrifice a Swamp and a Forest'); no lugar de f/qtd"
                 },
+                "todos": {
+                  "type": "boolean",
+                  "description": "\"Sacrifice all … you control\" como custo: todas as que batem em f, sem escolha; pode ser zero (Tomb of Urami: 'Sacrifice all lands you control')"
+                },
                 "comEste": {
                   "type": "boolean",
                   "description": "sacrifica também esta (Glass-Cast Heart: 'Sacrifice this artifact and thirteen Blood tokens')"
