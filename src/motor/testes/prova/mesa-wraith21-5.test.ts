@@ -1,0 +1,39 @@
+// src/motor/testes/prova/mesa-wraith21-5.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, ativa, resolveTudo, objN, respE, terrenos, podeConjurar } from './ajuda';
+const cena = (cfg?: any): any => cenaBase(cfg);
+const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
+const doCemit = (e: any, n: string) => { const o = e.jogs[0].zonas.cemiterio.map((id: number) => e.objs[id]).find((x: any) => x.n === n); M.avancar(e); return !!e.perg && e.perg.ops.some((p: any) => p.a === 'conjurar' && p.id === o.id); };
+
+// ── família retrace/fuga dados por emblema ou efeito temporário (darRetrace/darFuga no e.efTemp) ──
+const W6 = 'Wrenn and Six', LB = 'Lightning Bolt', URSO = 'Grizzly Bears';
+prova(W6, '−7: emblema dá retrace às instantâneas e feitiços do seu cemitério (custo + descartar um terreno); criatura não', () => {
+  const e = cena({ campo: [[0, W6], ...terrenos(1)], mao: [[0, 'Forest']] }); e.por(0, LB, { zona: 'cemiterio' }); e.por(0, URSO, { zona: 'cemiterio' });
+  ok(!doCemit(e, LB), 'antes do emblema não'); leal(e, W6, 7); ativa(e, W6, 2); resolveTudo(e);
+  igual([doCemit(e, LB), doCemit(e, URSO)], [true, false], 'Bolt sim, Urso não');
+  const b = e.jogs[0].zonas.cemiterio.find((id: number) => e.objs[id].n === LB); respE(e, (o: any) => o.a === 'conjurar' && o.id === b);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual([e.jogs[1].vida, naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio').includes('Forest')], [37, [], true], 'descartou o Forest; o emblema fica');
+  e.turno.n += 2; e.por(0, 'Forest', { zona: 'mao' }); e.por(0, 'Mountain'); e.perg = null; ok(doCemit(e, LB), 'emblema dura o jogo');
+});
+prova(W6, 'regra: retrace exige um terreno na mão para descartar (702.81a)', () => {
+  const e = cena({ campo: [[0, W6], ...terrenos(1)] }); e.por(0, LB, { zona: 'cemiterio' }); leal(e, W6, 7); ativa(e, W6, 2); resolveTudo(e);
+  ok(!doCemit(e, LB), 'sem terreno na mão não conjura');
+});
+prova("The Grim Captain's Locker", '{T}: até o fim do turno criatura do cemitério ganha fuga {3}{B} + exilar outras quatro', () => {
+  const e = cena({ campo: [[0, "The Grim Captain's Locker"], ...terrenos(4, 0, 'Swamp')] }); e.por(0, 'Hill Giant', { zona: 'cemiterio' });
+  for (let i = 0; i < 4; i++) e.por(0, 'Forest', { zona: 'cemiterio' }); ok(!doCemit(e, 'Hill Giant'), 'antes não');
+  ativa(e, "The Grim Captain's Locker", 1); resolveTudo(e); ok(doCemit(e, 'Hill Giant'), 'ganhou fuga');
+  const g = e.jogs[0].zonas.cemiterio.find((id: number) => e.objs[id].n === 'Hill Giant'); respE(e, (o: any) => o.a === 'conjurar' && o.id === g); resolveTudo(e);
+  igual([noCampo(e, 0).includes('Hill Giant'), naZona(e, 0, 'exilio').length], [true, 4]);
+});
+
+// ── família "quem escolhe depende da mana gasta" (dois efeitos com se manaGasta de este por cor; decide 'voce') ──
+const MS = 'Mythos of Snapdax';
+for (const [terras, eu] of [[['Plains', 'Plains', 'Swamp', 'Mountain'], true], [['Plains', 'Plains', 'Swamp', 'Swamp'], false], [['Plains', 'Plains', 'Plains', 'Plains'], false]] as const)
+  prova(MS, `cada jogador fica com um de cada tipo e sacrifica o resto; ${terras.join('+')}: ${eu ? 'EU escolho' : 'cada um escolhe'} as do oponente`, () => {
+    const e = cena({ campo: [...terras.map(t => [0, t]), [1, URSO], [1, 'Hill Giant'], [1, 'Sol Ring'], [0, 'Llanowar Elves']], mao: [[0, MS]] });
+    M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MS); const quem: number[] = [];
+    resolveTudo(e, (p: any) => { if (e.perg?.tipo === 'manter' && e.objs[p.ops[0]?.id ?? p.ops[0]?.o]?.ctrl === 1) quem.push(e.perg.j); return -1; });
+    igual([noCampo(e, 1).filter(n => n !== 'Sol Ring').length, noCampo(e, 1).includes('Sol Ring'), noCampo(e, 0).includes('Llanowar Elves')], [1, true, true], 'oponente: 1 criatura + o artefato');
+    igual([...new Set(quem)], [eu ? 0 : 1], 'quem escolheu as do oponente');
+  });
