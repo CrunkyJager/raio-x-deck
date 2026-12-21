@@ -198,7 +198,7 @@ const PROC = {
     const exA = [...ex, ...M.foraDaMana(e, j, [...fis.sac, ...fis.dev]), ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }
-    if (red.marca) e.jogs[j].habMiraT = e.turno.n;                                    // a 1ª do turno que mira (Hojo) já foi
+    if (red.marca) e.jogs[j].habMiraT = e.turno.n; M.anotarAtivada(e, j, o);   // a 1ª do turno que mira (Hojo) já foi; anotarAtivada: Tezzeret (mana.ts)
     // a habilidade vai para a pilha independente da fonte (CR 113.7a): leva o texto e o que sabia da fonte
     const id = e.prox++;
     const h = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false,
@@ -368,7 +368,7 @@ M.anular = (e: Estado, id: number) => {
 };
 
 function lkiDe(e: Estado, o: Obj) {
-  return { id: o.id, ts: o.ts, n: o.n, ctrl: o.ctrl, dono: o.dono, poder: M.poder(e, o), resist: M.resistencia(e, o), vm: M.dadoDe(e, o).vm || 0, marc: { ...o.marc }, transf: o.transf || 0, face: o.face ?? null, ...(o.zona === 'pilha' && o.pil && o.pil.manaGasta !== undefined ? { manaGasta: o.pil.manaGasta } : {}), ...(o.zona === 'pilha' && o.coresPagas ? { coresPagas: o.coresPagas } : {}),
+  return { id: o.id, ts: o.ts, n: o.n, ctrl: o.ctrl, dono: o.dono, poder: M.poder(e, o), resist: M.resistencia(e, o), vm: M.dadoDe(e, o).vm || 0, marc: { ...o.marc }, transf: o.transf || 0, face: o.face ?? null, ...(o.zona === 'pilha' && o.pil && o.pil.manaGasta !== undefined ? { manaGasta: o.pil.manaGasta } : {}), ...(o.zona === 'pilha' && o.coresPagas ? { coresPagas: o.coresPagas, manaPorTipo: o.manaPorTipo } : {}),
     ...(o.zona === 'campo' ? { tipos: M.dadoDe(e, o).tipos || [], anexos: M.anexosDe(e, o).map((x: Obj) => ({ id: x.id, ts: x.ts })) } : {}), ...(o.zona === 'campo' && o.anexo ? { anexo: { ...o.anexo } } : {}), ...(o.encJog !== undefined ? { encJog: o.encJog } : {}), ...(o.trouxe ? { trouxe: o.trouxe } : {}), ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.clone ? { clone: o.clone } : {}) };   // encJog: o jogador que a Aura encantava (303.4a)   // os presos a ela ("attached to [it]" depois que saiu)
 }
 M.lkiDe = lkiDe;

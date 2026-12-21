@@ -201,7 +201,8 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   const o = e.objs[id], a = M.atvDe(e, o)[k];
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
   const pf = M.pacotesFonte(e, o, a, { para }), p = pf.pac[escolha], org = M.tiposOrigem(e, o);
-  pagarCustoAtv(e, o, a.custo, pf.tir[escolha]); M.anotaOrigem(e, j, org, p);
+  M.anotarAtivada(e, j, o); pagarCustoAtv(e, o, a.custo, pf.tir[escolha]);
+  M.anotaOrigem(e, j, org, p);
   if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
   const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
@@ -336,13 +337,15 @@ M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.c
 // Fontes: as estáticas do campo (afeta filtro: a mágica que você conjura, ou o permanente dono da habilidade) e a da
 // própria carta (afeta 'este', de 'mao' = só da mão: Ghalta, Otawara). O filtro com zona 'pilha' fala da mágica que
 // está sendo conjurada (ainda na mão quando o custo é calculado). A redução de genérico que sobra abate do X (redX).
-const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar']);   // soEquipar: só equipar (702.6a; War-Whip)
+const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar',
+  'primeiraNoTurno']);   // primeiraNoTurno: pilha/mira.ts   // soEquipar: só equipar (702.6a; War-Whip)
 M.estReduzOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
   && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.de === undefined || s.de === 'mao' || s.de === 'cemiterio')   // cemiterio: só conjurada do cemitério (flashback de Visions of Glory)
   && (s.custo === undefined ? s.qtd !== undefined && M.qtdEstOk(s.qtd)
     : s.qtd === undefined && Object.keys(s.custo).every(k => k === 'p') && Array.isArray(s.custo.p))
-  && (!s.se || M.seOk(s.se)) && (s.soEquipar === undefined || (s.soEquipar === true && s.deHabil === true));
+  && (!s.se || M.seOk(s.se)) && (s.soEquipar === undefined || (s.soEquipar === true && s.deHabil === true))
+  && (s.primeiraNoTurno === undefined || (s.primeiraNoTurno === true && s.deHabil === true && typeof s.afeta === 'object'));
 function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada) {
   const r: Reducoes = { g: 0, p: [], lim: [] };   // lim: reduções de genérico com mínimo, cada uma com o seu
   const fontes = M.indiceCampo(e).est.map((id: number) => e.objs[id]);
@@ -361,7 +364,7 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada)
       const { zona, ctrl, ...f } = s.afeta;
       if (ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === F.ctrl)) continue;
       if (deHabil ? zona && zona !== 'qualquer' && o.zona !== zona : zona && zona !== 'pilha') continue;
-      if (!M.bate(e, o, f, ctx)) continue;
+      if (!M.bate(e, o, f, ctx) || (s.primeiraNoTurno && M.jaAtivou(e, j, f, ctx))) continue;
     }
     if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
     if (s.custo) r.p.push(...s.custo.p);
