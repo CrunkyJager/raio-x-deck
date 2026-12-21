@@ -359,8 +359,8 @@ export const modTipoOk = (f: Efeito) => (f.dura === 'sempre' || (f.trocaCor === 
 export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos || []).flatMap((m: Ref) => e.objs[m.id] ? [...(M.dadoDe(e, e.objs[m.id]).cores || '')] : []))].join('');
 // "ganha 'você não pode perder o jogo e seus oponentes não podem vencer'" para sempre (lido por M.naoPerde em estado.ts)
 export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray(f.est) && f.est.length === 1 && f.est[0].modo === 'naoPerdeJogo' && f.est[0].afeta === 'voce' && Object.keys(f.est[0]).length === 2;
-// estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
-export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];   export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];
+export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado', 'deveSerBloqueada'];   // deveSerBloqueada: combate-atrai.ts
+export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];   // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
 import { pagouParaImpedir, desviradas, pagarXAte } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 

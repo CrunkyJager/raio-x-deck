@@ -252,7 +252,8 @@ M.PROC.bloquear = (e, P, ask) => {
     } });
     const lim = M.limBloqueio(e, C, d);   // "can't block with more than one creature this combat" (Mirri, 509.1c)
     if (lim !== undefined && Object.keys(bl).length >= lim) { const so = ops.filter(o => bl[o.id] !== undefined); ops.length = 0; ops.push(...so); for (let x = devem.length; x--;) if (bl[devem[x]] === undefined) devem.splice(x, 1); }
-    if (!presa.length && !devem.length) ops.unshift({ a: 'pronto' });
+    const devemSer = M.devemSerBloqueados(e, C, meus, cands, bl, conta, semComo, lim);   // 509.1c (combate-atrai.ts)
+    if (!presa.length && !devem.length && !devemSer.length) ops.unshift({ a: 'pronto' });
     // quem tem requisito para aquele atacante com ameaça não desfaz enquanto há ajudante (509.1c): falta outra se juntar
     if (presa.length) for (const k in bl) if (presa.includes(bl[k])) {
       const sem = { ...bl }; delete sem[k];
@@ -261,7 +262,8 @@ M.PROC.bloquear = (e, P, ask) => {
       ops.push({ a: 'desfazer', id: +k, atk: C.atk[bl[k]].id });
     }
     for (const [id, i] of mais) if (presa.includes(i)) ops.push({ a: 'desfazer', id, atk: C.atk[i].id });
-    const op = ask(quem, 'bloquear', ops, { atacantes: meus.map(i => C.atk[i].id), bl: todosBl().map(([k, i]) => [k, C.atk[i].id]), devem, def: d });
+    const op = ask(quem, 'bloquear', ops, { atacantes: meus.map(i => C.atk[i].id), bl: todosBl().map(([k, i]) => [k, C.atk[i].id]),
+      devem, devemSer, def: d });
     if (op.a === 'pronto') break;
     const i = meus.find(i => C.atk[i].id === op.atk)!;
     if (op.a === 'desfazer') tiraBl(op.id, i);

@@ -3670,6 +3670,7 @@
             "naoPodeAtivar",
             "ganhaAtivadas",
             "deveBloquear",
+            "deveSerBloqueada",
             "danoPelaResist",
             "tripulaComMais",
             "selaComMais",
@@ -3865,11 +3866,11 @@
           },
           "description": "continuo: os afetados perdem estas palavras-chave (Colossus Hammer: \"and loses flying\")"
         },
-        "incolor": {
         "barraKw": {
           "const": true,
           "description": "continuo com tiraKw: \"can't have or gain\" — tira as do tiraKw vindas de qualquer fonte, também as dadas depois (timestamp maior) e de marcador (Archetype of Imagination, 613.1f)"
         },
+        "incolor": {
           "const": true,
           "description": "manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)"
         },

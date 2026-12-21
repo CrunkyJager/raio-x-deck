@@ -2396,6 +2396,7 @@ export interface RxEst {
     | 'naoPodeAtivar'
     | 'ganhaAtivadas'
     | 'deveBloquear'
+    | 'deveSerBloqueada'
     | 'danoPelaResist'
     | 'tripulaComMais'
     | 'selaComMais'
@@ -2519,10 +2520,10 @@ export interface RxEst {
    */
   tiraKw?: RxKw[];
   /**
-  /**
    * continuo com tiraKw: "can't have or gain" — tira as do tiraKw vindas de qualquer fonte, também as dadas depois (timestamp maior) e de marcador (Archetype of Imagination, 613.1f)
    */
   barraKw?: true;
+  /**
    * manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)
    */
   incolor?: true;
@@ -2614,10 +2615,10 @@ export interface RxEst {
    */
   primeiraNoSeuTurno?: boolean;
   /**
-  /**
    * naoPerdeJogo: só não perde por vida ≤ 0 (704.5a: "don't lose the game for having 0 or less life", Pact Weapon); veneno, grimório vazio e dano de comandante continuam
    */
   soVida?: true;
+  /**
    * reduzCusto deHabil aoMirar: só as habilidades de equipar ("equip abilities you activate that target enchanted creature cost {3} less", Strong Back)
    */
   soEquipar?: true;
@@ -2865,8 +2866,8 @@ export interface RxContagem {
     | 'kicker'
     | 'coresPagas'
     | 'maiorPoderConj'
-    | 'vidaInicial'
     | 'tiposMarcador'
+    | 'vidaInicial'
     | 'devocao'
     | 'dominio'
     | 'impostoCmd'

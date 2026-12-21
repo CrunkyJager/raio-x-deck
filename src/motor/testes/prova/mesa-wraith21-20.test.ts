@@ -60,3 +60,28 @@ prova('regra: barraKw na estática (613.1f, "can\'t have or gain")', 'sem barraK
       igual(voa(e, 1, 'Serra Angel'), esperado, 'marcador: ' + barra); objN(e, 1, 'Serra Angel').marc = {}; } finally { M.dadoDe = dados; }
   }
 });
+
+// ── família "deve ser bloqueada se puder" (509.1c, est deveSerBloqueada: requisito do atacante; por modificar até o fim do turno) ──
+const AZ = 'Anzrag, the Quake-Mole';
+const anzrag = (ativa: boolean, def: any[]) => {
+  const e = cena({ campo: [[0, AZ], ...def, ...terrenos(5, 0, 'Mountain'), ...terrenos(2, 0, 'Forest')] }); const a = objN(e, 0, AZ); a.doente = false;
+  M.avancar(e); const n0 = e.turno.n; if (ativa) { ok(ativa_(e, AZ) !== null, 'ativar'); resolveTudo(e); ok(M.efTempVivos(e).some((t: any) => t.est.some((s: any) => s.modo === 'deveSerBloqueada')), 'efeito no turno'); }
+  ate(e, 'atacar'); ok(e.turno.n === n0, 'mesmo turno: ' + n0 + '→' + e.turno.n); atacaCom(e, a);   // o agente básico declara os bloqueios
+  const extra = !!e.perg && e.perg.tipo === 'atacar' && e.turno.n === n0; if (!extra) andaAte(e, 'principal2');
+  return { vida: e.jogs[1].vida, urso: e.jogs[1].zonas.cemiterio.some((id: number) => e.objs[id].n === 'Grizzly Bears'), extra };
+};
+prova(AZ, '{3}{R}{R}{G}{G}: neste turno o defensor tem de bloqueá-la (o Urso bloqueia e morre; bloqueada → combate extra)', () => {
+  igual(anzrag(true, [[1, 'Grizzly Bears']]), { vida: 40, urso: true, extra: true });
+});
+prova(AZ, 'controle: sem ativar, o defensor não bloqueia o 8/4 com o Urso (leva 8, sem combate extra)', () => {
+  igual(anzrag(false, [[1, 'Grizzly Bears']]), { vida: 32, urso: false, extra: false });
+});
+prova('regra: deveSerBloqueada (509.1c, requisito do atacante)', 'sem bloqueadora que possa (só um voador não alcança... nenhuma criatura) o requisito não prende; com ameaça exige duas livres', () => {
+  igual(anzrag(true, []).vida, 32, 'sem criatura: fecha e leva 8');
+  const e = cena({ campo: [[0, AZ], [1, 'Grizzly Bears']] }); const a = objN(e, 0, AZ);
+  M.executar(e, M.carta(AZ).atv[0].fx[0], { voce: 0, este: a.id, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' }));
+  const C: any = { atk: [{ id: a.id, ts: a.ts, def: 1, bloq: [] }] }, u = objN(e, 1, 'Grizzly Bears');
+  igual(M.devemSerBloqueados(e, C, [0], [u.id], {}, {}, new Set()), [a.id], 'uma livre: deve');
+  igual(M.devemSerBloqueados(e, C, [0], [u.id], {}, { 0: 1 }, new Set()), [], 'já bloqueada: cumprido');
+  const mb = M.minBloq; M.minBloq = () => 2; try { igual(M.devemSerBloqueados(e, C, [0], [u.id], {}, {}, new Set()), [], 'ameaça com uma só: não dá'); } finally { M.minBloq = mb; }
+});
