@@ -21,3 +21,18 @@ prova('regra: qtd menos ("equal to the difference")', 'conta menos outra conta; 
   const fx = (menos: any) => M.fxSuportado([{ op: 'perderVida', quem: 'voce', qtd: { conta: { de: 'evento', o: 'vm' }, menos } }] as any);
   igual([fx({ conta: { de: 'evento', o: 'manaGasta' } }), fx(2)], [true, false], 'menos só com quantidade contada');
 });
+
+// ── família "se a devolvida (anterior) for de um tipo" (objBate anterior depois do mover com f: já existia; não estava escrito) ──
+const AA = 'Arid Archway';
+const archway = (outra: string) => {
+  const e = cena({ campo: [[0, outra]], mao: [[0, AA]], grimorio: 5 }); M.avancar(e); const vi: string[] = [];
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === AA));
+  resolveTudo(e, (p: any) => { vi.push(p.tipo); return -1; });
+  return { e, vi, mao: e.jogs[0].zonas.mao.map((id: number) => e.objs[id].n) };
+};
+prova(AA, 'ao entrar devolve outro Deserto (Desert of the Fervent): vigiar 1', () => {
+  const { vi, mao } = archway('Desert of the Fervent'); ok(mao.includes('Desert of the Fervent'), 'voltou: ' + mao); ok(vi.some(t => /vigi/i.test(t)), 'vigiou: ' + vi);
+});
+prova(AA, 'controle: devolve terreno que não é Deserto (Forest): sem vigiar', () => {
+  const { vi, mao } = archway('Forest'); ok(mao.includes('Forest'), 'voltou'); ok(!vi.some(t => /vigi/i.test(t)), 'não vigia: ' + vi);
+});
