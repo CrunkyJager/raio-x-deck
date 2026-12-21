@@ -12,7 +12,7 @@ const MAX_LINHAS = 400, MAX_COL = 160;
 const BASE: Record<string, [number, number]> = {
   'agentes.ts': [496, 42],   // 21/12: +1 (Karn Scion of Urza: busca para o oponente escolher)
   'combate.ts': [435, 22],   // 16/12: protKwBate foi para estado/leituras.ts
-  'contagem.ts': [223, 42],   // 21/12: +1 (energiaPaga no turno)
+  'contagem.ts': [224, 42],   // 21/12: +1 (tiposMarcador: Blitzball Stadium); 21/12: +1 (energiaPaga no turno)
   'efeitos.ts': [513, 68],   // 21/12: +1 (pagar X de energia); 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [327, 31],
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
