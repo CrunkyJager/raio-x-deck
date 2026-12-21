@@ -29,3 +29,25 @@ prova('regra: fortalecer (forma do amassar 701.47)', 'sem ficha do tipo, cria co
   igual(jaces(e), [0], 'criou com 0'); M.avancar(e); igual(jaces(e), [], 'com 0 sai pelas ações de estado');
 });
 
+// ── família substituição temporária na própria fonte (efeitoTemporario subst dano quem este: só aquele objeto, enquanto no campo) ──
+const GA = 'Gideon, Ally of Zendikar';
+const URSO2 = 'Grizzly Bears';
+const urso = (e: any) => e.por(1, 'Grizzly Bears');
+prova(GA, '+1: vira 5/5 indestrutível e previne todo dano que seria causado a ele neste turno; no turno seguinte não', () => {
+  const e = cena({ campo: [[0, GA], [0, 'Llanowar Elves']] }); e.perg = null; const u = urso(e);
+  ativa(e, GA, 0); resolveTudo(e); const g = objN(e, 0, GA);
+  igual([M.poder(e, g), M.substDano(e, 4, { fonte: u, o: g }), M.substDano(e, 4, { fonte: u, o: objN(e, 0, 'Llanowar Elves') })], [5, 0, 4], 'só nele');
+  e.efTemp = e.efTemp.filter((t: any) => t.fim !== 'turno'); igual(M.substDano(e, 4, { fonte: u, o: g }), 4, 'passou o turno');
+});
+for (const [n, k] of [['Gideon, Champion of Justice', 1], ['Gideon, Martial Paragon', 1], ['Gideon of the Trials', 0], ['Gideon, the Oathsworn', 0]] as const)
+  prova(n, 'a habilidade que o anima também previne todo dano a ele neste turno', () => {
+    const e = cena({ campo: [[0, n]] }); e.perg = null; const u = urso(e); objN(e, 0, n).marc.loyalty = 9;
+    ativa(e, n, k); resolveTudo(e); igual(M.substDano(e, 3, { fonte: u, o: objN(e, 0, n) }), 0);
+  });
+prova('regra: substituição temporária em "este" vale só para aquele objeto (400.7)', 'saiu e voltou ao campo: é outro objeto, o dano não é mais prevenido', () => {
+  const e = cena({ campo: [[0, GA]] }); e.perg = null; const u = urso(e);
+  ok(M.fxSuportado([{ op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', subst: [{ ev: 'dano', quem: { este: true }, muda: { prevenir: true } }] }]), 'aceito');
+  ativa(e, GA, 0); resolveTudo(e); const g = objN(e, 0, GA); M.mover(e, g.id, 'mao'); M.mover(e, g.id, 'campo'); const g2 = objN(e, 0, GA);
+  igual(M.substDano(e, 2, { fonte: u, o: g2 }), 2);
+});
+
