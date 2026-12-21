@@ -1844,7 +1844,7 @@
         },
         "tipoMarc": {
           "type": "string",
-          "description": "marcador: +1/+1, -1/-1, loyalty, charge…"
+          "description": "marcador: +1/+1, -1/-1, loyalty, charge…; 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha (\"choose a counter on target permanent\", Ichormoon Gauntlet)"
         },
         "p": {
           "$ref": "#/$defs/qtd"

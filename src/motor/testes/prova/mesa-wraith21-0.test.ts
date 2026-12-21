@@ -154,3 +154,21 @@ prova("Wyll's Reversal", 'controle: mágica sem alvo (Opt) não pode ser o alvo 
   const e = wyll(); boltDoOponente(e, {}, false, 'Opt', 'Island');   // se fosse oferecida, a prioridade parava comigo com o Opt na pilha
   ok(boltFoi(e, 'Opt'), 'o Opt resolveu'); igual(naZona(e, 0, 'mao'), ["Wyll's Reversal"]);
 });
+
+// ---------- família: marcador do tipo escolhido (tipoMarc 'escolhido') ----------
+// "Whenever you cast a noncreature spell, choose a counter on target permanent. Put an additional counter of that kind on that permanent."
+const luva = (alvo: string, marc: any) => {
+  const e = cena({ campo: [[0, 'Ichormoon Gauntlet'], [1, alvo, { doente: true, obj: { marc } }], [0, 'Island']], mao: [[0, 'Opt']] });
+  M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Opt'); M.responder(e, k, () => false);
+  return e;
+};
+prova('Ichormoon Gauntlet', 'mágica não-criatura: escolhe um marcador numa permanente qualquer (até do oponente) e põe mais um desse tipo', () => {
+  const e = luva('Grizzly Bears', { '+1/+1': 1, charge: 2 }); const vistos: string[][] = [];
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === 'Grizzly Bears')
+    : p.tipo === 'escolha' && p.ctx?.o === 'marcador' ? (vistos.push(p.ops.map((o: any) => o.v)), p.ops.findIndex((o: any) => o.v === 'charge')) : -1);
+  igual(vistos, [['+1/+1', 'charge']]); igual(objN(e, 1, 'Grizzly Bears').marc, { '+1/+1': 1, charge: 3 });
+});
+prova('Ichormoon Gauntlet', 'controle: permanente sem marcador — nada muda', () => {
+  const e = luva('Grizzly Bears', {}); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === 'Grizzly Bears') : -1);
+  igual(objN(e, 1, 'Grizzly Bears').marc, {});
+});

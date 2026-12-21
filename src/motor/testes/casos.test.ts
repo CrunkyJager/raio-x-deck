@@ -14364,6 +14364,12 @@ caso('115.1', 'conserto nuvem 21/12: alvo magicaOuHab com mira {algum} — só m
   ok(M.miraOk(e, com, a, { voce: 0 }), 'com alvo'); ok(!M.miraOk(e, sem, a, { voce: 0 }), 'sem alvo');
   igual(M.qtd(e, { conta: { de: 'dado' }, soma: { conta: { de: { f: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }, o: 'poder', junta: 'maior' } } }, { voce: 0, dado: 12 }), 15);
 });
+caso('122.1', 'conserto nuvem 21/12: marcador com tipoMarc escolhido — um dos tipos que o objeto já tem (pergunta só com 2+); sem marcador, nenhum', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const u = objN(e, 0, 'Grizzly Bears'); const f: any = { op: 'marcador', tipoMarc: 'escolhido' };
+  igual(M.tipoMarcDe(e, f, u, { voce: 0 } as any, () => ({ v: 'x' })), undefined); u.marc = { charge: 1 }; igual(M.tipoMarcDe(e, f, u, { voce: 0 } as any), 'charge');
+  u.marc = { charge: 1, time: 2 }; igual(M.tipoMarcDe(e, f, u, { voce: 0 } as any, (_j: number, _t: string, ops: any[]) => ops[1]), 'time');
+  igual(M.tipoMarcDe(e, { op: 'marcador', tipoMarc: 'loyalty' } as any, u, { voce: 0 } as any), 'loyalty');
+});
 caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) ficam em zonas.foraDoJogo, fora de "qualquer zona"; mover/buscar só as alcançam pedindo a zona (Karn, the Great Creator −2)', () => {
   const e = novoJogo([{ cartas: enche(99, 'Mountain'), foraDoJogo: ['Sol Ring'] }, { cartas: enche(99, 'Forest') }]);
   const sr = e.jogs[0].zonas.foraDoJogo.map(id => e.objs[id]);
