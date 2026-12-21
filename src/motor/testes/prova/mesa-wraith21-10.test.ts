@@ -40,3 +40,14 @@ prova('regra: comandante já na zona de comando não tem a escolha 903.9b', 'Com
   ativa(e, 'Command Beacon', 0); resolveTudo(e); igual(e.objs[c.id].zona, 'mao');
 });
 
+// ── família "as cartas buscadas" (buscar guarda ctx.movidos; o efeito seguinte lê em:'anterior') ──
+const NW = 'Nissa, Worldwaker';
+prova(NW, '−7: busca quantos terrenos básicos quiser para o campo; eles viram Elementais 4/4 com atropelar (para sempre); embaralha', () => {
+  const e = cena({ campo: [[0, NW], [0, 'Forest']], mao: [[0, 'Forest']] }); objN(e, 0, NW).marc.loyalty = 7;
+  for (let i = 0; i < 3; i++) e.por(0, 'Island', { zona: 'grimorio' }); e.por(0, 'Grizzly Bears', { zona: 'grimorio' }); e.perg = null;
+  ativa(e, NW, 2); resolveTudo(e);
+  const ilhas = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === 'Island');
+  igual(ilhas.map((o: any) => [M.temTipo(e, o, 'Creature'), M.poder(e, o), M.resistencia(e, o), M.kwDe(e, o).some((k: any) => k.k === 'atropelar')]), [[true, 4, 4, true], [true, 4, 4, true], [true, 4, 4, true]]);
+  ok(!M.temTipo(e, objN(e, 0, 'Forest'), 'Creature'), 'o terreno que já estava não vira');
+});
+
