@@ -2500,6 +2500,18 @@
           "type": "boolean",
           "description": "cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)"
         },
+        "ptCopia": {
+          "type": "array",
+          "items": {"type": "integer"},
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "cópia (707.9b): \"except it's a 4/4\" — P/R da cópia (Lazotep Convert)"
+        },
+        "soCores": {
+          "type": "string",
+          "pattern": "^W?U?B?R?G?$",
+          "description": "cópia (707.9b): \"except it's black\" — as cores da cópia passam a ser só estas (Lazotep Convert)"
+        },
         "marcExtra": {
           "type": "boolean",
           "description": "entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)"

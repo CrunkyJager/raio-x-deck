@@ -99,3 +99,25 @@ prova(PC, 'perdeu a moeda: 1 de dano na criatura', () => {
   const { e, g } = plasma(false); igual([noCampo(e, 1).includes('Hill Giant'), g.dano, e.jogs[0].marc.energy], [true, 1, 1]);
 });
 
+// ── família cópia "exceto é um N/N [cor]" (ptCopia e soCores nas exceções 707.9b; o clone que entra já escolhia do cemitério) ──
+const IA = 'Invasion of Amonkhet';
+const derrota = (e: any, escolhe: string | null) => {
+  const o = objN(e, 0, IA); o.marc.defense = 0; M.cercoEvento(e, { ev: "dano", o: o.id }); M.avancar(e);
+  resolveTudo(e, (p: any) => p.tipo === 'talvez' && p.ctx?.op !== 'copiarPermanente' ? p.ops.findIndex((x: any) => x.a === 'sim')
+    : p.tipo === 'escolherCarta' ? p.ops.findIndex((x: any) => escolhe ? x.id !== undefined && e.objs[x.id].n === escolhe : x.a === 'nenhum') : -1);
+};
+prova(IA, 'derrotada: Lazotep Convert pode entrar como cópia de uma criatura de um cemitério, exceto 4/4 Zumbi preto', () => {
+  const e = cena({ campo: [[0, IA]], mao: [[0, 'Forest']] }); e.por(1, 'Hill Giant', { zona: 'cemiterio' }); e.perg = null; derrota(e, 'Hill Giant');
+  const c = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature'));
+  ok(c, 'entrou criatura'); const d = M.dadoDe(e, c);
+  igual([d.n, M.poder(e, c), M.resistencia(e, c), d.cores, (d.sub || []).includes('Zombie'), (d.sub || []).includes('Giant')], ['Hill Giant', 4, 4, 'B', true, true]);
+});
+prova(IA, 'sem escolher cópia: é Lazotep Convert 4/4', () => {
+  const e = cena({ campo: [[0, IA]], mao: [[0, 'Forest']] }); e.por(1, 'Hill Giant', { zona: 'cemiterio' }); e.perg = null; derrota(e, null);
+  const c = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature')); ok(c, 'entrou');
+  igual([M.dadoDe(e, c).n, M.poder(e, c)], ['Lazotep Convert', 4]);
+});
+prova('regra: exceções da cópia ptCopia/soCores (707.9b)', 'P/R e cores trocados; tipos somados; o resto copiado', () => {
+  const r = M.comExceto({ n: 'X', pt: [1, 1], cores: 'G', tipos: ['Creature'], sub: ['Elf'] } as any, { ptCopia: [4, 4], soCores: 'B', maisSub: ['Zombie'] });
+  igual([r.pt, r.cores, r.sub], [[4, 4], 'B', ['Elf', 'Zombie']]);
+});
