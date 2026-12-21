@@ -80,3 +80,14 @@ for (const minha of [true, false]) prova(GV, `−2: cada jogador sacrifica uma c
   igual([noCampo(e, 1).includes(URSO), noCampo(e, 0).includes(URSO), fichasBesta(e)], [false, false, minha ? 1 : 0]);
 });
 
+// ── família "when you next cast an instant or sorcery spell this turn, copy that spell" = gatilhoAtrasado conjura + copiarMagica doEvento (peça do Adaptive Training Post) ──
+const CF = 'Chandra, the Firebrand', LB = 'Lightning Bolt';
+prova(CF, '−2: a próxima instantânea ou feitiço deste turno é copiada (Bolt: 6); a seguinte não', () => {
+  const e = cena({ campo: [[0, CF], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, LB], [0, LB]] }); const v = e.jogs[1].vida;
+  leal(e, CF, 3); ativa(e, CF, 1); resolveTudo(e, sim); M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim));
+  igual(v - e.jogs[1].vida, 6, 'Bolt e a cópia'); M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim)); igual(v - e.jogs[1].vida, 9, 'o segundo Bolt não copia');
+});
+prova(CF, 'controle: sem o −2 o Bolt não copia', () => {
+  const e = cena({ campo: [[0, CF], [0, 'Mountain']], mao: [[0, LB]] }); const v = e.jogs[1].vida; M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim)); igual(v - e.jogs[1].vida, 3);
+});
+reprovada('Ether', '{T}, exila: {U}; a próxima instantânea ou feitiço deste turno é copiada', 'habilidade de mana com efeito a mais (gatilhoAtrasado) deixa de ser fonte no plano de pagamento: Divination não fica conjurável', () => {});
