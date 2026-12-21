@@ -939,12 +939,16 @@
                 },
                 "max": {
                   "type": "integer"
+                },
+                "nao": {
+                  "type": "integer",
+                  "description": "qualquer número de cores menos este (\"that isn't exactly two colors\": Invasion of Ravnica)"
                 }
               },
               "additionalProperties": false
             }
           ],
-          "description": "quantas cores tem: número exato (1 = monocolorida: Emergent Ultimatum) ou {min, max} ({min: 2} = multicolorida: Null Elemental Blast, Stonecoil)"
+          "description": "quantas cores tem: número exato (1 = monocolorida: Emergent Ultimatum) ou {min, max} ({min: 2} = multicolorida: Null Elemental Blast, Stonecoil); {nao: 2} = não exatamente duas"
         },
         "compradaNoTurno": {
           "type": "boolean",

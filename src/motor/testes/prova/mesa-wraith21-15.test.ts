@@ -51,3 +51,24 @@ prova(CP, 'controle: −10 no jogador alvo segue valendo (6 nele e nas criaturas
   igual([noCampo(e, 1), v - e.jogs[1].vida], [[], 6]);
 });
 
+// ── família "for each multicolored permanent you control" / "isn't exactly two colors" = filtro nCores ({min: 2} já existia; {nao: N} novo) ──
+const IG = 'Infinite Guideline Station', RV2 = 'Raven Clan War-Axe', CINCO = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
+const robos = (e: any) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.n !== RV2 && o.ctrl === 0);
+prova(IG, 'ao entrar: uma ficha Robot 2/2 incolor virada para cada permanente multicolorida sua (ela e o War-Axe = 2; o Urso não conta)', () => {
+  const e = cena({ campo: [...CINCO.map(t => [0, t]), [0, RV2], [0, URSO], [1, RV2]], mao: [[0, IG]] });
+  M.avancar(e); conj(e, IG); resolveTudo(e, sim); const r = robos(e);
+  igual([r.length, r.every((o: any) => o.virada), M.poder(e, r[0])], [2, true, 2], 'duas fichas viradas 2/2');
+});
+prova(IG, 'ao atacar (com 12 marcadores de carga): compra uma para cada permanente multicolorida sua', () => {
+  const e = cena({ campo: [[0, IG, { obj: { marc: { charge: 12 } } }], [0, RV2], [0, URSO]], passo: 'manutencao' }); const o = objN(e, 0, IG); o.doente = false; (o as any).entrouTurno = -1;
+  andaAte(e, 'principal1', sim); const m = naZona(e, 0, 'mao').length; ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar'); resolveTudo(e, sim);
+  igual(naZona(e, 0, 'mao').length - m, 2, 'comprou duas');
+});
+const IR = 'Invasion of Ravnica';
+for (const [n, pode] of [['Raven Clan War-Axe', false], ['Grizzly Bears', true], [IG, true]] as const)
+  prova(IR, `ao entrar: exila permanente não-terreno de oponente que não seja de exatamente duas cores (${n}: ${pode ? 'pode' : 'não pode'})`, () => {
+    const alvo = n;
+    const e = cena({ campo: [...CINCO.map(t => [0, t]), [1, alvo]], mao: [[0, IR]] }); M.avancar(e); conj(e, IR); resolveTudo(e, ou(alvoN(e, alvo), sim));
+    igual(noCampo(e, 1).includes(alvo), !pode);
+  });
+
