@@ -73,6 +73,20 @@ Object.assign(H, {
       }
     },
   },
+  // "turn a face-down creature you control face up" por efeito (Ugin's Mastery): sem pagar custo; mesmo objeto (708.8,
+  // M.porParaCima). Escolhe uma das suas viradas para baixo (filtro f opcional); manifestada que é instantânea/feitiço
+  // fica para baixo (regra do manifestar, 701.40). Com talvez ("you may") a pergunta é a do executar.
+  virarParaCima: {
+    campos: ['f'],
+    ok: f => (f.qtd === undefined || f.qtd === 1) && (!f.f || M.filtroOk(f.f)),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+      const pode = (o: any) => !(o.viradaComo === 'manifestar' && (M.carta(o.n).tipos || []).some((t: string) => t === 'Instant' || t === 'Sorcery'));
+      const cand = M.objetosQue(e, { ...(f.f || {}), tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, ctx)
+        .filter(o => M.viradaBaixo(o) && !o.ficha && pode(o)).map(o => o.id);
+      const [id] = escolherN(ask || ((_j, _t, ops) => ops[0]), ctx.voce, 'virarParaCima', cand, Math.min(1, cand.length), { ctx: { op: 'virarParaCima' } });
+      if (id !== undefined) M.porParaCima(e, e.objs[id]);
+    },
+  },
   reordenarTopo: {
     qtd: q => Number.isInteger(q) && (q as number) > 0,
     ok: f => f.em === undefined,

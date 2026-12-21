@@ -347,6 +347,11 @@
         },
         "x": {
           "type": "integer"
+        },
+        "xCor": {
+          "type": "string",
+          "pattern": "^[WUBRG]$",
+          "description": "com x e xAte no pagando: o X é pago só em símbolos desta cor (\"pay any amount of {R}\": Leyline Tyrant)"
         }
       }
     },
@@ -1663,6 +1668,7 @@
             "reordenarTopo",
             "trocarTopo",
             "manifestar",
+            "virarParaCima",
             "pilhasTopo",
             "votar",
             "terminarTurno",

@@ -67,3 +67,23 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
   }
   return false;
 }
+
+/** "you may pay {X}, where X ≤ N. If you do, … X" (Well of Lost Dreams; energia 'X': Aether Refinery; "pay any amount of
+ *  mana": Karn, Living Legacy −1). Escolhe o X, paga e deixa ctx.x/ctx.pagou; devolve false se não pagou nada.
+ *  O processo refaz o passo a cada resposta (pilha.ts rodarProc): o X pago fica em ctx.xPagos e o passo abre etapa nova,
+ *  senão a repetição via o estado já pago (sem mana para X) e o X virava 0 depois de qualquer pergunta seguinte (cavar). */
+export function pagarXAte(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
+  const chave = JSON.stringify([f, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]), memo = ((ctx as any).xPagos ||= {});
+  if (memo[chave] !== undefined) { ctx.x = memo[chave]; ctx.pagou = memo[chave] > 0; return ctx.pagou; }
+  const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana, cor = mana && mana.xCor;
+  // xCor: "pay any amount of {R}" (Leyline Tyrant): o X é de símbolos dessa cor, não genérico
+  const custoDe = (k: number): [any, any] => cor ? [{ p: Array(k).fill(cor) }, {}] : [mana, { x: k }];
+  let max = mana ? 0 : Math.min(cap, (e.jogs[ctx.voce].marc || {}).energy || 0);   // energia 'X': "pay one or more {E}"
+  if (mana) for (let k = cap; k > 0; k--) if (M.planoMana(e, ctx.voce, ...custoDe(k))) { max = k; break; }
+  const ops = Array.from({ length: max + 1 }, (_, i) => ({ a: 'escolha', v: max - i }));   // do maior ao 0 (o agente básico pega o primeiro)
+  const X = max ? ask!(ctx.voce, 'escolha', ops, { op: 'pagarX', id: ctx.este }).v : 0;
+  if (!X) { ctx.pagou = false; return false; }
+  if (mana) M.pagarComPlano(e, ctx.voce, ...custoDe(X)); else M.marcadorJogador(e, ctx.voce, 'energy', X, true);
+  ctx.x = X; ctx.pagou = true; memo[chave] = X; (ask as any)?.etapa?.();   // pagou: etapa nova
+  return true;
+}
