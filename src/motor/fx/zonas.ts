@@ -8,8 +8,7 @@ Object.assign(H, {
   // "may draw up to N" (Arcane Denial): cada jogador escolhe quantas, de 0 a N; pergunta a todos antes de comprar
   comprar: {   // revelar: "draw a card and reveal it" (Pact Weapon): as compradas ficam lembradas para o efeito seguinte (lembradas vm)
     campos: ['revelar'], qtd: q => qtdOk(q) || (ateOk(q) && Number.isInteger(q.ate)),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx);
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) { const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx);
       const n = ateOk(f.qtd) ? js.map(j => ask!(j, 'x', Array.from({ length: q + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { op: 'comprar' }).v) : js.map(() => q);
       const pl = js.map((j, i) => n[i] > 0 ? M.planoCompra(e, j, n[i], ask) : null);   // dragar (702.52a): pergunta a todos antes de comprar
       const feitas: number[] = js.flatMap((j, i) => n[i] > 0 ? M.comprar(e, j, n[i], { plano: pl[i], revelar: f.revelar }) : []); if (f.revelar) ctx.lembrados = feitas; ctx.resultado = feitas.length;   // "for each card drawn this way" (Communal Brewing)
@@ -70,8 +69,9 @@ Object.assign(H, {
   mover: {
     campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
-    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)),
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;
+    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;   // soAs: virada/atacando com filtro = só as que batem (Summoner's Grimoire)
+      const soAs = (x: any, id: number) => x === true || (!!x && typeof x === 'object' && M.bate(e, e.objs[id], { ...x, zona: e.objs[id].zona }, ctx));
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
       if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
       // em alvo com de: o alvo que o efeito anterior acabou de mover para lá ("exile target creature, then return it", Ephemerate; 400.7: objeto novo, achado por ctx.movidos)
@@ -101,9 +101,9 @@ Object.assign(H, {
         const t = cs.length === 1 || !ask ? cs[0] : e.objs[ask(j, 'um', cs.map(c => ({ a: 'um', id: c.id })), { op: 'anexar', aura: o.n }).id];
         host.set(id, t); return true;
       });
-      const ent = f.para === 'campo' ? ids.map(id => M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: !!f.virada, ...(f.transformada ? { face: 0 } : {}) }, ask)) : [];
+      const ent = f.para === 'campo' ? ids.map(id => M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: soAs(f.virada, id), ...(f.transformada ? { face: 0 } : {}) }, ask)) : [];
       // CR 508.4: entra atacando (sem declarar: não dispara "ataca"); quem controla escolhe quem ela ataca, entre os que poderia atacar
-      const atk = f.atacando && e.turno.combate ? ent.map(p => M.escolherAtacado(e, p.ctrl, ask)) : [];
+      const atk = f.atacando && e.turno.combate ? ent.map(p => soAs(f.atacando, p.id) ? M.escolherAtacado(e, p.ctrl, ask) : undefined) : [];
       // posta no campo por esta habilidade (Kodama: "if it wasn't put onto the battlefield with this ability"): e.postoAgora
       // vale durante a entrada (o gatilho de entrar olha na hora, 603.4); depois fica no objeto (id+ts)
       if (f.para === 'campo') ent.forEach((p, k) => { e.postoAgora = { fonte: ctx.este, id: p.id }; let o; const h = host.get(p.id); if (h && h.zona === 'campo') p = { ...p, conc: { o: h.id, ts: h.ts } }; try { o = M.aplicarEntrada(e, f.tiraTipo ? { ...p, anim: [{ tiraTipo: f.tiraTipo }] } : p); } finally { e.postoAgora = null; } if (o && h) o.concedida = false; if (o) o.postoPor = { fonte: ctx.este, ts: o.ts }; if (atk[k] && o) M.porAtacando(e, o, atk[k]); if (f.exilaAoSair && o && o.zona === 'campo') o.exilaAoSair = true; });   // desenterrar (702.84a)

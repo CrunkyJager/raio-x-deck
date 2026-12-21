@@ -1797,10 +1797,12 @@
           "description": "buscar/cavar/escolher: o que pode ser pego"
         },
         "virada": {
-          "type": "boolean"
+          "oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/filtro"}],
+          "description": "mover para o campo: entra virada; com filtro, só as cartas que batem (Summoner's Grimoire)"
         },
         "atacando": {
-          "type": "boolean"
+          "oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/filtro"}],
+          "description": "entra atacando (508.4); no mover, com filtro, só as cartas que batem (\"if it's an enchantment card, it enters tapped and attacking\", Summoner's Grimoire)"
         },
         "revelar": {
           "type": "boolean"

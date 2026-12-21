@@ -62,3 +62,22 @@ prova('Jace, Cunning Castaway', 'controle: a Ilusão fica se nada a mira', () =>
   const e = cena({ campo: [[0, 'Jace, Cunning Castaway']] }); M.avancar(e); ativa(e, 'Jace, Cunning Castaway', 1); resolveTudo(e);
   ok(e.campo.some((i: number) => M.dadoDe(e, e.objs[i]).sub.includes('Illusion')));
 });
+
+// ---------- família: mover com virada/atacando por filtro (só as cartas que batem entram viradas e atacando) ----------
+const sim = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+const nomeN = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.n === n);
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+const grimorio = (carta: string) => {
+  const e = cena({ campo: [[0, "Summoner's Grimoire"], [0, 'Grizzly Bears']], mao: [[0, carta]] });
+  const G = objN(e, 0, "Summoner's Grimoire"), u = objN(e, 0, 'Grizzly Bears'); G.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  const vida = e.jogs[1].vida; ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar');
+  andaAte(e, 'principal2', ou(semBloqueio, sim, nomeN(e, carta))); return { e, dano: vida - e.jogs[1].vida };
+};
+prova("Summoner's Grimoire", 'ataca: põe da mão uma criatura-encantamento; ela entra virada e atacando (Eidolon of Blossoms causa dano)', () => {
+  const { e, dano } = grimorio('Eidolon of Blossoms'); const o = objN(e, 0, 'Eidolon of Blossoms'); ok(o, 'no campo');
+  ok(o.virada, 'virada'); igual(dano, 4, 'Urso 2 + Eidolon 2');
+});
+prova("Summoner's Grimoire", 'controle: criatura que não é encantamento entra desvirada e fora do combate', () => {
+  const { e, dano } = grimorio('Hill Giant'); const o = objN(e, 0, 'Hill Giant'); ok(o, 'no campo');
+  ok(!o.virada, 'desvirada'); igual(dano, 2, 'só o Urso');
+});
