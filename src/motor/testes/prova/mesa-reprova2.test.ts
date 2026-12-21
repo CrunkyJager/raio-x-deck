@@ -169,3 +169,10 @@ reprovada("Ezuri's Predation", 'EXARCH: três jogadores (2 criaturas de um opone
   const f = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.ficha); igual(f.length, 3, 'três fichas'); ok(f.every((o: any) => pt(e, o)[0] === 4 && pt(e, o)[1] === 4));
   igual(e.campo.filter((i: number) => e.objs[i].ctrl !== 0).length, 0, 'as três criaturas deles morreram'); igual(f.map((o: any) => o.dano).sort(), [1, 2, 3], 'danos 3 (Giant), 2 (Urso), 1 (Elfo): cada Fera luta com uma');
 });
+prova('Deflecting Palm', 'EXARCH: três jogadores, a fonte é do oponente 2: o dano é devolvido SÓ ao controlador dela (o oponente 1 não perde nada)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Mountain'], [0, 'Plains'], [1, 'Grizzly Bears'], [2, 'Hill Giant']], mao: [[0, 'Deflecting Palm'], A] });
+  const hg = objN(e, 2, 'Hill Giant'); joga(e, 'Deflecting Palm', (p: any) => { const k = p.ops.findIndex((o: any) => (o.o ?? o.id) === hg.id); return k; });
+  const v1 = vidaDe(e, 1), v2 = vidaDe(e, 2), v0 = vidaDe(e, 0);
+  igual(M.substDano(e, 3, { fonte: objN(e, 1, 'Grizzly Bears'), jog: 0 }), 3, 'a fonte do oponente 1 não é a escolhida'); igual(vidaDe(e, 1), v1);
+  igual(M.substDano(e, 3, { fonte: hg, jog: 0 }), 0, 'a escolhida é evitada'); igual(vidaDe(e, 2), v2 - 3, 'devolvido ao controlador'); igual(vidaDe(e, 1), v1, 'o outro oponente intacto'); igual(vidaDe(e, 0), v0);
+});
