@@ -342,11 +342,11 @@ export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | 'cadaAtual' 
   return null;
 }
 
-// modificar 'enquantoNoCampo' (Urza's Saga): só 'este' ganhando habilidade ativada que o motor ativa
+// modificar habil.atv: 'enquantoNoCampo' só 'este' (Urza's Saga); 'fimDoTurno' qualquer em (Glorious Sunrise: o terreno alvo)
 export const habilDeOk = (f: Efeito) => f.dura === 'fimDoTurno' && f.em === 'este' && !!f.habilDe && typeof f.habilDe === 'object' && Number.isInteger(f.habilDe.alvo) && Object.keys(f.habilDe).length === 1
   && ['p', 'r', 'kw', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor'].every(k => f[k] === undefined);
-export const ganhoOk = (f: Efeito) => f.em === 'este' && f.p === undefined && f.r === undefined && !(f.kw || []).length && !(f.est || []).length
-  && !!f.habil && Object.keys(f.habil).length === 1 && Array.isArray(f.habil.atv) && f.habil.atv.length > 0 && f.habil.atv.every((a: Ativada) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }));
+export const ganhoOk = (f: Efeito) => (f.em === 'este' || (f.dura === 'fimDoTurno' && f.em !== undefined)) && f.p === undefined && f.r === undefined
+  && !(f.kw || []).length && !(f.est || []).length && !!f.habil && Object.keys(f.habil).length === 1 && Array.isArray(f.habil.atv) && f.habil.atv.length > 0 && f.habil.atv.every((a: Ativada) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }));
 export const gatSempre = (f: Efeito) => f.dura === 'sempre' && !!f.habil && Array.isArray(f.habil.gat);
 // tipo/cor "além dos outros" e/ou disparada ganha para sempre; P/R e kw juntos só se a parte de P/R/kw sozinha passa
 // trocaCor: "vira [cor]" (105.3: perde as outras), também até o fim do turno (Crimson Wisps); sem ele, cores é "além das outras"

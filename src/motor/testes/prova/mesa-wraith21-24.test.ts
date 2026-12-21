@@ -26,3 +26,17 @@ prova('Questing Beast', '"Combat damage that would be dealt by creatures you con
   igual(v1 - vida(e, 1), 2, 'Urso causa 2');
 });
 
+// ───────── Glorious Sunrise (família: "X gains '[ativada]' until end of turn" = modificar habil fimDoTurno → ganhos.atvT, a limpeza tira)
+const GS = 'Glorious Sunrise';
+const modo = (m: number, alvo?: string, e?: any) => (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === m)
+  : alvo && p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === alvo) : -1;
+const ggg = (e: any, o: any) => M.atvDe(e, o).some((a: any) => a.deMana && JSON.stringify(a.fx) === JSON.stringify([{ op: 'mana', prod: ['G'], qtd: 3 }]));
+prova(GS, 'início do combate, modo 2: o terreno alvo ganha "{T}: Add {G}{G}{G}" até o fim do turno; na limpeza some', () => {
+  const e = cena({ campo: [[0, GS], [0, 'Wastes'], [0, 'Hill Giant']] }); const w = objN(e, 0, 'Wastes');
+  ok(!ggg(e, w), 'antes não tem'); let f: any; f = modo(1, 'Wastes', e);
+  andaAte(e, 'inicioCombate', f); M.avancar(e); for (let g = 0; g < 30 && e.perg; g++) { const k = f(e.perg); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, e.perg)); if (!e.pilha.length) break; }
+  ok(ggg(e, w), 'ganhou a habilidade de mana GGG');
+  igual(M.atvDe(e, w).filter((a: any) => a.deMana).length, 2, 'a de {C} + a ganha');
+  andaAte(e, 'manutencao'); ok(!ggg(e, w), 'acabou no fim do turno');
+});
+

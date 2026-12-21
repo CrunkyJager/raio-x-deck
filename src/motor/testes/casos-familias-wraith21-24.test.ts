@@ -1,6 +1,6 @@
 // src/motor/testes/casos-familias-wraith21-24.test.ts — casos de REGRA das famílias consertadas no ramo wraith-faltas21-24 (WRAITHSEER nuvem 21/12).
 import { test, expect } from 'vitest';
-import { cena, M, objN } from './prova/ajuda';
+import { cena, M, objN, andaAte } from './prova/ajuda';
 const efTempDe = (n: string) => { const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; }; return ach(M.carta(n)); };
 const ctx0 = (voce: number) => ({ voce, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } }) as any;
 
@@ -17,5 +17,16 @@ test("615.12 — danoNaoPrevenivel com por: só o dano das criaturas de quem con
   M.executar(e, efTempDe('Spore Frog'), ctx0(1), null as any);
   expect(M.substDano(e, 2, { jog: 1, combate: true, fonte: objN(e, 0, 'Grizzly Bears') })).toBe(2);
   expect(M.substDano(e, 3, { jog: 0, combate: true, fonte: objN(e, 1, 'Hill Giant') })).toBe(0);
+});
+
+// 611.2a/514.2: "gains '[ativada]' until end of turn" — modificar habil.atv fimDoTurno em qualquer objeto; a limpeza tira
+test("514.2 — modificar habil.atv com dura fimDoTurno: o alvo ganha a ativada e a perde na limpeza (Glorious Sunrise)", () => {
+  const e: any = cena({ campo: [[0, 'Wastes'], [0, 'Hill Giant']] }); const w = objN(e, 0, 'Wastes');
+  const f = { op: 'modificar', em: { alvo: 0 }, habil: { atv: [{ custo: { virar: true }, deMana: true, fx: [{ op: 'mana', prod: ['G'], qtd: 3 }] }] }, dura: 'fimDoTurno' };
+  expect(M.fxSuportado([f], { topo: true })).toBe(true);
+  M.executar(e, f, { voce: 0, este: -1, alvos: [[{ o: w.id, ts: w.ts }]], ilegal: {}, lki: { alvos: [] } } as any, null as any);
+  expect(M.atvDe(e, w).length).toBe(2);
+  expect(M.atvDe(e, objN(e, 0, 'Hill Giant')).length).toBe(0);
+  andaAte(e, 'manutencao'); expect(M.atvDe(e, w).length).toBe(1);
 });
 

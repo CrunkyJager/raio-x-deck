@@ -24,7 +24,7 @@ Object.assign(H, {
     campos: ['p', 'r', 'kw', 'dura', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor', 'habilDe'],
     qtd: q => q === undefined,
     ok: f => f.habilDe !== undefined ? habilDeOk(f) : naoPerdeGanho(f) ? f.em !== undefined && Object.keys(f).every(k => ['op', 'em', 'dura', 'est'].includes(k))
-      : f.sub !== undefined || f.cores !== undefined || gatSempre(f) ? modTipoOk(f) : (f.dura === 'enquantoNoCampo' && f.habil !== undefined ? ganhoOk(f) && f.gat === undefined : f.habil === undefined && (f.dura === 'fimDoTurno' || (['sempre', 'proximoTurnoSeu', 'enquantoNoCampo'].includes(f.dura) && (!(f.est || []).length || ((f.dura === 'enquantoNoCampo' || f.dura === 'proximoTurnoSeu') && f.est.every((s: Estatica) => REGRA_MOD.includes(s.modo)))) && f.gat === undefined)) && f.em !== undefined && (f.p !== undefined || f.r !== undefined || (f.kw || []).length > 0 || (f.est || []).length > 0 || (f.gat || []).length > 0)
+      : f.sub !== undefined || f.cores !== undefined || gatSempre(f) ? modTipoOk(f) : ((f.dura === 'enquantoNoCampo' || f.dura === 'fimDoTurno') && f.habil !== undefined ? ganhoOk(f) && f.gat === undefined : f.habil === undefined && (f.dura === 'fimDoTurno' || (['sempre', 'proximoTurnoSeu', 'enquantoNoCampo'].includes(f.dura) && (!(f.est || []).length || ((f.dura === 'enquantoNoCampo' || f.dura === 'proximoTurnoSeu') && f.est.every((s: Estatica) => REGRA_MOD.includes(s.modo)))) && f.gat === undefined)) && f.em !== undefined && (f.p !== undefined || f.r !== undefined || (f.kw || []).length > 0 || (f.est || []).length > 0 || (f.gat || []).length > 0)
       && (f.gat === undefined || (Array.isArray(f.gat) && f.gat.every(g => M.gatOk(g))))   // "ganha 'quando morrer, …'" até o fim do turno (Demonic Gifts)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw)
       && (f.est || []).every((s: Estatica) => s.afeta === 'este' && (s.modo === 'deveBloquear' ? Object.keys(s).every(k => ['modo', 'afeta', 'atacante', 'voceEscolhe'].includes(k)) && (s.atacante === undefined || s.atacante === 'doEvento')
@@ -60,9 +60,9 @@ Object.assign(H, {
         e.vCamada = (e.vCamada || 0) + 1;
         if (f.p === undefined && f.r === undefined && !(f.kw || []).length) return;
       }
-      if (f.dura === 'enquantoNoCampo' && f.habil) {                            // habilidade ganha enquanto no campo (o mover zera o.ganhos)
-        for (const o of os) o.ganhos = { atv: [...((o.ganhos && o.ganhos.atv) || []), ...f.habil.atv] };
-        return;
+      if (f.habil && (f.dura === 'enquantoNoCampo' || f.dura === 'fimDoTurno')) {   // ganha enquanto no campo (o mover zera) ou até a limpeza (atvT, 514.2)
+        const k = f.dura === 'fimDoTurno' ? 'atvT' : 'atv';
+        for (const o of os) o.ganhos = { ...(o.ganhos || {}), [k]: [...(o.ganhos?.[k] || []), ...f.habil.atv] }; return;
       }
       // número direto: −4/−4 não vira 0; {conta, mult:-1} = −X/−X (Toxic Deluge, Olivia's Wrath): conta positiva, sinal depois
       const n = (q: Quantidade) => q === undefined ? 0 : typeof q === 'number' ? q
