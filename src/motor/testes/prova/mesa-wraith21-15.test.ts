@@ -22,3 +22,32 @@ prova(GM, '+1 (2º): procura Monk of the Open Hand no grimório e/ou no cemitér
   igual([naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio')], [[MK], []], 'do cemitério para a mão');
 });
 
+// ── família "target player or planeswalker" = alvo com f Planeswalker + jog 'jogador' (já lido em alvos.ts; nenhum arquivo usava);
+//    "each creature that player or that planeswalker's controller controls": ctrl 'alvo' conta o controlador do planeswalker alvo ──
+const CN = 'Chandra Nalaar', CP = 'Chandra, Pyrogenius', JB = 'Jace Beleren', URSO = 'Grizzly Bears';
+const alvoN = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
+const pw = (l: number) => [1, JB, { obj: { marc: { loyalty: l } } }];
+prova(CN, '+1: 1 de dano no planeswalker alvo (Jace 3 → 2); controle: ou no jogador alvo', () => {
+  const e = cena({ campo: [[0, CN], pw(3)] }); leal(e, CN, 6); ativa(e, CN, 0); resolveTudo(e, alvoN(e, JB));
+  igual(objN(e, 1, JB).marc.loyalty, 2, 'Jace perdeu 1'); igual(objN(e, 0, CN).marc.loyalty, 7);
+  const f = cena({ campo: [[0, CN]] }); const v = f.jogs[1].vida; leal(f, CN, 6); ativa(f, CN, 0); resolveTudo(f, alvoJ(1)); igual(v - f.jogs[1].vida, 1);
+});
+prova(CN, '−X: X de dano na criatura alvo (X=2: o Urso morre, lealdade 6 → 4)', () => {
+  const e = cena({ campo: [[0, CN], [1, URSO]] }); leal(e, CN, 6); ativa(e, CN, 1); resolveTudo(e, ou(xis(2), alvoN(e, URSO)));
+  ok(!noCampo(e, 1).includes(URSO), 'Urso morreu'); igual(objN(e, 0, CN).marc.loyalty, 4);
+});
+prova(CN, '−8: 10 no planeswalker alvo e em cada criatura do controlador dele; as suas ficam', () => {
+  const e = cena({ campo: [[0, CN], [0, URSO], pw(3), [1, URSO]] }); const v = e.jogs[1].vida; leal(e, CN, 8); ativa(e, CN, 2); resolveTudo(e, alvoN(e, JB));
+  igual([noCampo(e, 1), noCampo(e, 0).includes(URSO), e.jogs[1].vida], [[], true, v], 'Jace e o Urso dele morreram; o jogador não tomou');
+});
+prova(CP, '−10: 6 no planeswalker alvo e em cada criatura do controlador dele', () => {
+  const e = cena({ campo: [[0, CP], [0, URSO], pw(5), [1, URSO]] }); leal(e, CP, 10); ativa(e, CP, 2); resolveTudo(e, alvoN(e, JB));
+  igual([noCampo(e, 1), noCampo(e, 0).includes(URSO)], [[], true]);
+});
+prova(CP, 'controle: −10 no jogador alvo segue valendo (6 nele e nas criaturas dele)', () => {
+  const e = cena({ campo: [[0, CP], [1, URSO]] }); const v = e.jogs[1].vida; leal(e, CP, 10); ativa(e, CP, 2); resolveTudo(e, alvoJ(1));
+  igual([noCampo(e, 1), v - e.jogs[1].vida], [[], 6]);
+});
+

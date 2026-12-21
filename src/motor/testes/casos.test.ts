@@ -12168,7 +12168,7 @@ caso('702.7', "lote 81: Restless Spire — animada tem primeiro ataque só no se
 });
 caso('115.10a', "lote 81: ctrl 'alvo' — Chandra Nalaar −8: 10 de dano em cada criatura do jogador mirado; as dos outros não", () => {
   const e = cena({ jogs: 3, campo: [[0, 'Chandra Nalaar'], [0, 'Grizzly Bears'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] }); e.pend = [];
-  const ch = objN(e, 0, 'Chandra Nalaar'), a = M.carta('Chandra Nalaar').atv[1], ctx = { ...ctxFonte(0, ch.id), alvos: [[{ jog: 1 }]] };
+  const ch = objN(e, 0, 'Chandra Nalaar'), a = M.carta('Chandra Nalaar').atv[2], ctx = { ...ctxFonte(0, ch.id), alvos: [[{ jog: 1 }]] };
   for (const f of a.fx) M.executar(e, f, ctx, null);
   M.abe(e);
   igual([0, 1, 2].map(j => e.campo.filter(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === j).length), [1, 0, 1], 'só o urso do mirado morre');
@@ -14393,6 +14393,16 @@ caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) f
   ok(!M.idsDaZona(e, 'qualquer').includes(sr[0].id), 'fora do jogo não é zona do jogo');
   igual(M.objetosQue(e, { tipo: ['Artifact'], zona: ['exilio', 'foraDoJogo'] }, { voce: 0 } as any).map((o: any) => o.n), ['Sol Ring']);
   M.mover(e, sr[0].id, 'mao'); igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n).includes('Sol Ring'), true); igual(e.jogs[0].zonas.foraDoJogo, []);
+});
+caso('115.10a', "wraith21-15: ctrl 'alvo' com alvo jogador-ou-planeswalker conta o controlador do planeswalker mirado; alvo objeto de alvo comum (sem jog) não conta", () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Chandra Nalaar'], [0, 'Grizzly Bears'], [1, 'Jace Beleren'], [1, 'Grizzly Bears'], [2, 'Grizzly Bears']] }); e.pend = [];
+  const ch = objN(e, 0, 'Chandra Nalaar'), jb = objN(e, 1, 'Jace Beleren'), f = { op: 'dano', em: { todos: { tipo: ['Creature'], ctrl: 'alvo', zona: 'campo' } }, qtd: 10 };
+  const alvos = [[{ o: jb.id, ts: jb.ts }]];
+  M.executar(e, f, { ...ctxFonte(0, ch.id), alvos, defAlvos: [{ f: { tipo: ['Planeswalker'] }, jog: 'jogador' }] }, null); M.abe(e);
+  igual([0, 1, 2].map(j => e.campo.filter(id => e.objs[id].n === 'Grizzly Bears' && e.objs[id].ctrl === j).length), [1, 0, 1], 'só o urso do controlador do Jace');
+  const g = cena({ campo: [[0, 'Chandra Nalaar'], [1, 'Jace Beleren'], [1, 'Grizzly Bears']] }); g.pend = []; const jg = objN(g, 1, 'Jace Beleren');
+  M.executar(g, f, { ...ctxFonte(0, objN(g, 0, 'Chandra Nalaar').id), alvos: [[{ o: jg.id, ts: jg.ts }]], defAlvos: [{ f: { tipo: ['Planeswalker'] } }] }, null); M.abe(g);
+  igual(g.campo.some(id => g.objs[id].n === 'Grizzly Bears' && g.objs[id].ctrl === 1), true, 'sem jog no alvo: ctrl alvo não pega o controlador do objeto');
 });
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
