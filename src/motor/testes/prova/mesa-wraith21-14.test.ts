@@ -50,3 +50,13 @@ prova('Stranglehold', 'turno extra de oponente é pulado; o seu não', () => {
   const e = cena({ campo: [[0, 'Stranglehold']] }); e.turnosExtra = [1]; igual(proximos(e, 2), [1, 0], 'o extra do oponente some');
   const f = cena({ campo: [[0, 'Stranglehold']] }); f.turnosExtra = [0]; igual(proximos(f, 2), [0, 1], 'o meu fica');
 });
+
+// ── família "emblema que dá habilidade ativada a permanentes" (efeitoTemporario emblema + est continuo habil) ──
+const MU = 'Mu Yanling, Sky Dancer';
+prova(MU, '−8: emblema "Islands que você controla têm {T}: compre um card"; as do oponente não', () => {
+  const e = cena({ campo: [[0, MU], [0, 'Island'], [1, 'Island']] }); for (let k = 0; k < 3; k++) e.por(0, 'Island', { zona: 'grimorio' });
+  leal(e, MU, 8); ativa(e, MU, 2); resolveTudo(e); M.avancar(e);
+  const ops = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Island'); igual(ops.map((o: any) => e.objs[o.id].ctrl), [0], 'só a minha Island');
+  const m = naZona(e, 0, 'mao').length; ativa(e, 'Island', 0); resolveTudo(e); igual(naZona(e, 0, 'mao').length, m + 1, 'comprou');
+  const f = cena({ campo: [[0, 'Island']] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar'), 'controle: sem emblema, Island só dá mana');
+});
