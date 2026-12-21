@@ -106,3 +106,20 @@ prova(IK, "Valor's Reach Tag Team: duas fichas Guerreiro 3/2; atacando as duas j
   ate(e2, 'atacar'); atacaCom(e2, c); atacaCom(e2, u); fecha(e2, 'atacar'); andaAte(e2, 'principal2', semBloq);
   igual(c.marc['+1/+1'] || 0, 0, 'com criatura que não é ficha: nada');
 });
+
+// ── família "manutenção cumulativa {N}" (idioma Mystic Remora/Glacial Chasm: marcador age + sacrificar aMenosQue mana x:N × age) ──
+const NS = 'Naked Singularity';
+const manut = (e: any, pagar: boolean) => { const o = objN(e, 0, NS); roda0(e, M.dadoDe(e, o).gat[0].fx, o.id, pagar); return o; };
+const roda0 = (e: any, fxs: any[], este: number, pagar: boolean) => { for (const fx of fxs) M.executar(e, fx, { voce: 0, este, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, (_j: any, _t: any, ops: any[]) => ops.find((o: any) => o.a === (pagar ? 'pagar' : 'nao')) || ops[ops.length - 1]); e.perg = null; };
+prova(NS, 'manutenção cumulativa {3}: 1º marcador paga {3} (3 terrenos) e fica; 2º pede {6}: com 3 terrenos não dá e sacrifica', () => {
+  const e = cena({ campo: [[0, NS], ...[0, 1, 2].map(() => [0, 'Wastes'])] }); e.perg = null;
+  const o = manut(e, true); igual([o.marc.age, noCampo(e, 0).includes(NS)], [1, true], 'pagou {3}');
+  for (const id of e.campo) e.objs[id].virada = false;
+  manut(e, true); igual(noCampo(e, 0).includes(NS), false, '{6} com três terrenos: sacrificado');
+});
+reprovada(NS, 'se virados para mana, Planícies produzem {R}, Ilhas {G}, Pântanos {W}, Montanhas {U} e Florestas {B} em vez de outro tipo',
+  'peça nova: substituição do TIPO de mana produzida por terreno (106.6/614.1a) teria de entrar no plano de pagamento (mana-custo/mana-sac), não só no virar; arriscado sem tempo de passar o banco de 30', () => {});
+reprovada('Tezzeret, Cruel Machinist', '−7: põe qualquer número de cartas da mão no campo viradas para baixo; são criaturas artefato 5/5',
+  'falta "pôr no campo virada para baixo" com características escolhidas pelo efeito (708.2a: 2/2 é o padrão do disfarce/manifestar; aqui artefato 5/5 sem nome); peça nova de face para baixo parametrizada', () => {});
+reprovada('Standard Procedure', '{1}, revelar da mão: vira uma instantânea ou feitiço de VM ≤ 3 legal no Standard (Alchemy, carta digital)',
+  'carta digital (perpetual/"legal in Standard"): não existe em Commander de papel nem há lista de legalidade no motor; fica fora do formato', () => {});
