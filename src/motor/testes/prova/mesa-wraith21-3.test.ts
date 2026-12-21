@@ -77,13 +77,13 @@ prova('Hourglass of the Lost', 'X=0: volta o Ornithopter (VM 0); controle: {T}: 
 
 // ---------- família 4: planeswalker que é criatura no seu turno (est continuo afeta este + se turno seu, como Gideon Blackblade) ----------
 const KB = 'Kaito, Bane of Nightmares';
-prova(KB, 'no meu turno, com lealdade: criatura Ninja 3/4 com resguardo (ainda planeswalker)', () => {
+prova(KB, 'no meu turno, com lealdade: criatura Ninja 3/4 com hexproof (kw antimagia; ainda planeswalker)', () => {
   const e = cena({ campo: [[0, KB, { marc: { loyalty: 4 } }]] }); const k = objN(e, 0, KB); if (!k.marc.loyalty) k.marc.loyalty = 4;
-  igual([M.temTipo(e, k, 'Creature'), M.temTipo(e, k, 'Planeswalker'), (M.dadoDe(e, k).sub || []).includes('Ninja'), ...pt(e, k), M.temKw(e, k, 'resguardo')], [true, true, true, 3, 4, true]);
+  igual([M.temTipo(e, k, 'Creature'), M.temTipo(e, k, 'Planeswalker'), (M.dadoDe(e, k).sub || []).includes('Ninja'), ...pt(e, k), M.temKw(e, k, 'antimagia')], [true, true, true, 3, 4, true]);
 });
 prova(KB, 'controle: no turno do oponente não é criatura; no meu turno sem marcador de lealdade também não', () => {
   const e = cena({ campo: [[0, KB, { marc: { loyalty: 4 } }]] }); const k = objN(e, 0, KB); if (!k.marc.loyalty) k.marc.loyalty = 4;
-  e.turno.ativo = 1; ok(!M.temTipo(e, k, 'Creature'), 'turno do oponente'); ok(!M.temKw(e, k, 'resguardo'), 'sem resguardo');
+  e.turno.ativo = 1; ok(!M.temTipo(e, k, 'Creature'), 'turno do oponente'); ok(!M.temKw(e, k, 'antimagia'), 'sem hexproof (antimagia)');
   e.turno.ativo = 0; k.marc.loyalty = 0; ok(!M.temTipo(e, k, 'Creature'), 'sem lealdade');
 });
 
@@ -103,3 +103,28 @@ prova(WW, 'controle: só a PRÓXIMA mágica — o 2º Hill Giant não tem convoc
   ok(!podeConjurar(e, 'Hill Giant'), 'a 2ª sem convocar: uma Montanha não paga {3}{R}');
   const f = desvira(cena({ campo: [[0, WW], [1, 'Grizzly Bears']], mao: [[0, 'Swords to Plowshares']] })); ok(podeConjurar(f, 'Swords to Plowshares'), '{T}: {W}');
 });
+
+// ---------- família 6: Saga "III — Exile this Saga, then return it to the battlefield transformed" (objeto novo, como Fable of the Mirror-Breaker) ----------
+const capIII = (n: string) => {
+  const e: any = cena({ campo: [[0, n]] }); const s = objN(e, 0, n), id0 = s.id, ts0 = s.ts; (s.marc as any).lore = 2;
+  ok(M.gatOk(M.carta(n).gat.find((x: any) => x.n === 3)), 'capítulo III aceito');
+  for (const p of ['final', 'principal1', 'final', 'principal1']) andaAte(e, p); igual(e.turno.ativo, 0); M.avancar(e); resolveTudo(e);
+  const v = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && o.n === n) as any;
+  if (v) { e.perg = null; M.avancar(e); }
+  return { e, v, novo: !!v && (v.id !== id0 || v.ts !== ts0) };
+};
+prova('The Kami War', 'III — exila a Saga e ela volta transformada (O-Kagachi Made Manifest 6/6, voar e atropelar) como objeto novo: enjoada, sem marcador de saga', () => {
+  const { e, v, novo } = capIII('The Kami War'); ok(v && novo, 'voltou como objeto novo');
+  igual([M.dadoDe(e, v).n, ...pt(e, v), M.temKw(e, v, 'voar'), M.temKw(e, v, 'atropelar'), (v.marc.lore || 0)], ['O-Kagachi Made Manifest', 6, 6, true, true, 0]);
+});
+prova('The Legend of Kyoshi', 'III — exila e volta transformada (Avatar Kyoshi 5/4) como objeto novo', () => {
+  const { e, v, novo } = capIII('The Legend of Kyoshi'); ok(v && novo, 'objeto novo'); igual([M.dadoDe(e, v).n, ...pt(e, v)], ['Avatar Kyoshi', 5, 4]);
+});
+prova('The Legend of Roku', 'III — exila e volta transformada (Avatar Roku) como objeto novo', () => {
+  const { e, v, novo } = capIII('The Legend of Roku'); ok(v && novo, 'objeto novo'); igual(M.dadoDe(e, v).n, 'Avatar Roku');
+});
+prova('Welcome to . . .', 'III — destrói as Walls, exila e volta transformada (Jurassic Park, terreno) como objeto novo', () => {
+  const { e, v, novo } = capIII('Welcome to . . .'); ok(v && novo, 'objeto novo'); igual([M.dadoDe(e, v).n, M.temTipo(e, v, 'Land')], ['Jurassic Park', true]);
+});
+reprovada('The Kami War', 'O-Kagachi Made Manifest ataca: o JOGADOR DEFENSOR escolhe a carta não-terreno do meu cemitério que volta à mão',
+  'o op mover não tem "quem escolhe = jogador defensor" (escrito: você escolhe); peça nova de escolha por outro jogador fica para outra rodada', () => {});

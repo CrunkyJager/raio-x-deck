@@ -88,3 +88,21 @@ test('Oracle "rest on the bottom … in a random order": todo cavar que manda o 
   expect(vistas.length).toBeGreaterThanOrEqual(20);
   expect(ruim).toEqual([]);
 });
+
+// CR 714.x/712: "III — Exile this Saga, then return it to the battlefield transformed" = mover este para o exílio e mover
+// anterior do exílio ao campo transformada (objeto novo: enjoado, sem marcador de história; Fable of the Mirror-Breaker).
+// Escrito só "transformar" a criatura podia atacar no mesmo turno (The Kami War, The Legend of Kyoshi/Roku; WRAITHSEER 21/12).
+test('Oracle "Exile this Saga, then return it … transformed": banco com mover exílio + mover anterior transformada', () => {
+  const re = /Exile this Saga, then return it to the battlefield transformed/i;
+  const ruim: string[] = [], vistas: string[] = [];
+  for (const n of Object.keys(db)) {
+    if (!re.test(oraculo(n))) continue;
+    vistas.push(n);
+    const ok = listas(db[n]).some(l => l.some((f, i) => f.op === 'mover' && f.em === 'este' && f.para === 'exilio' && l[i + 1]?.op === 'mover'
+      && l[i + 1].em === 'anterior' && l[i + 1].para === 'campo' && l[i + 1].transformada === true));
+    const so = listas(db[n]).some(l => l.some(f => f.op === 'transformar' && f.em === 'este'));
+    if (!ok || so) ruim.push(n);
+  }
+  expect(vistas.length).toBeGreaterThanOrEqual(3);
+  expect(ruim).toEqual([]);
+});
