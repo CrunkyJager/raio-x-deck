@@ -65,3 +65,19 @@ prova('regra: "saiu do seu cemitério" é do cemitério do dono (palavra saiuCem
   const c = e.por(0, URSO2, { zona: 'cemiterio' }); M.mover(e, c.id, 'mao'); ok(ofereceEA(e), 'do seu para a mão: conta');
 });
 
+// ── família "a criatura que tripulou/selou esta neste turno" (filtro tripulouEste; pilha.ts anota quem foi virada no custo) ──
+const SS = 'Subterranean Schooner';
+const alvosSS = (e: any) => { const V = objN(e, 0, SS), f = M.dadoDe(e, V).gat[0].alvos[0].f; return M.objetosQue(e, f, { voce: 0, este: V.id }).map((o: any) => o.n).sort(); };
+prova(SS, 'ao atacar: explorar com a criatura alvo que o tripulou neste turno (a que não tripulou não serve)', () => {
+  const e = cena({ campo: [[0, SS], [0, 'Llanowar Elves'], [0, URSO2]], mao: [[0, 'Forest']] }); e.perg = null;
+  igual(alvosSS(e), [], 'ninguém tripulou');
+  ativa(e, SS, 0); resolveTudo(e, (p: any) => p.tipo === 'custo' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Llanowar Elves') : -1);
+  igual([objN(e, 0, 'Llanowar Elves').virada, alvosSS(e)], [true, ['Llanowar Elves']], 'só o Elfo');
+  e.turno.n += 1; igual(alvosSS(e), [], 'no outro turno não vale');
+});
+prova('regra: tripulou é do mesmo Veículo e do mesmo objeto (702.122a, 400.7)', 'saiu e voltou ao campo, a criatura não tripulou o novo objeto', () => {
+  const e = cena({ campo: [[0, SS], [0, URSO2]], mao: [[0, 'Forest']] }); e.perg = null;
+  ativa(e, SS, 0); resolveTudo(e); igual(alvosSS(e), [URSO2]);
+  const u = objN(e, 0, URSO2); M.mover(e, u.id, 'mao'); M.mover(e, u.id, 'campo'); igual(alvosSS(e), []);
+});
+

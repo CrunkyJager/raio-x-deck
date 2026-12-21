@@ -792,6 +792,10 @@
           "type": "boolean",
           "description": "a criatura atacou neste turno (Riders of the Mark e mais 2)"
         },
+        "tripulouEste": {
+          "type": "boolean",
+          "description": "a criatura tripulou (ou selou) a fonte neste turno: foi virada para pagar o tripular/selar dela (702.122a, 702.171b; Subterranean Schooner)"
+        },
         "nome": {
           "type": "string",
           "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar; com o 'nome' no lugar do 'carta': Curse of Silence); 'exilada' = o de uma carta exilada com esta (Extraplanar Lens)"
