@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-23.test.ts — WRAITHSEER nuvem 21/12: cartas com "falta" consertadas por família
 // (Dragonfire Blade, Emrakul the World Anew, …). O esperado vem do texto Oracle, não do banco/cartas.
-import { prova, cena, M, ok, igual, objN } from './ajuda';
+import { prova, cena, M, ok, igual, objN, conj, respE, resolveTudo, terrenos, alvoObj } from './ajuda';
 const A: any = [0, 'Ornithopter'];
 /** o jogador j pode mirar o objeto o com a fonte F? (é o que a escolha de alvo pergunta: pilha/alvos.ts) */
 const mira = (e: any, o: any, j: number, F: any) => M.alcancavel(e, o, j, F);
@@ -49,4 +49,19 @@ prova(EW, 'protegida de mágica (pilha) e da permanente conjurada neste turno; n
 prova(EW, 'controle: permanente que entrou neste turno sem ser conjurada (posta no campo) não tem a qualidade', () => {
   const e = cena({ campo: [[0, EW], [1, 'Hill Giant']], mao: [A] }); const g = objN(e, 1, 'Hill Giant');
   Object.assign(g, { conjurada: false, tEntrou: e.turno.n }); ok(!protege(e, objN(e, 0, EW), g));
+});
+
+// ───────── família: sobrecarga com conta "do alvo" (de: {alvo: 0}) — no repetirCada vira o objeto da vez ('cada'), não o jogador
+const FK = 'Fangs of Kalonia';
+const marcas = (e: any, n: string) => (objN(e, 0, n).marc as any)?.['+1/+1'] || 0;
+const lancaFK = (sobre: boolean) => { const e = cena({ campo: [...terrenos(6, 0, 'Forest'), [0, 'Grizzly Bears'], [0, 'Hill Giant'], [1, 'Serra Angel']], mao: [[0, FK], A] });
+  objN(e, 0, 'Grizzly Bears').marc = { '+1/+1': 2 } as any; M.avancar(e); conj(e, FK);
+  respE(e, (o: any) => sobre ? !!o.v?.sobrecarga : (o.v !== undefined && !o.v?.sobrecarga) || o.a === 'alvo');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : -1); return e; };
+prova(FK, 'sem sobrecarga: o Urso (2 marcadores) ganha 1 e dobra = 6; o Gigante fica sem', () => {
+  const e = lancaFK(false); igual([marcas(e, 'Grizzly Bears'), marcas(e, 'Hill Giant')], [6, 0]);
+});
+prova(FK, 'sobrecarga {4}{G}{G}: cada criatura MINHA ganha 1 e dobra a sua conta (Urso 6, Gigante 2); a do oponente nada', () => {
+  const e = lancaFK(true); igual([marcas(e, 'Grizzly Bears'), marcas(e, 'Hill Giant')], [6, 2]);
+  igual((objN(e, 1, 'Serra Angel').marc as any)?.['+1/+1'] || 0, 0);
 });
