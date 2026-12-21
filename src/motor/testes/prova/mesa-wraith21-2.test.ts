@@ -24,3 +24,31 @@ prova(EF, 'você ataca (3 jogadores): um Ninja 1/1 preto virado e atacando CADA 
 prova(EF, 'controle: sem atacar não cria Ninja', () => {
   const e = cena({ jogs: 3, campo: [[0, EF], [0, 'Grizzly Bears']] }); ate(e, 'atacar'); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(fichas(e).length, 0);
 });
+
+// ───────── Teferi, Who Slows the Sunset (família: "untap os seus, tap os dos outros" = objBate no alvo; emblema desvirando no turno dos outros)
+const TF = "Teferi, Who Slows the Sunset";
+prova(TF, '+1: alvos de qualquer jogador; desvira os MEUS, vira os do oponente; ganho 2', () => {
+  const e = pw(TF, 4, [[0, 'Grizzly Bears'], [1, 'Hill Giant'], [1, 'Forest']]);
+  objN(e, 0, 'Grizzly Bears').virada = true; const v0 = vida(e, 0);
+  usa(e, TF, 0, ou(alvoN(e, 'Grizzly Bears', 0), alvoN(e, 'Forest', 1)));
+  ok(!objN(e, 0, 'Grizzly Bears').virada, 'meu Urso desvirou'); ok(objN(e, 1, 'Forest').virada, 'Floresta do oponente virou'); ok(!objN(e, 1, 'Hill Giant').virada, 'sem alvo: o Gigante fica');
+  igual(vida(e, 0), v0 + 2); igual(leal(objN(e, 0, TF)), 5);
+  const f = pw(TF, 4, [[0, 'Wastes'], [1, 'Hill Giant']]); objN(f, 0, 'Wastes').virada = true;
+  usa(f, TF, 0, ou(alvoN(f, 'Hill Giant', 1), alvoN(f, 'Wastes', 0))); ok(objN(f, 1, 'Hill Giant').virada, 'criatura do oponente virou'); ok(!objN(f, 0, 'Wastes').virada, 'meu terreno desvirou');
+});
+/** anda até a manutenção do jogador 1 e diz se os meus (nomes) estavam desvirados ali */
+const naManutencaoDele = (e: any, ns: string[]) => { let visto: any = null;
+  const para = (x: any) => !visto && x.turno.ativo === 1 && x.turno.passo === 'manutencao' && !!(visto = ns.map(n => !objN(x, 0, n).virada));
+  for (let g = 0; g < 200 && !visto && e.turno.n < 4; g++) { if (!e.perg) M.avancar(e, para); if (visto || !e.perg) continue; M.responder(e, M.agenteBasico()(e, e.perg), para); }
+  return visto; };
+prova(TF, 'controle do −7: sem o emblema, o que é meu continua virado no desvirar do oponente', () => {
+  const e = pw(TF, 8, [[0, 'Grizzly Bears']]); usa(e, TF, 1); objN(e, 0, 'Grizzly Bears').virada = true; igual(naManutencaoDele(e, ['Grizzly Bears']), [false]);
+});
+prova(TF, '−7: emblema — no desvirar do oponente desvira tudo meu; na compra dele eu compro', () => {
+  const e = pw(TF, 8, [[0, 'Grizzly Bears'], [0, 'Wastes']]); usa(e, TF, 2); igual(leal(objN(e, 0, TF)), 1);
+  for (const n of ['Grizzly Bears', 'Wastes']) objN(e, 0, n).virada = true;
+  let visto: any = null;
+  const para = (x: any) => !visto && x.turno.ativo === 1 && x.turno.passo === 'manutencao' && !!(visto = { urso: !objN(x, 0, 'Grizzly Bears').virada, terra: !objN(x, 0, 'Wastes').virada });
+  for (let g = 0; g < 200 && !visto && e.turno.n < 4; g++) { if (!e.perg) M.avancar(e, para); if (visto || !e.perg) continue; M.responder(e, M.agenteBasico()(e, e.perg), para); }
+  ok(visto, 'chegou na manutenção do oponente'); igual(visto, { urso: true, terra: true }, 'desvirou na etapa de desvirar do oponente');
+});

@@ -24,6 +24,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'naoPodeSerBloqueada': case 'naoPodeBloquear': case 'deveAtacar': case 'incitado': case 'naoPodeAtivar': return objOk && so();
     case 'lealdadeInstantanea': return s.afeta === 'voce' && so();   // emblema (Teferi, Temporal Archmage): M.lealInstantanea
     case 'manaFica': return s.afeta === 'voce' && so('cores') && !!s.cores && f.dura === 'fimDoTurno';   // M.manaQueFica (The Last Agni Kai)
+    case 'desviraNoTurnoDeOutro': return f.emblema === true && ehFiltro(s.afeta) && so();               // emblema do Teferi −7: desvirar.ts
     case 'terraExtra': return s.afeta === 'voce' && so('qtd') && Number.isInteger(s.qtd) && s.qtd > 0;   // lido em turno.ts
     case 'maoMax': return s.afeta === 'voce' && so('qtd') && (s.qtd === 'tudo' || Number.isInteger(s.qtd));
     case 'danoNaoPrevenivel': return s.afeta === 'cadaJogador' && so();                                 // efeitos.ts M.substDano
