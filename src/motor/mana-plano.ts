@@ -185,9 +185,15 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
 // executa o plano e paga (a conjuração em si é T15; aqui deixa o custo pago e a reserva com o resto)
 // CR 119.4: pagar vida exige vida suficiente. Fonte que cobra vida (Spire of Industry) vem antes da que dá dano (Talisman):
 // com 1 de vida, Talisman antes da Spire deixava a Spire ilegal (banco de 30, Breya: "mana ilegal: Spire of Industry")
+// Só com a vida curta: com vida de sobra a ordem do plano vale, porque o filtro (Sungrass Prairie, {1},{T}: GW) gasta
+// a mana de quem ativou antes; a Spire na frente deixava o {R} dela para o filtro comer (banco de 30, Cloud: Chaos Warp sem R)
 M.ordemPassos = (e: Estado, passos: any[]) => {
-  const v = (p: any) => +!M.atvDe(e, e.objs[p.id])[p.k]?.custo?.vida;
-  return [...passos].sort((x, y) => v(x) - v(y));
+  const vida = (p: any) => +(M.atvDe(e, e.objs[p.id])[p.k]?.custo?.vida || 0);
+  const custa = passos.reduce((s, p) => s + vida(p), 0);
+  if (!custa || !passos.length) return passos;
+  const J = e.jogs[e.objs[passos[0].id].ctrl];
+  if (J.vida > custa + passos.length) return passos;   // cada passo tira no máximo 1 a mais (Talisman, painland, City of Brass)
+  return [...passos].sort((x, y) => +!vida(x) - +!vida(y));
 };
 M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
   const pl = M.planoMana(e, j, custo, opc);

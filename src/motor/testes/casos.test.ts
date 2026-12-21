@@ -3113,6 +3113,14 @@ caso('119.4', 'com 1 de vida, a fonte que cobra vida (Spire of Industry) paga an
   M.pagarComPlano(e, 0, { p: ['G', 'R'] });
   igual([objN(e, 0, 'Spire of Industry').virada, objN(e, 0, 'Talisman of Creativity').virada, e.jogs[0].vida], [true, true, -1], 'as duas viraram; vida 1 → 0 (Spire) → -1 (Talisman)');
 });
+caso('605.3', 'vida de sobra: o plano paga na ordem em que foi montado — o filtro (Sungrass Prairie) gasta o {1} de quem veio antes, não o {R} da Spire of Industry (banco de 30, Cloud: "null reading resto" no Chaos Warp)', () => {
+  const e = cena({ campo: [[0, 'Canopy Vista'], [0, 'Sungrass Prairie'], [0, 'Spire of Industry'], [0, 'Ornithopter']] });
+  e.jogs[0].vida = 16;
+  const pl = M.planoMana(e, 0, { g: 2, p: ['R'] });
+  ok(pl, 'Canopy → {1} da Sungrass, Sungrass dá GW, Spire dá R');
+  ok(M.pagarComPlano(e, 0, { g: 2, p: ['R'] }), 'o pagamento fecha');
+  igual(e.jogs[0].vida, 15, 'só a Spire cobrou 1 de vida');
+});
 caso('603.2', 'gatilho dado por filtro (Dionus: Elfos têm "quando virar") só entra na varredura de evento do mesmo tipo (partida da Breya do banco de 30: 33 s → 12 s)', () => {
   const e = cena({ campo: [[0, 'Dionus, Elvish Archdruid'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears']] });
   igual([M.gatAlvos(e, 'vira'), M.gatAlvos(e), M.gatAlvos(e, 'dano'), M.gatAlvos(e, 'zona')], [null, null, [], []], 'virar: a qualquer um; dano e zona: a ninguém');

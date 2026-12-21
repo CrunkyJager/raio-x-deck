@@ -57,7 +57,11 @@ export function torneio(Dv: any, Ops: any[], N: number, seed: number, prog?: Pro
   const R = rngDe(seed >>> 0), Q: any[] = [];
   for (let g = 0; g < N; g++) {
     const esc: number[] = []; const pool = Ops.map((_, j) => j); emb(pool, R); for (let j = 0; j < nOp; j++) esc.push(pool[j % pool.length]);
-    const r = arena([Dv, ...esc.map(j => Ops[j])], (R() * 4294967296) >>> 0, { T: 20 });
+    const sem = (R() * 4294967296) >>> 0;
+    let r: any;
+    // 21/12 (banco de 30, Cloud): o erro do motor sai com a partida e a semente, para refazer a mesma partida fora do site
+    try { r = arena([Dv, ...esc.map(j => Ops[j])], sem, { T: 20 }); }
+    catch (x: any) { if (x && typeof x.message === 'string' && !x.raioxPergunta) x.message += ` [partida ${g + 1} de ${N}, semente ${sem}, oponentes ${esc.join(',')}]`; throw x; }
     r.ops = esc; Q.push(r);
     if (prog && g % 25 === 0) prog('Jogando partidas', g / N);
   }
