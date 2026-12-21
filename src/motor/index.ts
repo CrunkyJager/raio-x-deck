@@ -63,6 +63,7 @@ import './ia/agente';   // T21
 import './masmorras';
 import './cerco';   // batalhas e Cerco (CR 310)
 import './fx/ameaca'; import './fx/extra';   // motor-faltas lote 21+ (depois de gatilhos: envolve M.evento)
+import './pilha/suspender-ganho';   // anulada vai ao exílio suspensa (Delay)
 import './fx/mover-se';   // mover com paraSe (Deadbridge Chant)
 import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada primeira principal sua
 import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
