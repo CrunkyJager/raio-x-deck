@@ -3643,6 +3643,7 @@
             "naoPodeConjurar",
             "deveAtacar",
             "incitado",
+            "atacaComDefensor",
             "suspeita",
             "naoPodeAtacar",
             "naoPodeBloquear",
@@ -3889,6 +3890,11 @@
             }
           },
           "description": "naoPodeAtacar/ataqueCusta: o defensor (jogador e/ou permanente)"
+        },
+        "deZonas": {
+          "type": "array",
+          "items": { "enum": ["mao", "cemiterio", "exilio", "grimorio", "comando"] },
+          "description": "aumentaCusto: só as mágicas conjuradas de uma destas zonas (Aven Interrupter: cemiterio e exilio)"
         },
         "foraDoTurno": {
           "const": true,
