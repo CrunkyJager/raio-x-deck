@@ -32,3 +32,17 @@ prova(WF, "{2}{U}{R}: vira 1/4 até o fim do turno com '{0}: troca poder e resis
   s.marc['+1/+1'] = 1; igual([M.poder(e, s), M.resistencia(e, s)], [5, 2], '7d depois do marcador (7c): 1/4 +1/+1 = 2/5, trocado = 5/2');
   delete s.marc['+1/+1']; ativa(e, WF, nAtv(e, WF) - 1); resolveTudo(e); igual([M.poder(e, s), M.resistencia(e, s)], [1, 4], 'trocou de novo: 1/4');
 });
+
+// ── família atrasado "a próxima mágica DESTE turno" (gatilhoAtrasado com quando.nesteTurno, que o motor já tinha) ──
+const ATP = 'Adaptive Training Post', LB = 'Lightning Bolt';
+const conjBolt = (e: any) => { e.por(0, LB, { zona: 'mao' }); e.por(0, 'Mountain'); M.avancar(e);
+  const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === LB); M.responder(e, k);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); };
+prova(ATP, 'remover três marcadores: copie a próxima instantânea/feitiço que você conjurar NESTE turno', () => {
+  const e = cena({ campo: [[0, ATP]] }); objN(e, 0, ATP).marc.charge = 3; ativa(e, ATP, 0); resolveTudo(e);
+  conjBolt(e); igual(e.jogs[1].vida, 34, 'Bolt + cópia: 6');
+});
+prova(ATP, 'regra: ativada e sem mágica neste turno, no próximo turno não copia', () => {
+  const e = cena({ campo: [[0, ATP]] }); objN(e, 0, ATP).marc.charge = 3; ativa(e, ATP, 0); resolveTudo(e);
+  e.turno.n += 2; conjBolt(e); igual(e.jogs[1].vida, 37, 'só o Bolt');
+});

@@ -19,3 +19,13 @@ test('613.4d — trocarPR troca P/R da criatura até o fim do turno, depois dos 
   expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([3, 1]);   // 0/2 +1/+1 = 1/3, trocado
   andaAte(e, 'manutencao'); expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([1, 3]);
 });
+
+// 603.7c: gatilho atrasado "the next … this turn" (quando.nesteTurno) acaba no fim do turno em que nasceu, mesmo sem disparar
+test('603.7 — gatilhoAtrasado nesteTurno criado neste turno e não disparado some no turno seguinte (como Rimefire Torque)', () => {
+  const e: any = cena({ campo: [[0, 'Ornithopter']] }); const s = objN(e, 0, 'Ornithopter');
+  M.executar(e, { op: 'gatilhoAtrasado', quando: { ev: 'conjura', jog: 'voce', quem: { tipo: ['Instant', 'Sorcery'] }, nesteTurno: true, fx: [{ op: 'ganharVida', quem: 'voce', qtd: 5 }] } },
+    { voce: 0, este: s.id, lki: {} } as any, undefined as any);
+  expect(e.atras.length).toBe(1); e.turno.n += 2; e.por(0, 'Lightning Bolt', { zona: 'mao' }); e.por(0, 'Mountain'); M.avancar(e);
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar')); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  expect(e.jogs[0].vida).toBe(40);
+});
