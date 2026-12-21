@@ -1,0 +1,49 @@
+// src/motor/testes/prova/mesa-wraith21-18.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
+import { prova, cena, M, ok, igual, naZona, noCampo, objN, conj, resolveTudo, ativa, terrenos } from './ajuda';
+const URSO = 'Grizzly Bears', ELFO = 'Llanowar Elves';
+const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
+const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
+// escolhe os alvos pelo nome, na ordem, e na divisão dá 'v' ao primeiro
+const alvosDiv = (e: any, nomes: string[], v: number) => { let n = 0; return (p: any) => p.tipo === 'alvo' ? (n < nomes.length ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === nomes[n++]) : p.ops.findIndex((o: any) => o.a === 'pronto')) : p.tipo === 'dividir' ? p.ops.findIndex((o: any) => o.v === v) : sim(p); };
+const m1 = (e: any, j: number, n: string) => (objN(e, j, n).marc as any)['+1/+1'] || 0;
+
+// ── família "o dado não usava a peça que o motor já tem": aJogadorOuBatalha (dano), dividir (601.2d) nos alvos de gatilho/lealdade, semKw no filtro do alvo, ouCemiterio na busca ──
+const IK = 'Invasion of Kamigawa';
+const danoDe = (e: any, fonte: any, alvo: any) => { M.evento(e, { ev: 'dano', fonte: fonte.id, fctrl: fonte.ctrl, combate: true, q: 2, ...alvo }); e.perg = null; M.avancar(e); resolveTudo(e, sim); };
+prova(IK, 'Rooftop Saboteurs (face de trás): dano de combate a jogador ou a batalha compra 1; a criatura não', () => {
+  for (const [qual, quer] of [['jogador', 1], ['batalha', 1], ['criatura', 0]] as const) {
+    const e = cena({ campo: [[0, IK], [1, 'Invasion of Azgol'], [1, URSO]] }); for (let k = 0; k < 3; k++) e.por(0, 'Island', { zona: 'grimorio' });
+    const s = objN(e, 0, IK); (s as any).face = 0; ok(M.dadoDe(e, s).n === 'Rooftop Saboteurs', 'face de trás');
+    danoDe(e, s, qual === 'jogador' ? { jog: 1 } : { o: objN(e, 1, qual === 'batalha' ? 'Invasion of Azgol' : URSO).id });
+    igual(naZona(e, 0, 'mao').length, quer, qual);
+  }
+});
+const CS = 'Cloudspire Skycycle';
+prova(CS, 'ao entrar divide dois +1/+1 entre uma ou duas OUTRAS criaturas/Veículos seus (1 e 1, ou 2 numa)', () => {
+  for (const [nomes, v, quer] of [[[URSO, ELFO], 1, [1, 1, 0]], [[URSO], 2, [2, 0, 0]]] as const) {
+    const e = cena({ campo: [[0, URSO], [0, ELFO], ...terrenos(2), ...terrenos(2, 0, 'Plains')], mao: [[0, CS]] });
+    M.avancar(e); conj(e, CS); resolveTudo(e, alvosDiv(e, [...nomes], v));
+    igual([m1(e, 0, URSO), m1(e, 0, ELFO), m1(e, 0, CS)], quer, nomes.join('+'));
+  }
+});
+prova('Ajani, Sleeper Agent', 'regra 601.2d na lealdade: −3 divide três +1/+1 entre até três criaturas (2 e 1) e elas ganham vigilância', () => {
+  const e = cena({ campo: [[0, 'Ajani, Sleeper Agent'], [0, URSO], [0, ELFO]] }); leal(e, 'Ajani, Sleeper Agent', 4);
+  ativa(e, 'Ajani, Sleeper Agent', 1); resolveTudo(e, alvosDiv(e, [URSO, ELFO], 2));
+  igual([m1(e, 0, URSO), m1(e, 0, ELFO), M.temKw(e, objN(e, 0, URSO), 'vigilancia')], [2, 1, true]);
+});
+const GM = 'Grand Master of Flowers';
+prova(GM, '+1 (1º): só mira criatura SEM primeiro ataque, golpe duplo ou vigilância; o alvo não ataca nem bloqueia', () => {
+  const ks = (bichos: string[]) => { const e = cena({ campo: [[0, GM], ...bichos.map(n => [1, n])] }); leal(e, GM, 3); return e.perg.ops.filter((o: any) => o.a === 'ativar').map((o: any) => o.k); };
+  igual(ks(['White Knight', 'Serra Angel']), [1], 'só com primeiro ataque/vigilância: o 1º +1 não tem alvo');
+  igual(ks(['White Knight', URSO]), [0, 1], 'controle: com o urso, tem');
+});
+prova(GM, '+1 (2º): procura Monk of the Open Hand no grimório e/ou no cemitério', () => {
+  const e = cena({ campo: [[0, GM]] }); e.por(0, 'Monk of the Open Hand', { zona: 'cemiterio' }); e.por(0, 'Island', { zona: 'grimorio' });
+  leal(e, GM, 3); ativa(e, GM, 0); resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => e.objs[o.id ?? o.o]?.n === 'Monk of the Open Hand'));
+  igual([naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio')], [['Monk of the Open Hand'], []]);
+});
+prova('Raven Clan War-Axe', 'ao entrar pode procurar Eivor, Battle-Ready no grimório e/ou no cemitério', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Plains').concat(terrenos(1)), mao: [[0, 'Raven Clan War-Axe']] }); e.por(0, 'Eivor, Battle-Ready', { zona: 'cemiterio' });
+  M.avancar(e); conj(e, 'Raven Clan War-Axe'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.ops.findIndex((o: any) => e.objs[o.id ?? o.o]?.n === 'Eivor, Battle-Ready'));
+  ok(noCampo(e, 0).includes('Raven Clan War-Axe')); igual(naZona(e, 0, 'mao'), ['Eivor, Battle-Ready']);
+});
