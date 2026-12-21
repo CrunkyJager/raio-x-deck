@@ -4,7 +4,8 @@
 import { M, type Custo, type Estado, type Estatica, type Obj } from '../nucleo';
 // afeta: filtro da mágica conjurada (zona 'pilha': ainda na mão quando o custo é calculado); ctrl relativo a quem tem a estática
 M.estAumentaMagOk = (s: Estatica) => !!s && s.modo === 'aumentaCusto' && !s.aoMirar && Number.isInteger(s.qtd) && s.qtd > 0
-  && Object.keys(s).every(k => ['modo', 'afeta', 'qtd', 'foraDoTurno'].includes(k))
+  && Object.keys(s).every(k => ['modo', 'afeta', 'qtd', 'foraDoTurno', 'de'].includes(k))
+  && (s.de === undefined || ['mao', 'cemiterio', 'exilio'].includes(s.de))
   && !!s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha' && M.filtroOk(s.afeta);
 /** genérico a mais que j paga para conjurar a mágica o */
 export const aumentoMag = (e: Estado, j: number, o: Obj): number => {
@@ -17,6 +18,7 @@ export const aumentoMag = (e: Estado, j: number, o: Obj): number => {
       const fora = ctrl === 'encantado' ? j !== M.encantadoDe(e, { voce: F.ctrl, este: F.id })   // Curse of Silence
         : ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === F.ctrl);
       if (fora) continue;
+      if (s.de && o.zona !== s.de) continue;   // de: "cast from graveyards or from exile" (Aven Interrupter)
       if (zona !== 'pilha' || !M.bate(e, o, f, { voce: F.ctrl, este: F.id })) continue;
       g += s.qtd;
     }
