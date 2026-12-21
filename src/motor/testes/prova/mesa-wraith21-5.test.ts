@@ -78,3 +78,16 @@ prova(IF, 'regra: dano de combate em turno anterior ao seu último turno não co
   ok(M.condicao(e, { semDanoCombate: true }, { voce: 0, este: -1 }), 'turno 3 < último turno 5'); e.jogs[0].danoCombateEm = 6;
   ok(!M.condicao(e, { semDanoCombate: true }, { voce: 0, este: -1 }), 'turno 6: depois do último');
 });
+
+// ── família "jogar do topo do grimório até o fim do turno" (podeJogar de 'grimorio' com topo em efeitoTemporario) ──
+const TB = 'The Belligerent';
+prova(TB, 'ao atacar: Tesouro e, até o fim do turno, joga terreno e conjura mágica do topo do grimório; no turno seguinte não', () => {
+  const e = cena({ campo: [[0, TB], [0, 'Hill Giant'], ...terrenos(2, 0, 'Forest')] }); e.por(0, URSO, { zona: 'grimorio' });
+  const topo = () => e.objs[e.jogs[0].zonas.grimorio.at(-1)].n; igual(topo(), URSO); ok(!podeConjurar(e, URSO), 'antes não');
+  ativa(e, TB, 0); resolveTudo(e, idx(e, 'Hill Giant'));
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, TB)); fecha(e, 'atacar'); resolveTudo(e);
+  igual(noCampo(e, 0).filter(n => n === 'Treasure').length, 1, 'Tesouro'); andaAte(e, 'principal2'); igual(e.turno.ativo, 0);
+  ok(podeConjurar(e, URSO), 'do topo'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO); resolveTudo(e); ok(noCampo(e, 0).includes(URSO));
+  e.por(0, 'Mountain', { zona: 'grimorio' }); e.perg = null; M.avancar(e); ok(e.perg!.ops.some((o: any) => o.a === 'terreno' || (o.id !== undefined && e.objs[o.id].n === 'Mountain')), 'terreno do topo');
+  e.por(0, LB, { zona: 'grimorio' }); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); e.perg = null; ok(!podeConjurar(e, LB), 'acabou no fim do turno');
+});
