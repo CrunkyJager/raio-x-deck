@@ -193,9 +193,9 @@ Object.assign(H, {
   buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
     // fica: acha e deixa no grimório para o efeito seguinte (em 'anterior') conjurar de lá ("search … and cast that card", Sunforger)
     campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio',
-      'ouForaDoJogo', 'faceBaixo', 'fica'],
+      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe'],
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
-    ok: f => (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
+    ok: f => M.paraSeBuscaOk(f) && (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [], procurou: number[] = [];
       for (const j of jogsDe(e, f, ctx)) {
@@ -220,7 +220,7 @@ Object.assign(H, {
             resto = resto.filter(id => !vai.includes(id));
             for (const id of vai) plano.push({ id, j, para: d.para, virada: !!d.virada });
           }
-        } else for (const id of pegou) plano.push({ id, j, para: f.fica ? 'grimorio' : f.para || 'mao', virada: !!f.virada });
+        } else for (const id of pegou) plano.push({ id, j, ...M.destinoBusca(e, f, e.objs[id], ctx) });   // paraSe: busca.ts
       }
       const ent = plano.map(p => p.para === 'campo' ? M.decidirEntrada(e, p.id, p.j, { virada: p.virada }, ask) : null);
       for (const j of procurou) M.evento(e, { ev: 'procura', j });   // só depois de todas as perguntas: o processo repete o passo a cada resposta (pilha.ts)

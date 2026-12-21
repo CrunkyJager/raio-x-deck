@@ -1,7 +1,7 @@
 // src/motor/fx/temporario.ts — op efeitoTemporario (CR 611.2b, 114.4): estáticas, substituições e gatilhos com prazo
 // ("neste turno", "até o seu próximo turno", emblema). Saiu de fx/permanentes.ts e efeitos.ts na T18 (02/12/2026).
 // O efeito vai para e.efTemp; quem lê cada estática está anotado no tempEstOk.
-import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho, type Perguntar } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho, type Perguntar, type EfTemp } from '../nucleo';
 import { H, tipoSubst, objsDe, jogsDe } from '../efeitos';
 
 const ehFiltro = (a: unknown): a is Record<string, unknown> => !!a && typeof a === 'object' && M.filtroOk(a);
@@ -20,7 +20,9 @@ function tempEstOk(s: Estatica, f: Efeito) {
   switch (s.modo) {
     // naoPodeAtivar: M.ativBloqueada (Koma). naoPerdeJogo neste turno: Angel's Grace; cadaJogador: Everybody Lives! (M.naoPerde, M.vidaFixa)
     case 'vidaNaoMuda': case 'naoPerdeVida': return voceOuTodos(s) && so();
-    case 'naoPerdeJogo': return voceOuTodos(s) && so('soVida') && (s.soVida === undefined || s.soVida === true);
+    // se: só no emblema (lido em estJog, estado/zonas.ts): "as long as you control a Gideon planeswalker" (Gideon of the Trials)
+    case 'naoPerdeJogo': return voceOuTodos(s) && so('soVida', 'se') && (s.soVida === undefined || s.soVida === true)
+      && (s.se === undefined || (f.emblema === true && M.seOk(s.se)));
     case 'protecaoJogador': return voceOuTodos(s) && so('kw', 'de') && protOk(s);
     case 'naoPodeSerBloqueada': case 'naoPodeBloquear': case 'deveAtacar': case 'incitado': case 'naoPodeAtivar': return objOk && so();
     case 'lealdadeInstantanea': return s.afeta === 'voce' && so();   // emblema (Teferi, Temporal Archmage): M.lealInstantanea
@@ -101,6 +103,10 @@ M.fimPermissao = (e: Estado, dura: string, j: number) => dura === 'fimDoTurno' ?
 M.acabouFimProx = (e: Estado, fim: any) => !!fim && typeof fim === 'object' && fim.fimDe === e.turno.ativo && e.turno.n > fim.n;
 // enq: "for as long as you control [fonte]" (There and Back Again, modificar enquantoNoCampo): acaba quando a fonte sai
 const enqVale = (e: Estado, t: any) => !t.enq || (!!e.objs[t.enq.id] && e.objs[t.enq.id].ts === t.enq.ts && e.objs[t.enq.id].zona === 'campo');
+// estática de jogador do efTemp vale para j (estJog, estado/zonas.ts); o se do emblema é lido para quem o controla
+// ("as long as you control a Gideon planeswalker", Gideon of the Trials)
+M.estTempDoJog = (e: Estado, t: EfTemp, s: Estatica, j: number) => (s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador')
+  && (!s.se || M.condicao(e, s.se, { voce: t.ctrl, este: -1 }));
 M.efTempVivos = (e: Estado) => { const l = e.efTemp || []; return l.some(t => t.enq) ? l.filter(t => enqVale(e, t)) : l; };
 
 Object.assign(H, {

@@ -87,7 +87,7 @@ export interface Manipulador {
 }
 
 // efeitos.ts: uma substituição no campo com a permanente que a tem (no efeitoTemporario, só id e controlador); a fonte do dano
-export type FonteSubst = Pick<Obj, 'id' | 'ctrl'>;
+export type FonteSubst = Pick<Obj, 'id' | 'ctrl'> & { temp?: { ids?: Ref[] | null } };   // temp: o efeitoTemporario que a deu (por lembrada)
 export type SubstNoCampo = { F: FonteSubst; s: Subst };
 export type FonteDano = { kw: PalavraChave[]; ctrl: number; o?: Obj };
 // mana.ts

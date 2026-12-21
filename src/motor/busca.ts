@@ -1,5 +1,5 @@
 // src/motor/busca.ts — o agente escolhe a carta na busca do grimório (701.19). Separado de agentes.ts (trava de tamanho).
-import { M, type Estado, type Obj, type Pergunta } from './nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Obj, type Pergunta } from './nucleo';
 import { valorCarta } from './ia/valor';
 // buscar no grimório (701.19): qual carta pegar. Antes era sempre a 1ª candidata, isto é, a ordem do grimório (ao acaso):
 // Cultivate pegava um básico qualquer e Demonic Tutor uma carta qualquer. Terreno: o que dá mais cores da identidade que
@@ -35,3 +35,11 @@ M.escolherBusca = (e: Estado, p: Pergunta) => {
   p.ops.forEach((op, k) => { if (op.a === 'nenhum' || !op.id) return; const v = nota(o(op.id)); if (v > bv) { bv = v; b = k; } });
   return b >= 0 ? b : 0;
 };
+// buscar com paraSe {f, para, virada?}: a carta achada que bate em f vai para paraSe.para; a outra, para o para do efeito
+// ("put it onto the battlefield if its mana value is 2 or less. Otherwise, put it into your hand": Guidelight Pathmaker;
+// "put it onto the battlefield tapped if it's a land card. Otherwise, put it into your hand": Archdruid's Charm)
+// (o paraSe é o mesmo do mover, fx/mover-se.ts; aqui também com virada). O filtro lê a carta onde ela está (grimório)
+M.paraSeBuscaOk = (f: Efeito) => f.paraSe === undefined || (M.paraSeOk({ ...f, em: undefined }) && !f.destinos && !f.fica
+  && [undefined, true].includes(f.paraSe.virada) && Object.keys(f.paraSe).every(k => ['f', 'para', 'virada'].includes(k)));
+M.destinoBusca = (e: Estado, f: Efeito, o: Obj, ctx: Ctx) => f.paraSe && M.bate(e, o, { ...f.paraSe.f, zona: o.zona }, ctx)
+  ? { para: f.paraSe.para, virada: !!f.paraSe.virada } : { para: f.fica ? 'grimorio' : f.para || 'mao', virada: !!f.virada };
