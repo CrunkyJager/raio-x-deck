@@ -12808,7 +12808,7 @@ caso('614.1c', "lote 90: terras de esgotamento (Peat Bog e cia.) — entram vira
   M.avancar(z); ok(!(z.perg?.ops || []).some((o: Opcao) => ['mana', 'manaEsc'].includes(o.a) && o.id === s.id), 'sem marcador não ativa');
   for (const [nome, k, cor] of [['Ebon Stronghold', 1, 'B'], ['Dwarven Ruins', 1, 'R'], ['Havenwood Battleground', 1, 'G'], ['The Enigma Jewel', 0, 'C']] as const) {
     const c = cena({ campo: [[0, nome]] }); const o = objN(c, 0, nome);
-    igual(M.pacotesDe(c, o, M.atvDe(c, o)[k]).map((p: Mana) => p[cor]), [2], nome + ': {X}{X} são DUAS manas');
+    igual(M.pacotesDe(c, o, M.atvDe(c, o)[k], { comSo: true }).map((p: Mana) => p[cor]), [2], nome + ': {X}{X} são DUAS manas');   // comSo: a da Jewel é restrita (só habilidade)
   }
 });
 caso('614.1c', "lote 91: Kjeldoran Outpost, Balduvian Trading Post, Soldevi Excavations, Heart of Yavimaya — entram só sacrificando o terreno pedido; senão vão ao cemitério", () => {

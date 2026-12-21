@@ -32,7 +32,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   if (temAlvo(c)) return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc   // do jogador alvo (veneno: Vraska −9)
     : ['poder', 'resist', 'vm', 'cores', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
-    case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : o === 'manaGasta' && c.cores !== undefined ? chaves(c, ['cores']) && /^[WUBRGC]+$/.test(c.cores) : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas', 'maiorPoderConj'].includes(o) && chaves(c, []);   // kicker: quantas vezes pagou o chute (multikicker, 702.33c)
+    case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : o === 'manaGasta' && c.cores !== undefined ? chaves(c, ['cores']) && /^[WUBRGC]+$/.test(c.cores) : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas', 'maiorPoderConj', 'tiposMarcador'].includes(o) && chaves(c, []);   // tiposMarcador: 'each kind of counter on it' (122.1); kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
@@ -64,7 +64,7 @@ function estOk(c: Contagem) {
   if (temF(c)) return true;
   if (c.de === 'voce') return ['mao', 'grimorio', 'vida', 'vidaInicial', 'devocao', 'reserva', 'tentacoes', 'marcadores', 'cores', 'turnos'].includes(c.o);   // marcadores: os do jogador (rad, energia…)
   if (c.de === 'turno') return ['magias', 'morreram', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio', 'energiaPaga', 'oponentesDanoCombate', 'oponentesAtacadosNoTurno'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
-  if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta';   // manaGasta: a gasta para conjurar este (Mockingbird)
+  if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta' || c.o === 'tiposMarcador';   // manaGasta: a gasta para conjurar este (Mockingbird)
   if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum';   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
   return c.de === 'oponentes' || c.de === 'jogadores';
 }
@@ -114,6 +114,7 @@ M.contar = (e, c, ctx: any = {}) => {
         return q === true ? 1 : typeof q === 'number' ? q : 0;
       } if (o === 'maiorPoderConj') return (e.objs[ctx.item]?.pil as any)?.maiorPoder || 0;   // "as you cast this spell" (Lifestream's Blessing)
       if (o === 'coresPagas' || c.cores) return M.gastoDeEste(ob, L, c.cores); if (!este) return 0;   // convergir, adamante (mira.ts)
+      if (o === 'tiposMarcador') return Object.values<any>(este.marc || {}).filter(n => n > 0).length;   // tipos distintos (Blitzball Stadium)
       if (o === 'marcadores') return c.marc ? este.marc[c.marc] || 0 : Object.values<any>(este.marc).reduce((s, n) => s + n, 0);
       if (!L && (o === 'poder' || o === 'resist')) return o === 'poder' ? M.poder(e, ob) : M.resistencia(e, ob);   // fora da resolução (condição do gatilho): o de agora
       return este[o];

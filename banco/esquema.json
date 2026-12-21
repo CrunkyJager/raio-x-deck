@@ -978,6 +978,10 @@
           "const": true,
           "description": "só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro (\"…to cast creature spells or activate abilities of creatures\": Castle Garenbrig)"
         },
+        "habilidade": {
+          "const": true,
+          "description": "só no 'so' da mana: SÓ paga habilidade ativada (não mágica); com outras chaves, a habilidade de quem bate no filtro (\"Spend this mana only to activate abilities\": The Enigma Jewel)"
+        },
         "nomeDoAlvo": {
           "type": "integer",
           "description": "tem o mesmo nome do objeto escolhido como alvo N (\"and all other permanents with the same name as that permanent\": Maelstrom Pulse); virada para baixo não tem nome"
@@ -1694,9 +1698,10 @@
             "voce",
             "alvoJogador",
             "ativo",
-            "oponente"
+            "oponente",
+            "controladorDoAlvo"
           ],
-          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk)"
+          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide (\"that creature's controller may have this artifact deal 1 damage to it\", Requiem Monolith)"
         },
         "quem": {
           "$ref": "#/$defs/jogador",
@@ -2713,6 +2718,10 @@
           "type": "string",
           "pattern": "^W?U?B?R?G?$",
           "description": "com copiaDe: cores além das da cópia (707.9b: \"it's a 2/2 black Zombie in addition to its other colors\", Ratadrabik of Urborg)"
+        },
+        "leal": {
+          "type": "integer",
+          "description": "com copiaDe: \"except its starting loyalty is N\" (707.9b, Jace, Mirror Mage); sem copiaDe: lealdade inicial da ficha planeswalker"
         },
         "naoLendaria": {
           "type": "boolean",
@@ -4320,6 +4329,7 @@
             "kicker",
             "coresPagas",
             "maiorPoderConj",
+            "tiposMarcador",
             "vidaInicial",
             "devocao",
             "dominio",

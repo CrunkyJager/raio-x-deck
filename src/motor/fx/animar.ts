@@ -7,7 +7,8 @@ import { M, type Ctx, type Efeito, type Estado, type Estatica, type Gatilho, typ
 import { H, dadoOk, qtdOk, objsDe, qtdDe, EST_REGRA } from '../efeitos';
 
 // habil: gatilhos (Den of the Bugbear: "e ganha 'sempre que ataca, …'", o.ganhos.gat, a limpeza zera) e "can't be blocked"
-// (Creeping Tar Pit: est no o.anim, lida pelo misto); só até o fim do turno
+// (Creeping Tar Pit: est no o.anim, lida pelo misto). O gat (o.ganhos) só até o fim do turno; a est vai junto do o.anim e vale
+// pelo prazo dele ("becomes a 9/9 … and can't be blocked" para sempre: Vronos −7)
 const animHabilOk = (h: any) => !!h && Object.keys(h).length > 0 && Object.keys(h).every(k => k === 'gat' || k === 'est')
   && (h.gat || []).every((g: Gatilho) => M.gatOk(g))
   && (h.est || []).every((s: Estatica) => s.afeta === 'este' && Object.keys(s).length === 2 && EST_REGRA.includes(s.modo));
@@ -26,7 +27,8 @@ Object.assign(H, {
       'tipoMarc', 'barraKw', 'ptVivo'],
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => f.em !== undefined && (f.soSub === undefined || (f.soSub === true && (f.sub || []).length > 0))
-      && (f.habil === undefined || (f.dura === 'fimDoTurno' && animHabilOk(f.habil))) && duraOk(f) && (f.p === undefined) === (f.r === undefined)
+      && (f.habil === undefined || ((f.dura === 'fimDoTurno' || !f.habil.gat) && animHabilOk(f.habil)))
+      && duraOk(f) && (f.p === undefined) === (f.r === undefined)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw) && M.kwListaOk(f.tiraKw)
       && (f.todosTipos === undefined || f.todosTipos === true) && (f.tiraTudo === undefined || (f.tiraTudo === true && f.dura !== 'enquantoNoCampo'))
       && (f.trocaSub === undefined || f.trocaSub === true) && listaStr(f.tiraTipo)
