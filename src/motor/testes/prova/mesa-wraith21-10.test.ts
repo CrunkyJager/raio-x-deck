@@ -51,3 +51,23 @@ prova(NW, '−7: busca quantos terrenos básicos quiser para o campo; eles viram
   ok(!M.temTipo(e, objN(e, 0, 'Forest'), 'Creature'), 'o terreno que já estava não vira');
 });
 
+// ── família "anexar um/quantos quiser dos seus" (anexar com qtd {ate}: quem controla escolhe quais; antes anexava todos) ──
+const NL = 'Nahiri, the Lithomancer';
+const presos = (e: any, n: string) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.anexo && e.objs[o.anexo.id].n === n).map((o: any) => o.n).sort();
+prova(NL, '+2: ficha Kor Soldado 1/1 e pode anexar UM Equipamento seu a ela', () => {
+  const e = cena({ campo: [[0, NL], [0, 'Bonesplitter'], [0, 'Basilisk Collar']], mao: [[0, 'Forest']] }); e.perg = null;
+  ativa(e, NL, 0); resolveTudo(e, (p: any) => p.tipo === 'anexar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Basilisk Collar') : -1);
+  const k = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ficha); igual(presos(e, k.n), ['Basilisk Collar'], 'só o escolhido, na ficha');
+});
+prova(NL, '−2: pode pôr no campo um Equipamento da mão OU do cemitério', () => {
+  const e = cena({ campo: [[0, NL]], mao: [[0, 'Forest']] }); e.por(0, 'Bonesplitter', { zona: 'cemiterio' }); e.perg = null;
+  ativa(e, NL, 1); resolveTudo(e); ok(noCampo(e, 0).includes('Bonesplitter'), 'veio do cemitério');
+});
+prova('regra: anexar com qtd {ate} escolhe (Ardenn: quantos quiser)', 'pode escolher nenhum; sem qtd continua anexando todos', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Bonesplitter'], [0, 'Basilisk Collar']] }); const u = objN(e, 0, 'Grizzly Bears');
+  const fx = { op: 'anexar', em: { todos: { sub: ['Equipment'], ctrl: 'voce', zona: 'campo' } }, a: { alvo: 0 } } as any, cx = () => ({ ...sem, alvos: [[{ o: u.id, ts: u.ts }]] });
+  ok(M.fxSuportado([{ ...fx, qtd: { ate: 'qualquer' } }]), 'aceito');
+  M.executar(e, { ...fx, qtd: { ate: 'qualquer' } }, cx(), () => ({ a: 'nenhum' })); igual(presos(e, 'Grizzly Bears'), [], 'nenhum');
+  M.executar(e, fx, cx(), () => ({ a: 'nao' })); igual(presos(e, 'Grizzly Bears'), ['Basilisk Collar', 'Bonesplitter'], 'todos');
+});
+

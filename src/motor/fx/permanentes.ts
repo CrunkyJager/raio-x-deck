@@ -82,8 +82,7 @@ Object.assign(H, {
   // camada 3 (613.1c), preso ao objeto (o.texto, mesmo ts) e sem duração. Quem resolve escolhe o tipo trocado (as opções são
   // os tipos de criatura que aparecem no texto/linha de tipo dele); o M.dadoDe troca a palavra em tudo (sub, filtros, fichas)
   trocarTexto: {
-    campos: ['novoTipo'],
-    qtd: q => q === undefined,
+    campos: ['novoTipo'], qtd: q => q === undefined,
     ok: f => typeof f.novoTipo === 'string' && !!f.em && typeof f.em.alvo === 'number' && (f.quem === undefined || f.quem === 'voce'),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       for (const o of objsDe(e, f, ctx).filter(x => x.zona === 'campo')) {
@@ -249,12 +248,14 @@ Object.assign(H, {
       if (!de.length && f.talvez) ctx.pagou = false;
     },
   },
-  anexar: {
-    campos: ['a', 'reconf', 'virarAura'],
+  anexar: {   // qtd {ate}: quem controla escolhe quais ("attach an Equipment you control to it", Nahiri +2; Ardenn)
+    campos: ['a', 'reconf', 'virarAura'], qtd: (q: any) => q === undefined || ateOk(q),
     ok: f => f.em !== undefined && emOk(f.a) && f.a !== undefined && (f.virarAura === undefined || (f.virarAura === true && f.em === 'este')) && (f.a === 'este' || f.a === 'criadas' || f.a === 'doEvento' || f.a === 'anterior' || typeof f.a.alvo === 'number'),   // criadas: arma viva (702.92a); doEvento: a criatura que entrou/voltou (Hero's Blade, Nim Deathmantle)
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const t = objsDe(e, { em: f.a }, ctx).find(o => o.zona === 'campo'); if (!t) return;
-      for (const o of objsDe(e, f, ctx)) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+      const t = objsDe(e, { em: f.a }, ctx).find(o => o.zona === 'campo'), n = f.qtd && qtdDe(e, f.qtd, ctx); if (!t) return;
+      const ids = objsDe(e, f, ctx).filter(o => o.id !== t.id).map(o => o.id), pode = { podeMenos: true };
+      const esc = !n ? ids : ask ? M.escolherN(ask, ctx.voce, 'anexar', ids, n, pode) : ids.slice(0, n);
+      for (const o of esc.map((id: number) => e.objs[id])) {
         if (o.zona !== 'campo' || o.id === t.id) continue;
         const d = M.dadoDe(e, o), sub = d.sub || [];
         if (f.a === 'anterior') o.trouxe = { id: t.id, ts: t.ts };   // "that creature" (Animate Dead): a que este efeito trouxe, presa ou não
@@ -263,8 +264,7 @@ Object.assign(H, {
         else if (sub.includes('Aura')) { const k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar'); if (!k || !k.f || !M.bate(e, t, { ...k.f, zona: 'campo' }, ctx)) continue; }
         else if (!M.viraAuraOk(e, f, o, t)) continue;   // virarAura: Necromancy (estado/auras.ts)
         if (o.anexo && o.anexo.id === t.id && o.anexo.ts === t.ts) continue;
-        o.anexo = { id: t.id, ts: t.ts }; e.vCamada = (e.vCamada || 0) + 1;
-        M.log(e, o.n, 'anexado a', t.n);
+        o.anexo = { id: t.id, ts: t.ts }; e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'anexado a', t.n);
       }
     },
   },
