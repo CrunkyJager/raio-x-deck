@@ -81,3 +81,21 @@ prova('regra: tripulou é do mesmo Veículo e do mesmo objeto (702.122a, 400.7)'
   const u = objN(e, 0, URSO2); M.mover(e, u.id, 'mao'); M.mover(e, u.id, 'campo'); igual(alvosSS(e), []);
 });
 
+// ── Plasma Caster: o formato já dava conta (custo energia, alvo atacando false + combateCom equipada, moeda do rolarDado) ──
+const PC = 'Plasma Caster';
+const plasma = (ganha: boolean) => {
+  const e = cena({ campo: [[0, PC], [0, URSO2], [1, 'Hill Giant'], [1, 'Llanowar Elves']], mao: [[0, 'Forest']] }); e.perg = null;
+  const P = objN(e, 0, PC), u = objN(e, 0, URSO2), g = objN(e, 1, 'Hill Giant'); P.anexo = { id: u.id, ts: u.ts }; e.jogs[0].marc = { energy: 3 };
+  e.turno.combate = { atk: [{ id: u.id, ts: u.ts, bloq: [{ id: g.id, ts: g.ts }], bloqueado: true, alvo: { jog: 1 } }] };
+  const f = M.dadoDe(e, P).atv[0].alvos[0].f; igual(M.objetosQue(e, f, { voce: 0, este: P.id }).map((o: any) => o.n), ['Hill Giant'], 'só quem bloqueia a equipada');
+  const a = M.aleat; M.aleat = () => ganha ? 0.9 : 0.1;
+  try { ativa(e, PC, 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === g.id) : -1); } finally { M.aleat = a; }
+  return { e, g };
+};
+prova(PC, 'pague {E}{E}: alvo que bloqueia a equipada; ganhou a moeda: exila', () => {
+  const { e } = plasma(true); igual([naZona(e, 1, 'exilio'), e.jogs[0].marc.energy], [['Hill Giant'], 1]);
+});
+prova(PC, 'perdeu a moeda: 1 de dano na criatura', () => {
+  const { e, g } = plasma(false); igual([noCampo(e, 1).includes('Hill Giant'), g.dano, e.jogs[0].marc.energy], [true, 1, 1]);
+});
+
