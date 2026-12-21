@@ -49,3 +49,22 @@ prova('regra 122.1', 'conta tiposMarcador: tipos distintos com pelo menos um mar
   igual(M.qtdDe(e, { conta: { de: 'este', o: 'tiposMarcador' } }, { voce: 0, este: u.id }), 2);
 });
 
+// ---------- família: "o controlador do objeto alvo pode" (talvez com decide 'controladorDoAlvo') ----------
+// "{T}: Until end of turn, target creature gains "Whenever this creature is dealt damage, you draw that many cards and you lose
+// that much life." That creature's controller may have this artifact deal 1 damage to it. Activate only as a sorcery."
+const requiem = (alvo: number, resposta: 'sim' | 'nao') => {
+  const e = cena({ campo: [[0, 'Requiem Monolith'], [alvo, 'Hill Giant']] }); const perguntados: number[] = [];
+  const mao = [0, 1].map(j => e.jogs[j].zonas.mao.length), vida = [0, 1].map(j => e.jogs[j].vida);
+  M.avancar(e); ativa(e, 'Requiem Monolith', 0);
+  resolveTudo(e, (p: any) => { if (p.tipo === 'talvez') { perguntados.push(p.j); return p.ops.findIndex((o: any) => o.a === resposta); } return nomeN(e, 'Hill Giant')(p); });
+  return { e, perguntados, compra: [0, 1].map(j => e.jogs[j].zonas.mao.length - mao[j]), perde: [0, 1].map(j => vida[j] - e.jogs[j].vida) };
+};
+prova('Requiem Monolith', 'na criatura do oponente: ele decide; aceitando, leva 1, compra 1 e perde 1 (o "you" é o controlador dela)', () => {
+  const r = requiem(1, 'sim'); igual(r.perguntados, [1], 'quem decide'); igual([r.compra, r.perde], [[0, 1], [0, 1]]);
+  igual(objN(r.e, 1, 'Hill Giant').dano, 1);
+});
+prova('Requiem Monolith', 'na sua criatura recusando: nada de dano agora, mas o gatilho fica até o fim do turno', () => {
+  const r = requiem(0, 'nao'); igual(r.perguntados, [0]); igual([r.compra, r.perde], [[0, 0], [0, 0]]);
+  const g = objN(r.e, 0, 'Hill Giant'); M.executar(r.e, { op: 'dano', em: 'este', qtd: 2 } as any, { voce: 1, este: g.id, alvos: [], ilegal: {}, lki: {} } as any, null);
+  M.avancar(r.e); resolveTudo(r.e); igual([r.e.jogs[0].zonas.mao.length, 40 - r.e.jogs[0].vida], [2, 2], 'compra 2 e perde 2');
+});

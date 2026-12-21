@@ -1688,9 +1688,10 @@
             "voce",
             "alvoJogador",
             "ativo",
-            "oponente"
+            "oponente",
+            "controladorDoAlvo"
           ],
-          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk)"
+          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide (\"that creature's controller may have this artifact deal 1 damage to it\", Requiem Monolith)"
         },
         "quem": {
           "$ref": "#/$defs/jogador",
