@@ -48,3 +48,11 @@ test('702.51a — convocar da próxima mágica: vale para quem fez, enquanto nen
   expect([M.convoca(e, 0, meu), M.convoca(e, 1, dele), M.improvisa(e, 0, meu)]).toEqual([true, false, false]);
   t.mag = { id: -5, ts: 0 }; expect(M.convoca(e, 0, meu)).toBe(false);
 });
+
+// 903.3d: "<carta> can be your commander" — planeswalker lendário com esse texto vai para a zona de comando e é conjurado
+// de lá (desde a v0.340, Tasha). Família: Jeska, Thrice Reborn, Greensleeves (o "falta" pedia o que já funciona)
+test('903.3d — Greensleeves (planeswalker) começa na zona de comando e é conjurada de lá com {4}{G}{G}', () => {
+  const G = 'Greensleeves';
+  const e: any = cena({ cmd: [G], campo: Array(6).fill([0, 'Forest']), mao: [[0, 'Ornithopter']] });
+  M.avancar(e); expect(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === G)).toBe(true);
+});

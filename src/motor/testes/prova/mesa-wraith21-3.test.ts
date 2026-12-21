@@ -128,3 +128,13 @@ prova('Welcome to . . .', 'III — destrói as Walls, exila e volta transformada
 });
 reprovada('The Kami War', 'O-Kagachi Made Manifest ataca: o JOGADOR DEFENSOR escolhe a carta não-terreno do meu cemitério que volta à mão',
   'o op mover não tem "quem escolhe = jogador defensor" (escrito: você escolhe); peça nova de escolha por outro jogador fica para outra rodada', () => {});
+
+// ---------- família 7: "<Planeswalker> can be your commander" (planeswalker comandante já vale desde a v0.340, como Tasha) ----------
+const JK = 'Jeska, Thrice Reborn';
+prova(JK, 'pode ser seu comandante: conjurada da zona de comando com {2}{R}; controle: sem mana suficiente não', () => {
+  const e = cena({ cmd: [JK], campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Ornithopter']] });
+  ok(podeConjurar(e, JK), 'da zona de comando');
+  ok(!podeConjurar(cena({ cmd: [JK], campo: [[0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Ornithopter']] }), JK), 'duas Montanhas não pagam {2}{R}');
+});
+reprovada(JK, 'entra com um marcador de lealdade por vez que conjurei um comandante da zona de comando; 0: dano de combate triplicado ao oponente; −X: X de dano em até três alvos',
+  'sem tempo nesta rodada: falta a conta "vezes que você conjurou comandantes" (só existe vezesDoComando do evento), o triplicar até o seu próximo turno e o −X em até três alvos', () => {});
