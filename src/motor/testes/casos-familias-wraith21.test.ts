@@ -47,3 +47,15 @@ test('107.3 — pagando {X} com xAte: refazer o passo (mesmo ctx) não paga duas
   const m0 = e.jogs[0].zonas.mao.length; M.executar(e, f, ctx, ask);   // a repetição do passo
   expect([viradas(), ctx.x, e.jogs[0].zonas.mao.length]).toEqual([2, 2, m0 + 1]);
 });
+
+// 101.4 + 613.7 ("last chosen direction"): a direção de ataque vem da permanente (Pramikon, escolha ao entrar) OU de efeito
+// temporário (est direcaoAtaque, escolhida ao resolver); vale a de timestamp maior. Família "direção de ataque".
+test('101.4 — Pramikon esquerda + efeito temporário direita depois: vale a direita; acabou o efeito, volta a esquerda', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Pramikon, Sky Rampart']] }); objN(e, 0, 'Pramikon, Sky Rampart').escolha = { direcao: 'esquerda' } as any;
+  const j = (a: number) => [...new Set(M.alvosAtaque(e, a).filter((t: any) => t.jog !== undefined).map((t: any) => t.jog))];
+  expect(j(0)).toEqual([1]);
+  const f = { op: 'efeitoTemporario', dura: 'proximoTurnoSeu', est: [{ modo: 'direcaoAtaque' }] }; expect(M.fxSuportado([f])).toBe(true);
+  M.executar(e, f, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } }, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.v === 'direita'));
+  expect([j(0), j(1)]).toEqual([[2], [0]]);
+  e.efTemp = []; expect(j(0)).toEqual([1]);
+});

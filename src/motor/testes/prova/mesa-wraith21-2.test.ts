@@ -68,6 +68,22 @@ prova(KL, 'controle do −1: pagando 0 não olha nada (a mão não muda) e a lea
   const e = pw(KL, 4, [[0, 'Wastes']]); const m0 = naZona(e, 0, 'mao').length; usa(e, KL, 1, escolheX(0)); igual(naZona(e, 0, 'mao').length, m0); igual(leal(objN(e, 0, KL)), 3);
 });
 
+// ───────── Teyo, Geometric Tactician (família: direção de ataque também por efeito temporário — antes só a do Pramikon na entrada)
+const TY = 'Teyo, Geometric Tactician';
+const dirE = (v: string) => (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === v) : -1;
+const alvosJ = (e: any, a: number) => [...new Set(M.alvosAtaque(e, a).filter((t: any) => t.jog !== undefined).map((t: any) => t.jog))].sort();
+prova(TY, '−2 esquerda (3 jogadores): cada jogador só ataca o próximo na ordem do turno; lealdade 1', () => {
+  const e = pw(TY, 3, [], { jogs: 3 }); igual(alvosJ(e, 0), [1, 2], 'antes: ataca qualquer um'); usa(e, TY, 1, dirE('esquerda')); igual(leal(objN(e, 0, TY)), 1);
+  igual([alvosJ(e, 0), alvosJ(e, 1), alvosJ(e, 2)], [[1], [2], [0]]);
+});
+prova(TY, '−2 direita: o vizinho do outro lado; vale até o MEU próximo turno (efeito some lá)', () => {
+  const e = pw(TY, 3, [], { jogs: 3 }); usa(e, TY, 1, dirE('direita')); igual([alvosJ(e, 0), alvosJ(e, 1), alvosJ(e, 2)], [[2], [0], [1]]);
+  const t = (e.efTemp || []).find((x: any) => x.est.some((s: any) => s.modo === 'direcaoAtaque')); ok(t, 'efeito criado'); igual(t!.fim, 0, 'dura até o meu próximo turno');
+});
+prova(TY, 'entra: Muralha 0/4 branca com defensor e voar; +1: eu e o oponente alvo compramos 1', () => {
+  const e = pw(TY, 3); const m0 = naZona(e, 0, 'mao').length, m1 = naZona(e, 1, 'mao').length; usa(e, TY, 0); igual([naZona(e, 0, 'mao').length - m0, naZona(e, 1, 'mao').length - m1], [1, 1]); igual(leal(objN(e, 0, TY)), 4);
+});
+
 // ───────── Leyline Tyrant (mesma família do Karn: "pay any amount of {R}" = pagando {x, xCor: 'R'} com xAte)
 const LT = 'Leyline Tyrant';
 const morre = (e: any, f: (p: any) => number) => { M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null); e.perg = null; M.avancar(e); resolveTudo(e, f); };

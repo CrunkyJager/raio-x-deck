@@ -90,11 +90,13 @@ M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar') || (
 
 // "As Pramikon enters, choose left or right. Each player may attack only the nearest opponent in the last chosen direction
 // and planeswalkers controlled by that opponent." A ordem do turno anda para a esquerda (101.4): esquerda = o próximo vivo
-// na ordem, direita = o anterior. Vale a direção da permanente com est direcaoAtaque de timestamp maior ("last chosen").
+// na ordem, direita = o anterior. Vale a direção da permanente com est direcaoAtaque de timestamp maior ("last chosen");
+// efeito temporário (Teyo, Geometric Tactician −2, até o seu próximo turno) entra na mesma disputa de timestamp.
 M.vizinhoAtacavel = (e: Estado, a: number): number | undefined => {
   let dir: string | undefined, ts = -1;
   for (const id of e.campo) { const o = e.objs[id], v = o.escolha && o.escolha.direcao;
     if (v && o.ts > ts && (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'direcaoAtaque')) { dir = v; ts = o.ts; } }
+  for (const t of e.efTemp || []) for (const s of t.est || []) if (s.modo === 'direcaoAtaque' && s.dir && t.ts > ts) { dir = s.dir; ts = t.ts; }   // Teyo −2
   if (!dir) return undefined;
   const n = e.jogs.length, passo = dir === 'esquerda' ? 1 : n - 1;
   for (let k = 1, j = (a + passo) % n; k < n; k++, j = (j + passo) % n) if (!e.jogs[j].saiu && j !== a) return j;

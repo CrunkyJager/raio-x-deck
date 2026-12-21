@@ -1,7 +1,7 @@
 // src/motor/fx/temporario.ts — op efeitoTemporario (CR 611.2b, 114.4): estáticas, substituições e gatilhos com prazo
 // ("neste turno", "até o seu próximo turno", emblema). Saiu de fx/permanentes.ts e efeitos.ts na T18 (02/12/2026).
 // O efeito vai para e.efTemp; quem lê cada estática está anotado no tempEstOk.
-import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho, type Perguntar } from '../nucleo';
 import { H, tipoSubst, objsDe, jogsDe } from '../efeitos';
 
 const ehFiltro = (a: unknown): a is Record<string, unknown> => !!a && typeof a === 'object' && M.filtroOk(a);
@@ -25,6 +25,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'lealdadeInstantanea': return s.afeta === 'voce' && so();   // emblema (Teferi, Temporal Archmage): M.lealInstantanea
     case 'manaFica': return s.afeta === 'voce' && so('cores') && !!s.cores && f.dura === 'fimDoTurno';   // M.manaQueFica (The Last Agni Kai)
     case 'desviraNoTurnoDeOutro': return f.emblema === true && ehFiltro(s.afeta) && so();               // emblema do Teferi −7: desvirar.ts
+    case 'direcaoAtaque': return f.em === undefined && so();   // Teyo −2: escolhe esquerda/direita ao resolver (estado/lembrancas.ts)
     case 'terraExtra': return s.afeta === 'voce' && so('qtd') && Number.isInteger(s.qtd) && s.qtd > 0;   // lido em turno.ts
     case 'maoMax': return s.afeta === 'voce' && so('qtd') && (s.qtd === 'tudo' || Number.isInteger(s.qtd));
     case 'danoNaoPrevenivel': return s.afeta === 'cadaJogador' && so();                                 // efeitos.ts M.substDano
@@ -101,7 +102,10 @@ Object.assign(H, {
       && ((f.est || []).length + (f.subst || []).length + (f.gat || []).length) > 0
       && (f.est || []).every((s: Estatica) => tempEstOk(s, f)) && (f.subst || []).every((s: Subst) => substOkT(f, s))
       && proxOk(f) && (f.gat || []).every((g: Gatilho) => gatOkT(f, g)),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
+      const ops = ['esquerda', 'direita'].map(v => ({ a: 'direcao', v }));   // "choose left or right" (Teyo −2): pergunta antes de mexer
+      const temDir = (f.est || []).some((x: Estatica) => x.modo === 'direcaoAtaque');
+      const dir = !temDir ? undefined : ask ? ask(ctx.voce, 'escolha', ops, { o: 'direcao' }).v : 'esquerda';
       const F = e.objs[ctx.este], este = F && F.zona === 'campo' && (!ctx.lki.este || F.ts === ctx.lki.este.ts) ? { id: F.id, ts: F.ts } : null;
       const ids = f.em === undefined ? null : objsDe(e, f, ctx).map(o => ({ id: o.id, ts: o.ts }));
       if (ids && !ids.length) return;                                // alvo ilegal: nada a afetar (608.2b)
@@ -113,7 +117,8 @@ Object.assign(H, {
         const os = M.objetosQue(e, { zona: 'campo', ...s.afeta }, ctx).filter(o => o.zona === 'campo');
         if (os.length) (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: 0, r: 0, kw: [], base: [s.pBase, s.rBase], ts: ++e.ts });
       }
-      const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
+      const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => x.modo === 'direcaoAtaque' ? { ...x, dir } : x)
+        .map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
         : { ...x, _presos: M.objetosQue(e, { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) });   // 611.2c: as de agora
       if (!est.length && !subst.length && !(f.gat || []).length) return;
       const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
