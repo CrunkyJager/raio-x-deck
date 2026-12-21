@@ -9,8 +9,11 @@ import { H, dadoOk, qtdOk, objsDe, qtdDe, EST_REGRA } from '../efeitos';
 // habil: gatilhos (Den of the Bugbear: "e ganha 'sempre que ataca, …'", o.ganhos.gat, a limpeza zera) e "can't be blocked"
 // (Creeping Tar Pit: est no o.anim, lida pelo misto). O gat (o.ganhos) só até o fim do turno; a est vai junto do o.anim e vale
 // pelo prazo dele ("becomes a 9/9 … and can't be blocked" para sempre: Vronos −7)
-const animHabilOk = (h: any) => !!h && Object.keys(h).length > 0 && Object.keys(h).every(k => k === 'gat' || k === 'est')
-  && (h.gat || []).every((g: Gatilho) => M.gatOk(g))
+// atv: "becomes a … creature with '{X}: This creature gets +X/+0'" (Lavaclaw Reaches): a ativada vai no o.anim e vale pelo
+// prazo dele (613.1f, camada 6; some com a limpeza ou ao perder a animação), lida pelo misto (estado/base.ts)
+const animHabilOk = (h: any) => !!h && Object.keys(h).length > 0 && Object.keys(h).every(k => k === 'gat' || k === 'est' || k === 'atv')
+  && (h.gat || []).every((g: Gatilho) => M.gatOk(g)) && (h.atv === undefined || (Array.isArray(h.atv) && h.atv.length > 0
+    && h.atv.every((a: any) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }))))
   && (h.est || []).every((s: Estatica) => s.afeta === 'este' && Object.keys(s).length === 2 && EST_REGRA.includes(s.modo));
 const duraOk = (f: Efeito) => ['fimDoTurno', 'sempre', 'proximoTurnoSeu'].includes(f.dura) || (f.dura === 'enquantoNoCampo' && !f.habil)
   || (f.dura === 'enquantoMarcador' && typeof f.tipoMarc === 'string' && !f.habil);   // "for as long as it has a shadow counter" (Minas Morgul)
@@ -46,6 +49,7 @@ Object.assign(H, {
       const src = f.dura === 'enquantoNoCampo' && F0 ? { src: { id: F0.id, ts: F0.ts, ctrl: ctx.voce } } : {};
       const mais = { ...(f.super ? { super: f.super } : {}), ...(f.tiraTipo ? { tiraTipo: f.tiraTipo } : {}), ...(f.trocaSub ? { trocaSub: true } : {}),
         ...(f.tiraKw ? { tiraKw: f.tiraKw.map(M.kwTira) } : {}), ...(f.habil && f.habil.est ? { est: f.habil.est } : {}), ...src,
+        ...(f.habil && f.habil.atv ? { atvAnim: f.habil.atv } : {}),
         ...(f.barraKw ? { barraKw: true } : {}), ...(f.ptVivo && pt ? { ptQ: [f.p, f.r] } : {}) };
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
@@ -57,6 +61,15 @@ Object.assign(H, {
         if (f.habil && f.habil.gat) o.ganhos = { ...(o.ganhos || {}), gat: [...((o.ganhos && o.ganhos.gat) || []), ...f.habil.gat] };   // 613.1f
         M.log(e, o.n, 'vira', [pt ? pt.join('/') : '', ...(f.sub || []), ...(f.tipos || [])].filter(Boolean).join(' '));
       }
+      e.vCamada = (e.vCamada || 0) + 1;
+    },
+  },
+  // 613.4d: "switch [em]'s power and toughness until end of turn" (camada 7d, lida no M.poder: M.trocaPR em estado/leituras.ts)
+  trocarPR: {
+    campos: ['dura'], qtd: (q: unknown) => q === undefined, ok: (f: Efeito) => f.em !== undefined && f.dura === 'fimDoTurno',
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      const ids = objsDe(e, f, ctx).filter(o => o.zona === 'campo' && M.temTipo(e, o, 'Creature')).map(o => ({ id: o.id, ts: o.ts }));
+      if (ids.length) (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [], este: null, ids, trocaPR: true, fim: 'turno', ts: ++e.ts });
       e.vCamada = (e.vCamada || 0) + 1;
     },
   },

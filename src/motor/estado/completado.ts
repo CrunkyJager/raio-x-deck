@@ -14,6 +14,6 @@ M.lealEntra = (e: Estado, o: Obj, d: Dado, zDe?: string) => {
 // abilities" (Vraska −2; 111.10, 613.1f): animar tiraTudo com sub de ficha predefinida (M.FICHAS) leva a habilidade dela no
 // o.anim (atv), devolvida depois da perda de habilidades (estado/dados.ts) porque o mesmo efeito a dá
 M.atvFichaDe = (sub?: string[]) => { const l = (sub || []).flatMap(t => M.FICHAS?.[t]?.atv || []); return l.length ? { atv: l } : {}; };
-M.comAtvFicha = (d: Dado, a: any) => a.atv ? { ...d, atv: [...(d.atv || []), ...a.atv] } : d;
+M.comAtvFicha = (d: Dado, a: any) => a.atv || a.atvAnim ? { ...d, atv: [...(d.atv || []), ...(a.atv || []), ...(a.atvAnim || [])] } : d;
 /** a mágica completada paga o {H} com mana quando dá (601.2g: quem paga escolhe; a vida custaria 2 de lealdade cada) */
 M.preferirMana = (e: Estado, o: Obj | null) => !!o && !o.hab && (M.dadoDe(e, o).kw || []).some((k: any) => k.k === 'completado');
