@@ -208,9 +208,9 @@ Object.assign(H, {
   // "Reveal the top five cards of your library. An opponent separates those cards into two piles. Put one pile into your
   // hand and the other into your graveyard" (Fact or Fiction): o oponente escolhido separa carta a carta; você escolhe a pilha
   pilhasTopo: {
-    campos: ['olha', 'para', 'resto'],
-    qtd: (q: unknown) => q === undefined,
-    ok: (f: Efeito) => Number.isInteger(f.olha) && f.para === 'mao' && f.resto === 'cemiterio' && f.quem === undefined && f.em === undefined,
+    campos: ['olha', 'para', 'resto', 'fundo'], qtd: (q: unknown) => q === undefined,   // resto grimorio + fundo: Jace, Architect of Thought
+    ok: (f: Efeito) => Number.isInteger(f.olha) && f.para === 'mao' && !f.quem && f.em === undefined
+      && (f.resto === 'cemiterio' || (f.resto === 'grimorio' && f.fundo === true)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
       const j = ctx.voce, cartas = topoDe(e.jogs[j].zonas.grimorio, f.olha); if (!cartas.length) return;
       const sep = jogsDe(e, { op: 'pilhasTopo', quem: 'oponente' }, ctx)[0] ?? j;
@@ -222,7 +222,7 @@ Object.assign(H, {
       const k = ask(j, 'pilha', [0, 1].map(v => ({ a: 'pilha', v })), { somas: [...soma], pega: true }).v;
       M.log(e, e.jogs[j].nome, 'revela', cartas.map(id => e.objs[id].n).join(', '), '— fica com', P[k].map(id => e.objs[id].n).join(', ') || 'nada');
       for (const id of P[k]) M.mover(e, id, 'mao');
-      for (const id of P[1 - k]) M.mover(e, id, 'cemiterio');
+      for (const id of P[1 - k]) M.mover(e, id, f.resto, { topo: f.resto !== 'grimorio' });
     },
   },
   // "Repeat the following process X times. Each opponent loses 3 life unless that player sacrifices a nonland permanent of

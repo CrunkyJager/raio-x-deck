@@ -1,6 +1,8 @@
 // src/motor/pilha/permissoes.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Estado, type Estatica, type Obj, type PalavraChave, type Zona } from '../nucleo';
 import { flashDado } from './flash-dado';
+import { fugaDe } from './fuga';
+export { fugaDe };
 
 export function permissoes(e: Estado, j: number): { s: Estatica; ctx: Ctx }[] {
   const mk = M.memo && 'pj' + j; if (mk && M.memo[mk]) return M.memo[mk];
@@ -42,22 +44,6 @@ M.cascatas = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'cascata');   // 702.85
 export const flashDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' ? flashDado(e, o) : null; };
 export const porFlash = (e: Estado, j: number, o: Obj) => o.zona === 'cemiterio' && o.dono === j && !!flashDe(e, o) && !M.podeJogarDe(e, j, o);
 M.porFlash = porFlash;
-// fuga (CR 702.138): conjurar do cemitério pagando o custo de fuga + exilar N OUTRAS cartas do seu cemitério. Da própria
-// carta (kw fuga {custo, exilar, comMarc}: Ox of Agonas) ou dada por um permanente seu (est darFuga {afeta, exilar}: Underworld
-// Breach, custo = o custo de mana dela). "Foge com N marcadores" (702.138c) só vale se fugiu.
-export const fugaDe = (e: Estado, j: number, o: Obj) => {
-  if (o.zona !== 'cemiterio' || o.dono !== j) return null;   // mayhemDe: pilha/mayhem.ts
-  const my = M.mayhemDe(e, j, o); if (my) return { mana: my, exilar: 0, comMarc: null };
-  const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'fuga' && x.custo && Number.isInteger(x.exilar));
-  if (k) return { mana: k.custo, exilar: k.exilar, comMarc: k.comMarc || null };
-  const fs = M.memo ? (M.memo['fg' + j] ??= e.campo.filter(id => e.objs[id].ctrl === j && (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'darRetrace' || s.modo === 'darFuga'))) : e.campo;   // T50: só quem dá fuga/retrace
-  for (const id of fs) {
-    const F = e.objs[id]; if (F.ctrl !== j) continue;
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRetrace' && s.afeta && M.dadoDe(e, o).custo && (!s.se || M.condicao(e, s.se, { voce: j, este: F.id })) && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: j, este: F.id }) && (!s.se || (() => { try { return M.condicao(e, s.se, { voce: j, este: F.id }); } catch (_) { return false; } })())) return { mana: M.dadoDe(e, o).custo, exilar: 0, comMarc: null, descTerreno: true };   // 702.81a retrace: + descartar um terreno
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darFuga' && Number.isInteger(s.exilar) && M.dadoDe(e, o).custo && M.bate(e, o, { ...s.afeta, zona: 'cemiterio' }, { voce: j, este: F.id })) return { mana: M.dadoDe(e, o).custo, exilar: s.exilar, comMarc: null };
-  }
-  return null;
-};
 export const porFuga = (e: Estado, j: number, o: Obj) => !porFlash(e, j, o) && !M.podeJogarDe(e, j, o) && (() => { const f = fugaDe(e, j, o); return !!f && e.jogs[j].zonas.cemiterio.length - 1 >= f.exilar && (!f.descTerreno || terrasNaMao(e, j).length > 0); })();
 export const terrasNaMao = (e: Estado, j: number) => e.jogs[j].zonas.mao.filter(id => (M.dadoDe(e, e.objs[id]).tipos || []).includes('Land'));
 M.porFuga = porFuga; M.fugaDe = fugaDe;

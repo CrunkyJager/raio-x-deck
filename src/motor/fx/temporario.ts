@@ -36,8 +36,12 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
     case 'naoGanhaVida': return (s.afeta === 'cadaOponente' || voceOuTodos(s)) && so();               // Roiling Vortex: M.semGanhoVida
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
-    case 'podeJogar': return f.em === undefined && s.de === 'cemiterio' && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair', 'soConjurar')
+    case 'podeJogar': return f.em === undefined && (s.de === 'cemiterio' || (s.de === 'grimorio' && s.afeta?.topo === true))
+      && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair', 'soConjurar')
       && (s.limite === undefined || s.limite === 1) && (s.exilaAoSair === undefined || s.exilaAoSair === true);
+    // retrace/fuga dados ao cemitério por emblema (Wrenn and Six) ou até o fim do turno (Grim Captain's Locker): M.fugaTemp
+    case 'darRetrace': case 'darFuga': return f.em === undefined && ehFiltro(s.afeta) && so('exilar', 'custo', 'se')
+      && (s.modo === 'darRetrace' ? s.exilar === undefined : Number.isInteger(s.exilar));
     // emblema da Tamiyo: lido no altDados (pilha.ts)
     case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && s.gratis === true && !s.limite && M.estAltOk(s);
     case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
@@ -70,10 +74,12 @@ const gatOkT = (f: Efeito, g: Gatilho) => (f.em === undefined || (typeof f.em ==
 const foraDoCampo = (z: any) => ['cemiterio', 'exilio', 'mao', 'grimorio'].includes(z);
 
 // "jogar do cemitério" dado por efeito temporário ou emblema (611.2, 114.4): Tarrian's Journal ("once this turn": t.pjUso,
-// marcado ao conjurar em pilha.ts), Walk-In Closet, Wrenn and Realmbreaker. Lido em pilha/permissoes.ts.
+// marcado ao conjurar em pilha.ts), Walk-In Closet, Wrenn and Realmbreaker; do topo do grimório (The Belligerent). Lido em pilha/permissoes.ts.
 M.permTemp = (e: Estado, j: number) => (e.efTemp || []).filter(t => t.ctrl === j).flatMap(t => t.est
-  .filter((s: Estatica) => s.modo === 'podeJogar' && s.de === 'cemiterio' && !(s.limite && t.pjUso === e.turno.n))
+  .filter((s: Estatica) => s.modo === 'podeJogar' && (s.de === 'cemiterio' || s.de === 'grimorio') && !(s.limite && t.pjUso === e.turno.n))
   .map((s: Estatica) => ({ s, ctx: { voce: j, este: -1, temp: t } as Ctx })));
+
+M.fugaTemp = (e: Estado, j: number) => (e.efTemp || []).filter(t => t.ctrl === j).map(t => ({ est: t.est || [], ctx: { voce: j, este: -1, temp: t } as Ctx }));
 
 // "até o seu próximo turno" acaba no começo do turno de j (611.2b): o e.efTemp e o o.anim do animar (Nissa, Karn)
 M.fimProxTurno = (e: Estado, j: number) => {

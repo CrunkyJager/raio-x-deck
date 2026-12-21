@@ -316,6 +316,10 @@
             "seu",
             "oponente"
           ]
+        },
+        "se": {
+          "$ref": "#/$defs/cond",
+          "description": "condição para poder conjurar (\"can't be cast during your first, second, or third turns of the game\": Jace Reawakened; contagem voce turnos)"
         }
       },
       "description": "\"cast this spell only during …\" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente) · passo 'combate' = qualquer passo da fase de combate (Savage Beating: \"cast only during combat on your turn\")"
@@ -1855,7 +1859,7 @@
         },
         "tipoMarc": {
           "type": "string",
-          "description": "marcador: +1/+1, -1/-1, loyalty, charge…; 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha (\"choose a counter on target permanent\", Ichormoon Gauntlet)"
+          "description": "marcador: +1/+1, -1/-1, loyalty, charge…; 'todos' (só com tirar) = todos os marcadores do objeto (\"remove all counters from target permanent\", Marchesa); 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha (\"choose a counter on target permanent\", Ichormoon Gauntlet)"
         },
         "p": {
           "$ref": "#/$defs/qtd"
@@ -2313,6 +2317,10 @@
         "comEste": {
           "type": "boolean",
           "description": "op mover para o exílio: guarda que foi este objeto que exilou (607.2a), para o filtro exiladaPorEste depois"
+        },
+        "tramar": {
+          "const": true,
+          "description": "op exilar/mover para o exílio: \"it becomes plotted\" (702.170): o dono pode conjurá-la de graça, como feitiço, num turno seguinte, mesmo sem a palavra-chave tramar (Jace Reawakened, Aven Interrupter)"
         },
         "faceBaixo": {
           "const": true,
@@ -2935,6 +2943,10 @@
         "modoEscolhido": {
           "type": "string",
           "description": "o modo escolhido quando a permanente entrou (Mirrodin Besieged 'Mirran'/'Phyrexian', Windcrag Siege, Struggle); a escolha = op escolher o 'modo' ao entrar"
+        },
+        "semDanoCombate": {
+          "const": true,
+          "description": "você não levou dano de combate desde o seu último turno (\"if you haven't been dealt combat damage since your last turn\": Marchesa, Resolute Monarch)"
         },
         "temIniciativa": {
           "type": "boolean",
@@ -3886,7 +3898,7 @@
         },
         "exilar": {
           "type": "integer",
-          "description": "darFuga: exilar N outras do cemitério (Underworld Breach) · podeJogar: custo a mais de exilar N outras do cemitério (Kotis)"
+          "description": "darFuga: exilar N outras do cemitério (Underworld Breach; com custo: fuga de custo fixo, The Grim Captain's Locker; em efeitoTemporario/emblema também vale, como darRetrace) · podeJogar: custo a mais de exilar N outras do cemitério (Kotis)"
         },
         "proibe": {
           "type": "array",
