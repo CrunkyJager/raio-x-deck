@@ -1,6 +1,10 @@
 // src/motor/testes/prova/mesa-wraith21-7.test.ts — WRAITHSEER nuvem 21/12: famílias de "falta" consertadas pela causa.
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, cena, M, ok, igual, ativa, resolveTudo, naZona, objN, noCampo } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, conj, naZona, objN, noCampo, ate, atacaCom, fecha, andaAte } from './ajuda';
+
+const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const todosAtacam = (e: any, ns: string[], j = 1) => { ate(e, 'atacar'); for (const n of ns) for (const i of e.campo.filter((k: number) => e.objs[k].n === n && e.objs[k].ctrl === 0)) atacaCom(e, e.objs[i], { jog: j }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio); };
+const energia = (e: any) => (e.jogs[0].marc || {}).energy || 0;
 
 // ---------- família: ganharControle já cobre "o jogador alvo ganha o controle deste" e "todas até o fim do turno" ----------
 prova('Pumpkin Bombs', '{T}, descarta 2: compra 3, marcador de pavio, dano ao oponente alvo e ele ganha o controle deste', () => {
@@ -18,4 +22,43 @@ prova('Rowan, Fearless Sparkmage', '−9: ganha o controle de todas as criaturas
   ativa(e, 'Rowan, Fearless Sparkmage', 2); resolveTudo(e);
   const g = objN(e, 0, 'Hill Giant'); ok(!!g, 'você controla o Hill Giant');
   ok(!g.virada, 'desvirada'); ok(M.temKw(e, g, 'pressa'), 'ímpeto');
+});
+
+// ---------- família: "one or more ... deal combat damage to a player" é o ev danoUmaVez (um disparo por jogador ferido na etapa), não dano com limite ----------
+prova('Automated Assembly Line', 'duas criaturas-artefato causam dano de combate juntas: 1 {E} (um disparo pela etapa)', () => {
+  const e = cena({ campo: [[0, 'Automated Assembly Line'], [0, 'Memnite'], [0, 'Memnite']] }); todosAtacam(e, ['Memnite']);
+  igual(energia(e), 1); igual(e.jogs[1].vida, 38, '2 de dano');
+});
+prova('Automated Assembly Line', 'regra: dois oponentes feridos na mesma etapa = dois disparos (2 {E})', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Automated Assembly Line'], [0, 'Memnite'], [0, 'Academy Manufactor']] });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Memnite'), { jog: 1 }); atacaCom(e, objN(e, 0, 'Academy Manufactor'), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio);
+  igual(energia(e), 2);
+});
+prova('Automated Assembly Line', 'controle: criatura que não é artefato não dá energia', () => {
+  const e = cena({ campo: [[0, 'Automated Assembly Line'], [0, 'Grizzly Bears']] }); todosAtacam(e, ['Grizzly Bears']); igual(energia(e), 0);
+});
+prova('Jace, Cunning Castaway', '+1: duas criaturas causam dano de combate juntas: compra 1 e descarta 1 (uma vez)', () => {
+  const e = cena({ campo: [[0, 'Jace, Cunning Castaway'], [0, 'Grizzly Bears'], [0, 'Memnite']] });
+  M.avancar(e); ativa(e, 'Jace, Cunning Castaway', 0); resolveTudo(e);
+  const mao = e.jogs[0].zonas.mao.length, cem = e.jogs[0].zonas.cemiterio.length;
+  todosAtacam(e, ['Grizzly Bears', 'Memnite']);
+  igual(e.jogs[0].zonas.mao.length, mao, 'compra 1, descarta 1'); igual(e.jogs[0].zonas.cemiterio.length, cem + 1, 'só um descarte');
+});
+prova('Jace, Cunning Castaway', '−5: as duas cópias não são lendárias (ficam as três)', () => {
+  const e = cena({ campo: [[0, 'Jace, Cunning Castaway']] }); objN(e, 0, 'Jace, Cunning Castaway').marc.loyalty = 6;
+  M.avancar(e); ativa(e, 'Jace, Cunning Castaway', 2); resolveTudo(e);
+  igual(noCampo(e, 0).filter(n => n === 'Jace, Cunning Castaway').length, 3);
+});
+prova('Jace, Cunning Castaway', '−2: a Ilusão 2/2 é sacrificada ao virar alvo de uma mágica (Lightning Bolt nela: sai antes do dano)', () => {
+  const e = cena({ campo: [[0, 'Jace, Cunning Castaway'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] });
+  M.avancar(e); ativa(e, 'Jace, Cunning Castaway', 1); resolveTudo(e);
+  const il = e.campo.map((i: number) => e.objs[i]).find((o: any) => M.dadoDe(e, o).sub.includes('Illusion')); ok(il, 'Ilusão criada');
+  const vida = e.jogs[1].vida; M.avancar(e); conj(e, 'Lightning Bolt');
+  resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.o === il!.id));
+  ok(!e.campo.includes(il!.id), 'Ilusão saiu'); igual(e.jogs[1].vida, vida, 'o Bolt não foi no oponente');
+  igual(objN(e, 0, 'Jace, Cunning Castaway').marc.loyalty, 1, 'lealdade 3 − 2');
+});
+prova('Jace, Cunning Castaway', 'controle: a Ilusão fica se nada a mira', () => {
+  const e = cena({ campo: [[0, 'Jace, Cunning Castaway']] }); M.avancar(e); ativa(e, 'Jace, Cunning Castaway', 1); resolveTudo(e);
+  ok(e.campo.some((i: number) => M.dadoDe(e, e.objs[i]).sub.includes('Illusion')));
 });

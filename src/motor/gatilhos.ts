@@ -134,8 +134,10 @@ function atrasados(e: Estado, ev: Evento) {
   }
   e.atras = e.atras.filter(A => !A.feito);
 }
-// gatilho de emblema (114.4) e de efeito temporário (603.7a: "neste turno, sempre que…"): vive em e.efTemp, sem objeto
-// no campo; dispara toda vez (não é o atrasado de uma vez só) enquanto o efeito durar. Emblema: fonte -1.
+const juntarDano = (e: Estado, g: Gatilho, ev: Evento, mesmo: (p: any) => boolean) => {   // danoUmaVez (510.2): 1 por ferido; juntaJogadores: 1 só
+  const p0 = e.pend.find(p => mesmo(p) && (g.juntaJogadores || p.ev.jog === ev.jog)); if (!p0) return false; if (!g.juntaJogadores) p0.ev.q = (p0.ev.q || 0) + (ev.q || 0);
+  else if (ev.jog !== undefined) p0.ev.jogs = [...new Set([...(p0.ev.jogs || (p0.ev.jog !== undefined ? [p0.ev.jog] : [])), ev.jog])]; return true; };
+// gatilho de emblema (114.4) e de efeito temporário (603.7a): em e.efTemp, sem objeto; dispara toda vez enquanto durar (não é atrasado). Emblema: fonte -1.
 function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os criados depois (mana paga na própria conjuração, Magus Lucea Kane)
   for (const t of e.efTemp || []) {
     if (!t.gat || !t.gat.length || t.ts <= desde) continue;
@@ -143,6 +145,7 @@ function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os cria
     const F = { id, ctrl: t.ctrl, ts: t.ts, movidos: t.ids || undefined };
     for (const g of t.gat) {
       if (!bateEv(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue;
+      if (g.ev === 'danoUmaVez' && juntarDano(e, g, ev, p => p.g === g && p.ts === t.ts)) continue;   // Jace, Cunning Castaway +1
       e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined } });
     }
   }
@@ -302,10 +305,7 @@ M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[
         if (P) { if (P.ev.loteP && ev.snap) P.ev.loteP.push(M.poder(e, ev.snap)); if (P.ev.lote && e.objs[ev.id]) P.ev.lote.push({ id: ev.id, ts: e.objs[ev.id].ts, n: ev.n }); continue; }   // "the total power of those creatures" (Skullspore Nexus): o lote soma no pendente
       }
       if (g.recebe && !g.porFonte && ev.combate && e.pend.some(p => p.fonte === F.id && p.ts === F.ts && p.k === k && p.ev.combate && p.ev.o === ev.o)) continue;   // várias fontes ao mesmo tempo: o enrage dispara uma vez (510.2)
-      if (g.ev === 'danoUmaVez') { const p0 = e.pend.find(p => p.fonte === F.id && p.ts === F.ts && p.k === k && (g.juntaJogadores || p.ev.jog === ev.jog));   // dano de combate simultâneo (510.2): "to a player" = um disparo por jogador ferido na etapa, somando o dano (Feline Sovereign, Quartzwood); juntaJogadores ("to one or more of your opponents", Hordewing Skaab) = um só, junta os feridos
-        if (p0 && !g.juntaJogadores) { p0.ev.q = (p0.ev.q || 0) + (ev.q || 0); continue; }
-        if (p0) { if (ev.jog !== undefined) p0.ev.jogs = [...new Set([...(p0.ev.jogs || (p0.ev.jog !== undefined ? [p0.ev.jog] : [])), ev.jog])]; continue; }
-      }
+      if (g.ev === 'danoUmaVez' && juntarDano(e, g, ev, p => p.fonte === F.id && p.ts === F.ts && p.k === k)) continue;
       // "their first noncreature spell each turn" (CR 603.2): a mágica do evento é a 1ª do turno daquele jogador que bate o quem
       if (g.primeiraNoTurno) { const H = e.jogs[ev.j] && e.jogs[ev.j].conjH, l = H && H.t === e.turno.n ? H.l : []; const k0 = l.findIndex((x: Obj) => !g.quem || bate(e, x, g.quem, { voce: F.ctrl, este: F.id })); if (k0 < 0 || l[k0].id !== ev.id) continue; }
       if (g.naoPrimeira && (ev.ev === 'conjura' ? M.primeiraConj(e, ev) : ev.primeiraEtapa)) continue;   // Xyris (compra); Shaken Faith
