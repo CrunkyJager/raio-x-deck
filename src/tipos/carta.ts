@@ -1955,9 +1955,13 @@ export interface RxKw {
   tipo?: string;
   f?: RxFiltro;
   /**
-   * custo que não é mana: recompra paga com permanente (Buyback—Sacrifice a land, Constant Mists: {sacrificar:{f:{tipo:[Land]}}}); resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2})
+   * custo que não é mana: recompra paga com permanente (Buyback—Sacrifice a land, Constant Mists: {sacrificar:{f:{tipo:[Land]}}}); resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2}); equipar só com custo que não é mana (Equip—Discard a card, Pact Weapon: custo {} e pagar {descartar: 1})
    */
   pagar?: RxCustoAtv;
+  /**
+   * equipar: "Activate only once each turn" na própria palavra-chave (Dark Knight's Greatsword); vai para o limite da habilidade ativada que ela vira
+   */
+  limite?: 'umaPorTurno';
   /**
    * fuga: quantas OUTRAS cartas do seu cemitério exilar; comecaNoCampo: depois de pôr no campo, exila essa quantidade de cartas da mão (Gemstone Caverns)
    */
