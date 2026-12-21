@@ -30,3 +30,11 @@ test('118.3 — custo tirar X marcadores (de 0) + {T} + exilar esta é aceito; m
   expect(M.custoSuportado({ virar: true, tirarMarcador: { tipo: 'time', qtd: 0, umOuMais: true }, exilarEste: true } as any)).toBe(true);
   expect(M.fxSuportado([{ op: 'mover', em: { todos: { tipo: ['Permanent'], nao: ['Land'], dono: 'voce', zona: 'cemiterio', vm: { min: X, max: X } } }, de: 'cemiterio', para: 'campo' }] as any)).toBe(true);
 });
+
+// 306.x/613: planeswalker que "durante o seu turno é criatura" = est continuo afeta este com se.turno (Gideon Blackblade); a
+// condição junta outras chaves no mesmo objeto (todas valem). Família: Kaito, Bane of Nightmares (com lealdade ≥ 1)
+test('613 — Gideon Blackblade é criatura 4/4 indestrutível no turno do controlador e não no do oponente', () => {
+  const e: any = cena({ campo: [[0, 'Gideon Blackblade']] }); const g = objN(e, 0, 'Gideon Blackblade');
+  expect([M.temTipo(e, g, 'Creature'), M.poder(e, g), M.temKw(e, g, 'indestrutivel')]).toEqual([true, 4, true]);
+  e.turno.ativo = 1; expect(M.temTipo(e, g, 'Creature')).toBe(false);
+});

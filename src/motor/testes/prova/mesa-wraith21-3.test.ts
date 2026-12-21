@@ -74,3 +74,15 @@ prova('Hourglass of the Lost', 'X=0: volta o Ornithopter (VM 0); controle: {T}: 
   ok(podeConjurar(f, 'Swords to Plowshares'), 'a ampulheta paga {W}'); ok(!podeConjurar(f, 'Grizzly Bears'), 'não paga {1}{G}');
   conj(f, 'Swords to Plowshares'); resolveTudo(f); ok(!!objN(f, 0, 'Hourglass of the Lost').virada, 'virou para mana');
 });
+
+// ---------- família 4: planeswalker que é criatura no seu turno (est continuo afeta este + se turno seu, como Gideon Blackblade) ----------
+const KB = 'Kaito, Bane of Nightmares';
+prova(KB, 'no meu turno, com lealdade: criatura Ninja 3/4 com resguardo (ainda planeswalker)', () => {
+  const e = cena({ campo: [[0, KB, { marc: { loyalty: 4 } }]] }); const k = objN(e, 0, KB); if (!k.marc.loyalty) k.marc.loyalty = 4;
+  igual([M.temTipo(e, k, 'Creature'), M.temTipo(e, k, 'Planeswalker'), (M.dadoDe(e, k).sub || []).includes('Ninja'), ...pt(e, k), M.temKw(e, k, 'resguardo')], [true, true, true, 3, 4, true]);
+});
+prova(KB, 'controle: no turno do oponente não é criatura; no meu turno sem marcador de lealdade também não', () => {
+  const e = cena({ campo: [[0, KB, { marc: { loyalty: 4 } }]] }); const k = objN(e, 0, KB); if (!k.marc.loyalty) k.marc.loyalty = 4;
+  e.turno.ativo = 1; ok(!M.temTipo(e, k, 'Creature'), 'turno do oponente'); ok(!M.temKw(e, k, 'resguardo'), 'sem resguardo');
+  e.turno.ativo = 0; k.marc.loyalty = 0; ok(!M.temTipo(e, k, 'Creature'), 'sem lealdade');
+});
