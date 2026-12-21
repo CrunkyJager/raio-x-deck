@@ -102,3 +102,10 @@ prova('regra: mover "a counter" sem tipo pergunta qual (122.5)', 'Nesting Ground
   igual([pergs, g.marc['+1/+1']], [[], 1]);
 });
 
+// ── reprovadas (causa no motor grande demais para esta rodada; ver provas-falhas.md) ──
+reprovada('Witness Protection', 'a criatura encantada se chama Legitimate Businessperson (perde o nome)',
+  'o nome do objeto é o.n (a chave do banco) em todo o motor: não há camada de nome (613.1a) para trocar só o nome copiável', () => {});
+reprovada('Havengul Laboratory', 'ao transformar em Havengul Mystery, volta criatura alvo do cemitério; quando ela sai do campo, transforma de volta',
+  'não existe gatilho "transforma em [face]" (gatilhos.ts) nem o vínculo "a criatura posta no campo por esta" para o sai; mesma causa da Hostile Hostel e Zenos', () => {});
+reprovada('Jace, Reality Sculptor', '0: com 25+ de lealdade somada entre seus Jaces, exila o grimório de cada oponente menos a última carta',
+  'falta contar lealdade somada por subtipo e o exilar "todas menos a do fundo"; não deu tempo de conferir o Oracle exato nesta rodada', () => {});
