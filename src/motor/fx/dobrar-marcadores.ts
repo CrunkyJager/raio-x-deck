@@ -35,3 +35,11 @@ M.valorDobrar = (e: Estado, j: number, o: Obj) => {
   const v = o.ctrl === j ? bom - ruim : ruim - bom;
   return v > 0 ? v : -2;
 };
+
+// tipoMarc 'escolhido' (op marcador): um tipo de marcador que o objeto já tem, à escolha de quem controla o efeito ("choose a
+// counter on target permanent. Put an additional counter of that kind on that permanent", Ichormoon Gauntlet); sem nenhum: nada
+M.tipoMarcDe = (e: Estado, f: Efeito, o: Obj, ctx: Ctx, ask?: (j: number, t: string, ops: any[], c?: any) => any) => {
+  if (f.tipoMarc !== 'escolhido') return f.tipoMarc;
+  const ks = Object.keys(o.marc || {}).filter(k => o.marc[k] > 0);
+  return ks.length < 2 || !ask ? ks[0] : ask(ctx.voce, 'escolha', ks.map(v => ({ a: 'marcador', v })), { o: 'marcador', id: o.id }).v;
+};

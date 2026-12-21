@@ -1007,6 +1007,7 @@
         "exilio",
         "pilha",
         "comando",
+        "foraDoJogo",
         "qualquer"
       ]
     },
@@ -1180,10 +1181,13 @@
             },
             "f": {
               "$ref": "#/$defs/filtro"
+            },
+            "algum": {
+              "const": true
             }
           },
           "additionalProperties": false,
-          "description": "magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer)"
+          "description": "magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer); algum: a que tem um ou mais alvos, quaisquer (\"target spell or ability with one or more targets\", Wyll's Reversal)"
         },
         "seMagica": {
           "$ref": "#/$defs/filtro",
@@ -1840,7 +1844,7 @@
         },
         "tipoMarc": {
           "type": "string",
-          "description": "marcador: +1/+1, -1/-1, loyalty, charge…"
+          "description": "marcador: +1/+1, -1/-1, loyalty, charge…; 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha (\"choose a counter on target permanent\", Ichormoon Gauntlet)"
         },
         "p": {
           "$ref": "#/$defs/qtd"
@@ -2149,6 +2153,8 @@
           "type": "boolean",
           "description": "op buscar: as cartas achadas têm um tipo de terreno em comum (Myriad Landscape: \"that share a land type\")"
         },
+        "fica": { "const": true, "description": "op buscar: acha e deixa a carta no grimório (sem para); o efeito seguinte usa em 'anterior' (\"search your library for … and cast that card\", Sunforger: conjura direto do grimório)" },
+        "ouForaDoJogo": { "type": "boolean", "description": "op buscar: também nas suas cartas de fora do jogo (400.11; Invasion of Arcavios: \"search your library, graveyard, and/or outside the game\"); o motor guarda em zonas.foraDoJogo (Deck.foraDoJogo)" },
         "ouCemiterio": {
           "type": "boolean",
           "description": "op buscar: procura no grimório e/ou no cemitério (Sanctum of All: \"search your library and/or graveyard\")"
@@ -3351,9 +3357,10 @@
             "oponente",
             "oponenteEscolhido",
             "donoDoAlvo",
-            "encantado"
+            "encantado",
+            "ctrlAnexada"
           ],
-          "description": "ev fase: no turno de quem (sempre escrever: \"your upkeep\" = voce; \"each upkeep\" e \"the next end step\" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
+          "description": "ev fase: no turno de quem (sempre escrever: \"your upkeep\" = voce; \"each upkeep\" e \"the next end step\" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta (\"enchanted player's upkeep\", maldições); ctrlAnexada: quem controla o objeto a que esta Aura/Equipamento está presa (\"the upkeep of enchanted creature's controller\", Dance of the Dead); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)"
         },
         "combate": {
           "type": "boolean",

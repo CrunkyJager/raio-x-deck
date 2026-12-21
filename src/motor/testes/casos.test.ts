@@ -14347,6 +14347,37 @@ caso('510.1c', 'conserto nuvem 16/12: kw danoComoNaoBloqueada ("as though it wer
   andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && !(p as any)._b?.includes(o.id) && ((p as any)._b = [...((p as any)._b || []), o.id])) : p.tipo === 'talvez' ? 0 : -1);
   igual(e.jogs[1].vida, 37, 'os 3 do Gigante no jogador'); ok(objN(e, 1, 'Grizzly Bears') && objN(e, 1, 'Llanowar Elves'), 'os bloqueadores vivos'); ok(e.jogs[0].zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), 'o Gigante levou 2 + 1 e morreu (510.1d)');
 });
+caso('303.4e', 'conserto nuvem 21/12: deQuem ctrlAnexada — o gatilho de manutenção é o de quem controla o objeto anexado (muda se outro o toma); solta: de ninguém', () => {
+  const e = cena({ campo: [[0, 'Dance of the Dead'], [1, 'Grizzly Bears']] }); const D = objN(e, 0, 'Dance of the Dead'), u = objN(e, 1, 'Grizzly Bears');
+  const ctx = { voce: 0, este: D.id } as any; igual(M.ctrlDoAnexo(e, ctx), undefined, 'solta');
+  D.anexo = { id: u.id, ts: u.ts }; igual(M.ctrlDoAnexo(e, ctx), 1); u.ctrl = 0; igual(M.ctrlDoAnexo(e, ctx), 0);
+  D.anexo = { id: u.id, ts: u.ts - 1 }; igual(M.ctrlDoAnexo(e, ctx), undefined, 'objeto novo (400.7)');
+});
+caso('701.19', 'conserto nuvem 21/12: buscar com fica — acha a carta e a deixa no grimório; o efeito seguinte a vê em anterior (Sunforger conjura de lá)', () => {
+  const e = cena({}); const b = e.por(0, 'Lightning Bolt', { zona: 'grimorio' }); const ctx: any = { voce: 0, alvos: [], ilegal: {} };
+  M.executar(e, { op: 'buscar', f: { tipo: ['Instant'] }, qtd: 1, fica: true } as any, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.id === b.id) || ops[0]);
+  igual(b.zona, 'grimorio'); igual((ctx.movidos || []).map((m: any) => m.id), [b.id]);
+});
+caso('115.1', 'conserto nuvem 21/12: alvo magicaOuHab com mira {algum} — só mágica/habilidade com um ou mais alvos; soma contada na quantidade ("add the greatest power", Wyll\'s Reversal)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 1 } } }]] });
+  const com: any = { zona: 'pilha', pil: { alvos: [[{ jog: 1 }]] } }, sem: any = { zona: 'pilha', pil: { alvos: [] } }, a = { f: 'magicaOuHab', mira: { algum: true } };
+  ok(M.miraOk(e, com, a, { voce: 0 }), 'com alvo'); ok(!M.miraOk(e, sem, a, { voce: 0 }), 'sem alvo');
+  igual(M.qtd(e, { conta: { de: 'dado' }, soma: { conta: { de: { f: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }, o: 'poder', junta: 'maior' } } }, { voce: 0, dado: 12 }), 15);
+});
+caso('122.1', 'conserto nuvem 21/12: marcador com tipoMarc escolhido — um dos tipos que o objeto já tem (pergunta só com 2+); sem marcador, nenhum', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const u = objN(e, 0, 'Grizzly Bears'); const f: any = { op: 'marcador', tipoMarc: 'escolhido' };
+  igual(M.tipoMarcDe(e, f, u, { voce: 0 } as any, () => ({ v: 'x' })), undefined); u.marc = { charge: 1 }; igual(M.tipoMarcDe(e, f, u, { voce: 0 } as any), 'charge');
+  u.marc = { charge: 1, time: 2 }; igual(M.tipoMarcDe(e, f, u, { voce: 0 } as any, (_j: number, _t: string, ops: any[]) => ops[1]), 'time');
+  igual(M.tipoMarcDe(e, { op: 'marcador', tipoMarc: 'loyalty' } as any, u, { voce: 0 } as any), 'loyalty');
+});
+caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) ficam em zonas.foraDoJogo, fora de "qualquer zona"; mover/buscar só as alcançam pedindo a zona (Karn, the Great Creator −2)', () => {
+  const e = novoJogo([{ cartas: enche(99, 'Mountain'), foraDoJogo: ['Sol Ring'] }, { cartas: enche(99, 'Forest') }]);
+  const sr = e.jogs[0].zonas.foraDoJogo.map(id => e.objs[id]);
+  igual(sr.map(o => [o.n, o.zona, o.dono]), [['Sol Ring', 'foraDoJogo', 0]]);
+  ok(!M.idsDaZona(e, 'qualquer').includes(sr[0].id), 'fora do jogo não é zona do jogo');
+  igual(M.objetosQue(e, { tipo: ['Artifact'], zona: ['exilio', 'foraDoJogo'] }, { voce: 0 } as any).map((o: any) => o.n), ['Sol Ring']);
+  M.mover(e, sr[0].id, 'mao'); igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n).includes('Sol Ring'), true); igual(e.jogs[0].zonas.foraDoJogo, []);
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

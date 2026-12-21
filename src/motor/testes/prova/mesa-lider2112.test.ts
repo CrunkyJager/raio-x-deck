@@ -50,11 +50,11 @@ const ZC = 'Zenith Chronicler', LH = 'Boros Charm';
 const maos = (e: any) => [0, 1, 2].map(j => e.jogs[j].zonas.mao.length);
 prova(ZC, 'um oponente conjura multicolorida: você E o outro oponente compram; quem conjurou não', () => {
   const e = cena({ jogs: 3, campo: [[1, ZC], [0, 'Mountain'], [0, 'Plains']], mao: [[0, LH]] }); const m0 = maos(e);
-  e.perg = null; M.avancar(e); conj(e, LH); resolveTudo(e);
+  (e as any).perg = null; M.avancar(e); conj(e, LH); resolveTudo(e);
   igual(maos(e).map((n, j) => n - m0[j]), [-1, 1, 1], 'o Charm saiu da mão do 0; 1 e 2 compraram');
 });
 prova(ZC, 'você conjura multicolorida: cada oponente compra, você não', () => {
   const e = cena({ jogs: 3, campo: [[0, ZC], [0, 'Mountain'], [0, 'Plains']], mao: [[0, LH]] }); const m0 = maos(e);
-  e.perg = null; M.avancar(e); conj(e, LH); resolveTudo(e);
+  (e as any).perg = null; M.avancar(e); conj(e, LH); resolveTudo(e);
   igual(maos(e).map((n, j) => n - m0[j]), [-1, 1, 1]);
 });

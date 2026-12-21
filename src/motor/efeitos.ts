@@ -391,8 +391,8 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
     if (!X) { ctx.pagou = false; return; }
     if (mana) M.pagarComPlano(e, ctx.voce, mana, { x: X }); else M.marcadorJogador(e, ctx.voce, 'energy', X, true);
     ctx.x = X; ctx.pagou = true;
-  } else if (f.pagando) {                                            // "você pode pagar X. Se pagar, …" (pergunta e paga antes do efeito)
-    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: 'voce', custo: f.pagando } }, ctx, ask);
+  } else if (f.pagando) {   // "você pode pagar X. Se pagar, …" (antes do efeito); decide 'ativo': paga o jogador do turno (Dance of the Dead)
+    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }, ctx, ask);
     ctx.pagou = pagou; if (!pagou) return;
   }
   const h = H[f.op];
