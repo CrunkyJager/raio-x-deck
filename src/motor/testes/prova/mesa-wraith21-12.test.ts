@@ -48,3 +48,13 @@ prova(GJ, '0: vira 6/6 e previne todo dano que seria causado a ele neste turno',
   respE(e, (o: any) => o.a === 'ativar' && o.k === 2); resolveTudo(e); const g = objN(e, 0, GJ);
   igual([M.poder(e, g), M.substDano(e, 4, { fonte: u, o: g }), M.substDano(e, 4, { fonte: u, jog: 0 })], [6, 0, 4], 'só nele');
 });
+
+// ── Garruk −4: "attack one of your opponents" = filtro atacando 'oponente' (jogador, não planeswalker), já lido no motor ──
+const GK = 'Garruk, Curse Breaker';
+prova(GK, '−4: até seu próximo turno, criatura que ataca um oponente ganha +2/+2 e atropelar; a que ataca planeswalker não', () => {
+  const e = cena({ campo: [[0, GK], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Jace, Reality Sculptor']] }); e.perg = null;
+  respE(e, (o: any) => o.a === 'ativar' && o.k === 2); resolveTudo(e);
+  const u = objN(e, 0, 'Grizzly Bears'), l = objN(e, 0, 'Llanowar Elves'), jc = objN(e, 1, 'Jace, Reality Sculptor');
+  ate(e, 'atacar'); atacaCom(e, u); atacaCom(e, l, { o: jc.id }); fecha(e, 'atacar'); resolveTudo(e);
+  igual([M.poder(e, u), M.temKw(e, u, 'atropelar'), M.poder(e, l)], [4, true, 1], 'só o Urso, que ataca o jogador');
+});
