@@ -38,3 +38,26 @@ prova(EB, 'controle: sem dano a jogador, segue equipamento preso e não transfor
   const e = cena({ campo: [[0, EB], [0, URSO]] }); const b = objN(e, 0, EB), u = objN(e, 0, URSO); b.anexo = { id: u.id, ts: u.ts };
   M.avancar(e); igual([M.temTipo(e, b, 'Creature'), !!b.anexo], [false, true]);
 });
+
+// ── família "proteção contra [filtro] lido no objeto fonte" (kw protecao com f; antes só cor/tipo do dado) ──
+const GD = 'Geyadrone Dihada', BOLT = 'Lightning Bolt';
+const ctxDe = (j: number, id: number) => ({ voce: j, este: id, alvos: [], ilegal: {}, lki: {} });
+prova(GD, 'proteção contra permanentes com marcador de corrupção: não é alvo nem leva dano deles; sem o marcador, leva', () => {
+  const e = cena({ campo: [[0, GD], [1, 'Prodigal Pyromancer'], [1, 'Hill Giant']] }); e.pend = [];
+  const g = objN(e, 0, GD), py = objN(e, 1, 'Prodigal Pyromancer'), hg = objN(e, 1, 'Hill Giant'); g.marc.loyalty = 4;
+  const dano = (F: any) => { const l = g.marc.loyalty; M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 1 } as any, { ...ctxDe(1, F.id), alvos: [[{ o: g.id, ts: g.ts }]], defAlvos: [{}] } as any, () => ({ a: 'nao' })); return l - g.marc.loyalty; };
+  igual([M.protegeDe(e, g, M.dadoDe(e, py), py), dano(py)], [false, 1], 'sem corrupção: leva');
+  py.marc.corruption = 1; hg.marc.corruption = 1;
+  igual([M.protegeDe(e, g, M.dadoDe(e, py), py), dano(py), M.protegeDe(e, g, M.dadoDe(e, hg), hg)], [true, 0, true], 'com corrupção: protegida');
+});
+prova(GD, 'controle: mágica (na pilha, não permanente) com a mesma cor segue mirando e dando dano', () => {
+  const e = cena({ campo: [[0, GD]], mao: [[1, BOLT]] }); const g = objN(e, 0, GD), b = e.por(1, BOLT, { zona: 'mao' }); b.zona = 'pilha';
+  b.marc = { corruption: 1 }; ok(!M.protegeDe(e, g, M.dadoDe(e, b), b), 'filtro com zona campo: só permanente');
+});
+prova('regra: proteção de filtro (702.16, kw protecao f)', 'a criatura com proteção contra criaturas viradas não é bloqueada por criatura virada; pela desvirada sim', () => {
+  const e = cena({ campo: [[0, 'Hill Giant'], [1, URSO]] }); const hg = objN(e, 0, 'Hill Giant'), u = objN(e, 1, URSO);
+  hg.kwExtra = undefined; const prot = (o: any) => M.protegeDe(e, { ...hg, ctrl: 0 } as any, M.dadoDe(e, o), o);
+  const k = { k: 'protecao', f: { tipo: ['Creature'], virada: true, zona: 'campo' } };
+  const kwDe = M.kwDe; M.kwDe = (ee: any, o: any) => o.id === hg.id ? [k] : kwDe(ee, o);
+  try { igual(prot(u), false); u.virada = true; igual(prot(u), true); ok(!M.protegeDe(e, hg, M.dadoDe(e, hg), hg), 'a própria não conta'); } finally { M.kwDe = kwDe; }
+});

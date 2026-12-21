@@ -32,7 +32,7 @@ function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                             
   // caminhada de terreno (702.14c): não pode ser bloqueada enquanto o defensor controla terreno daquele tipo
   for (const x of M.kwDe(e, at)) if (x.k === 'caminhadaTerreno' && typeof x.tipo === 'string'
     && M.loteMemo('cam' + b.ctrl + x.tipo, () => M.temPeloMenos(e, { tipo: ['Land'], sub: [x.tipo], ctrl: 'voce' }, { voce: b.ctrl }, 1))) return false;
-  if (M.protegeDe(e, at, M.dadoDe(e, b))) return false;                                     // 702.16b
+  if (M.protegeDe(e, at, M.dadoDe(e, b), b)) return false;                                     // 702.16b
   return true;
 }
 M.podeBloquear = podeBloquear; M.bloqueiaEste = bloqueiaEste;

@@ -19,7 +19,7 @@ Object.assign(H, {
       let total = 0; const evs: any[] = [];
       const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
       // 702.16e: dano de fonte com a qualidade da proteção é prevenido
-      const prot = (o: Obj) => !!fonte.o && M.protegeDe(e, o, M.dadoDe(e, fonte.o)) && !M.danoNaoPrevenivel(e);
+      const prot = (o: Obj) => !!fonte.o && M.protegeDe(e, o, M.dadoDe(e, fonte.o), fonte.o) && !M.danoNaoPrevenivel(e);
       for (const o of objsDe(e, f, ctx)) { if (prot(o)) continue; const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v, exc }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
