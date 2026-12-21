@@ -8,7 +8,8 @@ export const flashDado = (e: Estado, o: Obj) => {
   for (const t of e.efTemp || []) for (const s of t.est) if (s.modo === 'darFlashback' && M.tempTem(t, o)) return M.dadoDe(e, o).custo || null;
   else if (s.modo === 'continuo' && s.afeta && s.afeta.zona === 'cemiterio') {
     const k = (s.kw || []).find((x: PalavraChave) => x.k === 'flashback');
-    if (k && M.bate(e, o, s.afeta, { voce: t.ctrl, este: -1 }) && (!s._presos || M.tempTem({ ids: s._presos }, o))) return k.custo || M.dadoDe(e, o).custo || null;
+    if (k && M.bate(e, o, s.afeta, { voce: t.ctrl, este: -1 })
+      && (!s._presos || M.tempTem({ ids: s._presos }, o))) return k.custo || M.dadoDe(e, o).custo || null;
   }
   // estática de permanente em campo (Lier: "each instant and sorcery card in your graveyard has flashback"; se: "during your turn")
   for (const id of e.campo) {

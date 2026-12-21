@@ -9,7 +9,8 @@ export const reducaoAlvo = (e: Estado, j: number, alvos: Esc[][], hab?: Ativada)
   const os = (alvos || []).flat().filter((a: Esc) => a && a.o !== undefined).map((a: Esc) => e.objs[a.o!]).filter(Boolean), J = e.jogs[j];
   let g = 0, primeira = false;
   if (!os.length) return { g: 0, marca: false };
-  if (hab && hab._menosPoder) g += Math.max(0, ...os.map(o => M.poder(e, o)));   // equipar {X} a menos, X = poder da alvo (Belt of Giant Strength); na lista, a de maior poder
+  // equipar {X} a menos, X = poder da alvo (Belt of Giant Strength); na lista, a de maior poder
+  if (hab && hab._menosPoder) g += Math.max(0, ...os.map(o => M.poder(e, o)));
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F || F.ctrl !== j) continue;
     for (const s of M.dadoDe(e, F).est || []) {

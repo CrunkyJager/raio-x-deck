@@ -117,7 +117,8 @@ Object.assign(H, {
       const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
         : { ...x, _presos: M.objetosQue(e, { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) })   // 611.2c: as de agora
         .map((x: Estatica) => x.modo !== 'continuo' || x._presos || f.emblema || !ehFiltro(x.afeta) || !foraDoCampo(x.afeta.zona) ? x
-          : { ...x, _presos: M.objetosQue(e, x.afeta, ctx).map(o => ({ id: o.id, ts: o.ts })) });   // 611.2c fora do campo: só as cartas que já estão lá (Will of the Jeskai, Past in Flames)
+          // 611.2c fora do campo: só as cartas que já estão lá (Will of the Jeskai, Past in Flames)
+          : { ...x, _presos: M.objetosQue(e, x.afeta, ctx).map(o => ({ id: o.id, ts: o.ts })) });
       if (!est.length && !subst.length && !(f.gat || []).length) return;
       const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)
