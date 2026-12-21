@@ -43,3 +43,19 @@ prova('regra: "sacrifice all" como custo (601.2h, 118.3)', 'sem escolha e não d
   const esc = escolherCustoFisico(e, 0, { sacrificar: { f: { tipo: ['Creature'] }, todos: true } }, null as any, null as any, ((() => { throw new Error('não pergunta'); }) as any));
   igual(esc.sac.length, 2, 'as duas, sem perguntar');
 });
+
+// ── família "if a library has N or fewer cards" (contagem de jogadores o grimorio junta 'menor': o menor grimório da mesa) ──
+const SI = 'Shelldock Isle';
+const corta = (e: any, j: number, n: number) => { const g = e.jogs[j].zonas.grimorio; while (g.length > n) { const id = g.pop(); M.mover(e, id, 'exilio'); } };
+prova(SI, '{U}, {T}: pode jogar a carta exilada se UM grimório (qualquer jogador) tem 20 ou menos', () => {
+  const e = cena({ campo: [[0, SI]] }); const ctx = { voce: 0, este: objN(e, 0, SI).id }, se = M.dadoDe(e, objN(e, 0, SI)).atv[1].se;
+  corta(e, 0, 40); corta(e, 1, 40); ok(!M.condicao(e, se, ctx), 'os dois com 30: não');
+  corta(e, 1, 20); ok(M.condicao(e, se, ctx), 'só o do oponente com 20: vale');
+  corta(e, 1, 21); corta(e, 0, 19); ok(M.condicao(e, se, ctx), 'o seu com 19: vale (o controle de antes)');
+});
+prova('regra: menor grimório da mesa (junta menor)', 'jogador que saiu da partida não conta (800.4a); aceito só para jogadores/grimorio', () => {
+  const e = cena({ jogs: 3 }); corta(e, 0, 30); corta(e, 1, 25); corta(e, 2, 5);
+  const q = { conta: { de: 'jogadores', o: 'grimorio', junta: 'menor' } };
+  igual(M.qtd(e, q, { voce: 0 }), 5); e.jogs[2].saiu = true; igual(M.qtd(e, q, { voce: 0 }), 25, 'saiu: o menor dos que ficaram');
+  ok(!M.fxSuportado([{ op: 'comprar', quem: 'voce', qtd: { conta: { de: 'jogadores', o: 'vida', junta: 'menor' } } }]), 'vida menor: não existe');
+});
