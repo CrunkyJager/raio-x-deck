@@ -2825,7 +2825,7 @@ export interface RxContagem {
    */
   marc?: string;
   /**
-   * o: devocao — cores (W U B R G) ou 'escolhida'
+   * o: devocao — cores (W U B R G) ou 'escolhida'; o: manaGasta (de este) — só a mana gasta destes tipos (W U B R G C), adamante: "if at least three colorless mana was spent to cast this spell" (Desecrate Reality)
    */
   cores?: string;
   /**

@@ -1,4 +1,4 @@
-// src/motor/pilha/mira.ts — reduções de custo ao mirar (Professor Hojo, Strong Back); saiu de pagar.ts na T23 (ver MAPA.md).
+// src/motor/pilha/mira.ts — reduções ao mirar (Hojo, Strong Back), a 1ª ativada do turno (Tezzeret), mana gasta por tipo (adamante).
 import { M, type AlvoEscolhido as Esc, type Ativada, type Estado, type Estatica, type Filtro, type Obj } from '../nucleo';
 // "the first activated ability you activate during your turn that targets [f] costs {N} less" (Professor Hojo, 601.2f via 602.2b):
 // reduzCusto deHabil aoMirar; primeiraNoSeuTurno = só a 1ª habilidade do turno que mira um afetado (J.habMiraT guarda o turno)
@@ -34,4 +34,12 @@ M.anotarAtivada = (e: Estado, j: number, o: Obj) => {
 };
 M.jaAtivou = (e: Estado, j: number, f: Filtro, ctx: any) => {
   const H = (e.jogs[j] as any).atvH; return !!H && H.t === e.turno.n && H.l.some((x: Obj) => M.bate(e, x, f, ctx));
+};
+// convergir (207.2c) e adamante ("if at least three colorless mana was spent to cast this spell"): o que se gastou de cada tipo ao conjurar
+M.gastoPorTipo = (R0: any, resto: any) => ({ coresPagas: [...'WUBRG'].filter(k => R0[k] > resto[k]).length,
+  manaPorTipo: Object.fromEntries([...'WUBRGC'].map(k => [k, R0[k] - resto[k]])) });
+// contagem de este: sem cores = coresPagas (quantas cores); com cores = a mana gasta desses tipos (WUBRG e C), da mágica na pilha ou do LKI
+M.gastoDeEste = (ob: Obj | undefined, L: any, cores?: string) => {
+  if (!cores) return (ob && ob.zona === 'pilha' && ob.coresPagas) || L?.este?.coresPagas || 0;
+  const P = (ob?.zona === 'pilha' && ob.manaPorTipo) || L?.este?.manaPorTipo || {}; return [...cores].reduce((t, k) => t + (P[k] || 0), 0);
 };
