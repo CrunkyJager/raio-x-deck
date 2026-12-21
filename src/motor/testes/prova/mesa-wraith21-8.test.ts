@@ -1,0 +1,23 @@
+// src/motor/testes/prova/mesa-wraith21-8.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
+import { prova, cena as cenaBase, M, ok, igual, ativa, resolveTudo, objN, terrenos } from './ajuda';
+const cena = (cfg?: any): any => cenaBase(cfg);
+const nAtv = (e: any, n: string) => { if (!e.perg) M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === n).length; };
+const xMax = (p: any) => p.tipo === 'x' ? 0 : -1;   // X em ordem decrescente: 0 = o maior que cabe
+
+// ── família ativada dada por animar (habil.atv no animar: vai no o.anim e vale pelo prazo dele) ──
+const LR = 'Lavaclaw Reaches', SP = 'Spawning Pool';
+prova(LR, "{1}{B}{R}: vira 2/2 Elemental até o fim do turno com '{X}: +X/+0 até o fim do turno'", () => {
+  const e = cena({ campo: [[0, LR], ...terrenos(3, 0, 'Swamp'), ...terrenos(3)] });
+  const n0 = nAtv(e, LR); ativa(e, LR, n0 - 1); resolveTudo(e);
+  const s = objN(e, 0, LR); igual([M.temTipo(e, s, 'Creature'), M.poder(e, s), nAtv(e, LR)], [true, 2, n0 + 1], 'animada ganhou a ativada');
+  ativa(e, LR, n0); resolveTudo(e, xMax); igual([M.poder(e, s), M.resistencia(e, s)], [6, 2], 'X = 4 (3 terrenos + ela mesma): +4/+0');
+});
+prova(SP, 'controle: terreno sem animar não regenera (só a ativada de virar criatura)', () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(3, 0, 'Swamp')] }); igual(nAtv(e, SP), 1);
+});
+prova(SP, "{B}: regenerar só existe enquanto é a Skeleton 1/1 ('{B}: Regenerate this creature')", () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(3, 0, 'Swamp')] });
+  const n0 = nAtv(e, SP); ativa(e, SP, n0 - 1); resolveTudo(e);
+  const s = objN(e, 0, SP); igual([M.temTipo(e, s, 'Creature'), nAtv(e, SP)], [true, n0 + 1], 'ganhou regenerar');
+  ativa(e, SP, n0); resolveTudo(e); ok(!!s.regen, 'escudo de regeneração');
+});
