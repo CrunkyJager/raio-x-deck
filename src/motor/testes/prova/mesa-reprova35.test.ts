@@ -40,15 +40,15 @@ prova('Mu Yanling, Sky Dancer', '+2 com "até uma" criatura: pode ativar sem alv
 
 // ---------- Marina Vendrell's Grimoire: perde 3 de vida com 2 cartas ----------
 prova("Marina Vendrell's Grimoire", 'perder 3 de vida com 2 cartas na mão: descarta as 2 e, sem cartas, perde o jogo', () => {
-  const e = cena({ campo: [[0, "Marina Vendrell's Grimoire"]], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] }); M.perderVida(e, 0, 3); e.perg = null; M.avancar(e); resolveTudo(e);
+  const e = cena({ campo: [[0, "Marina Vendrell's Grimoire"]], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] }); M.perderVida(e, 0, 3); e.perg = null!; M.avancar(e); resolveTudo(e);
   igual(naZona(e, 0, 'mao').length, 0, 'descartou as 2'); ok(e.fim && e.fim.vencedor === 1, 'perdi');
 });
 prova("Marina Vendrell's Grimoire", 'perder 1 de vida com 3 cartas: descarta só 1 e o jogo segue', () => {
-  const e = cena({ campo: [[0, "Marina Vendrell's Grimoire"]], mao: [[0, 'Grizzly Bears'], [0, 'Forest'], A] }); M.perderVida(e, 0, 1); e.perg = null; M.avancar(e); resolveTudo(e);
+  const e = cena({ campo: [[0, "Marina Vendrell's Grimoire"]], mao: [[0, 'Grizzly Bears'], [0, 'Forest'], A] }); M.perderVida(e, 0, 1); e.perg = null!; M.avancar(e); resolveTudo(e);
   igual(naZona(e, 0, 'cemiterio').length, 1); ok(!e.fim);
 });
 prova("Marina Vendrell's Grimoire", 'o oponente perder vida não me faz descartar', () => {
-  const e = cena({ campo: [[0, "Marina Vendrell's Grimoire"]], mao: [[0, 'Grizzly Bears']] }); M.perderVida(e, 1, 3); e.perg = null; M.avancar(e); resolveTudo(e);
+  const e = cena({ campo: [[0, "Marina Vendrell's Grimoire"]], mao: [[0, 'Grizzly Bears']] }); M.perderVida(e, 1, 3); e.perg = null!; M.avancar(e); resolveTudo(e);
   igual(naZona(e, 0, 'mao').length, 1);
 });
 
@@ -56,7 +56,7 @@ prova("Marina Vendrell's Grimoire", 'o oponente perder vida não me faz descarta
 prova('Pact Weapon', 'a criatura presa morre: com vida ≤ 0 eu perco (a proteção era só enquanto equipada)', () => {
   const e = cena({ campo: [[0, 'Pact Weapon'], [0, 'Grizzly Bears']] }); const s = objN(e, 0, 'Pact Weapon'), u = objN(e, 0, 'Grizzly Bears');
   s.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1; e.jogs[0].vida = 0; M.avancar(e); ok(!e.fim, 'equipado: segue');
-  M.mover(e, u.id, 'cemiterio'); e.perg = null; M.avancar(e); resolveTudo(e); ok(e.fim, 'sem a criatura: perdi');
+  M.mover(e, u.id, 'cemiterio'); e.perg = null!; M.avancar(e); resolveTudo(e); ok(e.fim, 'sem a criatura: perdi');
 });
 
 // ---------- Deluxe Dragster / Torrential Gearhulk ----------
@@ -93,7 +93,7 @@ prova("Summoner's Grimoire", 'outra criatura (não equipada) atacando sozinha n�
 // ---------- Omnath: terreno do OPONENTE não dá mana; reserva do oponente não conta ----------
 prova('Omnath, Locus of the Void', 'terreno que entra sob controle do oponente não me dá {C}{C}; a mana do oponente esvazia e não infla o Omnath', () => {
   const e = cena({ campo: [[0, 'Omnath, Locus of the Void']] }); const O = objN(e, 0, 'Omnath, Locus of the Void');
-  e.por(1, 'Forest', { zona: 'campo' }); e.perg = null; M.avancar(e); igual(e.jogs[0].reserva.C || 0, 0, 'nada para mim');
+  e.por(1, 'Forest', { zona: 'campo' }); e.perg = null!; M.avancar(e); igual(e.jogs[0].reserva.C || 0, 0, 'nada para mim');
   e.jogs[1].reserva.G = 3; e.vCamada = (e.vCamada || 0) + 1; igual(M.poder(e, O), 6, 'reserva do oponente não conta');
   M.esvaziarReservas(e); igual(e.jogs[1].reserva.G || 0, 0, 'a dele esvazia (o Omnath é só meu)'); igual(e.jogs[1].reserva.C || 0, 0);
 });
@@ -112,7 +112,7 @@ for (const [carta, terras] of [['Lavaclaw Reaches', [...terrenos(3, 0, 'Swamp'),
     const e = cena({ campo: [[0, carta], ...terras] }); const n0 = nAtv(e, carta); ativa(e, carta, n0 - 1); resolveTudo(e);
     ok(M.temTipo(e, objN(e, 0, carta), 'Creature'), 'animada'); ok(carta !== 'Lavaclaw Reaches' || nAtv(e, carta) === n0 + 1, 'ganhou a ativada'); ok(M.atvDe(e, objN(e, 0, carta)).length > 2, 'ativada dada');
     chega(e, 1, 'principal1'); ok(!M.temTipo(e, objN(e, 0, carta), 'Creature'), 'deixou de ser criatura');
-    e.perg = null; chega(e, 0, 'principal1'); igual(nAtv(e, carta), n0, 'sem a ativada dada');
+    e.perg = null!; chega(e, 0, 'principal1'); igual(nAtv(e, carta), n0, 'sem a ativada dada');
   });
 prova('Lavaclaw Reaches', 'X = 0: a ativada dada com X=0 não muda o poder (2/2)', () => {
   const e = cena({ campo: [['Lavaclaw Reaches' as any].length ? [0, 'Lavaclaw Reaches'] : [0, ''], ...terrenos(3, 0, 'Swamp'), ...terrenos(3)] });
@@ -124,7 +124,7 @@ prova('Lavaclaw Reaches', 'X = 0: a ativada dada com X=0 não muda o poder (2/2)
 // ---------- Adaptive Training Post: menos de 3 marcadores não ativa ----------
 prova('Adaptive Training Post', 'com 2 marcadores não dá para remover três: a habilidade não é oferecida', () => {
   const e = cena({ campo: [['Adaptive Training Post' as any].length ? [0, 'Adaptive Training Post'] : [0, '']] }); objN(e, 0, 'Adaptive Training Post').marc.charge = 2;
-  e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Adaptive Training Post'), 'não oferece');
+  e.perg = null!; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Adaptive Training Post'), 'não oferece');
 });
 
 // ---------- Gideon, Ally of Zendikar: fim do turno ----------
@@ -137,7 +137,7 @@ prova('Gideon, Ally of Zendikar', '+1: no turno seguinte deixa de ser criatura (
 // ---------- Essence Anchor: só no MEU turno ----------
 prova('Essence Anchor', 'no turno do oponente não ativa, mesmo com carta saída do meu cemitério', () => {
   const e = cena({ campo: [[0, 'Essence Anchor']] }); const b = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); M.mover(e, b.id, 'exilio');
-  e.turno.ativo = 1; e.perg = null; M.avancar(e);
+  e.turno.ativo = 1; e.perg = null!; M.avancar(e);
   ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Essence Anchor'), 'não oferece no turno dele');
 });
 
@@ -146,5 +146,5 @@ prova('Plasma Caster', 'com só 1 {E} não dá para pagar {E}{E}: a habilidade n
   const e = cena({ campo: [[0, 'Plasma Caster'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] }); const P = objN(e, 0, 'Plasma Caster'), u = objN(e, 0, 'Grizzly Bears'), g = objN(e, 1, 'Hill Giant');
   P.anexo = { id: u.id, ts: u.ts }; e.jogs[0].marc = { energy: 1 };
   e.turno.combate = { atk: [{ id: u.id, ts: u.ts, bloq: [{ id: g.id, ts: g.ts }], bloqueado: true, alvo: { jog: 1 } }] };
-  e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Plasma Caster'), 'sem energia');
+  e.perg = null!; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Plasma Caster'), 'sem energia');
 });
