@@ -53,7 +53,10 @@ M.maiorMesmoNome = (e: Estado, os: Obj[]) => { const n: Record<string, number> =
   for (const x of os) { const k = M.dadoDe(e, x).n || x.n; n[k] = (n[k] || 0) + 1; } return Math.max(0, ...Object.values(n)); };
 /** a palavra-chave é antimagia que vale contra a fonte F: sem 'de', contra qualquer uma; com 'de' (cores, como a proteção),
  *  só contra fonte daquelas cores ("hexproof from blue and from black", Veil of Summer; 702.11d) */
-M.antimagiaVale = (e: Estado, k: any, F?: Obj) => k.k === 'antimagia' && (!k.de || (!!F && M.protKwBate(k.de, M.dadoDe(e, F))));
+// f (filtro contra o OBJETO fonte, como na proteção): "hexproof from monocolored" (Dragonfire Blade: nCores 1) e "from activated
+// and triggered abilities" (Volatile Stormdrake: a fonte fora da pilha — mágica é a carta na pilha, habilidade é a permanente)
+M.antimagiaVale = (e: Estado, k: any, F?: Obj) => k.k === 'antimagia' && (!k.de || (!!F && M.protKwBate(k.de, M.dadoDe(e, F))))
+  && (!k.f || (!!F && M.bateSeguro(e, F, k.f, { voce: F.ctrl, este: F.id })));
 /** pode ser alvo de quem controla voce, vindo da fonte F (702.18 manto, 702.11 antimagia) */
 M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'manto')
   || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F))));
