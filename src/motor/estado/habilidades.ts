@@ -10,6 +10,9 @@ import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado
 const MARC_KW: Record<string, string> = { flying: 'voar', 'first strike': 'primeiroAtaque', 'double strike': 'golpeDuplo', deathtouch: 'toqueMortifero', haste: 'pressa', hexproof: 'antimagia',
   indestructible: 'indestrutivel', lifelink: 'vinculoVida', menace: 'ameaca', reach: 'alcance', trample: 'atropelar', vigilance: 'vigilancia' };
 M.MARC_KW = MARC_KW;
+// perda com tipo: "perde caminhada no pântano" (Urborg) tira só {k:'caminhadaTerreno',tipo:'Swamp'}; sem tipo tira todas (Hammerheim)
+M.kwTira = (x: PalavraChave) => (x.tipo ? x.k + ':' + x.tipo : x.k);
+M.kwTirada = (k: string, x: PalavraChave) => k === x.k || k === x.k + ':' + x.tipo;
 // Camada 6 em ordem de timestamp (CR 613.7, 613.1f): "perde X" só tira o X dado antes dele (impresso, estática de fonte
 // mais velha, efeito de resolução anterior); o X dado depois (Heroic Intervention depois da Shadowspear) fica.
 // Perdas: estática tiraKw (ts da fonte, Colossus Hammer) e o.anim.tiraKw (tE da resolução, Shadowspear).
@@ -22,13 +25,13 @@ M.kwDe = (e, o) => {
   for (const a of anim) if (a.tiraKw) for (const k of a.tiraKw) tiras.push([k, a.tE || 0]);
   if (tiras.length) {
     const tsAnim = new Map<any, number>(); for (const a of anim) if (a.kw && !a.semHab) for (const x of a.kw) tsAnim.set(x, a.tE || 0);
-    const vive = (x: PalavraChave, t: number) => !tiras.some(([k, T]) => k === x.k && t < T);
+    const vive = (x: PalavraChave, t: number) => !tiras.some(([k, T]) => M.kwTirada(k, x) && t < T);
     b = b.filter((x: PalavraChave) => vive(x, tsAnim.get(x) || 0)).concat(c.filter((x: PalavraChave, i: number) => vive(x, C.kts[i] || 0)));
   } else if (c.length) b = b.concat(c);
   // marcador de palavra-chave (122.1b): perdeu tudo, o marcador fica e a palavra-chave não; a perda de uma palavra-chave
   // não tira a do marcador (o momento em que o marcador foi posto não é guardado)
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
-  for (const a of anim) if (a.barraKw) b = b.filter((x: PalavraChave) => !a.tiraKw.includes(x.k));   // "can't have or gain" (Arcane Lighthouse)
+  for (const a of anim) if (a.barraKw) b = b.filter((x: PalavraChave) => !a.tiraKw.some((k: string) => M.kwTirada(k, x)));   // "can't have or gain" (Arcane Lighthouse)
   return M.comSuspeita(e, o, b); };   // fx/extra.ts
 // a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de
 // resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá

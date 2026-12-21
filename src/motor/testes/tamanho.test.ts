@@ -22,7 +22,7 @@ const BASE: Record<string, [number, number]> = {
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
   'estado/filtros.ts': [300, 72],   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
-  'estado/habilidades.ts': [272, 13],
+  'estado/habilidades.ts': [275, 13],
   'estado/jogo.ts': [197, 13],   // 21/12: +1 (equipar menos o poder: Belt of Giant Strength)
   'estado/zonas.ts': [268, 27],
   'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts

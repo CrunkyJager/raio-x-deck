@@ -45,7 +45,7 @@ Object.assign(H, {
       // src: "for as long as you control [fonte]" (Welcome to . . . I)
       const src = f.dura === 'enquantoNoCampo' && F0 ? { src: { id: F0.id, ts: F0.ts, ctrl: ctx.voce } } : {};
       const mais = { ...(f.super ? { super: f.super } : {}), ...(f.tiraTipo ? { tiraTipo: f.tiraTipo } : {}), ...(f.trocaSub ? { trocaSub: true } : {}),
-        ...(f.tiraKw ? { tiraKw: f.tiraKw.map((x: PalavraChave) => x.k) } : {}), ...(f.habil && f.habil.est ? { est: f.habil.est } : {}), ...src,
+        ...(f.tiraKw ? { tiraKw: f.tiraKw.map(M.kwTira) } : {}), ...(f.habil && f.habil.est ? { est: f.habil.est } : {}), ...src,
         ...(f.barraKw ? { barraKw: true } : {}), ...(f.ptVivo && pt ? { ptQ: [f.p, f.r] } : {}) };
       for (const o of os) {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
