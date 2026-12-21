@@ -72,3 +72,14 @@ prova(BM, 'ao entrar: quatro manas de qualquer cor que só pagam habilidades ati
   ok(r.every((x: any) => x.soH), 'só para habilidades'); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar'), 'não paga o Bolt');
   ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === BM), 'paga a habilidade do Boommobile');
 });
+
+// ── família "terreno vira cópia de criatura até o fim do turno" (copiarPermanente em este dura fimDoTurno + naoLendaria/maisTipos/maisSub) ──
+const SL = 'Shore Leave Planet', SA = 'Serra Angel';
+prova(SL, '{4}{U}: vira cópia de criatura sua até o fim do turno, não lendária e Robot artefato; depois volta a ser o terreno', () => {
+  const e = cena({ campo: [[0, SL], [0, SA], ...Array(5).fill(0).map(() => [0, 'Island'])] }); M.avancar(e);
+  ativa(e, SL, 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === SA) : sim(p));
+  const o = e.objs[e.campo.find((id: number) => e.objs[id].n !== 'Island' && e.objs[id].id !== objN(e, 0, SA).id)!];
+  igual([M.poder(e, o), M.resistencia(e, o), M.temTipo(e, o, 'Creature'), M.temTipo(e, o, 'Artifact'), M.temTipo(e, o, 'Land')], [4, 4, true, true, false], 'cópia do Anjo, artefato');
+  const t = e.turno.n; andaAte(e, 'final', sim); while (e.turno.n === t) andaAte(e, 'manutencao', sim);
+  ok(!M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Land'), 'voltou a ser terreno');
+});
