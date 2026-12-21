@@ -137,9 +137,9 @@ M.substOk = (s: Subst) => !!s && !!SUBST[tipoSubst(s)] && SUBST[tipoSubst(s)](s)
 export function substsDe(e: Estado, tipo: string): SubstNoCampo[] {
   const r: SubstNoCampo[] = [];
   for (const id of M.indiceCampo(e).sb) { const F = e.objs[id]; if (!F) continue; for (const s of M.dadoDe(e, F).subst || []) if (tipoSubst(s) === tipo && M.substOk(s)) r.push({ F, s }); }   // índice: só quem tem substituição
-  // efeitoTemporario com substituição (Spore Frog, Riot Control, Selfless Squire): vale mesmo que a fonte já tenha saído
-  // (611.2b); o "você" é quem resolveu o efeito
-  for (const t of e.efTemp || []) if (!t.proxMag) for (const s of t.subst || []) if (tipoSubst(s) === tipo) r.push({ F: { id: t.este ? t.este.id : -1, ctrl: t.ctrl }, s });
+  // efeitoTemporario com substituição (Spore Frog, Riot Control, Selfless Squire): vale mesmo que a fonte já tenha saído (611.2b); o "você" é
+  // quem resolveu o efeito. quem este (Gideon): só o mesmo objeto (ts) que o resolveu, ainda no campo (400.7: voltou ao campo é outro objeto)
+  for (const t of e.efTemp || []) if (!t.proxMag) for (const s of t.subst || []) if (tipoSubst(s) === tipo && (!s.quem?.este || M.refNoCampo(e, t.este))) r.push({ F: { id: t.este ? t.este.id : -1, ctrl: t.ctrl }, s });
   return r;
 }
 export const substSe = (e: Estado, F: FonteSubst, s: Subst) => {

@@ -118,3 +118,5 @@ M.jogsEscolhiveis = (e: Estado, f: Efeito, vivos: number[], voce: number, antes:
 
 // "it becomes plotted" por efeito (702.170; Jace Reawakened, Aven Interrupter): fx exilar/mover com tramar. Lido em pilha/conjurar.ts porTrama
 M.ficaTramada = (e: Estado, ids: number[]) => ids.forEach(id => { const o = e.objs[id]; if (o.zona === 'exilio') o.tramado = e.turno.n; });
+// "only if a card left your graveyard this turn" (Essence Anchor): estado/zonas.ts M.mover guarda o turno em saiuCemT do dono
+M.PALAVRA.saiuCemiterio = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCemT === e.turno.n;

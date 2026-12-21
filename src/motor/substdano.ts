@@ -1,5 +1,5 @@
 // src/motor/substdano.ts — substituição e prevenção de dano (CR 614.1a, 615, 616.1). Saiu de efeitos.ts na T19 (02/12/2026).
-import { M, type EfTemp, type Estado, type Estatica, type Obj, type Quantidade } from './nucleo';
+import { M, type EfTemp, type Estado, type Estatica, type Obj, type Quantidade, type Ref } from './nucleo';
 import { qtdOk, substQuem, substSe, substsDe } from './efeitos';
 
 // dano "mais N" (Torbran) ou "mais o número de marcadores…" (Fated Firepower): número ou quantidade contada (CR 614.1a)
@@ -7,6 +7,8 @@ M.somaDanoOk = (q: Quantidade) => Number.isInteger(q) || (!!q && typeof q === 'o
 
 // dano (CR 615, 614.1a): dobrar (mult), prevenir metade (arredondada para cima), prevenir, "todo menos N" (teto). jog = o jogador
 // que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.
+/** o objeto lembrado (id+ts) ainda é o mesmo e está no campo (400.7): efeitoTemporario com substituição em "este" (Gideon) */
+M.refNoCampo = (e: Estado, x?: Ref | null) => !!x && !!e.objs[x.id] && e.objs[x.id].ts === x.ts && e.objs[x.id].zona === 'campo';
 M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
 // "all damage that would be dealt to you is dealt to enchanted creature instead" (Pariah, 614.9): a fonte causa o dano à
 // criatura (com as substituições dela, o evento e o vínculo com a vida); ao jogador, nada

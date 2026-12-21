@@ -194,7 +194,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (sub) { zona = sub.zona; M.log(e, o.n, 'vai para', zona, 'em vez do cemitério (' + sub.n + ')'); }
   if (o.cmd && (zona === 'mao' || zona === 'grimorio') && cmdVaiAoComando(e, o, zona, ask)) zona = 'comando';
   const zDe = o.zona, snap: import('../tipos').Obj | null = zDe === 'campo' ? { ...o, marc: { ...o.marc } } : null;   // LKI de quem sai (603.10a)
-  const snapCem = zDe === 'cemiterio' ? { ...o } : null;
+  const snapCem = zDe === 'cemiterio' ? { ...o } : null; if (snapCem && zona !== 'cemiterio' && e.jogs[o.dono]) e.jogs[o.dono].saiuCemT = e.turno.n;
   if (sac && snap) { const J = e.jogs[snap.ctrl]; if (J) J.sacT = { t: e.turno.n, l: [...(J.sacT && J.sacT.t === e.turno.n ? J.sacT.l : []), snap] }; }   // "if you sacrificed a Food this turn" (Elanor Gardner): o LKI das sacrificadas no turno
   const de = M.listaDe(e, o), k = de.lastIndexOf(id);   // id único na lista; o fim (topo, ficha nova) é o mais comum
   if (k >= 0) de.splice(k, 1);

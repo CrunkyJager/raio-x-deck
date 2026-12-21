@@ -792,6 +792,10 @@
           "type": "boolean",
           "description": "a criatura atacou neste turno (Riders of the Mark e mais 2)"
         },
+        "tripulouEste": {
+          "type": "boolean",
+          "description": "a criatura tripulou (ou selou) a fonte neste turno: foi virada para pagar o tripular/selar dela (702.122a, 702.171b; Subterranean Schooner)"
+        },
         "nome": {
           "type": "string",
           "description": "nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar; com o 'nome' no lugar do 'carta': Curse of Silence); 'exilada' = o de uma carta exilada com esta (Extraplanar Lens)"
@@ -1651,6 +1655,7 @@
             "tentarAnel",
             "explorar",
             "amassar",
+            "fortalecer",
             "incubar",
             "popular",
             "incitar",
@@ -2498,6 +2503,18 @@
           "type": "boolean",
           "description": "cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)"
         },
+        "ptCopia": {
+          "type": "array",
+          "items": {"type": "integer"},
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "cópia (707.9b): \"except it's a 4/4\" — P/R da cópia (Lazotep Convert)"
+        },
+        "soCores": {
+          "type": "string",
+          "pattern": "^W?U?B?R?G?$",
+          "description": "cópia (707.9b): \"except it's black\" — as cores da cópia passam a ser só estas (Lazotep Convert)"
+        },
         "marcExtra": {
           "type": "boolean",
           "description": "entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)"
@@ -2898,7 +2915,7 @@
         },
         "palavra": {
           "type": "string",
-          "description": "condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive)"
+          "description": "condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor)"
         },
         "monarca": {
           "type": "boolean",

@@ -63,7 +63,9 @@ const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (f.qu
   && (f.est || []).every((s: Estatica) => s.afeta === 'voce' || (ehFiltro(s.afeta) && s.afeta.ctrl === 'voce')));   // filtro 'voce': Bigger on the Inside
 // substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp) ou "a próxima mágica anulada" (proximaMagica)
 const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' && M.substOk(s) && Object.keys(s.quem).length === 1
-  : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada') && M.substOk(s) && !(s.quem && s.quem.este);   // anulada: Veil of Summer
+  : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada') && M.substOk(s)
+    && (!(s.quem && s.quem.este) || (tipoSubst(s) === 'dano' && f.em === undefined && Object.keys(s.quem).length === 1));
+// anulada: Veil of Summer; quem este: a própria fonte, presa ao objeto (Gideon: "prevent all damage that would be dealt to him this turn")
 // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)
 const proxOk = (f: Efeito) => !f.proximaMagica || (f.em === undefined && !(f.gat || []).length && f.dura === 'fimDoTurno'
   && (!(f.est || []).length || (!(f.subst || []).length && f.est.every((s: Estatica) => s.modo === 'conjurarComLampejo'

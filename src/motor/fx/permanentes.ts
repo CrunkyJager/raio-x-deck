@@ -153,23 +153,6 @@ Object.assign(H, {
       }
     },
   },
-  // CR 701.47: amassar [tipo] N. Sem Armada (criatura Army) sua, cria uma ficha 0/0 preta [tipo] Army; depois escolhe
-  // uma Armada sua (a maior), põe N marcadores +1/+1 e, se não for do [tipo], ela passa a ser também (701.47a).
-  // O tipo a mais é um efeito de camada 4 preso ao objeto (o.anim, sem duração): vale para ficha ou não, e a cópia não o leva.
-  amassar: {
-    campos: ['sub'],
-    ok: f => (f.quem === undefined || f.quem === 'voce') && Array.isArray(f.sub) && f.sub.length <= 1 && f.sub.every(x => typeof x === 'string') && f.em === undefined,
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const q = qtdDe(e, f.qtd, ctx), j = ctx.voce, sub = (f.sub || [])[0];
-      const armadas = () => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && M.temTipo(e, o, 'Creature') && (t => t === 'todos' || t.includes('Army'))(M.tiposCriatura(e, o)));
-      if (!armadas().length) M.criarFichas(e, j, { tipos: ['Creature'], sub: sub ? [sub, 'Army'] : ['Army'], cores: 'B', pt: [0, 0] }, 1);
-      const a = armadas().sort((x, y) => M.poder(e, y) + M.resistencia(e, y) - M.poder(e, x) - M.resistencia(e, x))[0];
-      if (!a) return;                                               // a ficha pode ter sido trocada (substituição) ou morrido antes: nada a escolher
-      if (q > 0) M.porMarcadores(e, a, '+1/+1', q);
-      if (sub && (t => t !== 'todos' && !t.includes(sub))(M.tiposCriatura(e, a))) { (a.anim || (a.anim = [])).push({ ts: a.ts, sub: [sub], fim: null, tE: ++e.ts }); e.vCamada = (e.vCamada || 0) + 1; }   // efeito na camada 4, não valor copiável
-      M.log(e, 'amassar', sub || '', q, '→', a.n);
-    },
-  },
   // fundir (CR 701.42, 712.4): se você é dono e controla as duas, exila esta e a parceira (f) e põe no campo a carta
   // fundida (faces[0] desta). A parceira fica no exílio ligada a ela (o.fundidaCom); quando a fundida sai do campo, as
   // duas vão juntas (712.4c). Valor de mana da fundida = soma das frentes das duas (712.8g, M.dadoBase).
