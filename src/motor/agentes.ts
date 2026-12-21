@@ -408,7 +408,7 @@ function valorFx(e: Estado, j: number, f: Efeito) {
     case 'marcador': return f.em && f.em.alvo !== undefined ? (temCriatura(e, j, true) ? 0.8 * q : 0) : 0;
     case '_ateSeuTurno': return (f.p || 0) < 0 ? (temCriatura(e, j, false) ? 0.7 : 0) : 0;
     case 'efeitoTemporario': return temCriatura(e, j, false) ? 0.6 : 0;
-    case 'buscar': return 0.8;
+    case 'buscar': return 0.8; case 'pularTurno': return (f.quem === 'voce' ? -6 : 6) * q;   // pular o próprio turno custa caro (Chronatog Totem)
     case 'cavar': return f.para === 'campo' ? 4 : 0.8 * (f.olha || 1);
     case 'descartar': return J.zonas.mao.length ? -0.7 : 0;
     case 'sacrificar': { const l = e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && M.bate(e, o, { ...(f.f || {}), zona: 'campo' }, { voce: j })); return !l.length ? 0 : l.some(o => o.ficha) ? -0.3 : -1.5; }

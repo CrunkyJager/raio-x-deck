@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-19.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, noCampo, resolveTudo, objN, podeConjurar, respE } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, noCampo, resolveTudo, objN, podeConjurar, respE, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const roda = (e: any, fxs: any[], este: number) => { for (const fx of fxs) M.executar(e, fx, { voce: 0, este, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, (_j: any, _t: any, ops: any[]) => ops[0]); e.perg = null; };
 
@@ -25,4 +25,34 @@ prova('regra: "sacrifique; se não puder" (701.21a)', 'a checagem vem antes do s
   const f = { tipo: ['Creature'], ctrl: 'voce', zona: 'campo', outro: true };
   roda(e, [{ op: 'dano', quem: 'voce', qtd: 3, se: { existe: { f, max: 0 } } }, { op: 'sacrificar', quem: 'voce', f, qtd: 1 }], u.id);
   igual([e.jogs[0].vida, noCampo(e, 0)], [v0, ['Grizzly Bears']], 'Elfo sacrificado, sem dano');
+});
+
+// ── família "pular o próximo turno" (op pularTurno: jogs[j].pulaTurnos, consumido em turno.ts ao tirar o próximo turno, 614.10) ──
+const proxTurnos = (e: any, n: number) => { const r: number[] = []; let ult = e.turno.n; for (let g = 0; g < 3000 && r.length < n && !e.fim; g++) { if (e.turno.n !== ult) { ult = e.turno.n; r.push(e.turno.ativo); } if (!e.perg) M.avancar(e); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => ['passar', 'pronto', 'nenhum', 'nao'].includes(o.a)))); } return r; };
+const CT = 'Chronatog Totem';
+prova(CT, '{0} só se for criatura; animado ({1}{U}) e com {0}: 4/5 até o fim do turno e eu pulo o próximo turno (o do oponente vem duas vezes seguidas)', () => {
+  const e = cena({ campo: [[0, CT], [0, 'Island'], [0, 'Island']] }); e.perg = null; const t = objN(e, 0, CT);
+  M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === t.id && o.k === 2), 'sem ser criatura: {0} não é oferecido');
+  respE(e, (o: any) => o.a === 'ativar' && o.id === t.id && o.k === 1); resolveTudo(e); e.perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && o.id === t.id && o.k === 2); resolveTudo(e);
+  igual([M.poder(e, t), M.resistencia(e, t)], [4, 5], '1/2 +3/+3');
+  e.perg = null; M.avancar(e); ok(!(e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === t.id && o.k === 2)), 'uma vez por turno');
+  igual(proxTurnos(e, 3), [1, 1, 0], 'meu turno pulado');
+});
+prova('Ral Zarek, Guest Lecturer', '−7: cinco moedas; o oponente alvo pula os próximos X turnos (X = caras)', () => {
+  const e = cena({ campo: [[0, 'Ral Zarek, Guest Lecturer']] }); e.perg = null; const r = objN(e, 0, 'Ral Zarek, Guest Lecturer'); r.marc.loyalty = 7;
+  const al = M.aleat; M.aleat = () => 0.99; M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && o.id === r.id && o.k === 3); resolveTudo(e); M.aleat = al;
+  const x = e.jogs[1].pulaTurnos || 0; igual(x, 5, 'cinco caras: X = 5'); igual(e.jogs[0].pulaTurnos || 0, 0, 'eu não pulo');
+  igual(proxTurnos(e, 6), [0, 0, 0, 0, 0, 1], 'só eu jogo enquanto ele pula');
+});
+prova('Magosi, the Waterveil', '{U},{T}: marcador eon e você pula o seu próximo turno', () => {
+  const e = cena({ campo: [[0, 'Magosi, the Waterveil'], [0, 'Island']] }); e.perg = null; const m = objN(e, 0, 'Magosi, the Waterveil'); m.virada = false;
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && o.id === m.id && o.k === 1); resolveTudo(e);
+  igual([m.marc.eon, e.jogs[0].pulaTurnos], [1, 1]); igual(proxTurnos(e, 3), [1, 1, 0]);
+});
+prova('regra: pular turno (614.10)', 'pular 2 consome um por turno; turno extra também é pulado; controle: sem pular, a ordem alterna', () => {
+  const e = cena({}); e.perg = null; igual(proxTurnos(e, 2), [1, 0], 'normal');
+  const e2 = cena({}); e2.perg = null; M.executar(e2, { op: 'pularTurno', quem: 'cadaOponente', qtd: 2 } as any, { voce: 0, alvos: [], ilegal: {}, lki: {} } as any, null);
+  ok(M.fxSuportado([{ op: 'pularTurno', quem: 'voce' }]), 'aceito'); igual(proxTurnos(e2, 3), [0, 0, 1]);
+  const e3 = cena({}); e3.perg = null; e3.turnosExtra = [1]; e3.jogs[1].pulaTurnos = 1; igual(proxTurnos(e3, 2), [1, 0], 'pulou o extra, depois o normal dele');
 });
