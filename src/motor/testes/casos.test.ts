@@ -3105,6 +3105,14 @@ caso('702.126', 'improvisar + Urza, Lord High Artificer: o artefato virado para 
   if (e.perg && e.perg.ops.some((o: any) => o.v !== undefined)) { igual(e.perg.ops.map((o: any) => o.v), [0], 'X só 0: o Ornithopter não paga duas vezes'); resp(e, op => op.v === 0); }
   igual([objN(e, 0, 'Ornithopter').virada, objN(e, 0, 'Urza, Lord High Artificer').virada, w.zona !== 'mao'], [true, false, true], 'o Ornithopter foi virado uma vez (pelo Urza) e a mágica saiu da mão');
 });
+caso('119.4', 'com 1 de vida, a fonte que cobra vida (Spire of Industry) paga antes da que dá dano (Talisman): o pagamento fecha (banco de 30, Breya: "mana ilegal: Spire of Industry")', () => {
+  const e = cena({ campo: [[0, 'Spire of Industry'], [0, 'Talisman of Creativity'], [0, 'Ornithopter']] });
+  e.jogs[0].vida = 1;
+  const pl = M.planoMana(e, 0, { p: ['G', 'R'] });
+  ok(pl, 'G pela Spire (1 de vida) e R pelo Talisman');
+  M.pagarComPlano(e, 0, { p: ['G', 'R'] });
+  igual([objN(e, 0, 'Spire of Industry').virada, objN(e, 0, 'Talisman of Creativity').virada, e.jogs[0].vida], [true, true, -1], 'as duas viraram; vida 1 → 0 (Spire) → -1 (Talisman)');
+});
 caso('603.2', 'gatilho dado por filtro (Dionus: Elfos têm "quando virar") só entra na varredura de evento do mesmo tipo (partida da Breya do banco de 30: 33 s → 12 s)', () => {
   const e = cena({ campo: [[0, 'Dionus, Elvish Archdruid'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears']] });
   igual([M.gatAlvos(e, 'vira'), M.gatAlvos(e), M.gatAlvos(e, 'dano'), M.gatAlvos(e, 'zona')], [null, null, [], []], 'virar: a qualquer um; dano e zona: a ninguém');

@@ -183,10 +183,16 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
 };
 
 // executa o plano e paga (a conjuração em si é T15; aqui deixa o custo pago e a reserva com o resto)
+// CR 119.4: pagar vida exige vida suficiente. Fonte que cobra vida (Spire of Industry) vem antes da que dá dano (Talisman):
+// com 1 de vida, Talisman antes da Spire deixava a Spire ilegal (banco de 30, Breya: "mana ilegal: Spire of Industry")
+M.ordemPassos = (e: Estado, passos: any[]) => {
+  const v = (p: any) => +!M.atvDe(e, e.objs[p.id])[p.k]?.custo?.vida;
+  return [...passos].sort((x, y) => v(x) - v(y));
+};
 M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
   const pl = M.planoMana(e, j, custo, opc);
   if (!pl) return false;
-  for (const p of pl.passos) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
+  for (const p of M.ordemPassos(e, pl.passos)) M.ativarMana(e, j, p.id, p.k, p.escolha, p.para);
   const C0 = { ...e.jogs[j].reserva }, pg = M.pagarDaReserva(e.jogs[j].reserva, custo, opc);
   e.jogs[j].reserva = pg.resto; if (e.jogs[j].marcada) M.gastaMarcada(e, j, null, C0, pg.resto); M.perderVida(e, j, pg.vida, { pago: true });
   return true;
