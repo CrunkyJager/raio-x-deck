@@ -82,3 +82,23 @@ prova(JR, '−3: até seu próximo turno, criatura de oponente que ataca você o
   igual([jaceAtacado(() => ({ jog: 0 })), jaceAtacado((e: any) => ({ o: objN(e, 0, JR).id })), jaceAtacado(() => ({ jog: 2 }))], [-2, -2, 3]);
 });
 
+// ── família "mover um marcador (de qualquer tipo)" (moverMarcador sem tipoMarc: quem move escolhe o tipo; antes, o 1º da lista) ──
+const AT = "Agent's Toolkit";
+prova(AT, 'com +1/+1, voar, toque mortífero e escudo: quando uma criatura sua entra, pode mover UM marcador dele para ela (o escolhido)', () => {
+  const e = cena({ campo: [[0, AT]], mao: [[0, 'Grizzly Bears'], [0, 'Forest']] }); const T = objN(e, 0, AT);
+  T.marc = { '+1/+1': 1, flying: 1, deathtouch: 1, shield: 1 };   // a cena põe no campo sem a substituição de entrada
+  e.por(0, 'Forest'); e.por(0, 'Forest'); M.avancar(e);
+  const quer = (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === 'deathtouch') : p.tipo === 'talvez' || p.ops?.[0]?.a === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears')); resolveTudo(e, quer);
+  const u = objN(e, 0, 'Grizzly Bears');
+  igual([u.marc.deathtouch, objN(e, 0, AT).marc.deathtouch, objN(e, 0, AT).marc.flying], [1, 0, 1], 'só o toque mortífero foi');
+});
+prova('regra: mover "a counter" sem tipo pergunta qual (122.5)', 'Nesting Grounds também: com um tipo só, não pergunta', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Hill Giant']] }); const u = objN(e, 0, 'Grizzly Bears'), g = objN(e, 0, 'Hill Giant'); u.marc = { '+1/+1': 2, flying: 1 };
+  const fx = { op: 'moverMarcador', em: { alvo: 0 }, paraObj: { alvo: 1 }, qtd: 1 } as any, cx = { ...sem, alvos: [[{ o: u.id, ts: u.ts }], [{ o: g.id, ts: g.ts }]] };
+  const pergs: any[] = []; M.executar(e, fx, cx, (_j: number, t: string, ops: any[]) => { pergs.push(t); return ops.find((o: any) => o.v === 'flying'); });
+  igual([pergs, g.marc.flying, u.marc['+1/+1']], [['escolha'], 1, 2]);
+  u.marc = { '+1/+1': 2 }; pergs.length = 0; M.executar(e, fx, cx, (_j: number, t: string, ops: any[]) => { pergs.push(t); return ops[0]; });
+  igual([pergs, g.marc['+1/+1']], [[], 1]);
+});
+
