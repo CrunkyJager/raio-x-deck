@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.341.0 — 21/12/2026 · Karn, Aether Refinery e mais 3 cartas completas (junto com a v0.340)
+- Karn, Scion of Urza: no +1, o oponente escolhe qual das cartas reveladas vai para a sua mão.
+- Izzet Generatorium: compra quando você pagou ou perdeu 4 de energia no turno (Aether Refinery paga X de energia e conta).
+- Tithing Blade: artesanato (exila uma criatura sua do campo ou do cemitério junto) e volta transformada; ao entrar, cada oponente sacrifica uma criatura.
+- Quintorius Kand: no −6, joga neste turno as cartas exiladas do cemitério; conjurar do exílio dá 2 de dano e 2 de vida.
+- Tasha, the Witch Queen: o teste antigo ainda esperava "falta poder ser comandante", resolvido na v0.340.
+
 ## v0.340.0 — 18/12/2026 · Planeswalkers como comandante, Minsc & Boo e Calix
 - Minsc & Boo, Timeless Heroes: no −2, sacrifica ao resolver e só então escolhe o alvo; se a sacrificada era um Hamster, compra cartas igual ao poder dela.
 - Calix, Destiny's Hand: no −3, a carta exilada volta quando o encantamento escolhido sai do campo.

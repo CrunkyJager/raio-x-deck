@@ -138,8 +138,8 @@ exports[`análise e trocas (T60) > breya-etherium-shaper/artifacts 1`] = `
   "total": 100,
   "trocas": [
     "Jhoira, Weatherlight Captain → Ayara, First of Locthwain",
+    "Sculpting Steel → Tithing Blade // Consuming Sepulcher",
     "Chromatic Lantern → Moonsnare Prototype",
-    "Sculpting Steel → Gideon's Memorial",
   ],
 }
 `;
