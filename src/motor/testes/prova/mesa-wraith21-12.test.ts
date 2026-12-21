@@ -81,3 +81,22 @@ prova('regra: buscar paraSe', 'só aceita filtro + zona (+ virada); a outra vai 
   M.executar(e, { op: 'buscar', f: { tipo: ['Land'] }, qtd: 1, para: 'mao', paraSe: { f: { tipo: ['Land'] }, para: 'campo', virada: true } }, ctx0, (_j: any, _t: any, ops: any[]) => ops[acha(e, 'Forest')({ ops })]);
   const f = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Forest'); ok(f && f.virada, 'terreno no campo virado');
 });
+
+// ── Teferi +1 (Invasion of New Phyrexia): "discard two cards unless you discard a creature card" — o mesmo par do Thirst for
+// Knowledge (descartar f até 1 + descartar 2 se não pagou), peça que já existia ──
+const INP = 'Invasion of New Phyrexia';
+const teferiMais1 = (mao: string[], escolhe: string) => {
+  const e = cena({}); e.perg = null; for (const n of mao) e.por(0, n, { zona: 'mao' });
+  const fx = M.carta(INP).faces![0].atv![0].fx; ok(M.fxSuportado(fx), 'aceito');
+  const escolha = (_j: any, _t: any, ops: any[]) => { const k = ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === escolhe); return ops[k >= 0 ? k : 0]; };
+  const ctx = { ...ctx0 }; for (const f of fx) M.executar(e, f, ctx, escolha as any);   // um ctx: o pagou do 1º descarte vale no 2º
+  return e;
+};
+prova(INP, 'Teferi +1: compra 2; descartando uma criatura, não descarta mais nada', () => {
+  const e = teferiMais1(['Grizzly Bears', 'Sol Ring', 'Plains'], 'Grizzly Bears');
+  igual(e.jogs[0].zonas.mao.length, 4, '3 + 2 − 1'); igual(e.jogs[0].zonas.cemiterio.map((id: number) => e.objs[id].n), ['Grizzly Bears']);
+});
+prova(INP, 'Teferi +1: sem descartar criatura, descarta duas (controle)', () => {
+  const e = teferiMais1(['Sol Ring', 'Plains'], 'Sol Ring');
+  igual(e.jogs[0].zonas.mao.length, 2, '2 + 2 − 2'); igual(e.jogs[0].zonas.cemiterio.length, 2);
+});
