@@ -54,3 +54,24 @@ prova('Exotic Orchard', 'controle do atalho refletida: as cores dos terrenos do 
   const e = cena({ campo: [[0, 'Exotic Orchard'], [1, 'Boros Guildgate'], [1, 'Wastes'], [0, 'Forest']] });
   igual(coresDa(e, 'Exotic Orchard').flat(), ['W', 'R']);
 });
+
+// ───────── Glissa Sunslayer (família: "remove up to N counters" de qualquer tipo = marcador tirar com tipoMarc 'quaisquer')
+const GL = 'Glissa Sunslayer';
+/** ataca com a Glissa sem bloqueio; f responde modo/alvo/escolha de marcador */
+const glissaAtaca = (e: any, f: (p: any) => number) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, GL)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => { const k = semBloqueio(p); return k >= 0 ? k : f(p); }); };
+prova(GL, 'dano de combate, 3º modo: tira até três marcadores de qualquer tipo do permanente alvo (2 +1/+1 e 1 de carga: saem os três; com 4, sobra 1)', () => {
+  const e = cena({ campo: [[0, GL], [1, 'Hill Giant']] }); const g = objN(e, 1, 'Hill Giant'); g.marc = { '+1/+1': 2, charge: 1 } as any;
+  glissaAtaca(e, (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 2) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === g.id) : -1);
+  const m: any = g.marc; igual((m['+1/+1'] || 0) + (m.charge || 0), 0, 'os três saíram: ' + JSON.stringify(m));
+  const h = cena({ campo: [[0, GL], [1, 'Hill Giant']] }); const g2 = objN(h, 1, 'Hill Giant'); g2.marc = { '+1/+1': 2, charge: 2 } as any;
+  glissaAtaca(h, (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 2) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === g2.id) : -1);
+  const m2: any = g2.marc; igual((m2['+1/+1'] || 0) + (m2.charge || 0), 1, 'no máximo três: ' + JSON.stringify(m2));
+});
+prova(GL, '"up to": pode parar antes (escolhe parar logo: nada sai); controle do 1º modo: compra 1 e perde 1', () => {
+  const e = cena({ campo: [[0, GL], [1, 'Hill Giant']] }); const g = objN(e, 1, 'Hill Giant'); g.marc = { '+1/+1': 2 } as any;
+  glissaAtaca(e, (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 2) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === g.id) : p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.a === 'marcador' && o.v === null) : -1);
+  igual((g.marc as any)['+1/+1'], 2, 'parou sem tirar');
+  const h = cena({ campo: [[0, GL]] }); const mao = h.jogs[0].zonas.mao.length, v1 = vida(h, 1), v0 = vida(h, 0);
+  glissaAtaca(h, (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 0) : -1);
+  igual([h.jogs[0].zonas.mao.length - mao, v0 - vida(h, 0), v1 - vida(h, 1)], [1, 1, 3]);
+});

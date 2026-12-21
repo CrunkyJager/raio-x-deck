@@ -43,3 +43,16 @@ M.tipoMarcDe = (e: Estado, f: Efeito, o: Obj, ctx: Ctx, ask?: (j: number, t: str
   const ks = Object.keys(o.marc || {}).filter(k => o.marc[k] > 0);
   return ks.length < 2 || !ask ? ks[0] : ask(ctx.voce, 'escolha', ks.map(v => ({ a: 'marcador', v })), { o: 'marcador', id: o.id }).v;
 };
+// tipoMarc 'quaisquer' (com tirar): "remove up to N counters from target permanent" (Glissa Sunslayer) — um por vez, de qualquer
+// tipo, à escolha de quem controla o efeito; v null = parar ("up to"). Devolve quantos tirou
+M.tirarQuaisquer = (e: Estado, o: Obj, n: number, ctx: Ctx, ask?: (j: number, t: string, ops: any[], c?: any) => any) => {
+  const resta: Record<string, number> = { ...(o.marc || {}) }; let tirou = 0;   // escolhe tudo numa cópia: a pergunta refaz o passo
+  for (; tirou < n; tirou++) {
+    const ks = Object.keys(resta).filter(k => resta[k] > 0); if (!ks.length) break;
+    const v = !ask ? ks[0] : ask(ctx.voce, 'escolha', [...ks.map(v => ({ a: 'marcador', v })), { a: 'marcador', v: null }], { o: 'tirarMarcador', id: o.id }).v;
+    if (!v) break; resta[v]--;
+  }
+  for (const k in resta) if (o.marc[k] !== resta[k]) o.marc[k] = resta[k];   // porta-ok: tirar marcador
+  if (tirou) M.log(e, o.n, 'perde', tirou, 'marcador(es)');
+  return tirou;
+};

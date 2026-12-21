@@ -38,3 +38,13 @@ test("106.7 — prod poderiaProduzir lê as habilidades de mana só dos objetos 
   expect(M.coresDeProd(e, w, { poderiaProduzir: { tipo: ['Land'], ctrl: 'voce' }, soCores: true })).toEqual(['W', 'U', 'R']);
   expect(M.coresDeProd(e, w, 'deSeusTerrenos')).toEqual(['W', 'U', 'R', 'C']);
 });
+
+// 122.8/701: "remove up to N counters from target permanent" — tipoMarc 'quaisquer': um a um, de qualquer tipo; para quando acaba
+test("122 — marcador tirar tipoMarc quaisquer: até qtd marcadores, de tipos misturados; resultado = quantos saíram (Glissa Sunslayer)", () => {
+  const e: any = cena({ campo: [[0, 'Hill Giant']] }); const g = objN(e, 0, 'Hill Giant'); g.marc = { '+1/+1': 1, charge: 1 };
+  const f = { op: 'marcador', em: { alvo: 0 }, tirar: true, tipoMarc: 'quaisquer', qtd: 3 };
+  expect(M.fxSuportado([f], { topo: true })).toBe(true);
+  const ctx: any = { voce: 0, este: -1, alvos: [[{ o: g.id, ts: g.ts }]], ilegal: {}, lki: { alvos: [] } };
+  M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops[0]);
+  expect([g.marc['+1/+1'], g.marc.charge, ctx.resultado]).toEqual([0, 0, 2]);
+});
