@@ -91,3 +91,15 @@ prova(TB, 'ao atacar: Tesouro e, até o fim do turno, joga terreno e conjura má
   e.por(0, 'Mountain', { zona: 'grimorio' }); e.perg = null; M.avancar(e); ok(e.perg!.ops.some((o: any) => o.a === 'terreno' || (o.id !== undefined && e.objs[o.id].n === 'Mountain')), 'terreno do topo');
   e.por(0, LB, { zona: 'grimorio' }); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); e.perg = null; ok(!podeConjurar(e, LB), 'acabou no fim do turno');
 });
+
+// ── família "pilhas do topo: a outra no fundo do grimório" (pilhasTopo resto grimorio + fundo) ──
+const JAT = 'Jace, Architect of Thought';
+prova(JAT, '−2: revela 3 do topo, um OPONENTE separa em duas pilhas; uma vai para a mão e a outra para o fundo do grimório', () => {
+  const e = cena({ campo: [[0, JAT]] }); for (const n of [URSO, 'Hill Giant', LB]) e.por(0, n, { zona: 'grimorio' });
+  const g = e.jogs[0].zonas.grimorio.length, m = naZona(e, 0, 'mao').length, quem: number[] = [];
+  leal(e, JAT, 4); ativa(e, JAT, 1); resolveTudo(e, (p: any) => { if (e.perg?.tipo === 'pilha') quem.push(e.perg.j); return -1; });
+  const G = e.jogs[0].zonas.grimorio, naMao = naZona(e, 0, 'mao').length - m, fundo: string[] = G.slice(0, 3 - naMao).map((id: number) => e.objs[id].n);
+  igual([G.length + naMao, naZona(e, 0, 'cemiterio').length], [g, 0], 'nada no cemitério');
+  igual([quem[0], quem.at(-1)], [1, 0], 'o oponente separa, eu escolho a pilha');
+  ok(fundo.every((n: string) => [URSO, 'Hill Giant', LB].includes(n)) && !G.slice(-3).some((id: number) => [URSO, 'Hill Giant', LB].includes(e.objs[id].n) && !fundo.includes(e.objs[id].n)), 'a outra pilha no fundo: ' + fundo);
+});
