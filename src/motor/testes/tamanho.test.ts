@@ -18,7 +18,7 @@ const BASE: Record<string, [number, number]> = {
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts
   'fx/permanentes.ts': [302, 39],
-  'fx/zonas.ts': [330, 49],   // 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
+  'fx/zonas.ts': [332, 49],   // 21/12: +2 (buscar ouForaDoJogo, 400.11); 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
   'estado/filtros.ts': [300, 72],   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts

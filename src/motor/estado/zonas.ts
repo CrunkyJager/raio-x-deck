@@ -28,7 +28,7 @@ M.novoJogo = (decks: Deck[], cfg: CfgJogo = {}) => {
       danoCmd: {} as any, reserva: zeroMana(), terrenos: 0, comprouVazio: false, saiu: false,
       ci: '', cmd: [] as any[], imposto: {} as any, zonas: {} as any, mulls: 0,
     };
-    ZONAS_JOG.forEach(z => { j.zonas[z] = []; });
+    ZONAS_JOG.forEach(z => { j.zonas[z] = []; }); j.zonas.foraDoJogo = (d.foraDoJogo || []).map(n => novoObj(e, n, i, 'foraDoJogo').id);   // 400.11
     e.jogs.push(j);
     for (const n of d.comandante || []) {
       const o = novoObj(e, n, i, 'comando'); o.cmd = true;             // CR 903.6: começa na zona de comando

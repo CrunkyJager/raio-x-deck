@@ -1007,6 +1007,7 @@
         "exilio",
         "pilha",
         "comando",
+        "foraDoJogo",
         "qualquer"
       ]
     },
@@ -2149,6 +2150,7 @@
           "type": "boolean",
           "description": "op buscar: as cartas achadas têm um tipo de terreno em comum (Myriad Landscape: \"that share a land type\")"
         },
+        "ouForaDoJogo": { "type": "boolean", "description": "op buscar: também nas suas cartas de fora do jogo (400.11; Invasion of Arcavios: \"search your library, graveyard, and/or outside the game\"); o motor guarda em zonas.foraDoJogo (Deck.foraDoJogo)" },
         "ouCemiterio": {
           "type": "boolean",
           "description": "op buscar: procura no grimório e/ou no cemitério (Sanctum of All: \"search your library and/or graveyard\")"

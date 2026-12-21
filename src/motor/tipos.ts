@@ -1,7 +1,7 @@
 // src/motor/tipos.ts — tipos do estado do motor. T43 (b): tipagem gradual; os campos dinâmicos ficam abertos
 // até a T17 parte 2 (já em TS) e o carregador do banco (passo e) fecharem o formato.
 import type { Ouvinte } from './ouvinte';
-export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando';
+export type ZonaJog = 'grimorio' | 'mao' | 'cemiterio' | 'exilio' | 'comando' | 'foraDoJogo';   // foraDoJogo: cartas suas de fora do jogo (400.11; wish)
 export type Zona = ZonaJog | 'campo' | 'pilha' | 'fora' | 'faseado';   // 'fora': ficha ou cópia que deixou de existir; 'faseado': 702.26
 
 /** objeto do jogo (carta, ficha, cópia na pilha, habilidade na pilha) */
@@ -43,7 +43,7 @@ export type Golpe = { fonte: Obj; alvo: Atacado; q: number; exc?: boolean };   /
 export type CustoMana = { g: number; p: string[] };   // genérico + símbolos ({W}, {2/U}…), como M.planoMana lê
 export type Agente = (e: Estado, p: Pergunta) => number;
 // M.novoJogo: os decks (comandante na zona de comando, CR 903.6) e a configuração da partida
-export interface Deck { nome?: string; comandante?: string[]; cartas: string[] }
+export interface Deck { nome?: string; comandante?: string[]; cartas: string[]; foraDoJogo?: string[] }
 export interface CfgJogo { semente?: number; maxTurnos?: number; log?: boolean }
 
 // T62 pedaço 8: os formatos do banco (banco/esquema.json), por enquanto largos ([campo: string]: any): dão nome ao

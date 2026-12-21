@@ -14347,6 +14347,14 @@ caso('510.1c', 'conserto nuvem 16/12: kw danoComoNaoBloqueada ("as though it wer
   andaAte(e, 'principal2', p => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && !(p as any)._b?.includes(o.id) && ((p as any)._b = [...((p as any)._b || []), o.id])) : p.tipo === 'talvez' ? 0 : -1);
   igual(e.jogs[1].vida, 37, 'os 3 do Gigante no jogador'); ok(objN(e, 1, 'Grizzly Bears') && objN(e, 1, 'Llanowar Elves'), 'os bloqueadores vivos'); ok(e.jogs[0].zonas.cemiterio.some(id => e.objs[id].n === 'Hill Giant'), 'o Gigante levou 2 + 1 e morreu (510.1d)');
 });
+caso('400.11', 'conserto nuvem 21/12: cartas de fora do jogo (Deck.foraDoJogo) ficam em zonas.foraDoJogo, fora de "qualquer zona"; mover/buscar só as alcançam pedindo a zona (Karn, the Great Creator −2)', () => {
+  const e = novoJogo([{ cartas: enche(99, 'Mountain'), foraDoJogo: ['Sol Ring'] }, { cartas: enche(99, 'Forest') }]);
+  const sr = e.jogs[0].zonas.foraDoJogo.map(id => e.objs[id]);
+  igual(sr.map(o => [o.n, o.zona, o.dono]), [['Sol Ring', 'foraDoJogo', 0]]);
+  ok(!M.idsDaZona(e, 'qualquer').includes(sr[0].id), 'fora do jogo não é zona do jogo');
+  igual(M.objetosQue(e, { tipo: ['Artifact'], zona: ['exilio', 'foraDoJogo'] }, { voce: 0 } as any).map((o: any) => o.n), ['Sol Ring']);
+  M.mover(e, sr[0].id, 'mao'); igual(e.jogs[0].zonas.mao.map(id => e.objs[id].n).includes('Sol Ring'), true); igual(e.jogs[0].zonas.foraDoJogo, []);
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();
