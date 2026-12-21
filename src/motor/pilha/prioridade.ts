@@ -145,6 +145,5 @@ M.passar = (e: Estado) => { const P = e.turno.prio; P.n++; P.j = M.proxVivo(e, P
 // desistiu de ativar (o custo não fechou depois de escolher os alvos: o desconto do Professor Hojo depende do alvo): a mesma
 // habilidade não volta à lista nesta etapa, senão a IA escolhe de novo para sempre
 const desistiu = (e: Estado, id: number, k: number | string) => !!e.turno.desist && e.turno.desist.includes(id + ':' + k + ':' + e.turno.passo);
-M.desistiuEsc = (e: Estado, id: number, k: number) => desistiu(e, id, 'm' + k);   // mana com escolha desfeita (pilha.ts manaEsc)
 M.desisteAtivar = (e: Estado, j: number, o: Obj, k: number | string) => { M.log(e, e.jogs[j].nome, typeof k === 'string' ? 'desiste de conjurar' : 'desiste de ativar', o.n); (e.turno.desist ||= []).push(o.id + ':' + k + ':' + e.turno.passo); };
 M.agiu = (e: Estado, j: number) => { const P = e.turno.prio; if (P) { P.n = 0; P.j = j; } };   // CR 117.3c: quem age recebe de novo

@@ -3105,16 +3105,6 @@ caso('702.126', 'improvisar + Urza, Lord High Artificer: o artefato virado para 
   if (e.perg && e.perg.ops.some((o: any) => o.v !== undefined)) { igual(e.perg.ops.map((o: any) => o.v), [0], 'X só 0: o Ornithopter não paga duas vezes'); resp(e, op => op.v === 0); }
   igual([objN(e, 0, 'Ornithopter').virada, objN(e, 0, 'Urza, Lord High Artificer').virada, w.zona !== 'mao'], [true, false, true], 'o Ornithopter foi virado uma vez (pelo Urza) e a mágica saiu da mão');
 });
-caso('605.3a', 'mana com escolha que deixou de ser legal ao pagar (Spire of Industry sem artefato) se desfaz: sem vida paga, sem mana, e não volta à lista na etapa (banco de 30, Breya: "mana ilegal")', () => {
-  const e = cena({ campo: [[0, 'Spire of Industry'], [0, 'Ornithopter']] });
-  const sp = objN(e, 0, 'Spire of Industry'), op = M.manaEscOps(e, 0).find((x: any) => x.id === sp.id);
-  ok(op, 'com o Ornithopter, a Spire oferece a mana de qualquer cor');
-  M.mover(e, objN(e, 0, 'Ornithopter').id, 'cemiterio');   // o artefato sai entre a lista e o pagamento
-  const vida = e.jogs[0].vida;
-  M.manaEsc(e, 0, op.id, op.k, op.escolha);
-  igual([e.jogs[0].vida, sp.virada, M.somaMana(e.jogs[0].reserva)], [vida, false, 0], 'nada pago, nada ganho');
-  igual(M.manaEscOps(e, 0).filter((o: any) => o.id === sp.id).length, 0, 'não volta nesta etapa');
-});
 caso('603.2', 'gatilho dado por filtro (Dionus: Elfos têm "quando virar") só entra na varredura de evento do mesmo tipo (partida da Breya do banco de 30: 33 s → 12 s)', () => {
   const e = cena({ campo: [[0, 'Dionus, Elvish Archdruid'], [0, 'Llanowar Elves'], [0, 'Grizzly Bears']] });
   igual([M.gatAlvos(e, 'vira'), M.gatAlvos(e), M.gatAlvos(e, 'dano'), M.gatAlvos(e, 'zona')], [null, null, [], []], 'virar: a qualquer um; dano e zona: a ninguém');

@@ -222,9 +222,7 @@ const PROC = {
 
   manaEsc(e: Estado, P: Proc, ask: Responder) {   // CR 605.3a: paga o custo (com escolha) e a mana vai direto à reserva
     const j = P.j, o = e.objs[P.id], a = M.atvDe(e, o)[P.k], c = a.custo;
-    if (!M.podeManaEsc(e, j, o, P.k)) {   // ação ilegal (o custo/condição já não fecha): desfaz, sem pagar nada (banco de 30, Breya: Spire of Industry)
-      e.proc = null; M.log(e, e.jogs[j].nome, 'desiste da mana de', o.n); (e.turno.desist ||= []).push(o.id + ':m' + P.k + ':' + e.turno.passo); return;   // 'm'+k: não volta à lista nesta etapa (laço da IA)
-    }
+    if (!M.podeManaEsc(e, j, o, P.k)) throw new Error('mana ilegal: ' + o.n);
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);        // "remove any number of charge counters" (Mana Battery)
     const pac = M.pacoteDoX(e, j, o, a, tir, P.escolha || 0, ask);   // antes de pagar: o custo pode mudar o que ela produz (manaesc.ts)
     const fis = escolherCustoFisico(e, j, c, o.id, null, ask);
