@@ -21,3 +21,14 @@ prova(SP, "{B}: regenerar só existe enquanto é a Skeleton 1/1 ('{B}: Regenerat
   const s = objN(e, 0, SP); igual([M.temTipo(e, s, 'Creature'), nAtv(e, SP)], [true, n0 + 1], 'ganhou regenerar');
   ativa(e, SP, n0); resolveTudo(e); ok(!!s.regen, 'escudo de regeneração');
 });
+
+// ── família trocar poder e resistência (op trocarPR, camada 7d: 613.4d) ──
+const WF = 'Wandering Fumarole';
+prova(WF, "{2}{U}{R}: vira 1/4 até o fim do turno com '{0}: troca poder e resistência'; trocar de novo destroca", () => {
+  const e = cena({ campo: [[0, WF], ...terrenos(2, 0, 'Island'), ...terrenos(2)] });
+  const n0 = nAtv(e, WF); ativa(e, WF, n0 - 1); resolveTudo(e); const s = objN(e, 0, WF);
+  igual([M.poder(e, s), M.resistencia(e, s), M.atvDe(e, s).length], [1, 4, 4], '1/4 com a ativada (2 de mana + animar + {0})');
+  ativa(e, WF, nAtv(e, WF) - 1); resolveTudo(e); igual([M.poder(e, s), M.resistencia(e, s)], [4, 1], 'trocou: 4/1');
+  s.marc['+1/+1'] = 1; igual([M.poder(e, s), M.resistencia(e, s)], [5, 2], '7d depois do marcador (7c): 1/4 +1/+1 = 2/5, trocado = 5/2');
+  delete s.marc['+1/+1']; ativa(e, WF, nAtv(e, WF) - 1); resolveTudo(e); igual([M.poder(e, s), M.resistencia(e, s)], [1, 4], 'trocou de novo: 1/4');
+});

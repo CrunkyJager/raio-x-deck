@@ -99,14 +99,13 @@ const ptCda = (e: Estado, o: Obj, i: number) => {
 // 7b do dado (animar, Aura, filtro: d._ptTs; ptVivo: d._ptQ relido, 613.4b) × 7b das camadas (ptDefinido, Sephiroth: C.baseTs): o mais novo vence (613.7)
 const baseDe = (e: Estado, o: Obj, d: Dado, C: any, i: number) => C.base && C.base[i] !== undefined && !((d._ptTs || 0) > (C.baseTs || 0)) ? C.base[i]
   : (d._ptQ ? M.qtd(e, d._ptQ[i], { voce: o.ctrl, este: o.id }) : d._ptTs ? null : ptCda(e, o, i)) ?? (typeof d.pt[i] === 'number' ? d.pt[i] : 0);
-M.resistencia = (e, o) => {
-  const d = M.dadoDe(e, o); if (!d.pt) return 0; const C: any = camadas(e, o), b = baseDe(e, o, d, C, 1);
-  return b + C.r + (o.marc['+1/+1'] || 0) - (o.marc['-1/-1'] || 0);
+// 7d (613.4d): "switch its power and toughness" (M.trocaPR, estado/leituras.ts) troca o resultado das camadas 7a–7c
+const ptBruto = (e: Estado, o: Obj, i: number) => {
+  const d = M.dadoDe(e, o); if (!d.pt) return 0; const C: any = camadas(e, o), b = baseDe(e, o, d, C, i);
+  return b + (i ? C.r : C.p) + (o.marc['+1/+1'] || 0) - (o.marc['-1/-1'] || 0);
 };
-M.poder = (e, o) => {
-  const d = M.dadoDe(e, o); if (!d.pt) return 0; const C: any = camadas(e, o), b = baseDe(e, o, d, C, 0);
-  return b + C.p + (o.marc['+1/+1'] || 0) - (o.marc['-1/-1'] || 0);
-};
+M.resistencia = (e, o) => ptBruto(e, o, M.trocaPR(e, o) ? 0 : 1);
+M.poder = (e, o) => ptBruto(e, o, M.trocaPR(e, o) ? 1 : 0);
 
 // ---- anexar (CR 301.5 Equipamento, 303.4 Aura, 701.3): o.anexo = {id, ts} do objeto a que está preso ----
 // Vale só enquanto aquele objeto (mesmo id e ts, CR 400.7) estiver no campo; o mover zera o anexo de quem muda de

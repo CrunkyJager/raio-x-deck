@@ -64,4 +64,13 @@ Object.assign(H, {
       e.vCamada = (e.vCamada || 0) + 1;
     },
   },
+  // 613.4d: "switch [em]'s power and toughness until end of turn" (camada 7d, lida no M.poder: M.trocaPR em estado/leituras.ts)
+  trocarPR: {
+    campos: ['dura'], qtd: (q: unknown) => q === undefined, ok: (f: Efeito) => f.em !== undefined && f.dura === 'fimDoTurno',
+    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      const ids = objsDe(e, f, ctx).filter(o => o.zona === 'campo' && M.temTipo(e, o, 'Creature')).map(o => ({ id: o.id, ts: o.ts }));
+      if (ids.length) (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [], este: null, ids, trocaPR: true, fim: 'turno', ts: ++e.ts });
+      e.vCamada = (e.vCamada || 0) + 1;
+    },
+  },
 });

@@ -11,3 +11,11 @@ test("613.1f — animar com habil.atv: a ativada dada some na limpeza junto com 
   andaAte(e, 'manutencao'); const s = objN(e, 0, 'Spawning Pool');
   expect([M.temTipo(e, s, 'Creature'), M.atvDe(e, s).length]).toEqual([false, 2]);   // mana + animar
 });
+
+// 613.4d: trocarPR (camada 7d) vale até a limpeza e só para aquele objeto (mesmo id e ts); a troca vem depois das somas da 7c
+test('613.4d — trocarPR troca P/R da criatura até o fim do turno, depois dos marcadores, e acaba na limpeza (Ornithopter)', () => {
+  const e: any = cena({ campo: [[0, 'Ornithopter']] }); const s = objN(e, 0, 'Ornithopter'); s.marc['+1/+1'] = 1;
+  M.executar(e, { op: 'trocarPR', em: 'este', dura: 'fimDoTurno' }, { voce: 0, este: s.id, lki: {} } as any, undefined as any);
+  expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([3, 1]);   // 0/2 +1/+1 = 1/3, trocado
+  andaAte(e, 'manutencao'); expect([M.poder(e, s), M.resistencia(e, s)]).toEqual([1, 3]);
+});

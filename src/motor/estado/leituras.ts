@@ -116,6 +116,13 @@ M.contaAtaque = (e: Estado, conta: string, voce: number) => {
   return hist.filter(r => r.j === voce).length;
 };
 
+// 613.4d (camada 7d): "switch this creature's power and toughness until end of turn" (Wandering Fumarole) = efeito temporário
+// {trocaPR, ids} (op trocarPR, fx/animar.ts); trocar de novo destroca (ímpar = trocado). Sem e.efTemp não custa nada
+M.trocaPR = (e: Estado, o: Obj) => {
+  if (!e.efTemp || !e.efTemp.length) return false; let n = 0;
+  for (const t of e.efTemp) if (t.trocaPR && t.ids.some((r: any) => r.id === o.id && r.ts === o.ts)) n++;
+  return n % 2 === 1;
+};
 // 613.1f + 611.2c: "All creatures lose all abilities until end of turn" (Final Showdown) é um efeito temporário (e.efTemp) com a
 // estática tiraTudo; vale para as que estavam no campo na resolução (_presos, gravado em fx/temporario.ts) — emblema não
 // prende (114.4: é habilidade estática do emblema). Devolve o timestamp do efeito mais novo que tira as habilidades de o (0 = nenhum).
