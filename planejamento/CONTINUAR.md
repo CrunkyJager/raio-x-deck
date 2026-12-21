@@ -7,6 +7,11 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 21/12 ~12h — ramo v346-faltas16 → v0.342.0
+- Junta v0.340, v0.341 e os lotes do WRAITHSEER 21-0..9 + provas do EXARCH r33/r34: 298 cartas provadas em jogo (eram 140 na main).
+- Deck Breya parava no banco de 30 ("mana ilegal: Spire of Industry"): com 1 de vida o Talismã pagava antes da Spire. Conserto em mana-plano.ts (M.ordemPassos) + caso 119.4 no Vitest.
+- Na nuvem: WRAITHSEER 21-10..13 e EXARCH r35 (30 cartas). Juntar quando voltarem.
+
 ## 18/12 ~17h — main = v0.339.0
 - **v0.338** (ramo v343-faltas13): banco de 30 +1,25 (6 melhoram, 1 piora). Publicada.
 - **v0.340** (ramo v345-faltas15): Minsc & Boo, Calix e cinco planeswalkers comandantes; 8 de 8 provas passam. A análise passou a ler o efeito reflexo ("quando fizer isso", 20 cartas). Bateria e banco de 30 na nuvem.
