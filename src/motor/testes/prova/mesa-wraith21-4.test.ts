@@ -149,3 +149,26 @@ prova('Kaya the Inexorable', '−7: emblema — também do exílio (carta sua)',
 prova('Kaya the Inexorable', '−7: controle — criatura não lendária no cemitério não é oferecida', () => {
   const r = kaya7('cemiterio', 'Grizzly Bears'); ok(!r.noCampo && !r.ofereceu, 'Grizzly Bears fica');
 });
+
+// ---------- família: mana que SÓ paga habilidade ativada (so {habilidade: true}, 106.6) ----------
+// "{T}: Add {C}{C}. Spend this mana only to activate abilities."
+const joia = (outra: string) => {
+  const e = cena({ mao: [[0, 'Sol Ring']], campo: [[0, outra], [0, "Wayfarer's Bauble"]] });
+  objN(e, 0, outra).virada = false; M.avancar(e);
+  const ops = e.perg ? e.perg.ops : [];
+  return { e, conjSol: ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Sol Ring'),
+    ativaBauble: ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === "Wayfarer's Bauble") };
+};
+prova('The Enigma Jewel', "{T}: {C}{C} só para habilidade ativada: não conjura Sol Ring, mas paga o {2} da Wayfarer's Bauble", () => {
+  const r = joia('The Enigma Jewel'); ok(!r.conjSol, 'Sol Ring não'); ok(r.ativaBauble, 'Bauble sim');
+});
+prova('The Enigma Jewel', 'controle: com mana comum ({C}{C} da Sol Ring… aqui Wastes x2) conjura e ativa', () => {
+  const e = cena({ mao: [[0, 'Sol Ring']], campo: [[0, 'Wastes'], [0, 'Wastes'], [0, "Wayfarer's Bauble"]] }); M.avancar(e);
+  ok(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Sol Ring'), 'conjura');
+  ok(e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === "Wayfarer's Bauble"), 'ativa');
+});
+prova('regra 106.6', 'mana restrita a habilidade na reserva: não paga mágica, paga habilidade', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const g = objN(e, 0, 'Grizzly Bears');
+  const m = M.zeroMana(); m.C = 2; e.jogs[0].restrita = [{ m, f: {}, ...M.flagsSo({ habilidade: true }) }];
+  igual([M.restritaPara(e, 0, g).length, M.restritaPara(e, 0, { ...g, hab: { fonte: g.id } }).length], [0, 1]);
+});

@@ -31,12 +31,15 @@ M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
 const soMana = (a: Ativada) => a.fx && a.fx.some(ehExtraEsc) ? { ...a, fx: a.fx.filter((f: Efeito) => f.op === 'mana') } : a;
 export const pacotesEsc = (e: Estado, o: Obj, a: Ativada, tirados = 0): Mana[] =>   // tirados: Mana Battery
   (M.pacotesDe(e, o, soMana(a), { comSo: true, tirados }) || []).filter((p: Mana) => M.somaMana(p) > 0);
+// h: também paga habilidade (ouHabilidade, Castle Garenbrig); soH: SÓ paga habilidade ativada (so.habilidade, The Enigma Jewel)
+M.soPaga = (r: { h?: boolean; soH?: boolean }, hab: boolean) => hab ? !!r.h : !r.soH;   // a restrita paga esta mágica/habilidade?
+M.flagsSo = (so: Filtro) => ({ ...(so.ouHabilidade || so.habilidade ? { h: true } : {}), ...(so.habilidade ? { soH: true } : {}) });
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
 export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;
   const m = M.zeroMana();
   for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
-  return { m, f: M.filtroSo(o, fs[0].so), ...(fs[0].so.ouHabilidade ? { h: true } : {}) };
+  return { m, f: M.filtroSo(o, fs[0].so), ...M.flagsSo(fs[0].so) };
 };
 // "remove X storage counters: add X mana" (Sand Silos; Calciform Pools: em qualquer combinação de {W} e {U}): a lista mostra o
 // pacote do mínimo que se tira (1); a quantidade é escolhida ao pagar (602.2b/605.3a) e, com combinar, a combinação das X sai

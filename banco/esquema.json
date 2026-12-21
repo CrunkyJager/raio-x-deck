@@ -973,6 +973,10 @@
           "const": true,
           "description": "só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro (\"…to cast creature spells or activate abilities of creatures\": Castle Garenbrig)"
         },
+        "habilidade": {
+          "const": true,
+          "description": "só no 'so' da mana: SÓ paga habilidade ativada (não mágica); com outras chaves, a habilidade de quem bate no filtro (\"Spend this mana only to activate abilities\": The Enigma Jewel)"
+        },
         "nomeDoAlvo": {
           "type": "integer",
           "description": "tem o mesmo nome do objeto escolhido como alvo N (\"and all other permanents with the same name as that permanent\": Maelstrom Pulse); virada para baixo não tem nome"
