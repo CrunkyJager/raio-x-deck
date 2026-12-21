@@ -52,3 +52,25 @@ prova("Dark Knight's Greatsword", 'Equip—Pay 3 life. Activate only once each t
   igual([M.anexadoA(e, objN(e, 0, "Dark Knight's Greatsword"))?.id === objN(e, 0, 'Grizzly Bears').id, v0 - e.jogs[0].vida], [true, 3]);
   ok(!ehEquipar(e, "Dark Knight's Greatsword").length, 'uma vez por turno');
 });
+
+// ---------- família 3: custo "tirar X marcadores" (umOuMais, de 0) com o X lido no efeito ----------
+const noCem = (e: any, j: number, n: string) => { const o = e.objs[e.jogs[j].zonas.mao.find((id: number) => e.objs[id].n === n)]; M.mover(e, o.id, 'cemiterio'); };
+const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
+prova('Hourglass of the Lost', '{T}, tirar X=2 marcadores de tempo e exilar: voltam do meu cemitério os permanentes não-terreno de VM 2 (Urso), não os de VM 0/4 nem terreno nem mágica de VM 2', () => {
+  const e = cena({ campo: [[0, 'Hourglass of the Lost', { marc: { time: 3 } }]], mao: [[0, 'Grizzly Bears'], [0, 'Ornithopter'], [0, 'Hill Giant'], [0, 'Forest'], [0, 'Divination']] });
+  for (const n of ['Grizzly Bears', 'Ornithopter', 'Hill Giant', 'Forest', 'Divination']) noCem(e, 0, n);
+  const h = objN(e, 0, 'Hourglass of the Lost'); if (!h.marc.time) h.marc.time = 3;
+  ativa(e, 'Hourglass of the Lost'); resolveTudo(e, xis(2));
+  igual([objN(e, 0, 'Grizzly Bears')?.zona, !!objN(e, 0, 'Ornithopter'), !!objN(e, 0, 'Hill Giant'), !!objN(e, 0, 'Hourglass of the Lost')], ['campo', false, false, false]);
+  ok(e.jogs[0].zonas.exilio.some((id: number) => e.objs[id].n === 'Hourglass of the Lost'), 'exilou a ampulheta');
+  ok(e.jogs[0].zonas.cemiterio.map((id: number) => e.objs[id].n).sort().join() === 'Divination,Forest,Hill Giant,Ornithopter', 'o resto fica');
+});
+prova('Hourglass of the Lost', 'X=0: volta o Ornithopter (VM 0); controle: {T}: {W} paga mágica', () => {
+  const e = cena({ campo: [[0, 'Hourglass of the Lost']], mao: [[0, 'Ornithopter'], [0, 'Grizzly Bears']] });
+  noCem(e, 0, 'Ornithopter'); noCem(e, 0, 'Grizzly Bears');
+  ativa(e, 'Hourglass of the Lost'); resolveTudo(e, xis(0));
+  igual([!!objN(e, 0, 'Ornithopter'), !!objN(e, 0, 'Grizzly Bears')], [true, false]);
+  const f = cena({ campo: [[0, 'Hourglass of the Lost'], [1, 'Grizzly Bears']], mao: [[0, 'Swords to Plowshares'], [0, 'Grizzly Bears']] });
+  ok(podeConjurar(f, 'Swords to Plowshares'), 'a ampulheta paga {W}'); ok(!podeConjurar(f, 'Grizzly Bears'), 'não paga {1}{G}');
+  conj(f, 'Swords to Plowshares'); resolveTudo(f); ok(!!objN(f, 0, 'Hourglass of the Lost').virada, 'virou para mana');
+});

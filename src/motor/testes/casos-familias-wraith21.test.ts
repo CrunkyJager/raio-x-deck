@@ -22,3 +22,11 @@ test('702.6a — kw equipar com pagar {descartar:1} e limite umaPorTurno vira ha
   expect([a._equipar, a.vel, a.custo.descartar, a.limite, M.custoSuportado(a.custo)]).toEqual([true, 'feitico', 1, 'umaPorTurno', true]);
   expect(equiparDe({ k: 'equipar', custo: { g: 1 } } as any).limite).toBeUndefined();
 });
+
+// 107.3 / 118.3: "Remove X counters" no custo = tirarMarcador {qtd: 0, umOuMais: true} (X de 0 até todos) e o X lido no efeito
+// por {conta:{de:'custo',o:'marcadores'}}. Família: Hourglass of the Lost (e Arcee, Mana Battery)
+test('118.3 — custo tirar X marcadores (de 0) + {T} + exilar esta é aceito; mover todos do cemitério com VM = X é aceito', () => {
+  const X = { conta: { de: 'custo', o: 'marcadores' } };
+  expect(M.custoSuportado({ virar: true, tirarMarcador: { tipo: 'time', qtd: 0, umOuMais: true }, exilarEste: true } as any)).toBe(true);
+  expect(M.fxSuportado([{ op: 'mover', em: { todos: { tipo: ['Permanent'], nao: ['Land'], dono: 'voce', zona: 'cemiterio', vm: { min: X, max: X } } }, de: 'cemiterio', para: 'campo' }] as any)).toBe(true);
+});
