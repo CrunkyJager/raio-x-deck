@@ -59,3 +59,15 @@ test('101.4 — Pramikon esquerda + efeito temporário direita depois: vale a di
   expect([j(0), j(1)]).toEqual([[2], [0]]);
   e.efTemp = []; expect(j(0)).toEqual([1]);
 });
+
+// 701.40 + 708.8: "turn a face-down creature you control face up" por efeito (op virarParaCima): de graça, mesmo objeto;
+// manifestada que é instantânea/feitiço fica para baixo. Família "virar para cima por efeito".
+test('701.40 — virarParaCima: a manifestada criatura vira de graça; a instantânea manifestada fica para baixo', () => {
+  const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }, f = { op: 'virarParaCima' };
+  expect(M.fxSuportado([f])).toBe(true);
+  const e = cena({ campo: [] }); e.por(0, 'Hill Giant', { zona: 'grimorio' }); M.executar(e, { op: 'manifestar', quem: 'voce' } as any, ctx, null);
+  const o = e.objs[e.campo[e.campo.length - 1]]; expect(o.faceBaixo).toBe(true); const ts = o.ts;
+  M.executar(e, f as any, ctx, null); expect([o.faceBaixo, M.poder(e, o), o.ts]).toEqual([false, 3, ts]);
+  const g = cena({ campo: [] }); g.por(0, 'Lightning Bolt', { zona: 'grimorio' }); M.executar(g, { op: 'manifestar', quem: 'voce' } as any, ctx, null);
+  const b = g.objs[g.campo[g.campo.length - 1]]; M.executar(g, f as any, ctx, null); expect(b.faceBaixo).toBe(true);
+});

@@ -93,3 +93,25 @@ prova(LT, 'morre: pago qualquer quantidade de {R} — só Montanhas contam (Wast
   morre(e, ou((p: any) => { if (p.tipo === 'escolha') { maxX = Math.max(...p.ops.map((o: any) => o.v)); return p.ops.findIndex((o: any) => o.v === maxX); } return -1; }, alvoJ(1)));
   igual(maxX, 2, 'X até 2: só os {R}'); igual(vida(e, 1), v1 - 2); igual(e.campo.filter((i: number) => e.objs[i].n === 'Wastes' && e.objs[i].virada).length, 0, 'Wastes não pagam');
 });
+
+// ───────── Ugin's Mastery (família: manifestar já existia; nova op virarParaCima por efeito + soma do poder dos atacantes)
+const UM = "Ugin's Mastery";
+const baixo = (e: any) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.faceBaixo && o.ctrl === 0);
+const sim = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+const manifesta = (e: any) => M.executar(e, { op: 'manifestar', quem: 'voce' } as any, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null);
+prova(UM, 'conjuro criatura incolor (Ornithopter): manifesta o topo (2/2 virada para baixo, a carta é a do topo)', () => {
+  const e = cena({ campo: [[0, UM]], mao: [A] }); e.por(0, 'Serra Angel', { zona: 'grimorio' }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Ornithopter'); resolveTudo(e);
+  const b = baixo(e); igual(b.length, 1, 'uma manifestada'); igual([M.poder(e, b[0]), M.resistencia(e, b[0])], [2, 2]); igual(b[0].n, 'Serra Angel', 'a carta do topo por baixo');
+});
+prova(UM, 'controle: criatura colorida (Grizzly Bears) não manifesta', () => {
+  const e = cena({ campo: [[0, UM], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], A] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'); resolveTudo(e); igual(baixo(e).length, 0);
+});
+prova(UM, 'ataco com poder total 6 (dois Hill Giant): posso virar para cima a manifestada (vira Serra Angel 4/4 voando, de graça)', () => {
+  const e = cena({ campo: [[0, UM], [0, 'Hill Giant'], [0, 'Hill Giant']], mao: [A] }); e.por(0, 'Serra Angel', { zona: 'grimorio' }); manifesta(e); const m = baixo(e)[0]; ok(m, 'manifestada');
+  ate(e, 'atacar'); for (const i of e.campo.filter((k: number) => e.objs[k].n === 'Hill Giant')) atacaCom(e, e.objs[i]); fecha(e, 'atacar'); resolveTudo(e, ou(sim, semBloqueio));
+  ok(!m.faceBaixo, 'virou para cima'); igual([M.poder(e, m), M.resistencia(e, m)], [4, 4]); ok(M.temKw(e, m, 'voar'), 'Serra Angel voa');
+});
+prova(UM, 'controle: poder total 3 (um Hill Giant) não deixa virar', () => {
+  const e = cena({ campo: [[0, UM], [0, 'Hill Giant']], mao: [A] }); e.por(0, 'Serra Angel', { zona: 'grimorio' }); manifesta(e); const m = baixo(e)[0];
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar'); resolveTudo(e, ou(sim, semBloqueio)); ok(m.faceBaixo, 'continua para baixo');
+});
