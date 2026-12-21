@@ -316,6 +316,10 @@
             "seu",
             "oponente"
           ]
+        },
+        "se": {
+          "$ref": "#/$defs/cond",
+          "description": "condição para poder conjurar (\"can't be cast during your first, second, or third turns of the game\": Jace Reawakened; contagem voce turnos)"
         }
       },
       "description": "\"cast this spell only during …\" (601.3): só no passo e/ou só no turno de quem (Illusionist's Gambit: bloqueadores, oponente) · passo 'combate' = qualquer passo da fase de combate (Savage Beating: \"cast only during combat on your turn\")"
@@ -2302,6 +2306,10 @@
         "comEste": {
           "type": "boolean",
           "description": "op mover para o exílio: guarda que foi este objeto que exilou (607.2a), para o filtro exiladaPorEste depois"
+        },
+        "tramar": {
+          "const": true,
+          "description": "op exilar/mover para o exílio: \"it becomes plotted\" (702.170): o dono pode conjurá-la de graça, como feitiço, num turno seguinte, mesmo sem a palavra-chave tramar (Jace Reawakened, Aven Interrupter)"
         },
         "faceBaixo": {
           "const": true,

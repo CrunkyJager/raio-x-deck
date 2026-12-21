@@ -111,3 +111,6 @@ M.jogsEscolhiveis = (e: Estado, f: Efeito, vivos: number[], voce: number, antes:
   return vivos.filter(j => (f.entre !== 'maisVida' || e.jogs[j].vida === max)
     && (f.quem === 'oponente' ? j !== voce : f.quem === 'umJogador' || antes.every(a => a.jog !== j)));
 };
+
+// "it becomes plotted" por efeito (702.170; Jace Reawakened, Aven Interrupter): fx exilar/mover com tramar. Lido em pilha/conjurar.ts porTrama
+M.ficaTramada = (e: Estado, ids: number[]) => ids.forEach(id => { const o = e.objs[id]; if (o.zona === 'exilio') o.tramado = e.turno.n; });

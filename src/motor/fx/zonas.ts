@@ -56,7 +56,7 @@ Object.assign(H, {
   regenerar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo') M.porRegen(e, o); } },   // CR 701.15a
   // dura 'enquantoNoCampo' (CR 610.3): "exile … until [esta] leaves the battlefield" — volta ao campo do dono quando a
   // fonte sai (estado.ts M.mover, e.volta); se a fonte já saiu antes de resolver, não exila (610.3c)
-  exilar: { campos: ['dura', 'comEste', 'ateSair'],   // ateSair: até o ALVO sair (Calix); comEste: sem dura (Agatha's Soul Cauldron, 607.2a)
+  exilar: { campos: ['dura', 'comEste', 'ateSair', 'tramar'],   // ateSair: até o ALVO sair (Calix); comEste: sem dura (Agatha's Soul Cauldron, 607.2a)
     ok: f => f.ateSair ? f.dura === 'enquantoNoCampo' && Number.isInteger(f.ateSair.alvo) : f.dura === undefined || f.dura === 'enquantoNoCampo',
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       let F: any = f.comEste && e.objs[ctx.este] ? { id: ctx.este, ts: ctx.lki?.este?.ts ?? e.objs[ctx.este].ts } : null;   // comEste (607.2a)
@@ -64,11 +64,11 @@ Object.assign(H, {
       else if (f.dura) { F = e.objs[ctx.este]; if (!F || F.zona !== 'campo' || (ctx.lki.este && ctx.lki.este.ts !== F.ts)) return; }
       const os = objsDe(e, f, ctx); os.forEach(o => M.mover(e, o.id, 'exilio')); (ctx.exilados ||= []).push(...(ctx.movidos = movidos(e, os.map(o => o.id))));
       if (f.dura && F && os.length) (e.volta || (e.volta = [])).push({ id: F.id, ts: F.ts, ids: ctx.movidos.map((m: Ref) => ({ id: m.id, ts: m.ts })) });
-      ctx.resultado = 0; for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') { ctx.resultado++; if (F) e.objs[m.id].exPor = { id: F.id, ts: F.ts, t: e.turno.n }; }   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})
+      if (f.tramar) M.ficaTramada(e, os.map(o => o.id)); ctx.resultado = 0; for (const m of ctx.movidos) if (e.objs[m.id].zona === 'exilio') { ctx.resultado++; if (F) e.objs[m.id].exPor = { id: F.id, ts: F.ts, t: e.turno.n }; }   // "exiled with this" (607.2a: Bronzebeak Foragers {X}{W})
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador'],   // anexarA: Storm Herald (303.4f)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
     ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;
@@ -108,7 +108,7 @@ Object.assign(H, {
       // vale durante a entrada (o gatilho de entrar olha na hora, 603.4); depois fica no objeto (id+ts)
       if (f.para === 'campo') ent.forEach((p, k) => { e.postoAgora = { fonte: ctx.este, id: p.id }; let o; const h = host.get(p.id); if (h && h.zona === 'campo') p = { ...p, conc: { o: h.id, ts: h.ts } }; try { o = M.aplicarEntrada(e, f.tiraTipo ? { ...p, anim: [{ tiraTipo: f.tiraTipo }] } : p); } finally { e.postoAgora = null; } if (o && h) o.concedida = false; if (o) o.postoPor = { fonte: ctx.este, ts: o.ts }; if (atk[k] && o) M.porAtacando(e, o, atk[k]); if (f.exilaAoSair && o && o.zona === 'campo') o.exilaAoSair = true; });   // desenterrar (702.84a)
       else for (const id of ids) M.mover(e, id, f.para, { topo: f.fundo === 'dono' ? noTopo(e, id, ask) : !f.fundo, pos: f.posicao });
-      if (f.faceBaixo && f.para === 'exilio') for (const id of ids) { const X = e.objs[id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = []; } }   // 406.3: exilada virada para baixo, ninguém vê
+      if (f.tramar) M.ficaTramada(e, ids); if (f.faceBaixo && f.para === 'exilio') for (const id of ids) { const X = e.objs[id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = []; } }   // 406.3: exilada virada para baixo, ninguém vê
       if (f.para === 'campo' && f.em && typeof f.em.alvo === 'number') ctx.alvos = ctx.alvos.map((g: AlvoEscolhido[]) => (g || []).map(a => a.o !== undefined && ids.includes(a.o) && e.objs[a.o].zona === 'campo' ? { ...a, ts: e.objs[a.o].ts } : a)); if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const id of ids) if (e.objs[id].zona === 'exilio') e.objs[id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts, t: e.turno.n }; }   // "exiled with this" (607.2a); alvos: o alvo posto no campo segue sendo 'it' para os efeitos seguintes (marcador, pressa, atrasado: From the Rubble, Puppeteer Clique; 400.7)
       ctx.movidos = movidos(e, ids); if (f.para === 'campo' && ids.includes(ctx.este)) ctx.esteVoltou = e.objs[ctx.este].ts;   // 608.2c: 'este'
     },

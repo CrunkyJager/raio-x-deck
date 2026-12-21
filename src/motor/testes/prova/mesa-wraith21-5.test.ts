@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-5.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, ativa, resolveTudo, objN, respE, terrenos, podeConjurar } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, ativa, resolveTudo, objN, respE, terrenos, podeConjurar, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
 const doCemit = (e: any, n: string) => { const o = e.jogs[0].zonas.cemiterio.map((id: number) => e.objs[id]).find((x: any) => x.n === n); M.avancar(e); return !!e.perg && e.perg.ops.some((p: any) => p.a === 'conjurar' && p.id === o.id); };
@@ -37,3 +37,22 @@ for (const [terras, eu] of [[['Plains', 'Plains', 'Swamp', 'Mountain'], true], [
     igual([noCampo(e, 1).filter(n => n !== 'Sol Ring').length, noCampo(e, 1).includes('Sol Ring'), noCampo(e, 0).includes('Llanowar Elves')], [1, true, true], 'oponente: 1 criatura + o artefato');
     igual([...new Set(quem)], [eu ? 0 : 1], 'quem escolheu as do oponente');
   });
+
+// ── família "fica tramada" por efeito (tramar: true no exilar/mover; porTrama sem exigir a palavra-chave) e conjurarSo.se ──
+const JR = 'Jace Reawakened';
+const comJace = (turnos: number) => { const e = cena({ campo: [[0, 'Island'], [0, 'Island']], mao: [[0, JR]] }); e.jogs[0].turnos = turnos; return podeConjurar(e, JR); };
+prova(JR, 'não pode ser conjurado nos seus três primeiros turnos do jogo (no 4º pode)', () => { igual([comJace(1), comJace(3), comJace(4)], [false, false, true]); });
+prova(JR, '+1: exila da mão até um não-terreno de VM ≤ 3 e ele fica tramado: num turno seguinte conjura de graça, só como feitiço', () => {
+  const e = cena({ campo: [[0, JR]], mao: [[0, URSO], [0, 'Hill Giant'], [0, 'Forest']] }); leal(e, JR, 3); const ops: string[] = [];
+  ativa(e, JR, 1); resolveTudo(e, (p: any) => { const n = p.ops.map((o: any) => e.objs[o.id ?? o.o]?.n); if (n.includes(URSO)) { ops.push(...n.filter(Boolean)); return n.indexOf(URSO); } return -1; });
+  igual([naZona(e, 0, 'exilio'), ops.includes('Hill Giant'), ops.includes('Forest')], [[URSO], false, false], 'VM ≤ 3 e não-terreno');
+  ok(!podeConjurar(e, URSO), 'no mesmo turno não');
+  e.turno.n += 2; e.perg = null; ok(podeConjurar(e, URSO), 'num turno seguinte, sem mana nenhuma');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO); resolveTudo(e); ok(noCampo(e, 0).includes(URSO), 'de graça');
+});
+prova(JR, 'regra: carta tramada por efeito só como feitiço; terreno tramado não se conjura (702.170d)', () => {
+  const e = cena({ campo: [[0, 'Island']], mao: [] }); const b = e.por(0, LB, { zona: 'exilio' }), t = e.por(0, 'Forest', { zona: 'exilio' });
+  M.ficaTramada(e, [b.id, t.id]); e.turno.n += 2; e.perg = null; ok(podeConjurar(e, LB), 'na principal sim');
+  ok(!(e.perg?.ops || []).some((o: any) => o.id === t.id), 'Forest não');
+  andaAte(e, 'final'); igual([e.turno.passo, M.podeConjurar(e, 0, b), M.podeConjurar(e, 0, t)], ['final', false, false], 'fora da principal não');
+});

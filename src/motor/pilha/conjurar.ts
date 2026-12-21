@@ -118,11 +118,10 @@ M.prever = (e: Estado, j: number, id: number) => {
 // Aura mira ao conjurar o que vai encantar (303.4a): jogador (Curse) ou objeto (estado/auras.ts); sem alvo, não conjura
 const auraNaoConjura = (e: Estado, j: number, o: Obj, d: Dado) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar'))
   && (M.encantarJog(d) ? !jogsEncantaveis(e, j, d).length : M.auraSemAlvo(e, j, o, d));
-// tramar (plot, 702.170): ação especial (116.2k) com prioridade, na sua fase principal e pilha vazia (702.170a): pague o
-// custo de tramar e exile da mão com a face para cima; num turno seguinte, conjure sem pagar o custo de mana, só como
-// feitiço (702.170d; o 707 do podeConjurar pede a velocidade de feitiço quando a carta está tramada)
+// tramar (plot, 702.170): ação especial (116.2k) na sua principal e pilha vazia: pague o custo e exile da mão face para cima;
+// num turno seguinte, conjure de graça, só como feitiço (702.170d). "It becomes plotted" (efeito, sem a palavra-chave): M.ficaTramada (estado/lembrancas.ts)
 M.tramaDe = (e: Estado, o: Obj) => { const k = kwsDe(e, o).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
-export const porTrama: Teste = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !!M.tramaDe(e, o);
+export const porTrama: Teste = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !M.temTipo(e, o, 'Land');
 M.podeTramar = (e: Estado, j: number, o: Obj) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !auraNaoConjura(e, j, o, M.dadoDe(e, o)) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
 M.tramar = (e: Estado, j: number, id: number) => {
   const o = e.objs[id], c = M.tramaDe(e, o), pl = M.podeTramar(e, j, o) && plano(e, j, c, 0, null, o); if (!pl) return;
@@ -257,7 +256,8 @@ const custoLoucura = (e: Estado, o: Obj) => M.loucuraDe(e, o);
 // restrição de quando conjurar (CR 601.3): passo do turno e/ou de quem é o turno; 'combate' = qualquer passo dele (506.1)
 const COMBATE_SO = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']), passoOk = (e: Estado, p?: string) =>
   !p || e.turno.passo === p || (p === 'combate' && COMBATE_SO.has(e.turno.passo));
-const conjurarSoOk = (e: Estado, j: number, c: Dado) => passoOk(e, c.passo) && (!c.turno || (c.turno === 'seu') === (e.turno.ativo === j));
+const conjurarSoOk = (e: Estado, j: number, c: Dado, o: Obj) => passoOk(e, c.passo) && (!c.turno || (c.turno === 'seu') === (e.turno.ativo === j))
+  && (!c.se || M.condicao(e, c.se, { voce: j, este: o.id } as Ctx));   // se: Jace Reawakened (só depois do seu 3º turno)
 function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined, opts: any = {}) {
   const louc = !!opts.loucura && o.zona === 'exilio' && o.loucura && !!custoLoucura(e, o);
   const milag = !!opts.milagre && o.zona === 'mao' && !!M.milagreDe(e, o);   // milagre (702.94a): na resolução do gatilho, sem olhar a velocidade
@@ -269,7 +269,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && (!(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o) || M.lampejoMira(e, j, o)) || M.soFeitico(e, j))) return false;   // velocidade (antes das contas caras; T49 p4)
   if (M.naoConjura(e, j, o)) return false;
-  if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
+  if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo, o)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a
   if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
   if (auraNaoConjura(e, j, o, d)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
