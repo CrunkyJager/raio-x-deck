@@ -3165,6 +3165,10 @@
         "naoPrimeiro": {
           "type": "boolean",
           "description": "comecaNoCampo: só se você não é o primeiro jogador (Gemstone Caverns, 103.6a)"
+        },
+        "menosPoder": {
+          "const": true,
+          "description": "equipar: custa {X} a menos, X = o poder da criatura alvo (Belt of Giant Strength)"
         }
       }
     },

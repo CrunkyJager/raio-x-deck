@@ -9,6 +9,7 @@ export const reducaoAlvo = (e: Estado, j: number, alvos: Esc[][], hab?: Ativada)
   const os = (alvos || []).flat().filter((a: Esc) => a && a.o !== undefined).map((a: Esc) => e.objs[a.o!]).filter(Boolean), J = e.jogs[j];
   let g = 0, primeira = false;
   if (!os.length) return { g: 0, marca: false };
+  if (hab && hab._menosPoder) g += Math.max(0, ...os.map(o => M.poder(e, o)));   // equipar {X} a menos, X = poder da alvo (Belt of Giant Strength); na lista, a de maior poder
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (!F || F.ctrl !== j) continue;
     for (const s of M.dadoDe(e, F).est || []) {
@@ -21,7 +22,8 @@ export const reducaoAlvo = (e: Estado, j: number, alvos: Esc[][], hab?: Ativada)
 };
 M.reducaoAlvo = reducaoAlvo;
 // T23: há alguma fonte de j que reduz ao mirar (Hojo, Strong Back)? Sem ela o podeAtivar nem lista os alvos possíveis
-export const temReducaoMira = (e: Estado, j: number): boolean => {
+export const temReducaoMira = (e: Estado, j: number, hab?: Ativada): boolean => {
+  if (hab && hab._menosPoder) return true;
   const ler = () => M.indiceCampo(e).est.some((id: number) => {
     const F = e.objs[id]; return !!F && F.ctrl === j && (M.dadoDe(e, F).est || []).some(M.estReduzMiraOk);
   });

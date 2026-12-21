@@ -282,7 +282,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
   switch (f.quem) {
     case undefined: case 'voce': return vivos.includes(ctx.voce) ? [ctx.voce] : [];
     case 'cadaOponente': return vivos.filter(j => j !== ctx.voce);
-    case 'cadaOutroOponente': { const d = ctx.ev && ctx.ev.jog; return vivos.filter(j => j !== ctx.voce && j !== d); }   // "each other opponent": menos o que levou o dano (Kediss)
+    case 'cadaOutroOponente': { const d = ctx.ev && (ctx.ev.jog ?? ctx.ev.j); return vivos.filter(j => j !== ctx.voce && j !== d); }   // "each other opponent": menos o do evento (jog: o que levou o dano, Kediss; j: o que conjurou, Zenith Chronicler)
     case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some((r: Ref & { jog?: number }) => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)
     case 'atacado': return ctx.ev && ctx.ev.def !== undefined && vivos.includes(ctx.ev.def) ? [ctx.ev.def] : [];   // o jogador defensor do ataque (Kozilek, Ulamog: 508.5)
     case 'cadaJogador': return vivos; case 'atacante': return vivos.filter(j => j === e.turno.ativo);   // 506.2 (Coveted Jewel)

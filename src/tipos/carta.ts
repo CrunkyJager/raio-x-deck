@@ -1984,6 +1984,10 @@ export interface RxKw {
    * comecaNoCampo: só se você não é o primeiro jogador (Gemstone Caverns, 103.6a)
    */
   naoPrimeiro?: boolean;
+  /**
+   * equipar: custa {X} a menos, X = o poder da criatura alvo (Belt of Giant Strength)
+   */
+  menosPoder?: true;
 }
 
 export interface RxAtv {
