@@ -102,8 +102,8 @@ exports[`análise e trocas (T60) > baylen-the-haymaker/tokens 1`] = `
   "total": 100,
   "trocas": [
     "Lightning Greaves → Minsc & Boo, Timeless Heroes",
-    "Drumbellower → Gideon's Memorial",
-    "Swiftfoot Boots → Staff of the Storyteller",
+    "Swiftfoot Boots → Boxing Ring",
+    "Dawn's Truce → Staff of the Storyteller",
   ],
 }
 `;
@@ -407,8 +407,8 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Heroic Intervention → Minsc & Boo, Timeless Heroes",
-    "Prowling Serpopard → Boxing Ring",
+    "Heroic Intervention → Boxing Ring",
+    "Prowling Serpopard → Minsc & Boo, Timeless Heroes",
     "Cultivate → Bugenhagen, Wise Elder",
   ],
 }

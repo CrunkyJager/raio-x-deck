@@ -32,6 +32,8 @@ Object.assign(H, {
 function lutarPar(e: Estado, A: Obj, B: Obj): number {
   const ok = (o: Obj) => !!o && o.zona === 'campo' && M.temTipo(e, o, 'Creature');
   if (!ok(A) || !ok(B)) return 0;
+  // as duas lutaram, mesmo com dano 0 ou prevenido (701.14a): o filtro lutouNoTurno lê (Boxing Ring)
+  e.turno.lutas = [...(e.turno.lutas || []), { id: A.id, ts: A.ts }, { id: B.id, ts: B.ts }];
   const pa = Math.max(0, M.poder(e, A)), pb = Math.max(0, M.poder(e, B));
   const fa = { kw: M.kwDe(e, A), ctrl: A.ctrl, o: A }, fb = { kw: M.kwDe(e, B), ctrl: B.ctrl, o: B };
   // os dois valores saem antes de qualquer dano (ao mesmo tempo, 701.14a)
