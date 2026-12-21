@@ -198,7 +198,7 @@ const PROC = {
     const exA = [...ex, ...M.foraDaMana(e, j, [...fis.sac, ...fis.dev]), ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }
-    if (red.marca) e.jogs[j].habMiraT = e.turno.n;                                    // a 1ª do turno que mira (Hojo) já foi
+    if (red.marca) e.jogs[j].habMiraT = e.turno.n; M.anotarAtivada(e, j, o);   // a 1ª do turno que mira (Hojo) já foi; anotarAtivada: Tezzeret (mana.ts)
     // a habilidade vai para a pilha independente da fonte (CR 113.7a): leva o texto e o que sabia da fonte
     const id = e.prox++;
     const h = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false,

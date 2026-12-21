@@ -2271,7 +2271,7 @@ export interface RxGat {
 
 export interface RxEst {
   /**
-   * continuo com afeta de zona pilha: só a primeira mágica do turno que bate em afeta (Rain of Riches: "the first spell you cast each turn that...")
+   * continuo com afeta de zona pilha: só a primeira mágica do turno que bate em afeta (Rain of Riches: "the first spell you cast each turn that..."); reduzCusto deHabil: só a primeira habilidade ativada que você ativa a cada turno (seu ou não) de um objeto que bata em afeta; as já ativadas neste turno contam mesmo sem a redução (Tezzeret, Betrayer of Flesh: "The first activated ability of an artifact you activate each turn costs {2} less")
    */
   primeiraNoTurno?: true;
   /**
