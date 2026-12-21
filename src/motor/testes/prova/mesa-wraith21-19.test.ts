@@ -92,3 +92,17 @@ prova('regra: filtro duplaFace (712.1)', 'transformável e modal batem; carta co
   M.criarFichas(e, 0, { tipos: ['Creature'], sub: ['Warrior'], cores: 'R', pt: [1, 1] }, 1);
   ok(!M.bate(e, e.objs[e.campo[e.campo.length - 1]], f), 'ficha não');
 });
+
+// ── família "quando esta e ao menos outra [ficha de criatura] atacam" (idioma do Glimmer Lens: se existe atacando outro) ──
+const IK = 'Invasion of Kylem';
+const semBloq = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const guerreiros = (e: any) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.n !== 'Grizzly Bears' && M.temTipo(e, o, 'Creature'));
+const tagTeam = (e: any) => { const f = (M.carta(IK) as any).faces[0].fx; roda(e, f, 0); for (const o of guerreiros(e)) o.doente = false; return guerreiros(e); };
+prova(IK, "Valor's Reach Tag Team: duas fichas Guerreiro 3/2; atacando as duas juntas, cada uma ganha um +1/+1; sozinha não (controle)", () => {
+  const e = cena({}); e.perg = null; const [a, b] = tagTeam(e); igual([guerreiros(e).length, M.poder(e, a), M.resistencia(e, a)], [2, 3, 2]);
+  ate(e, 'atacar'); atacaCom(e, a); atacaCom(e, b); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq);
+  igual([a.marc['+1/+1'] || 0, b.marc['+1/+1'] || 0], [1, 1], 'juntas');
+  const e2 = cena({ campo: [[0, 'Grizzly Bears']] }); e2.perg = null; const [c] = tagTeam(e2); const u = objN(e2, 0, 'Grizzly Bears'); u.doente = false;
+  ate(e2, 'atacar'); atacaCom(e2, c); atacaCom(e2, u); fecha(e2, 'atacar'); andaAte(e2, 'principal2', semBloq);
+  igual(c.marc['+1/+1'] || 0, 0, 'com criatura que não é ficha: nada');
+});
