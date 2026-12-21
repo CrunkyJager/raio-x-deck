@@ -35,13 +35,14 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   if (o.zona === 'campo' && !alcancavel(e, o, voce, e.objs[ctx.este])) return false;
   if (o.zona === 'campo' && e.objs[ctx.este] && M.protegeDe(e, o, M.dadoDe(e, e.objs[ctx.este]), e.objs[ctx.este])) return false;   // 702.16b: proteção, não é alvo do que tem a qualidade
   if (f === 'qualquerAlvo') return o.zona === 'campo' && TIPOS_ALVO_OBJ.some(t => M.temTipo(e, o, t));
-  if (typeof f === 'string') return false;
+  if (typeof f === 'string') return !o.hab && bateOu(e, o, a, ctx);   // "another target battle or opponent" (Invasion of Regatha): o ou vale com alvo-jogador
   if (o.hab || (a.umAlvo && !M.umAlvoSo(o, e, a.umAlvo))) return false;          // umAlvo: "spell with a single target" (Hydroelectric Specimen, 115.7)
-  if (a.ou && o.zona === (a.ou.zona || 'campo') && M.bate(e, o, { zona: 'campo', ...a.ou }, ctx)) return true;   // "target spell or nonland permanent an opponent controls" (Sink into Stupor): o outro filtro
+  if (bateOu(e, o, a, ctx)) return true;   // "target spell or nonland permanent an opponent controls" (Sink into Stupor): o outro filtro
   const ff = f.zona ? f : { ...f, zona: 'campo' };
   if (a.ouZona && o.zona === a.ouZona) return M.bate(e, o, { ...f, zona: a.ouZona }, ctx);   // "from the battlefield and/or … from graveyards" (Angel of Serenity)
   return M.bate(e, o, ff, ctx) && M.miraOk(e, o, a, ctx);   // mira: "spell that targets you" (Dawn Charm)
 };
+const bateOu = (e: Estado, o: Obj, a: Alvo, ctx: Ctx) => !!a.ou && o.zona === (a.ou.zona || 'campo') && M.bate(e, o, { zona: 'campo', ...a.ou }, ctx);   // a.ou: o outro filtro
 // só lê: em lote (cada alvoLegal olha palavra-chave/P-R, e com mil fichas a contagem das estáticas pesava)
 M.alvosPossiveis = (e: Estado, a: Alvo, ctx: Ctx) => M.lote(() => alvosPoss(e, a, ctx));
 function alvosPoss(e: Estado, a: Alvo, ctx: Ctx) {
@@ -108,7 +109,6 @@ export const alvosUsadosDe = (d: Dado, fx: Efeito[]) => {
     (d.alvos || []).forEach((a: Alvo, i: number) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
   return [...s].sort((a, b) => a - b);
 };
-
 // ---------- custos (CR 118, 601.2f–h, 602.2b) ----------
 // campos de topo da carta que o motor lê além dos de sempre (a cobertura pergunta aqui): impostoPorAlvo = CR 601.2f
 M.CARTA_OK = new Set(['impostoPorAlvo', 'conjurarSo']);
