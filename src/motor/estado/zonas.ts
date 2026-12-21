@@ -199,7 +199,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   const de = M.listaDe(e, o), k = de.lastIndexOf(id);   // id único na lista; o fim (topo, ficha nova) é o mais comum
   if (k >= 0) de.splice(k, 1);
   if (zDe === 'campo' && k >= 0) M.campoSai(e, id);
-  if (zona === 'cemiterio' && zDe !== 'cemiterio' && !o.ficha) { const J = e.jogs[o.dono]; J.cemTodasT = { t: e.turno.n, n: (J.cemTodasT && J.cemTodasT.t === e.turno.n ? J.cemTodasT.n : 0) + 1 }; }   // "cards put into their graveyard from anywhere this turn" (Fraying Sanity): carta (ficha não é carta), de qualquer zona
+  if (zona === 'cemiterio' && zDe !== 'cemiterio' && !o.ficha) { const J = e.jogs[o.dono]; J.cemTodasT = { t: e.turno.n, n: (J.cemTodasT && J.cemTodasT.t === e.turno.n ? J.cemTodasT.n : 0) + 1 }; } if (zona === 'cemiterio' && zDe === 'campo') { const T = e.turno; T.campoCem = { t: T.n, n: (T.campoCem && T.campoCem.t === T.n ? T.campoCem.n : 0) + 1 }; }   // "cards put into their graveyard from anywhere this turn" (Fraying Sanity): carta (ficha não é carta), de qualquer zona · T.campoCem: "a permanent was put into a graveyard from the battlefield this turn" (Ashen Reaper)
   if (zona === 'cemiterio' && (zDe === 'mao' || zDe === 'grimorio') && !o.ficha) { const J = e.jogs[o.dono]; J.cemT = { t: e.turno.n, n: (J.cemT && J.cemT.t === e.turno.n ? J.cemT.n : 0) + 1 }; }   // "cards put into your graveyard from your hand or library this turn" (Welcome the Dead)
   let faceNova = zona !== 'campo' ? null : face !== undefined ? face : zDe === 'pilha' ? o.face ?? null : null;
   // 709.5d: a Room entra com a porta conjurada destrancada; posta no campo sem ser conjurada, com as duas trancadas

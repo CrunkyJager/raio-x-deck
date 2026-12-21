@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-18.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, naZona, noCampo, objN, conj, resolveTudo, ativa, terrenos } from './ajuda';
+import { prova, cena, M, ok, igual, naZona, noCampo, objN, conj, resolveTudo, ativa, terrenos, andaAte } from './ajuda';
 const URSO = 'Grizzly Bears', ELFO = 'Llanowar Elves';
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
@@ -46,4 +46,21 @@ prova('Raven Clan War-Axe', 'ao entrar pode procurar Eivor, Battle-Ready no grim
   const e = cena({ campo: terrenos(2, 0, 'Plains').concat(terrenos(1)), mao: [[0, 'Raven Clan War-Axe']] }); e.por(0, 'Eivor, Battle-Ready', { zona: 'cemiterio' });
   M.avancar(e); conj(e, 'Raven Clan War-Axe'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.ops.findIndex((o: any) => e.objs[o.id ?? o.o]?.n === 'Eivor, Battle-Ready'));
   ok(noCampo(e, 0).includes('Raven Clan War-Axe')); igual(naZona(e, 0, 'mao'), ['Eivor, Battle-Ready']);
+});
+
+// ── família "contagem do turno: permanente do campo ao cemitério" (conta de turno doCampoAoCemiterio, contada no M.mover; qualquer jogador, ficha também) ──
+const IA = 'Invasion of Azgol', LB = 'Lightning Bolt';
+const reaper = (mata: boolean) => {
+  const e = cena({ campo: [[0, IA], [0, 'Mountain'], [1, URSO]], mao: [[0, LB]] }); const s = objN(e, 0, IA); (s as any).face = 0;
+  ok(M.dadoDe(e, s).n === 'Ashen Reaper', 'face de trás');
+  if (mata) { M.avancar(e); conj(e, LB); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => e.objs[o.o]?.n === URSO) : -1); igual(naZona(e, 1, 'cemiterio'), [URSO]); }
+  andaAte(e, 'final', sim); M.avancar(e); resolveTudo(e, sim); return m1(e, 0, IA);
+};
+prova(IA, 'Ashen Reaper: no seu passo final, +1/+1 se uma permanente foi do campo ao cemitério neste turno; sem morte, nada', () => {
+  igual([reaper(true), reaper(false)], [1, 0]);
+});
+prova('Invasion of Azgol', 'regra: a conta doCampoAoCemiterio pega ficha e permanente de qualquer jogador, e zera no turno seguinte', () => {
+  const e = cena({ campo: [[1, URSO]] }); const q = { conta: { de: 'turno', o: 'doCampoAoCemiterio' } } as any;
+  igual(M.qtdDe(e, q, { voce: 0 } as any), 0); M.mover(e, objN(e, 1, URSO).id, 'cemiterio'); igual(M.qtdDe(e, q, { voce: 0 } as any), 1, 'urso do oponente');
+  e.turno.n++; igual(M.qtdDe(e, q, { voce: 0 } as any), 0, 'outro turno');
 });
