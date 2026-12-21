@@ -60,3 +60,15 @@ prova(MU, '−8: emblema "Islands que você controla têm {T}: compre um card"; 
   const m = naZona(e, 0, 'mao').length; ativa(e, 'Island', 0); resolveTudo(e); igual(naZona(e, 0, 'mao').length, m + 1, 'comprou');
   const f = cena({ campo: [[0, 'Island']] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar'), 'controle: sem emblema, Island só dá mana');
 });
+
+// ── família "mana de gatilho só para ativar habilidades" (op mana com so {habilidade}: J.restrita soH, como The Enigma Jewel) ──
+const BM = 'Boommobile';
+const resolveVermelho = (e: any) => { for (let g = 0; g < 40 && e.pilha.length; g++) { if (!e.perg) M.avancar(e, (x: any) => !x.pilha.length); if (!e.perg) break;
+  const k = e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.v === 'R'); M.responder(e, k, (x: any) => !x.pilha.length); } };
+prova(BM, 'ao entrar: quatro manas de qualquer cor que só pagam habilidades ativadas (não conjuram)', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, BM], [0, LB]] });
+  conj(e, BM); resolveVermelho(e); ok(noCampo(e, 0).includes(BM), 'entrou');
+  const r = (e.jogs[0] as any).restrita || []; igual(r.reduce((s: number, x: any) => s + Object.values(x.m).reduce((a: number, b: any) => a + b, 0), 0), 4, 'quatro restritas');
+  ok(r.every((x: any) => x.soH), 'só para habilidades'); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar'), 'não paga o Bolt');
+  ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === BM), 'paga a habilidade do Boommobile');
+});
