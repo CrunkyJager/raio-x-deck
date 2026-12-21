@@ -32,3 +32,18 @@ test('608.2c — desvirar/virar condicionados ao controlador do alvo (objBate {c
   for (const f of [...fx(0), ...fx(1)]) M.executar(e, f, ctx, null);
   expect([u.virada, g.virada]).toEqual([false, true]);
 });
+
+// 107.3 + rodarProc (pilha.ts): "pague {X}, X até N" seguido de outra pergunta. O processo refaz o passo a cada resposta;
+// o X pago fica em ctx.xPagos — a repetição não paga de novo nem vira X = 0. Família "pague qualquer quantidade de mana".
+test('107.3 — pagando {X} com xAte: refazer o passo (mesmo ctx) não paga duas vezes e mantém o X', () => {
+  const e = cena({ campo: [[0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes']] });
+  const f = { op: 'cavar', quem: 'voce', olha: { conta: { de: 'X' } }, pega: 1, para: 'mao', resto: 'grimorio', fundo: true, pagando: { mana: { x: 1 } }, xAte: 99 };
+  expect(M.fxSuportado([f])).toBe(true);
+  const ctx: any = { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } }; const PARA = { pausa: 1 }; let vez = 0;
+  const ask: any = (_j: number, tipo: string, ops: any[]) => { if (tipo === 'escolha') return ops.find((o: any) => o.v === 2); if (!vez++) throw PARA; return ops[0]; };
+  ask.etapa = () => {};
+  try { M.executar(e, f, ctx, ask); } catch (x) { expect(x).toBe(PARA); }   // pagou 2 e parou na pergunta do cavar
+  const viradas = () => e.campo.filter((i: number) => e.objs[i].virada).length; expect(viradas()).toBe(2);
+  const m0 = e.jogs[0].zonas.mao.length; M.executar(e, f, ctx, ask);   // a repetição do passo
+  expect([viradas(), ctx.x, e.jogs[0].zonas.mao.length]).toEqual([2, 2, m0 + 1]);
+});

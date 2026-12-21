@@ -71,7 +71,7 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
   if (!(h.qtd ? h.qtd(f.qtd) : qtdOk(f.qtd))) return false;
   if (f.f && !M.filtroOk(f.f)) return false;
   if (f.aMenosQue !== undefined && !amqOk(f.aMenosQue)) return false;
-  if (f.pagando !== undefined && f.xAte !== undefined) { if (!((f.pagando.energia === 'X' || (f.pagando.mana && f.pagando.mana.x === 1)) && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte))) return false; }   // pagar {X} escolhido até xAte
+  if (f.pagando !== undefined && f.xAte !== undefined) { if (!((f.pagando.energia === 'X' || (f.pagando.mana && f.pagando.mana.x === 1 && Object.keys(f.pagando.mana).every(k => k === 'x' || (k === 'xCor' && /^[WUBRG]$/.test(f.pagando.mana.xCor))))) && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte))) return false; }   // pagar {X} escolhido até xAte
   else if (f.pagando !== undefined && !amqOk({ quem: 'voce', custo: f.pagando })) return false;   // "você pode pagar…; se pagar"
   return h.ok ? h.ok(f) : true;
 });
@@ -362,7 +362,7 @@ export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray
 // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];   export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
-import { pagouParaImpedir, desviradas } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
+import { pagouParaImpedir, desviradas, pagarXAte } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 
 // ---------- executar um efeito ----------
 // e.nAcao: número da ação (eventos ao mesmo tempo, 603.2c/603.3: "uma ou mais" dispara uma vez por ação). Cada efeito de
@@ -372,7 +372,7 @@ let profExec = 0;
 M.executar = (e, f, ctx, ask) => {
   if (!profExec) e.nAcao = (e.nAcao || 0) + 1;
   profExec++;
-  try { executar0(e, f, ctx, ask); if (profExec === 1 && ctx) ctx.pagosImp = (ctx as any).escPaga = undefined; } finally { profExec--; }   // só no efeito
+  try { executar0(e, f, ctx, ask); if (profExec === 1 && ctx) ctx.pagosImp = (ctx as any).escPaga = (ctx as any).xPagos = undefined; } finally { profExec--; }   // só no efeito
 };
 const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   if (ctx.rep && ctx.rep.f === f) { H.repetirCada.fx(e, f, ctx, ask); return; }   // repetirCada no meio (voltou de uma pergunta): condição já lida
@@ -383,14 +383,7 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   const h0 = H[f.op];
   if (f.talvez && !f.pagando && !(h0 && h0.talvezDentro) && ask!(M.quemDecide(e, f, ctx), 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: f.op }).a === 'nao') { ctx.pagou = false; return; }   // "pode"
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
-  if (f.pagando && f.xAte !== undefined) {                           // "you may pay {X}, where X ≤ N. If you do, … X" (Well of Lost Dreams): escolhe o X
-    const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana; let max = mana ? 0 : Math.min(cap, (e.jogs[ctx.voce].marc || {}).energy || 0);   // energia 'X': "pay one or more {E}" (Aether Refinery)
-    if (mana) for (let k = cap; k > 0; k--) if (M.planoMana(e, ctx.voce, mana, { x: k })) { max = k; break; }
-    const ops = Array.from({ length: max + 1 }, (_, i) => ({ a: 'escolha', v: max - i }));   // do maior ao 0 (o agente básico pega o primeiro)
-    const X = max ? ask!(ctx.voce, 'escolha', ops, { op: 'pagarX', id: ctx.este }).v : 0;
-    if (!X) { ctx.pagou = false; return; }
-    if (mana) M.pagarComPlano(e, ctx.voce, mana, { x: X }); else M.marcadorJogador(e, ctx.voce, 'energy', X, true);
-    ctx.x = X; ctx.pagou = true;
+  if (f.pagando && f.xAte !== undefined) { if (!pagarXAte(e, f, ctx, ask)) return;   // "you may pay {X}, where X ≤ N" (fx/amenosque.ts)
   } else if (f.pagando) {                                            // "você pode pagar X. Se pagar, …" (pergunta e paga antes do efeito)
     const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: 'voce', custo: f.pagando } }, ctx, ask);
     ctx.pagou = pagou; if (!pagou) return;

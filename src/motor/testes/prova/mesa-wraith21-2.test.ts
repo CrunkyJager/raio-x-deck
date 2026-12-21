@@ -52,3 +52,28 @@ prova(TF, '−7: emblema — no desvirar do oponente desvira tudo meu; na compra
   for (let g = 0; g < 200 && !visto && e.turno.n < 4; g++) { if (!e.perg) M.avancar(e, para); if (visto || !e.perg) continue; M.responder(e, M.agenteBasico()(e, e.perg), para); }
   ok(visto, 'chegou na manutenção do oponente'); igual(visto, { urso: true, terra: true }, 'desvirou na etapa de desvirar do oponente');
 });
+
+// ───────── Karn, Living Legacy (família: "pague qualquer quantidade de mana … X" = pagando {x} com xAte, que já existia)
+const KL = 'Karn, Living Legacy';
+const escolheX = (v: number) => (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === v) : -1;
+prova(KL, '−1 pagando 3: olho 3 do topo, uma para a mão, as outras 2 no fundo; 3 terrenos virados', () => {
+  const e = pw(KL, 4, [[0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes']]); for (const n of ['Hill Giant', 'Grizzly Bears', 'Serra Angel']) e.por(0, n, { zona: 'grimorio' });
+  const g = e.jogs[0].zonas.grimorio, topo = g.slice(-3).map((i: number) => e.objs[i].n), m0 = naZona(e, 0, 'mao').length, n0 = g.length;
+  usa(e, KL, 1, escolheX(3)); igual(leal(objN(e, 0, KL)), 3);
+  const mao = naZona(e, 0, 'mao'); igual(mao.length, m0 + 1, 'uma para a mão'); ok(topo.includes(mao[mao.length - 1]), 'veio das 3 do topo: ' + topo);
+  igual(e.jogs[0].zonas.grimorio.length, n0 - 1); igual(e.jogs[0].zonas.grimorio.slice(0, 2).map((i: number) => e.objs[i].n).sort(), topo.filter(n => n !== mao[mao.length - 1]).sort(), 'as outras no fundo');
+  igual(e.campo.filter((i: number) => e.objs[i].n === 'Wastes' && e.objs[i].virada).length, 3, 'pagou 3');
+});
+prova(KL, 'controle do −1: pagando 0 não olha nada (a mão não muda) e a lealdade cai 1', () => {
+  const e = pw(KL, 4, [[0, 'Wastes']]); const m0 = naZona(e, 0, 'mao').length; usa(e, KL, 1, escolheX(0)); igual(naZona(e, 0, 'mao').length, m0); igual(leal(objN(e, 0, KL)), 3);
+});
+
+// ───────── Leyline Tyrant (mesma família do Karn: "pay any amount of {R}" = pagando {x, xCor: 'R'} com xAte)
+const LT = 'Leyline Tyrant';
+const morre = (e: any, f: (p: any) => number) => { M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, { voce: 1, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, null); e.perg = null; M.avancar(e); resolveTudo(e, f); };
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+prova(LT, 'morre: pago qualquer quantidade de {R} — só Montanhas contam (Wastes não); X de dano no alvo', () => {
+  const e = cena({ campo: [[0, LT], [0, 'Mountain'], [0, 'Mountain'], [0, 'Wastes'], [0, 'Wastes']], mao: [A] }); const v1 = vida(e, 1); let maxX = -1;
+  morre(e, ou((p: any) => { if (p.tipo === 'escolha') { maxX = Math.max(...p.ops.map((o: any) => o.v)); return p.ops.findIndex((o: any) => o.v === maxX); } return -1; }, alvoJ(1)));
+  igual(maxX, 2, 'X até 2: só os {R}'); igual(vida(e, 1), v1 - 2); igual(e.campo.filter((i: number) => e.objs[i].n === 'Wastes' && e.objs[i].virada).length, 0, 'Wastes não pagam');
+});
