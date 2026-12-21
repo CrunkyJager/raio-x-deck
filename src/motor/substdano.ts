@@ -1,5 +1,5 @@
 // src/motor/substdano.ts — substituição e prevenção de dano (CR 614.1a, 615, 616.1). Saiu de efeitos.ts na T19 (02/12/2026).
-import { M, type EfTemp, type Estado, type Estatica, type Obj, type Quantidade, type Ref } from './nucleo';
+import { M, type EfTemp, type Estado, type Estatica, type Filtro, type FonteSubst, type Obj, type Quantidade, type Ref } from './nucleo';
 import { qtdOk, substQuem, substSe, substsDe } from './efeitos';
 
 // dano "mais N" (Torbran) ou "mais o número de marcadores…" (Fated Firepower): número ou quantidade contada (CR 614.1a)
@@ -29,6 +29,13 @@ M.escudo = (e: Estado, o: Obj, combate = false) => {
   M.log(e, o.n, 'perde um marcador de escudo');
   return true;
 };
+// por lembrada: a fonte é um dos objetos presos ao efeitoTemporario que deu a substituição (em alvo, 611.2c) — "until your next
+// turn, prevent all damage target permanent would deal" (Gideon of the Trials +1); o resto do filtro vale como sempre
+function porBate(e: Estado, F: FonteSubst, por: Filtro, fonte: Obj) {
+  const { lembrada, ...resto } = por as Filtro & { lembrada?: boolean };
+  if (lembrada && !(F.temp && M.tempTem(F.temp, fonte))) return false;
+  return !Object.keys(resto).length || M.bate(e, fonte, resto, { voce: F.ctrl, este: F.id });
+}
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido
@@ -47,7 +54,7 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
       const okO = s.quem !== undefined && o !== undefined && substQuem(e, F, s, o);
       if (!okJ && !okO) return false;
     }
-    if (s.por && !(fonte && M.bate(e, fonte, s.por, { voce: F.ctrl, este: F.id }))) return false;
+    if (s.por && !(fonte && porBate(e, F, s.por, fonte))) return false;
     if (!M.ehFonteEscolhida(s, fonte)) return false;   // "a source of your choice" (Deflecting Palm): fx/desviar-dano.ts
     return substSe(e, F, s);
   });
