@@ -73,3 +73,22 @@ prova('regra: fasear sem prazo (702.26)', 'controle: volta no próximo desvirar 
   M.executar(e, { op: 'fasear', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, { voce: 0, alvos: [], ilegal: {}, lki: {} } as any, null);
   igual(zonaUrso(e), 'faseado'); igual(proxTurnos(e, 1), [1]); igual(zonaUrso(e), 'campo');
 });
+
+// ── família "carta de dupla face" no filtro (duplaFace: forma duplaFace ou modal, 712.1; ficha não) ──
+const IP = 'Invasion of Pyrulea';
+const noTopoDe = (e: any, n: string) => { const o = e.por(0, n, { zona: 'grimorio' }); const g = e.jogs[0].zonas.grimorio; g.splice(g.indexOf(o.id), 1); g.push(o.id); return o; };
+const pyrulea = (topo: string) => {
+  const e = cena({ campo: [[0, IP]] }); e.perg = null; noTopoDe(e, topo); const p = objN(e, 0, IP); const m0 = e.jogs[0].zonas.mao.length;
+  const fxs = M.dadoDe(e, p).gat[0].fx; igual(fxs[0], { op: 'videncia', quem: 'voce', qtd: 3 }, 'vidência 3 antes');
+  roda(e, fxs.slice(1), p.id); return e.jogs[0].zonas.mao.length - m0;
+};
+prova(IP, 'ao entrar: vidência 3, revela o topo; terreno ou carta de dupla face → compra; outra → não (controle)', () => {
+  igual([pyrulea('Forest'), pyrulea('Invasion of Kylem'), pyrulea("Agadeem's Awakening"), pyrulea('Grizzly Bears')], [1, 1, 1, 0]);
+});
+prova('regra: filtro duplaFace (712.1)', 'transformável e modal batem; carta comum e ficha não', () => {
+  const e = cena({ campo: [[0, 'Invasion of Kylem'], [0, 'Grizzly Bears']] }); e.perg = null;
+  const f = { duplaFace: true };
+  igual([M.bate(e, objN(e, 0, 'Invasion of Kylem'), f), M.bate(e, objN(e, 0, 'Grizzly Bears'), f), M.bate(e, objN(e, 0, 'Grizzly Bears'), { duplaFace: false })], [true, false, true]);
+  M.criarFichas(e, 0, { tipos: ['Creature'], sub: ['Warrior'], cores: 'R', pt: [1, 1] }, 1);
+  ok(!M.bate(e, e.objs[e.campo[e.campo.length - 1]], f), 'ficha não');
+});

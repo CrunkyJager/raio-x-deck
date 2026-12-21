@@ -5,7 +5,7 @@ import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { bateNome, ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
-const FILTRO_OK = new Set(['convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
+const FILTRO_OK = new Set(['duplaFace', 'convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
   'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'manaDe', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const ehEquipada = (e: Estado, o: Obj, ctx: Ctx) => { const F = e.objs[ctx.este!], A = F && F.zona === 'campo' && F.anexo; return !!A && A.id === o.id && A.ts === o.ts; };   // "other commanders" do Equipamento (Dancer's Chakrams)
@@ -60,6 +60,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.comMarcador && !(f.comMarcador === true ? Object.values<any>(o.marc || {}).some(n => n > 0) : (o.marc || {})[f.comMarcador] > 0)) return false;   // true: "with counters on them" (Mutational Advantage)   // "com um marcador hit" (Ravenloft Adventurer)   // "com infectar" (Corpse Cur): palavras-chave dela, com as camadas
   if ((f.virada !== undefined && !!o.virada !== !!f.virada) || M.filtroExtra(e, o, f, ctx)) return false;   // fx/extra.ts
   if (f.entrouNoTurno !== undefined && (o.zona === 'campo' && o.tEntrou === e.turno.n) !== !!f.entrouNoTurno) return false;   // "que entrou neste turno" (Ocelot Pride)
+  if (f.duplaFace !== undefined && (c => !!c && ['duplaFace', 'modal'].includes(c.forma))(o.ficha ? null : M.carta(o.n)) !== !!f.duplaFace) return false;   // 712.1 (Pyrulea)
   if (f.comandante !== undefined && !!o.cmd !== !!f.comandante) return false;
   if (f.ficha !== undefined && !!o.ficha !== !!f.ficha) return false; if (f.nCores !== undefined && !compara(M.nCores(d), f.nCores)) return false;
   if (f.vm && !compara(d.vm || 0, limites(e, f.vm, typeof f.vm === 'object' ? { ...ctx, cand: o.ctrl } : ctx))) return false;   // cand: Drown in the Loch
@@ -177,8 +178,7 @@ M.temPeloMenos = (e: Estado, f: Filtro, ctx: Ctx, n: number) => {
 // ---- quantidade RX (número, X, {conta:filtro}) ----
 M.qtd = (e, q0, ctx: any = {}) => {
   const q = M.qn(q0);
-  if (typeof q === 'number') return q;
-  if (q === 'X') return ctx.x || 0;
+  if (typeof q === 'number') return q; if (q === 'X') return ctx.x || 0;
   if (!q || typeof q !== 'object' || !q.conta || typeof q.conta !== 'object' || !('de' in q.conta) || !M.contaOk(q.conta, 'cond')) return null;   // o núcleo ainda não sabe → quem chama não oferece
   if (q.conta.de === 'lembradas' || q.conta.de === 'evento') return M.qtdDe(e, q, { lki: {}, ...ctx });
   return M.qtdConta(e, q, ctx);
