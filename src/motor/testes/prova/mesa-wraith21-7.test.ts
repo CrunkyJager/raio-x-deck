@@ -81,3 +81,15 @@ prova("Summoner's Grimoire", 'controle: criatura que não é encantamento entra 
   const { e, dano } = grimorio('Hill Giant'); const o = objN(e, 0, 'Hill Giant'); ok(o, 'no campo');
   ok(!o.virada, 'desvirada'); igual(dano, 2, 'só o Urso');
 });
+
+// ---------- família: mana que não esvazia vira incolor (est manaFica incolor) e P/R pela reserva: já existiam (Kruphix, Horizon Stone, Omnath, Locus of Mana) ----------
+prova('Omnath, Locus of the Void', 'terreno entra: {C}{C}; Omnath ganha +1/+1 por mana sem gastar, e ela fica (vira incolor) ao trocar de etapa', () => {
+  const e = cena({ campo: [[0, 'Omnath, Locus of the Void']], mao: [[0, 'Forest']] }); const O = objN(e, 0, 'Omnath, Locus of the Void');
+  igual([M.poder(e, O), M.resistencia(e, O)], [6, 6], 'sem mana');
+  e.jogs[0].reserva.G = 1; e.vCamada = (e.vCamada || 0) + 1; igual(M.poder(e, O), 7, '+1 por {G}');
+  M.esvaziarReservas(e); igual(e.jogs[0].reserva.C || 0, 1, 'o {G} virou {C}'); igual(e.jogs[0].reserva.G || 0, 0);
+});
+prova('Omnath, Locus of the Void', 'controle: sem Omnath a mana esvazia', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); e.jogs[0].reserva.G = 1; M.esvaziarReservas(e);
+  igual((e.jogs[0].reserva.C || 0) + (e.jogs[0].reserva.G || 0), 0);
+});

@@ -33,7 +33,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     : ['poder', 'resist', 'vm', 'cores', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : o === 'manaGasta' && c.cores !== undefined ? chaves(c, ['cores']) && /^[WUBRGC]+$/.test(c.cores) : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas', 'maiorPoderConj', 'tiposMarcador'].includes(o) && chaves(c, []);   // tiposMarcador: 'each kind of counter on it' (122.1); kicker: quantas vezes pagou o chute (multikicker, 702.33c)
-    case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && /^[WUBRG]+$/.test(c.cores || '')
+    case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && (o === 'reserva' ? /^[WUBRGC]+$/ : /^[WUBRG]+$/).test(c.cores || '')
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
       if (o === 'excesso') return chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'oponentes');   // objetos (criatura/planeswalker) que levaram dano excedente (120.10)
