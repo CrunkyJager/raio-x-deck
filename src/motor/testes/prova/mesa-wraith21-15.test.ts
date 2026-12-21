@@ -91,3 +91,7 @@ prova(CF, 'controle: sem o −2 o Bolt não copia', () => {
   const e = cena({ campo: [[0, CF], [0, 'Mountain']], mao: [[0, LB]] }); const v = e.jogs[1].vida; M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim)); igual(v - e.jogs[1].vida, 3);
 });
 reprovada('Ether', '{T}, exila: {U}; a próxima instantânea ou feitiço deste turno é copiada', 'habilidade de mana com efeito a mais (gatilhoAtrasado) deixa de ser fonte no plano de pagamento: Divination não fica conjurável', () => {});
+
+// ── reprovadas nesta rodada (sem tempo para a peça genérica; ver provas-falhas.md) ──
+reprovada("Master's Guide-Mural", 'Craft: exila este e volta transformado; o artefato exilado pode vir do campo ou do cemitério', 'falta a peça genérica de Craft (702.167: exilar a fonte e voltar transformada + material do campo e/ou cemitério)', () => {});
+reprovada('Ashiok, Wicked Manipulator', 'pagar vida vira exilar do topo; −2 fichas que crescem se algo foi ao exílio; −7 exila X = soma dos VM no exílio', 'falta substituição de custo de vida por exílio do topo e contagem de cards exilados no turno', () => {});
