@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-24.test.ts — WRAITHSEER nuvem 21/12: cartas com "falta" consertadas por família
 // (Frenzied Baloth, …). O esperado vem do texto Oracle, não do banco/cartas.
-import { prova, cena, M, ok, igual, objN, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, ate, atacaCom, fecha, andaAte } from './ajuda';
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
 const efTempDe = (n: string) => { const ach = (x: any): any => { if (!x || typeof x !== 'object') return null; if (x.op === 'efeitoTemporario') return x; for (const v of Object.values(x)) { const r = ach(v); if (r) return r; } return null; }; return ach(M.carta(n)); };
@@ -90,3 +90,11 @@ prova(GX, 'controle: se não pago, não compro nem perco vida', () => {
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar'); andaAte(e, 'principal2', pagaGix(false));
   igual([v0 - vida(e, 0), e.jogs[0].zonas.mao.length - mao], [0, 0]);
 });
+
+// ───────── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md)
+reprovada('Flesh Duplicate', 'entra como cópia com desaparecer 3 se a original não tem desaparecer',
+  'a exceção da cópia não tem kw condicional ("if that creature doesn\'t have vanishing") e não foi conferido se a entrada como cópia põe os marcadores de tempo (702.63a)', () => {});
+reprovada('Food Chain', 'exilar criatura: X = 1 + VM da exilada, de uma cor, só para criaturas',
+  'o caminho da habilidade de mana (mana.ts pagarCustoAtv) não paga exilarDe nem guarda a exilada para a contagem; precisa de peça de custo físico na habilidade de mana', () => {});
+reprovada('Goblin Welder', 'troca simultânea do artefato pelo do cemitério do mesmo jogador, só se os dois alvos ainda são válidos',
+  'falta vínculo entre alvos (o 2º no cemitério de quem controla o 1º), condição "ambos válidos" e o movimento simultâneo', () => {});
