@@ -43,7 +43,8 @@ M.podeAtacarObj = (e: Estado, o: Obj, a: number) => podeAtacar(e, o, a);
 function podeAtacar(e: Estado, o: Obj, a: number) {
   if (o.ctrl !== a || !M.temTipo(e, o, 'Creature') || o.virada) return false;           // 508.1a
   if (o.doente && !kw(e, o, 'pressa')) return false;                                       // 302.6
-  if (kw(e, o, 'defensor') || estEste(e, o, 'naoPodeAtacar', true)) return false;          // 702.3b, 508.1c
+  // 702.3b, 508.1c; atacaComDefensor: "as though it didn't have defender" (Assault Formation)
+  if ((kw(e, o, 'defensor') && !estEste(e, o, 'atacaComDefensor', false)) || estEste(e, o, 'naoPodeAtacar', true)) return false;
   if (proibidaDeAtacar(e, o)) return false;
   return true;
 }
