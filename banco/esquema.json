@@ -792,6 +792,10 @@
           "type": "boolean",
           "description": "a criatura atacou neste turno (Riders of the Mark e mais 2)"
         },
+        "lutouNoTurno": {
+          "type": "boolean",
+          "description": "a criatura lutou neste turno (701.14; vale mesmo com dano 0 — Boxing Ring)"
+        },
         "tripulouEste": {
           "type": "boolean",
           "description": "a criatura tripulou (ou selou) a fonte neste turno: foi virada para pagar o tripular/selar dela (702.122a, 702.171b; Subterranean Schooner)"

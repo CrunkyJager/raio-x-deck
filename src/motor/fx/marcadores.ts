@@ -36,8 +36,7 @@ Object.assign(H, {
     qtd: q => qtdOk(q) || ateOk(q) || q === 'tudo',                 // "any number of" = {ate: 'qualquer'}; 'tudo' sem tipoMarc = todos os de cada tipo (do LKI)
     ok: f => f.em !== undefined && (f.qtd !== 'tudo' || ((f.em === 'este' || f.em === 'doEvento') && !f.tipoMarc && f.paraObj !== 'escolhida')) && (f.paraObj === 'escolhida' ? f.tipoMarc !== undefined : f.paraObj !== undefined && f.paraObj !== 'escolhida' && emOk(f.paraObj)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      const de = objsDe(e, f, ctx)[0];
-      let q = f.qtd === 'tudo' ? 0 : qtdDe(e, f.qtd, ctx);
+      const de = objsDe(e, f, ctx)[0]; let q = f.qtd === 'tudo' ? 0 : qtdDe(e, f.qtd, ctx);
       if (f.paraObj === 'escolhida') {
         if (!de || de.zona !== 'campo') return;
         const t = f.tipoMarc;
@@ -49,7 +48,8 @@ Object.assign(H, {
       }
       const para = objsDe(e, { em: f.paraObj }, ctx).find(o => o.zona === 'campo'); if (!para) return;
       if (de && de.zona === 'campo' && de.id !== para.id) { if (f.qtd === 'tudo' && !f.tipoMarc) return M.moverTodosMarc(e, de, para);   // Ozolith
-        const t = f.tipoMarc || Object.keys(de.marc).find(k => de.marc[k] > 0); if (!t) return;
+        const tem = Object.keys(de.marc).filter(k => de.marc[k] > 0), ops = tem.map(v => ({ a: 'marcador', v }));   // "a counter": o tipo é de quem move
+        const t = f.tipoMarc || (tem.length > 1 && ask ? ask(ctx.voce, 'escolha', ops, { o: 'marcador' }).v : tem[0]); if (!t) return;
         q = Math.min(q, de.marc[t] || 0); if (q <= 0) return;
         de.marc[t] -= q; M.porMarcadores(e, para, t, q);   // porta-ok: mover marcadores: tira de um, põe pela porta
       } else if (f.tipoMarc && (!de || de.zona !== 'campo') && q > 0) M.porMarcadores(e, para, f.tipoMarc, q);   // "move its counters" de quem saiu: os do LKI

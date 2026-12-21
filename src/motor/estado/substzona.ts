@@ -51,7 +51,9 @@ export function substCemiterio(e: Estado, o: Obj, opc: any = {}): any {
 }
 // CR 903.9b: o comandante que iria para a mão ou o grimório pode ir para a zona de comando — escolha do dono. Sem quem
 // decida (ask), vai ao comando; o agente básico também manda (a 1ª opção), como antes da T19.
+// Já na zona de comando (Command Beacon, Netherborn Altar: "into your hand from the command zone") não há o que substituir.
 export function cmdVaiAoComando(e: Estado, o: Obj, zona: string, ask: any) {
+  if (o.zona === 'comando') return false;
   if (!ask) return true;
   return ask(o.dono, 'cmdMao', [{ a: 'comando' }, { a: 'irPara', para: zona }], { id: o.id }).a === 'comando';
 }
