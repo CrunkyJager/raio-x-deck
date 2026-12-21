@@ -397,6 +397,10 @@
               "type": "boolean",
               "description": "divide por 2 (arredonda p/ baixo)"
             },
+            "menos": {
+              "$ref": "#/$defs/qtd",
+              "description": "subtrai outra quantidade contada antes do piso 0: \"equal to the difference\" (Ancient Cellarspawn: VM da mágica menos a mana gasta)"
+            },
             "potDe": {
               "type": "integer",
               "minimum": 2,

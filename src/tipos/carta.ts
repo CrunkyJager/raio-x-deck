@@ -164,6 +164,10 @@ export interface Carta {
       | 'final'
       | 'combate';
     turno?: 'seu' | 'oponente';
+    /**
+     * condição para poder conjurar ("can't be cast during your first, second, or third turns of the game": Jace Reawakened; contagem voce turnos)
+     */
+    se?: RxCond;
   };
   /**
    * o X anunciado não passa disto ("X can't be greater than the number of players": Open the Way)
@@ -182,6 +186,10 @@ export interface RxMana {
    */
   agua?: number;
   x?: number;
+  /**
+   * com x e xAte no pagando: o X é pago só em símbolos desta cor ("pay any amount of {R}": Leyline Tyrant)
+   */
+  xCor?: string;
 }
 
 /**
@@ -202,6 +210,10 @@ export type RxQtd =
        * divide por 2 (arredonda p/ baixo)
        */
       metade?: boolean;
+      /**
+       * subtrai outra quantidade contada antes do piso 0: "equal to the difference" (Ancient Cellarspawn: VM da mágica menos a mana gasta)
+       */
+      menos?: RxQtd;
       /**
        * potência: N elevado à conta ("draws 2ˣ cards", Mathemagics); vem antes de mult/soma
        */
@@ -417,6 +429,14 @@ export interface RxFiltro {
    */
   atacouNoTurno?: boolean;
   /**
+   * a criatura lutou neste turno (701.14; vale mesmo com dano 0 — Boxing Ring)
+   */
+  lutouNoTurno?: boolean;
+  /**
+   * a criatura tripulou (ou selou) a fonte neste turno: foi virada para pagar o tripular/selar dela (702.122a, 702.171b; Subterranean Schooner)
+   */
+  tripulouEste?: boolean;
+  /**
    * nome exato da carta (Oracle, face da frente); para 'named <esta carta>' escrever o próprio nome (Ancestral Anger, Wedding Ring); 'escolhido' = o nome escolhido ao entrar (op escolher o 'carta' no subst entra: Pithing Needle; lido em afeta de naoPodeAtivar; com o 'nome' no lugar do 'carta': Curse of Silence); 'exilada' = o de uma carta exilada com esta (Extraplanar Lens)
    */
   nome?: string;
@@ -561,6 +581,10 @@ export interface RxFiltro {
    */
   ouHabilidade?: true;
   /**
+   * só no 'so' da mana: SÓ paga habilidade ativada (não mágica); com outras chaves, a habilidade de quem bate no filtro ("Spend this mana only to activate abilities": The Enigma Jewel)
+   */
+  habilidade?: true;
+  /**
    * tem o mesmo nome do objeto escolhido como alvo N ("and all other permanents with the same name as that permanent": Maelstrom Pulse); virada para baixo não tem nome
    */
   nomeDoAlvo?: number;
@@ -576,7 +600,8 @@ export interface RxCompara {
   igual?: RxQtd;
 }
 
-export type RxZona = 'campo' | 'mao' | 'grimorio' | 'cemiterio' | 'exilio' | 'pilha' | 'comando' | 'qualquer';
+export type RxZona =
+  'campo' | 'mao' | 'grimorio' | 'cemiterio' | 'exilio' | 'pilha' | 'comando' | 'foraDoJogo' | 'qualquer';
 
 export interface RxAlvo {
   /**
@@ -666,11 +691,12 @@ export interface RxAlvo {
    */
   mesmoJogador?: true;
   /**
-   * magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer)
+   * magicaOuHab: só a que mira você (voce) ou um objeto que bate em f (Siren Stormtamer); algum: a que tem um ou mais alvos, quaisquer ("target spell or ability with one or more targets", Wyll's Reversal)
    */
   mira?: {
     voce?: boolean;
     f?: RxFiltro;
+    algum?: true;
   };
   /**
    * magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro ("target instant spell, sorcery spell, activated ability, or triggered ability": Return the Favor)
@@ -760,9 +786,11 @@ export interface RxCustoAtv {
   descartar?: number;
   revelar?: {
     f?: RxFiltro;
-    qtd?: number;
-    /** contemplar (behold): uma permanente sua que bate no f também paga (Theorist's Sanctum) */
+    /**
+     * contemplar (behold): escolher uma permanente SUA que bate no f também paga, além de revelar da mão (Theorist's Sanctum: "you may behold a Jace")
+     */
     ouControla?: true;
+    qtd?: number;
   };
   exilarEste?: boolean;
   /**
@@ -935,6 +963,7 @@ export interface RxFx {
     | 'ganharJogo'
     | 'perderJogo'
     | 'regenerar'
+    | 'trocarPR'
     | 'virarMonarca'
     | 'descobrir'
     | 'vigiar'
@@ -943,6 +972,7 @@ export interface RxFx {
     | 'tentarAnel'
     | 'explorar'
     | 'amassar'
+    | 'fortalecer'
     | 'incubar'
     | 'popular'
     | 'incitar'
@@ -969,6 +999,7 @@ export interface RxFx {
     | 'reordenarTopo'
     | 'trocarTopo'
     | 'manifestar'
+    | 'virarParaCima'
     | 'pilhasTopo'
     | 'votar'
     | 'terminarTurno'
@@ -987,9 +1018,9 @@ export interface RxFx {
    */
   talvez?: boolean;
   /**
-   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk)
+   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide ("that creature's controller may have this artifact deal 1 damage to it", Requiem Monolith)
    */
-  decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente';
+  decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente' | 'controladorDoAlvo';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality); 'dono' = o dono de cada carta (airbend)
    */
@@ -1023,8 +1054,14 @@ export interface RxFx {
    * buscar/cavar/escolher: o que pode ser pego
    */
   f?: RxFiltro;
-  virada?: boolean;
-  atacando?: boolean;
+  /**
+   * mover para o campo: entra virada; com filtro, só as cartas que batem (Summoner's Grimoire)
+   */
+  virada?: boolean | RxFiltro;
+  /**
+   * entra atacando (508.4); no mover, com filtro, só as cartas que batem ("if it's an enchantment card, it enters tapped and attacking", Summoner's Grimoire)
+   */
+  atacando?: boolean | RxFiltro;
   revelar?: boolean;
   /**
    * trocarTexto: o tipo de criatura que entra no lugar do escolhido em todo o texto e linha de tipo do afetado (New Blood: 'replacing all instances of one creature type with Vampire', CR 612.1/612.2)
@@ -1052,7 +1089,7 @@ export interface RxFx {
   }[];
   token?: RxToken;
   /**
-   * marcador: +1/+1, -1/-1, loyalty, charge…
+   * marcador: +1/+1, -1/-1, loyalty, charge…; 'todos' (só com tirar) = todos os marcadores do objeto ("remove all counters from target permanent", Marchesa); 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha ("choose a counter on target permanent", Ichormoon Gauntlet)
    */
   tipoMarc?: string;
   p?: RxQtd;
@@ -1228,13 +1265,21 @@ export interface RxFx {
    */
   naoAnulavel?: boolean;
   /**
-   * op mover para campo: se ela fosse sair do campo, vai para o exílio em vez disso (desenterrar, CR 702.84a)
+   * op mover para campo: se ela fosse sair do campo, vai para o exílio em vez disso (desenterrar, CR 702.84a); op jogar: a mágica conjurada assim vai ao exílio em vez do cemitério ("If that spell would be put into a graveyard, exile it instead", Torrential Gearhulk, Deluxe Dragster; com dura: a permissão)
    */
   exilaAoSair?: boolean;
   /**
    * op buscar: as cartas achadas têm um tipo de terreno em comum (Myriad Landscape: "that share a land type")
    */
   tipoTerrenoComum?: boolean;
+  /**
+   * op buscar: acha e deixa a carta no grimório (sem para); o efeito seguinte usa em 'anterior' ("search your library for … and cast that card", Sunforger: conjura direto do grimório)
+   */
+  fica?: true;
+  /**
+   * op buscar: também nas suas cartas de fora do jogo (400.11; Invasion of Arcavios: "search your library, graveyard, and/or outside the game"); o motor guarda em zonas.foraDoJogo (Deck.foraDoJogo)
+   */
+  ouForaDoJogo?: boolean;
   /**
    * op buscar: procura no grimório e/ou no cemitério (Sanctum of All: "search your library and/or graveyard")
    */
@@ -1271,11 +1316,15 @@ export interface RxFx {
    */
   tiraTipo?: string[];
   /**
-   * mover com f: das cartas escolhidas, as que batem neste filtro vão para esta outra zona ("If it's a creature card, put it onto the battlefield. Otherwise, put it into your hand", Deadbridge Chant)
+   * op buscar: a carta achada que bate em f vai para esta zona e a outra para o para ("put it onto the battlefield if its mana value is 2 or less. Otherwise, put it into your hand": Guidelight Pathmaker) · mover com f: das cartas escolhidas, as que batem neste filtro vão para esta outra zona ("If it's a creature card, put it onto the battlefield. Otherwise, put it into your hand", Deadbridge Chant)
    */
   paraSe?: {
     f: RxFiltro;
     para: 'mao' | 'campo' | 'cemiterio' | 'exilio';
+    /**
+     * só no op buscar: a que bate entra virada (Archdruid's Charm)
+     */
+    virada?: true;
   };
   /**
    * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)
@@ -1347,6 +1396,10 @@ export interface RxFx {
    * op mover para o exílio: guarda que foi este objeto que exilou (607.2a), para o filtro exiladaPorEste depois
    */
   comEste?: boolean;
+  /**
+   * op exilar/mover para o exílio: "it becomes plotted" (702.170): o dono pode conjurá-la de graça, como feitiço, num turno seguinte, mesmo sem a palavra-chave tramar (Jace Reawakened, Aven Interrupter)
+   */
+  tramar?: true;
   /**
    * exila virada para baixo (406.3): ninguém vê, só quem olhou ao exilar (cavar: 'look at ... and exile face down', Lobelia) ou quem o efeito deixa; sem características no exílio (406.3a)
    */
@@ -1484,6 +1537,17 @@ export interface RxFx {
    * cópia (707.9b): P/R = metade, arredondado para cima (Saw in Half)
    */
   ptMetade?: boolean;
+  /**
+   * cópia (707.9b): "except it's a 4/4" — P/R da cópia (Lazotep Convert)
+   *
+   * @minItems 2
+   * @maxItems 2
+   */
+  ptCopia?: [number, number];
+  /**
+   * cópia (707.9b): "except it's black" — as cores da cópia passam a ser só estas (Lazotep Convert)
+   */
+  soCores?: string;
   /**
    * entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)
    */
@@ -1645,6 +1709,10 @@ export interface RxToken {
    */
   maisCores?: string;
   /**
+   * com copiaDe: "except its starting loyalty is N" (707.9b, Jace, Mirror Mage); sem copiaDe: lealdade inicial da ficha planeswalker
+   */
+  leal?: number;
+  /**
    * cópia sem o supertipo lendário
    */
   naoLendaria?: boolean;
@@ -1740,7 +1808,7 @@ export interface RxCond {
     nao?: boolean;
   };
   /**
-   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive)
+   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor)
    */
   palavra?: string;
   /**
@@ -1779,6 +1847,10 @@ export interface RxCond {
    * o modo escolhido quando a permanente entrou (Mirrodin Besieged 'Mirran'/'Phyrexian', Windcrag Siege, Struggle); a escolha = op escolher o 'modo' ao entrar
    */
   modoEscolhido?: string;
+  /**
+   * você não levou dano de combate desde o seu último turno ("if you haven't been dealt combat damage since your last turn": Marchesa, Resolute Monarch)
+   */
+  semDanoCombate?: true;
   /**
    * você tem a iniciativa (CR 725)
    */
@@ -1955,6 +2027,9 @@ export interface RxKw {
    */
   de?: string;
   tipo?: string;
+  /**
+   * proteção de: filtro lido contra o OBJETO fonte ("protection from permanents that have corruption counters on them": Geyadrone Dihada; zona campo = só permanentes)
+   */
   f?: RxFiltro;
   /**
    * custo que não é mana: recompra paga com permanente (Buyback—Sacrifice a land, Constant Mists: {sacrificar:{f:{tipo:[Land]}}}); resguardo (pagar vida); flashback e equipar com vida a mais (Deep Analysis: {vida: 3}; My Precious: {vida: 2}); equipar só com custo que não é mana (Equip—Discard a card, Pact Weapon: custo {} e pagar {descartar: 1})
@@ -2118,9 +2193,9 @@ export interface RxGat {
     | 'cadaPrincipal'
     | 'limpeza';
   /**
-   * ev fase: no turno de quem (sempre escrever: "your upkeep" = voce; "each upkeep" e "the next end step" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
+   * ev fase: no turno de quem (sempre escrever: "your upkeep" = voce; "each upkeep" e "the next end step" = cadaJogador; o caso 603.2 trava gatilho de fase sem ele); encantado: o jogador que esta Aura encanta ("enchanted player's upkeep", maldições); ctrlAnexada: quem controla o objeto a que esta Aura/Equipamento está presa ("the upkeep of enchanted creature's controller", Dance of the Dead); oponenteEscolhido (só gatilho atrasado): o oponente escolhido quando o atrasado foi criado (Faramir)
    */
-  deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido' | 'donoDoAlvo' | 'encantado';
+  deQuem?: 'voce' | 'cadaJogador' | 'oponente' | 'oponenteEscolhido' | 'donoDoAlvo' | 'encantado' | 'ctrlAnexada';
   /**
    * dano: true = só dano de combate; false = só dano fora de combate ("noncombat damage": Niv-Mizzet, Visionary; Magmatic Galleon); sem ele, qualquer dano
    */
@@ -2503,7 +2578,7 @@ export interface RxEst {
    */
   voceEscolhe?: boolean;
   /**
-   * darFuga: exilar N outras do cemitério (Underworld Breach) · podeJogar: custo a mais de exilar N outras do cemitério (Kotis)
+   * darFuga: exilar N outras do cemitério (Underworld Breach; com custo: fuga de custo fixo, The Grim Captain's Locker; em efeitoTemporario/emblema também vale, como darRetrace) · podeJogar: custo a mais de exilar N outras do cemitério (Kotis)
    */
   exilar?: number;
   /**
@@ -2539,6 +2614,10 @@ export interface RxEst {
    */
   soEquipar?: true;
   /**
+  /**
+   * naoPerdeJogo: só não perde por vida ≤ 0 (704.5a: "don't lose the game for having 0 or less life", Pact Weapon); veneno, grimório vazio e dano de comandante continuam
+   */
+  soVida?: true;
    * naoPodeAtivar: "unless they're mana abilities" — as habilidades de mana continuam ativando (Pithing Needle)
    */
   menosMana?: boolean;
@@ -2787,6 +2866,7 @@ export interface RxContagem {
     | 'dominio'
     | 'impostoCmd'
     | 'turnos'
+    | 'tiposMarcador'
     | 'magias'
     | 'descartes'
     | 'ataques'
