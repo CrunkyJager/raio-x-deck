@@ -6,6 +6,8 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Cartas provadas em jogo (conferidas pelo Oracle): 140 → 298. Entre elas Kaito, Wrenn and Six, Ugin's Mastery, Jace, Architect of Thought, Karn, Living Legacy, Teferi, Who Slows the Sunset, Vraska the Unseen, Pact Weapon, Urborg e Hammerheim.
 - O motor ganhou peças que valem para várias cartas de uma vez: trocar poder e resistência, fortalecer (ficha de planeswalker), cartas de fora do jogo, jogar do topo do grimório até o fim do turno, mana que só paga habilidade, "saiu do seu cemitério neste turno", tripular/selar, retrospectiva e fuga dadas por emblema.
 - Deck Breya (banco de 30): com 1 de vida, o pagamento usava o Talismã (que tira 1 de vida) antes da Spire of Industry (que cobra 1 de vida) e a partida travava. Agora quem cobra vida paga primeiro.
+- Deck Cloud (banco de 30): com vida de sobra, o pagamento seguia a ordem montada errada e a Sungrass Prairie gastava o {R} que a Spire precisava; a partida travava. Agora a ordem só muda quando a vida está curta.
+- Quando uma partida da Mesa dá erro, a mensagem diz qual partida e qual semente, para refazer igual.
 - Cartas que ainda não dá para fazer direito ficam marcadas como reprovadas, com o motivo, em planejamento/provas-falhas.md.
 
 ## v0.341.0 — 21/12/2026 · Karn, Aether Refinery e mais 3 cartas completas (junto com a v0.340)

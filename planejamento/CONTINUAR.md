@@ -7,6 +7,12 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 21/12 ~18h40 — main = v0.342.0 (PC desliga às 19h)
+- v0.342.0 publicada: banco de 30 run 50893946657 passou (30 decks, +1,37 ±0,48, 7 melhoram, 1 piora; Cloud +5,5 sem travar). Conserto do Cloud em mana-plano.ts (ordemPassos só reordena com vida curta).
+- Na nuvem, base v346 (juntar amanhã, num ramo novo a partir da main): WRAITHSEER 21-14..24 (8 cartas cada; ordens em ~/oficina/ordem-nuvem-wraith-faltas21-NN.md; ramos origin/wraith-faltas21-14..24). Conferir com `gh run list --workflow adepto.yml`.
+- Depois: EXARCH prova as cartas consertadas pelo WRAITHSEER 21-10..24; banco de 30 da versão nova; próximos lotes = `node ferramentas/fila-faltas.mjs` sem as já dadas.
+- Decidi sem você (revisar): mandei 6 lotes extras (21-19..24) para as máquinas que o banco de 30 liberou ("os livres são para essas coisas").
+
 ## 21/12 ~12h — ramo v346-faltas16 → v0.342.0
 - Junta v0.340, v0.341 e os lotes do WRAITHSEER 21-0..9 + provas do EXARCH r33/r34: 298 cartas provadas em jogo (eram 140 na main).
 - Deck Breya parava no banco de 30 ("mana ilegal: Spire of Industry"): com 1 de vida o Talismã pagava antes da Spire. Conserto em mana-plano.ts (M.ordemPassos) + caso 119.4 no Vitest.
