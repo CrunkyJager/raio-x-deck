@@ -21,3 +21,23 @@ prova('regra: a reserva esvazia ao fim do passo (500.4)', 'sem nada para gastar,
   const e = cena({ campo: [[0, FC], [0, 'Memnite']] }); M.avancar(e);
   respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === FC && o.escolha === 4); igual(restrita(e), []);
 });
+
+// ── família efeito contínuo que dá nome ("is named X", 201.2: campo nome na estática da equipada; filtros e a lenda leem d.n) ──
+const WP = 'Witness Protection', AK = 'Akroma, Angel of Wrath';
+const protegida = (alvo: string, outros: any[] = []) => {
+  const e = cena({ campo: [[0, WP], [0, alvo], ...outros] }); const W = objN(e, 0, WP), c = objN(e, 0, alvo);
+  W.anexo = { id: c.id, ts: c.ts }; e.vCamada = (e.vCamada || 0) + 1; return { e, c };
+};
+prova(WP, 'a criatura encantada se chama Legitimate Businessperson: 1/1 Citizen verde e branca, sem as habilidades e sem o nome antigo', () => {
+  const { e, c } = protegida(AK); const d = M.dadoDe(e, c);
+  igual([d.n, d.sub, M.poder(e, c), M.resistencia(e, c), M.kwDe(e, c).length], ['Legitimate Businessperson', ['Citizen'], 1, 1, 0]);
+  ok(M.bate(e, c, { nome: 'Legitimate Businessperson' }, { voce: 0 }) && !M.bate(e, c, { nome: AK }, { voce: 0 }), 'filtro por nome lê o novo');
+});
+prova(WP, 'com duas Akroma (lendárias) e uma encantada, os nomes são diferentes: a regra da lenda não pergunta', () => {
+  const e = cena({ campo: [[0, WP], [0, AK], [0, AK]] }); const W = objN(e, 0, WP), c = e.objs[e.campo.find((id: number) => e.objs[id].n === AK)!];
+  W.anexo = { id: c.id, ts: c.ts }; e.vCamada = (e.vCamada || 0) + 1; M.avancar(e);
+  ok(!e.perg || e.perg.tipo !== 'lenda', 'sem regra da lenda'); igual(e.campo.filter((id: number) => e.objs[id].n === AK).length, 2);
+});
+prova('regra: controle da lenda (704.5j)', 'duas Akroma sem a Aura: a regra da lenda pergunta qual fica', () => {
+  const e = cena({ campo: [[0, AK], [0, AK]] }); M.avancar(e); igual(e.perg && e.perg.tipo, 'lenda');
+});

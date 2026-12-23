@@ -4084,6 +4084,10 @@
           "const": true,
           "description": "naoPodeAtivar: as habilidades de mana e de lealdade continuam liberadas (\"can't activate abilities that aren't mana abilities or loyalty abilities\", Overwhelming Splendor)"
         },
+        "nome": {
+          "type": "string",
+          "description": "continuo afeta equipada: a permanente passa a ter este nome (\"is named Legitimate Businessperson\", Witness Protection; CR 201.2); filtros por nome e a regra da lenda leem o novo"
+        },
         "trocaSub": {
           "type": "boolean",
           "description": "continuo afeta equipada: os tipos de criatura viram só os de sub (\"is a black Zombie\", Nim Deathmantle; CR 205.1b)"

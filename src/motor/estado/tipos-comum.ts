@@ -87,6 +87,7 @@ const nomesExilados = (e: Estado, ctx: Ctx): string[] => {
 /** o objeto (nome atual: nomeAgora) tem o nome do filtro? */
 export const bateNome = (e: Estado, o: Obj, nomeAgora: string, nome: string, ctx: Ctx) => {
   const l = nome === 'exilada' ? nomesExilados(e, ctx) : [nomeDoFiltro(e, nome, ctx)];
+  if (M.nomeTrocado(e, o, nomeAgora)) return l.includes(nomeAgora);   // "is named X" (Witness Protection, 201.2): só o nome novo
   return (!M.viradaBaixo(o) && l.includes(o.n)) || l.includes(nomeAgora);
 };
 // op escolher na resolução (ctx.escolha) antes da escolha ao entrar

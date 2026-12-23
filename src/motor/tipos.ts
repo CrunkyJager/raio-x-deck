@@ -118,6 +118,8 @@ export interface Motor {
   nomeBase(n: string): string;
   carta(n: string): Dado;
   dadoBase(e: Estado, o: Obj): Dado;
+  nomeDe(e: Estado, o: Obj, d?: Dado): string;   // estado/nome.ts
+  nomeTrocado(e: Estado, o: Obj, nomeAgora: string): boolean;
   dadoFace(c: Dado, face: number | string | null | undefined): Dado;   // 'esq'/'dir': porta (709.5)
   dadoVirada(o: Obj): Dado;
   viradaBaixo(o: Obj | null | undefined): boolean;

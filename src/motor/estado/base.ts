@@ -82,7 +82,7 @@ export const misto = (d: Dado, m: Estatica) => {
   let c = MISTO.get(d); if (!c) MISTO.set(d, (c = new Map()));
   let r = c.get(m); if (r) return r;
   const un = (a?: string[], b?: string[]) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
-  r = { ...d, tipos: un(d.tipos, m.tipos || m.tipo), sub: m.trocaSub ? [...(d.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)), ...(m.sub || [])] : un(d.sub, m.sub) };   // animar escreve tipos; a estática, tipo
+  r = { ...d, ...(typeof m.nome === 'string' ? { n: m.nome } : {}), tipos: un(d.tipos, m.tipos || m.tipo), sub: m.trocaSub ? [...(d.sub || []).filter((x: string) => SUB_NAO_CRIATURA.has(x)), ...(m.sub || [])] : un(d.sub, m.sub) };   // animar escreve tipos; a estática, tipo
   // trocaSub: "is a black Zombie" (Nim Deathmantle, 205.1b): os tipos de criatura viram só estes (os de outro tipo ficam)
   // tiraTipo (camada 4): "isn't a creature" (deuses de Theros com pouca devoção). Sem o tipo Criatura, perde os
   // subtipos de criatura (205.1b; fica o de Equipamento/Aura etc. que é de outro tipo) e o P/R
