@@ -31,3 +31,19 @@ prova('regra: repetirCada anterior dá a ficha ao controlador de quando estava n
   for (const f of fx) M.executar(e, f, ctx, () => ({ a: 'nao' }));
   igual([elefantes(e, 0), elefantes(e, 1)], [1, 0]);
 });
+
+// ── família "se entrar como criatura" (dado: marcador em 'anterior' com se objBate anterior Creature; sem peça nova) ──
+const TT = "Teferi's Time Twist";
+const torce = (e: any, n: string) => {
+  const o = objN(e, 0, n); M.avancar(e); respE(e, (x: any) => x.a === 'conjurar' && e.objs[x.id].n === TT);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((x: any) => x.o === o.id) : -1);
+  ok(!noCampo(e, 0).includes(n), 'exilado'); andaAte(e, 'limpeza'); return objN(e, 0, n);
+};
+prova(TT, 'exila o permanente seu; no início da próxima etapa final volta; criatura volta com um +1/+1 a mais', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], ...terrenos(2, 0, 'Island')], mao: [[0, TT]] });
+  const b = torce(e, 'Grizzly Bears'); ok(b, 'voltou'); igual(mais1(b), 1);
+});
+prova('regra: "if it enters as a creature" olha o que voltou (objBate anterior)', 'artefato não-criatura volta sem marcador', () => {
+  const e = cena({ campo: [[0, 'Sol Ring'], ...terrenos(2, 0, 'Island')], mao: [[0, TT]] });
+  const s = torce(e, 'Sol Ring'); ok(s, 'voltou'); igual(mais1(s), 0);
+});
