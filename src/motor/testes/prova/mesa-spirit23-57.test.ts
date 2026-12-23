@@ -110,3 +110,43 @@ prova(WLA, 'III: minhas criaturas ganham golpe duplo até o fim do turno e o Ane
   ok(e.jogs[0].anel, 'o Anel me tentou'); andaAte(e, 'manutencao'); ok(!M.temKw(e, objN(e, 0, GB), 'golpeDuplo'), 'acaba no fim do turno');
 });
 
+// ── Bonny Pall, Clearcutter ──
+const BON = 'Bonny Pall, Clearcutter';
+prova(BON, 'alcance; ao entrar cria Beau, lendário azul Boi, P/R = meus terrenos (6 → 6/6; 7 → 7/7)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Forest'), ...terrenos(3, 0, IS)], mao: [[0, BON]] }); joga(e, BON);
+  ok(M.temKw(e, objN(e, 0, BON), 'alcance')); const b = fichas(e, 0, 'Beau'); igual(b.length, 1, 'Beau');
+  igual(pt(e, b[0]), [6, 6]); ok(M.coresEntre(e, [b[0]]).includes('U'), 'azul'); ok((M.dadoDe(e, b[0]).sub || []).includes('Ox'), 'Boi'); ok((M.dadoDe(e, b[0]).super || []).includes('Legendary'), 'lendário');
+  e.por(0, 'Forest'); igual(pt(e, b[0]), [7, 7]);
+});
+prova(BON, 'quando eu ataco: compro 1 e posso pôr um terreno do cemitério no campo', () => {
+  const e = cena({ campo: [[0, BON]] }); e.por(0, 'Forest', { zona: 'cemiterio' }); const m0 = mao(e);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, BON)); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.ops ? p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === 'Forest') : -1);
+  ok(mao(e) >= m0 + 1, 'comprou'); ok(noCampo(e, 0).includes('Forest'), 'Floresta do cemitério no campo');
+});
+
+// ── Come Back Wrong ──
+const CBW = 'Come Back Wrong';
+prova(CBW, 'destrói a criatura alvo do oponente, ela volta sob meu controle e é sacrificada no meu final (vai ao cemitério do dono)', () => {
+  const e = cena({ campo: [[1, 'Hill Giant'], ...terrenos(3, 0, 'Swamp')], mao: [[0, CBW]] }); joga(e, CBW, alvoN(e, 'Hill Giant', 1));
+  ok(noCampo(e, 0).includes('Hill Giant'), 'voltou para mim'); ok(!noCampo(e, 1).includes('Hill Giant'));
+  andaAte(e, 'limpeza'); ok(!noCampo(e, 0).includes('Hill Giant'), 'sacrificado'); ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'no cemitério do dono');
+});
+
+// ── Amphin Mutineer ──
+const AMU = 'Amphin Mutineer';
+prova(AMU, 'ao entrar exila até uma criatura não-Salamandra; o controlador dela cria Salamandra Guerreira 4/3 azul', () => {
+  const e = cena({ campo: [[1, GB], ...terrenos(4, 0, IS)], mao: [[0, AMU]] }); joga(e, AMU, alvoN(e, GB, 1));
+  ok(naZona(e, 1, 'exilio').includes(GB), 'Urso exilado'); const s = fichas(e, 1, 'Salamander'); igual(s.length, 1, 'ficha do oponente');
+  igual(pt(e, s[0]), [4, 3]); ok(M.coresEntre(e, [s[0]]).includes('U')); ok((M.dadoDe(e, s[0]).sub || []).includes('Warrior')); igual(fichas(e, 0).length, 0, 'eu não ganho');
+});
+prova(AMU, 'controle: Salamandra não pode ser alvo; sem alvo não cria ficha', () => {
+  const e = cena({ campo: [[1, AMU], ...terrenos(4, 0, IS)], mao: [[0, AMU]] }); let viu = false;
+  joga(e, AMU, (p: any) => { if (p.tipo === 'alvo' && p.ops.some((o: any) => o.o !== undefined)) viu = true; return -1; });
+  ok(!viu, 'a Salamandra dele não é alvo'); ok(noCampo(e, 1).includes(AMU)); igual(fichas(e, 1).length + fichas(e, 0).length, 0, 'nenhuma ficha');
+});
+prova(AMU, 'Encore {4}{U}{U} (3 jogadores): exila do cemitério e cria uma cópia com ímpeto para cada oponente', () => {
+  const e = cena({ jogs: 3, campo: terrenos(6, 0, IS) }); e.por(0, AMU, { zona: 'cemiterio' }); e.perg = null!;
+  ativa(e, AMU); resolveTudo(e); ok(naZona(e, 0, 'exilio').includes(AMU), 'a carta foi exilada');
+  const t = fichas(e, 0, AMU); igual(t.length, 2, 'uma por oponente'); ok(t.every((o: any) => M.temKw(e, o, 'pressa')), 'ímpeto');
+});
