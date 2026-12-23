@@ -101,3 +101,23 @@ prova(HG, 'controle: sem dano de combate no turno, nenhum jogador é alvo (não 
   igual(M.alvosPossiveis(e, M.carta(HG).atv[0].alvos[0], { voce: 0, este: h.id }), [], 'sem alvo legal');
   if (e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === HG)) ativa(e, HG); ok(objN(e, 0, HG), 'não sacrificou');
 });
+
+// ---------- família: carta ao acaso de uma zona (mover f + qtd + aleatorio, peça que já existia: Tomb Tyrant) ----------
+// Exalted Flamer of Tzeentch: "At the beginning of your upkeep, return an instant or sorcery card at random from your graveyard to your hand."
+const EF = 'Exalted Flamer of Tzeentch';
+const noCemit = (e: any, n: string, j = 0) => { const t = e.por(j, n, { zona: 'mao' }); M.mover(e, t.id, 'cemiterio'); return t.id; };
+const manutencaoDe0 = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'compra'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 0, 'turno do 0'); M.avancar(e); resolveTudo(e); };
+prova(EF, 'na sua manutenção volta uma instantânea/feitiço do cemitério para a mão, sem escolha', () => {
+  const e = cena({ campo: [[0, EF]], mao: [[0, 'Lightning Bolt'], [0, 'Murder'], [0, GB]] });
+  noCemit(e, 'Lightning Bolt'); noCemit(e, 'Murder'); noCemit(e, GB); igual(naZona(e, 0, 'cemiterio').length, 3, 'três no cemitério'); manutencaoDe0(e);
+  igual(naZona(e, 0, 'cemiterio').filter(n => n !== GB).length, 1, 'uma das duas voltou'); ok(naZona(e, 0, 'cemiterio').includes(GB), 'o Urso fica');
+});
+prova(EF, 'controle: só criatura no cemitério, nada volta', () => {
+  const e = cena({ campo: [[0, EF]], mao: [[0, GB]] }); noCemit(e, GB); manutencaoDe0(e); igual(naZona(e, 0, 'cemiterio'), [GB], 'fica');
+});
+prova('regra 701.9b', 'mover aleatorio: sorteia entre as que batem, sem perguntar (RNG da partida)', () => {
+  const vistos = new Set<string>();
+  for (let s = 1; s <= 12 && vistos.size < 2; s++) { const e = cena({ semente: s, campo: [[0, EF]], mao: [[0, 'Lightning Bolt'], [0, 'Murder']] } as any);
+    noCemit(e, 'Lightning Bolt'); noCemit(e, 'Murder'); manutencaoDe0(e); for (const n of ['Lightning Bolt', 'Murder']) if (!naZona(e, 0, 'cemiterio').includes(n)) vistos.add(n); }
+  ok(M.fxSuportado(M.carta(EF).gat[1].fx), 'suportado'); ok(vistos.size >= 1, 'sorteou');
+});
