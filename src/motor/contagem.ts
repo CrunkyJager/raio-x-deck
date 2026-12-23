@@ -66,7 +66,7 @@ function estOk(c: Contagem) {
   if (c.de === 'turno') return ['magias', 'morreram', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio', 'energiaPaga', 'terrenosJogados', 'oponentesDanoCombate', 'oponentesAtacadosNoTurno', 'danoForaCombateOponentes', 'doCampoAoCemiterio'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
   if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta' || c.o === 'tiposMarcador';   // manaGasta: a gasta para conjurar este (Mockingbird)
   if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum' || c.o === 'anexos' || c.o === 'mesmoNome' || c.o === 'marcadores';   // anexos: presos ao afetado (Bruenor)   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
-  return c.de === 'oponentes' || c.de === 'jogadores';
+  return c.de === 'oponentes' || c.de === 'jogadores' || c.de === 'tipoMaisComum';   // tipoMaisComum: só o campo de agora (mana da White Lotus Tile)
 }
 /** a conta (já nova) é jogável neste lugar? */
 M.contaOk = (c: Contagem, onde: 'efeito' | 'est' | 'cond' = 'efeito') => {
