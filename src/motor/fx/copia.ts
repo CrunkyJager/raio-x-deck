@@ -10,12 +10,13 @@ import { H, emOk, objsDe } from '../efeitos';
 //   maisCores           "in addition to its other colors" (Ratadrabik of Urborg: a ficha também é preta)
 //   soTipos             "it's a [tipo] and loses all other card types" (Imposter Mech, Machine God's Effigy)
 //   kw, atv, gat        palavras-chave / habilidades a mais (Cursed Mirror "has haste", Effigy "{T}: Add {U}")
+//   kwSeFalta           palavra-chave a mais só se a original não tem a mesma (k): "has vanishing 3 if that creature doesn't have vanishing" (Flesh Duplicate)
 //   naoLendaria         "it isn't legendary" (Spark Double, Helm of the Host)
 //   mantemNome          "except its name is [o próprio]" (Chameleon, Master of Disguise)
 //   mantemHabil         true = "has [this]'s other abilities" (Sakashima); 'esta' = "has this ability" (Thespian's Stage)
 //   ptMetade            "power and toughness are half that creature's, rounded up" (Saw in Half)
 const EXCETO = ['maisTipos', 'maisSub', 'maisCores', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade',
-  'ptCopia', 'soCores'];
+  'ptCopia', 'soCores', 'kwSeFalta'];
 const un = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
 const soma = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...(a || []), ...b] : a;
 const ehCopia = (a: any) => (a.fx || []).some((f: Efeito) => f.op === 'copiarPermanente');
@@ -26,7 +27,10 @@ M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   if (x.soTipos) r.tipos = x.soTipos;   // o P/R impresso continua copiável (707.2) e vale se ela virar criatura (Imposter Mech tripulado)
   r.tipos = un(r.tipos, x.maisTipos); r.sub = un(r.sub, x.maisSub);
   if (x.maisCores) r.cores = 'WUBRG'.split('').filter(c => (r.cores || '').includes(c) || x.maisCores.includes(c)).join('');
-  r.kw = soma(r.kw, x.kw); r.atv = soma(r.atv, x.atv); r.gat = soma(r.gat, x.gat);
+  r.kw = soma(r.kw, x.kw);
+  const temK = (k: string) => (base.kw || []).some((b: any) => b.k === k);   // kwSeFalta olha a original (707.2), não as outras exceções
+  if (x.kwSeFalta) r.kw = soma(r.kw, x.kwSeFalta.filter((k: any) => !temK(k.k)));
+  r.atv = soma(r.atv, x.atv); r.gat = soma(r.gat, x.gat);
   if (x.naoLendaria) r.super = (r.super || []).filter((s: string) => s !== 'Legendary');
   if (x.ptMetade && Array.isArray(r.pt)) r.pt = r.pt.map((n: number) => Math.ceil(n / 2));
   if (x.ptCopia) r.pt = [...x.ptCopia]; if (x.soCores !== undefined) r.cores = x.soCores;   // "except it's a 4/4 black Zombie" (Lazotep Convert)
@@ -40,12 +44,12 @@ const excetoOk = (f: any) => (f.mantemHabil === undefined || f.mantemHabil === t
   && [f.maisCores, f.soCores].every(c => c === undefined || /^W?U?B?R?G?$/.test(c))
   && (f.ptCopia === undefined || (Array.isArray(f.ptCopia) && f.ptCopia.length === 2 && f.ptCopia.every(Number.isInteger)))
   && ['maisTipos', 'maisSub', 'soTipos'].every(k => f[k] === undefined || (Array.isArray(f[k]) && f[k].every((t: unknown) => typeof t === 'string')))
-  && M.kwListaOk(f.kw) && (f.gat || []).every((g: any) => M.gatOk(g));
+  && M.kwListaOk(f.kw) && M.kwListaOk(f.kwSeFalta) && (f.gat || []).every((g: any) => M.gatOk(g));
 M.excetoOk = excetoOk;
 // subst "você pode fazer esta entrar como cópia de [f] no campo, exceto …" (CR 707.5, 707.9b, 614.1c; entrada.ts):
 // tipos/sub/kw aqui SOMAM (são "além dos outros"); virada (Vesuva), dura (Cursed Mirror), marcExtra (Spark Double)
 // gat: Estrid's Invocation; ptCopia/soCores: Lazotep Convert
-const ENTRA_K = ['op', 'f', 'virada', 'marcExtra', 'naoLendaria', 'mantemNome', 'mantemHabil', 'soTipos', 'atv', 'gat', 'ptCopia', 'soCores'];
+const ENTRA_K = ['op', 'f', 'virada', 'marcExtra', 'naoLendaria', 'mantemNome', 'mantemHabil', 'soTipos', 'atv', 'gat', 'ptCopia', 'soCores', 'kwSeFalta'];
 M.entraCopiaOk = (s: any) => !!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'copiarPermanente' && !!s.quem && s.quem.este
   && M.filtroOk(s.emVez[0].f || {}) && M.excetoOk(s.emVez[0]) && Object.entries(s.emVez[0]).every(([k, v]) => ENTRA_K.includes(k)
     || (['tipos', 'sub', 'kw'].includes(k) && Array.isArray(v)) || (k === 'dura' && v === 'fimDoTurno'));
