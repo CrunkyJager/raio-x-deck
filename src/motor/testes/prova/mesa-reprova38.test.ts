@@ -331,3 +331,48 @@ prova('Summon: Fenrir', 'II — mágica NÃO-criatura conjurada antes não gasta
 });
 const capitulo2F = (e: any) => { const F = objN(e, 0, 'Summon: Fenrir'); e.perg = null;
   M.executar(e, M.dadoDe(e, F).gat.find((g: any) => g.ev === 'capitulo' && g.n === 2).fx[0], { voce: 0, este: F.id, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' })); };
+
+// ---------- EXARCH nuvem 23/12: cartas de wraith21-31 ----------
+const grimN = (e: any, j: number) => e.jogs[j].zonas.grimorio.length;
+prova('The Mindskinner', '3 jogadores: dano de OUTRA fonte minha a um oponente é prevenido e OS DOIS oponentes moem (inclusive o que não foi ferido)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'The Mindskinner'], [0, URSO]] }); e.perg = null;
+  for (let k = 0; k < 6; k++) for (const j of [0, 1, 2]) e.por(j, 'Forest', { zona: 'grimorio' });
+  const g = [0, 1, 2].map(j => grimN(e, j)), v = [0, 1, 2].map(j => e.jogs[j].vida);
+  igual(M.substDano(e, 2, { fonte: objN(e, 0, URSO), jog: 1, combate: true }), 0, 'prevenido');
+  igual([0, 1, 2].map(j => g[j] - grimN(e, j)), [0, 2, 2], 'só os oponentes moem 2'); igual([0, 1, 2].map(j => v[j] - e.jogs[j].vida), [0, 0, 0], 'ninguém perde vida');
+});
+prova('The Mindskinner', 'dano de fonte MINHA em MIM mesmo não é prevenido (só em oponente)', () => {
+  const e = cena({ campo: [[0, 'The Mindskinner'], [0, URSO]] }); e.perg = null; igual(M.substDano(e, 2, { fonte: objN(e, 0, URSO), jog: 0 }), 2);
+});
+const TTW = "Teferi's Time Twist";
+prova(TTW, 'permanente do oponente que eu controlo: volta ao campo sob o controle do DONO (Oracle "under its owner\'s control"), com o +1/+1', () => {
+  const e = cena({ campo: [[1, URSO], ...terrenos(2, 0, 'Island')], mao: [[0, TTW]] }); const b = objN(e, 1, URSO); b.ctrl = 0;
+  M.avancar(e); respE(e, (x: any) => x.a === 'conjurar' && e.objs[x.id].n === TTW); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((x: any) => x.o === b.id) : -1);
+  ok(!noCampo(e).includes(URSO), 'exilado'); andaAte(e, 'limpeza');
+  const v = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === URSO); ok(v, 'voltou'); igual([v.ctrl, mais1(v)], [1, 1], 'sob o dono (1), com marcador');
+});
+const LPD = 'The Lord of Pain';
+prova(LPD, '3 jogadores: o OPONENTE 1 conjura a 1ª mágica do turno — o dano (VM 2) vai a outro jogador (0 ou 2), nunca a ele; a 2ª mágica dele não dispara', () => {
+  const e = cena({ jogs: 3, campo: [[0, LPD], ...terrenos(4, 1, 'Forest')], mao: [[1, URSO], [1, URSO]] }); e.turno.ativo = 1; const v = [0, 1, 2].map(j => e.jogs[j].vida);
+  const opsVistos: number[][] = [];
+  const f = (p: any) => { if (p.tipo === 'alvo' && p.ops.some((o: any) => o.jog !== undefined)) { opsVistos.push(p.ops.map((o: any) => o.jog)); return p.ops.findIndex((o: any) => o.jog === 2); } return -1; };
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO); resolveTudo(e, f);
+  ok(opsVistos.length > 0 && opsVistos.every(l => !l.includes(1)), 'o conjurador não é alvo legal: ' + JSON.stringify(opsVistos));
+  igual([0, 1, 2].map(j => v[j] - e.jogs[j].vida), [0, 0, 2], 'o jogador 2 levou 2');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO); resolveTudo(e, f);
+  igual([0, 1, 2].map(j => v[j] - e.jogs[j].vida), [0, 0, 2], '2ª mágica do turno: sem novo dano');
+});
+const TER = 'Terastodon';
+const pick = (e: any, nomes: string[]) => { const usados = new Set<number>(); return (p: any) => { if (p.tipo !== 'alvo') return -1;
+  const k = p.ops.findIndex((o: any) => o.o !== undefined && !usados.has(o.o) && nomes.includes(e.objs[o.o].n)); if (k >= 0) { usados.add(p.ops[k].o); return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); }; };
+prova(TER, 'conjurado de verdade: um permanente meu e um do oponente destruídos → um Elefante 3/3 para cada controlador', () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Forest'), [0, 'Sol Ring'], [1, 'Mind Stone']], mao: [[0, TER]] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TER); resolveTudo(e, ouT(pick(e, ['Sol Ring', 'Mind Stone']), simT));
+  const el = (j: number) => e.campo.filter((id: number) => e.objs[id].ctrl === j && e.objs[id].n === 'Elephant Token').length;
+  ok(!noCampo(e).includes('Sol Ring') && !noCampo(e).includes('Mind Stone'), 'os dois destruídos'); igual([el(0), el(1)], [1, 1]);
+});
+prova(TER, 'zero alvos (até três): nenhum Elefante', () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Forest'), [1, 'Mind Stone']], mao: [[0, TER]] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TER); resolveTudo(e, ouT(pick(e, []), simT));
+  igual(e.campo.filter((id: number) => /Elephant/.test(e.objs[id].n) && e.objs[id].n !== TER).length, 0); ok(noCampo(e, 1).includes('Mind Stone'), 'intacto');
+});
