@@ -3,10 +3,11 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type AlvoEs
   type Quantidade, type Cond, type ZonaJog, type TiposCriat, type Estatica, type EfTemp } from '../nucleo';
 import { SUB_NAO_CRIAT_TODOS, TRAVA, ZONAS_JOG } from './base';
 import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
+import { bateHabPt } from './filtros-hab';
 import { bateNome, ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
-const FILTRO_OK = new Set(['duplaFace', 'transformada', 'alheia', 'comHabMana', 'convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'ehAlvo', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'manaDe', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
+const FILTRO_OK = new Set(['duplaFace', 'transformada', 'alheia', 'comHabMana', 'comAtvVirar', 'convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
+  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'ehAlvo', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'manaDe', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resistAcimaPoder', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const ehEquipada = (e: Estado, o: Obj, ctx: Ctx) => { const F = e.objs[ctx.este!], A = F && F.zona === 'campo' && F.anexo; return !!A && A.id === o.id && A.ts === o.ts; };   // "other commanders" do Equipamento (Dancer's Chakrams)
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
@@ -95,12 +96,10 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && (f.encantada !== 'voce' || x.ctrl === ctx.voce)) !== !!f.encantada) return false;
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
   // CR 700.9: modificada = com marcador, equipada, ou encantada por Aura que o controlador dela controla
-  // "power greater than its base power" (Kutzil): base = o P do dado (impresso ou fixado na 7b), sem 7c–d
-  // maiorPoder: true = estritamente maior que cada outra criatura do campo (Selvala); 'empate' = maior ou empatada no campo todo
-  // (Summon: Fenrir "or tied for the greatest power"); 'doCtrl' = maior ou empatada entre as criaturas do MESMO controlador
-  // ("a creature with the greatest power among creatures that player controls": Crackling Doom, Professor Onyx, Will of the Abzan)
+  // maiorPoder: true = estritamente maior que cada outra criatura do campo (Selvala); 'empate' = maior ou empatada no campo todo (Fenrir);
+  // 'doCtrl' = maior ou empatada entre as do MESMO controlador ("greatest power among creatures that player controls": Crackling Doom)
   if (f.maiorPoder && !(M.temTipo(e, o, 'Creature') && e.campo.every(id => { const x = e.objs[id]; if (id === o.id || !M.temTipo(e, x, 'Creature') || (f.maiorPoder === 'doCtrl' && x.ctrl !== o.ctrl)) return true; return f.maiorPoder === true ? M.poder(e, x) < M.poder(e, o) : M.poder(e, x) <= M.poder(e, o); }))) return false;
-  if (f.poderAcimaBase && !(M.temTipo(e, o, 'Creature') && M.poder(e, o) > ((d.pt || [0])[0] || 0))) return false;
+  if (!bateHabPt(e, o, f, d)) return false;   // poder/resistência e habilidades ativadas: estado/filtros-hab.ts
   // nome único: true = "doesn't have the same name as another permanent you control" (Yenna); 'criaturaOuCemiterio' =
   // "… as another creature you control or a creature card in your graveyard" (Guardian Project)
   if (f.nomeUnico) {
@@ -111,7 +110,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.modificada !== undefined && (Object.values(o.marc || {}).some((n: any) => n > 0) || M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')
     || (M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && x.ctrl === o.ctrl))) !== !!f.modificada) return false;
   if (f.comEquipamento !== undefined && M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')) !== !!f.comEquipamento) return false;   if (f.corEmComum && !M.objetosQue(e, f.corEmComum, ctx).some((x: Obj) => x.id !== o.id && [...(M.dadoDe(e, x).cores || '')].some(c => (d.cores || '').includes(c)))) return false;   // "shares a color with" (Ringsight)
-  if (f.tipoEmComum !== undefined && !tipoEmComum(e, o, f.tipoEmComum, ctx)) return false;   if (f.comHabMana !== undefined && (d.atv || []).some((h: any) => h.deMana) !== !!f.comHabMana) return false;   // "with a mana ability" (605.1a)
+  if (f.tipoEmComum !== undefined && !tipoEmComum(e, o, f.tipoEmComum, ctx)) return false;
   if (f.tipoCartaEmComum === 'sacrificada') {   // "a permanent that shares a card type with it" (Braids): a 1ª sacrificada pelo efeito (o card no cemitério)
     const S = ctx.sacFx && e.objs[ctx.sacFx.id], ts = S ? (M.dadoBase(e, S).tipos || []).filter((t: string) => t !== 'Kindred' && t !== 'Tribal') : [];
     if (!ts.some((t: string) => M.temTipo(e, o, t))) return false;

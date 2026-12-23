@@ -110,7 +110,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
     for (const p of pac) for (const c of cs) { const n = { ...p }; n[c] += q; novo.push(n); }
     pac = novo;
   }
-  if (atv.custo && atv.custo.virar) pac = M.multiplicarMana(e, o.ctrl, pac);   // "tap a permanent for mana": ×N (mana-plano.ts)
+  if (atv.custo && atv.custo.virar) pac = M.multiplicarMana(e, o.ctrl, pac, o);   // "tap a permanent for mana": ×N (mana-plano.ts)
   if (atv.custo && atv.custo.virar) {   // "add one mana of any type that land produced" (Mirari's Wake, 106.7): dos tipos do pacote do próprio terreno
     const G = gatsMana(e, o).filter(([, f, quem]) => quem === o.ctrl && f.prod === 'doTerreno');
     for (const [, f] of G) { const novo: any[] = []; for (const p of pac) for (const c of TIPOS) if (p[c] > 0) { const n = { ...p }; n[c] += f.qtd ?? 1; novo.push(n); } pac = novo; }

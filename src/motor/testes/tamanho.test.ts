@@ -21,7 +21,7 @@ const BASE: Record<string, [number, number]> = {
   'fx/zonas.ts': [332, 49],   // 23/12 (WRAITHSEER): destruir foi para fx/destruir.ts; 21/12: +3 (buscar ouForaDoJogo, 400.11; buscar fica, Sunforger); 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
-  'estado/filtros.ts': [300, 75],   // 23/12: +3 longas (alheia, comHabMana, quemBate alvoN: juntas r21-25/27/30)   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
+  'estado/filtros.ts': [299, 74],   // 23/12 (WRAITHSEER 23-7): filtros de P/R e de habilidade ativada foram para estado/filtros-hab.ts   // 23/12: +3 longas (alheia, comHabMana, quemBate alvoN: juntas r21-25/27/30)   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
   'estado/habilidades.ts': [275, 13],
   'estado/jogo.ts': [197, 13],   // 21/12: +1 (equipar menos o poder: Belt of Giant Strength)
   'estado/zonas.ts': [268, 27],

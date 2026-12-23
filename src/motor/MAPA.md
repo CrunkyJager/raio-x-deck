@@ -38,6 +38,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/filtros.ts` | `M.bate` (filtros), `M.objetosQue`, `M.qtd`, condições | 109, 608.2 |
 | `estado/mundo.ts` | regra do Mundo: dois ou mais permanentes Mundo, só o mais novo fica (ação de estado, chamada pelo turno.ts) | 704.5k |
 | `estado/tipos-comum.ts` | tipos de criatura, "tipo em comum", tipo escolhido | 205.3m, 702.73a |
+| `estado/filtros-hab.ts` | filtros de poder/resistência (poderAcimaBase, resistAcimaPoder) e de habilidade ativada (comHabMana, comAtvVirar) | 605.1a, 602.1 |
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `qtd-diferenca.ts` | o que a quantidade soma e subtrai depois da conta: `soma` (número ou contada) e `menos` ("equal to the difference", Ancient Cellarspawn) | 107.1 |
 | `combate-atrai.ts` | requisito do atacante "must be blocked if able" (est `deveSerBloqueada`, Anzrag): o defensor não fecha sem bloqueá-lo; IA básica `M.bloqueioDevido` | 509.1c |

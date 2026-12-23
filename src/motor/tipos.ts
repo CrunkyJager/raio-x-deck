@@ -175,7 +175,7 @@ export interface Motor {
   manaDoCusto(custo: Custo, x?: number): number;
   gatManaOk(g: Gatilho): boolean;
   daCor(o: Obj, a: Ativada, c: Custo): Custo;   // mana-plano.ts
-  multiplicarMana(e: Estado, j: number, pac: Mana[]): Mana[];   // mana-plano.ts (Nyxbloom Ancient)
+  multiplicarMana(e: Estado, j: number, pac: Mana[], virado?: Obj): Mana[];   // mana-plano.ts (Nyxbloom Ancient)
   restritaPara(e: Estado, j: number, para: Obj | null): ManaRestrita[];
   estSeu(e: Estado, j: number, modo: string): boolean;
   escolherPorJogador(e: Estado, ask: Perguntar, f: Efeito, ctx: Ctx): number[];   // fx/porjogador.ts

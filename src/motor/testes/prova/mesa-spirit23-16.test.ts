@@ -37,9 +37,10 @@ reprovada(WA, 'Cleave {1}{U}{U}: sem os colchetes anula a mágica conjurada da m
   const e = cena({ campo: terrenos(3, 0, IS), mao: [[0, WA]] }); oponenteConjura(e, MD, 2);
   jogaCusto(e, WA, false); ok(!noCampo(e, 1).includes(MD), 'não entrou'); ok(naZona(e, 1, 'cemiterio').includes(MD), 'no cemitério');
 });
-prova(WA, 'pelo custo {U}: mágica conjurada da mão do dono não é anulada (o Storm Crow entra)', () => {
-  const e = cena({ campo: terrenos(1, 0, IS), mao: [[0, WA]] }); oponenteConjura(e, MD, 2);
-  conjura(e, WA); ok(noCampo(e, 1).includes(MD), 'entrou'); ok(naZona(e, 0, 'cemiterio').includes(WA), 'o Wash Away resolveu sem anular');
+prova(WA, 'pelo custo {U}: mágica conjurada da mão do dono nem pode ser alvo (WRAITHSEER 23-7: restrição de ALVO; o Storm Crow entra)', () => {
+  const e = cena({ campo: terrenos(1, 0, IS), mao: [[0, WA]] }); oponenteConjura(e, MD, 2); if (!e.perg) M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WA && !!o.normal), 'sem alvo legal pelo {U}');
+  resolveTudo(e); ok(noCampo(e, 1).includes(MD), 'entrou'); ok(naZona(e, 0, 'mao').includes(WA), 'o Wash Away ficou na mão');
 });
 
 // ── Sovereign Okinec Ahau ──

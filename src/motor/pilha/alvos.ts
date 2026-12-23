@@ -18,6 +18,8 @@ M.alvoLegal = (e: Estado, a: Alvo, esc: AlvoEscolhido, ctx: Ctx) => {
   }
   const o = e.objs[esc.o!];
   if (!o || o.ts !== esc.ts || (o.zona === 'pilha' && o.id === ctx.este)) return false;   // mudou de zona; 115.5: não mira a si mesma
+  // seNao: sem a condição (o cleave, 702.148), o alvo também bate em f, ou não bate com naoBate (Wash Away: os [colchetes]; ctx.opc em pilha.ts)
+  if (a.seNao && !M.condicao(e, a.seNao.se, ctx) && M.bate(e, o, a.seNao.f, ctx) === !!a.seNao.naoBate) return false;
   if (f === 'magica') return ehMagica(o) && (!a.umAlvo || M.umAlvoSo(o, e, a.umAlvo)) && M.miraOk(e, o, a, ctx);   // 115.7: umAlvo e mira também aqui
   if (a.seMagica && !o.hab && !M.bate(e, o, { ...a.seMagica, zona: 'pilha' }, ctx)) return false;   // Return the Favor
   if (f === 'habilidade') return o.zona === 'pilha' && !!o.hab && (!a.hab || habBate(e, o, a.hab, ctx));      // "target activated or triggered ability" (habilidade de mana não usa a pilha, 605.3b)

@@ -6,7 +6,7 @@ import { H, emOk, dentroObj, movidos, objsDe, jogsAlvo, jogsDe, qtdDe, qtdOk, fo
 Object.assign(H, {
   dano: {
     campos: ['fonte', 'excedente'],
-    ok: f => (f.excedente === undefined || f.excedente === 'controlador') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (f.fonte === 'cadaAtual' && dentroObj > 0) || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
+    ok: f => (f.excedente === undefined || f.excedente === 'controlador' || f.excedente === 'resultado') && f.fonte === undefined || f.fonte === 'doEvento' || f.fonte === 'equipada' || (f.fonte === 'cadaAtual' && dentroObj > 0) || (!!f.fonte && typeof f.fonte === 'object' && Number.isInteger(f.fonte.alvo) && Object.keys(f.fonte).length === 1),
     fx(e: Estado, f: Efeito, ctx: Ctx) {                                                 // CR 120
       let q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       // dividir 'igual' (Fireball): cada alvo leva o piso de X ÷ alvos escolhidos ao conjurar (CR 601.2d); o que
@@ -16,16 +16,16 @@ Object.assign(H, {
       if (q <= 0) return; const it = e.objs[ctx.item];
       const fonte = f.fonte === undefined ? { kw: fonteDado(e, ctx).kw, ctrl: ctx.voce, o: it && !it.hab ? it : e.objs[ctx.este] } : fonteOutra(e, f.fonte, ctx);
       if (!fonte) return;
-      let total = 0; const evs: any[] = [];
+      let total = 0, excT = 0; const evs: any[] = [];
       const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
       // 702.16e: dano de fonte com a qualidade da proteção é prevenido
       const prot = (o: Obj) => !!fonte.o && M.protegeDe(e, o, M.dadoDe(e, fonte.o), fonte.o) && !M.danoNaoPrevenivel(e, false, fonte.o);
-      for (const o of objsDe(e, f, ctx)) { if (prot(o)) continue; const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v, exc }); } }   // 615, 614.1a
+      for (const o of objsDe(e, f, ctx)) { if (prot(o)) continue; const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; excT += exc; evs.push({ o: o.id, q: v, exc: exc > 0 }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
       for (const j of [...new Set([...js, ...jq])]) { const v = M.substDano(e, js.includes(j) ? parte(null, j) : q, { fonte: fonte.o, jog: j }); if (v <= 0 || M.protegeJog(e, j, fonte.o)) continue; M.danoJogador(e, j, v, fonte.kw, false, fonte.o?.ctrl); total += v; evs.push({ jog: j, q: v }); }   // CR 120.3a (infectar: veneno, 702.90b); 702.16j; 119.7
       if (total && (fonte.kw || []).some((k: PalavraChave) => k.k === 'vinculoVida')) M.ganharVida(e, fonte.ctrl, total);   // CR 702.15b: quem controla a fonte
-      ctx.resultado = total; if (M.evento) for (const x of evs) M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, fctrl: fonte.ctrl, combate: false, ...x });   // 120.3: dano fora do combate também é evento (enrage, Sanguine Bond é perda de vida); resultado: "the damage dealt this way" (Creeping Bloodsucker)
+      ctx.resultado = f.excedente === 'resultado' ? excT : total; if (M.evento) for (const x of evs) M.evento(e, { ev: 'dano', fonte: fonte.o ? fonte.o.id : -1, fctrl: fonte.ctrl, combate: false, ...x });   // 120.3: dano fora do combate também é evento (enrage, Sanguine Bond é perda de vida); resultado: "the damage dealt this way" (Creeping Bloodsucker)
     },
   },
   // incitar (CR 701.38a): até o próximo turno de quem incitou, a criatura ataca em cada combate se puder e ataca um
