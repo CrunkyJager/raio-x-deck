@@ -35,3 +35,23 @@ prova(JY, '−1: exila as duas do topo, escolhe uma; só essa pode ser jogada ne
 prova('regra: cavar até achar N que batem', 'controle: o terreno e a de VM alto no caminho não contam e não ficam no exílio', () => {
   const e = comInvasao('Hill Giant'); ok(!naZona(e, 0, 'exilio').includes('Craterhoof Behemoth'));
 });
+
+// ── família "para cada oponente que (não) fez X desta forma" (repetirCada cadaOponente + se na conta das lembradas daquele oponente) ──
+const GV = 'Garruk, Veiled Butcher';
+const garrukMenos3 = (maos: string[][]) => {
+  const e = cena({ jogs: 3, campo: [[0, GV]] });
+  maos.forEach((l, k) => l.forEach(n => e.por(k + 1, n, { zona: 'mao' })));
+  const o = objN(e, 0, GV); M.avancar(e); const m0 = e.jogs[0].zonas.mao.length;
+  const k = e.perg.ops.findIndex((x: any) => x.a === 'ativar' && x.id === o.id && x.k === 2); ok(k >= 0, 'ativa −3'); M.responder(e, k); resolveTudo(e);
+  return { e, comprou: e.jogs[0].zonas.mao.length - m0 };
+};
+prova(GV, '−3: cada oponente descarta dois; você compra 1 por oponente que não descartou dois não-terreno (2 Forest → compra; 2 não-terreno → não)', () => {
+  const { e, comprou } = garrukMenos3([['Forest', 'Forest'], ['Hill Giant', 'Divination']]);
+  igual([comprou, naZona(e, 1, 'cemiterio').length, naZona(e, 2, 'cemiterio').length], [1, 2, 2]);
+});
+prova(GV, '−3: um terreno e um não-terreno também não são "dois não-terreno": compra; mão vazia também', () => {
+  igual(garrukMenos3([['Forest', 'Hill Giant'], []]).comprou, 2);
+});
+prova('regra: para cada oponente que descartou (repetirCada)', 'controle: os dois descartam dois não-terreno: não compra nada', () => {
+  igual(garrukMenos3([['Hill Giant', 'Divination'], ['Grizzly Bears', 'Llanowar Elves']]).comprou, 0);
+});
