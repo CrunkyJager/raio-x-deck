@@ -636,7 +636,7 @@ export interface RxAlvo {
    */
   ouZona?: RxZona;
   /**
-   * f 'habilidade': "ability you control from an enchantment source" (Weaver of Harmony)
+   * f 'habilidade': "ability you control from an enchantment source" (Weaver of Harmony); com f filtro de mágica, também a habilidade que bate isto (Spider-Sense)
    */
   hab?: {
     /**

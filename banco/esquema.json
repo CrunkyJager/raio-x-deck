@@ -1170,7 +1170,7 @@
               "description": "a fonte da habilidade (saiu de zona: só o tipo impresso)"
             }
           },
-          "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony)"
+          "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony); com f filtro de mágica, o alvo também pode ser a habilidade que bate isto (Spider-Sense: \"instant spell, sorcery spell, or triggered ability\")"
         },
         "exceto": {
           "enum": [

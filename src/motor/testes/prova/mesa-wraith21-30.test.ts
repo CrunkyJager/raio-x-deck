@@ -59,3 +59,31 @@ prova('regra: modo "que não foi escolhido" vale pela vida do objeto (700.2, 400
   pede(0); pede(1); igual(vistos, [1, 2]); m.turno.n += 1; pede(2); igual(vistos, [0, 1, 2], 'no turno: zera');
 });
 
+// ── família "anule mágica de tal tipo OU habilidade" (alvo com f filtro + hab: a habilidade que bate hab também é alvo) ──
+const SP = 'Spider-Sense', EV = 'Elvish Visionary';
+const comGatilhoNaPilha = (e: any) => {   // conjura o Visionary, resolve a mágica e para com o gatilho de entrar na pilha
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === EV);
+  for (let g = 0; g < 30 && !(e.pilha.length && e.objs[e.pilha[e.pilha.length - 1]].hab && e.perg?.tipo === 'acao'); g++) {
+    const p = e.perg; if (!p) { M.avancar(e); continue; }
+    M.responder(e, p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : M.agenteBasico()(e, p));
+  }
+  return e.pilha[e.pilha.length - 1];
+};
+prova(SP, 'Counter target … triggered ability: anula o gatilho de entrar do Elvish Visionary (não compro)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Forest'), ...terrenos(2, 0, IS)], mao: [[0, EV], [0, SP]] }); const gat = comGatilhoNaPilha(e);
+  ok(e.objs[gat].hab, 'gatilho na pilha'); const m0 = e.jogs[0].zonas.mao.length;
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SP);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === gat) : -1);
+  igual(e.jogs[0].zonas.mao.length, m0 - 1, 'só saiu o Spider-Sense: o Visionary não comprou'); ok(naZona(e, 0, 'cemiterio').includes(SP));
+});
+prova('regra: alvo "mágica de tal tipo ou habilidade desencadeada" (115.1, 113.1)', 'mágica instantânea e gatilho servem; mágica de criatura e habilidade ativada não', () => {
+  const e = cena({ campo: [[1, 'Prodigal Pyromancer']] }); const a = M.carta(SP).alvos[0];
+  const bolt = e.por(1, 'Lightning Bolt', { zona: 'mao' }), urso = e.por(1, 'Grizzly Bears', { zona: 'mao' });
+  M.mover(e, bolt.id, 'pilha'); M.mover(e, urso.id, 'pilha');
+  const P = objN(e, 1, 'Prodigal Pyromancer');
+  const mk = (gat: boolean) => { const h = e.por(1, 'Prodigal Pyromancer', { zona: 'mao' }); h.zona = 'pilha'; e.jogs[1].zonas.mao = e.jogs[1].zonas.mao.filter((x: number) => x !== h.id); h.hab = { fonte: P.id, fonteTs: P.ts, ...(gat ? { gat: 0 } : { atv: 0 }) }; e.pilha.push(h.id); return h.id; };
+  const g = mk(true), at = mk(false);
+  const ids = M.alvosPossiveis(e, a, { voce: 0, este: -1 }).map((x: any) => x.o);
+  igual([ids.includes(bolt.id), ids.includes(g), ids.includes(urso.id), ids.includes(at)], [true, true, false, false]);
+});
+
