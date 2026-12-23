@@ -1,5 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-36.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, ativa, resolveTudo, naZona, naMao } from './ajuda';
+import { prova, cena, M, ok, igual, objN, ativa, resolveTudo, naZona, conj } from './ajuda';
+const respE0 = (e: any, n: string) => conj(e, n);
 const sim = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
 const pegaN = (e: any, n: string) => (p: any) => p.tipo === 'cavar' || p.tipo === 'escolher' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === n) : -1;
 
@@ -69,4 +70,24 @@ prova('Proteus Staff', 'a criatura alvo vai ao fundo; revela até uma criatura e
   for (const n of ['Grizzly Bears', 'Lightning Bolt']) e.por(1, n, { zona: 'grimorio' });
   M.avancar(e); ativa(e, 'Proteus Staff'); resolveTudo(e);
   igual(e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === 1).map((o: any) => o.n), ['Grizzly Bears']);
+});
+
+// ── família "carta de um cemitério" escolhida na resolução, sem mirar (mover f com dono 'qualquer'; o padrão do f é o seu cemitério) ──
+const LN = 'Liliana, the Necromancer';
+const escolheTudo = (e: any, nomes: string[]) => (p: any) => {
+  if (p.tipo === 'alvo') return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant');
+  const k = p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id] && e.objs[o.id].zona === 'cemiterio' && nomes.includes(e.objs[o.id].n));
+  return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nao');
+};
+prova(LN, '−7: destrói o Hill Giant e, na resolução, põe sob seu controle o próprio Gigante destruído e o Urso do seu cemitério', () => {
+  const e = cena({ campo: [[0, LN], [1, 'Hill Giant']] }); e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); objN(e, 0, LN).marc.loyalty = 7;
+  M.avancar(e); ativa(e, LN, 2); resolveTudo(e, escolheTudo(e, ['Hill Giant', 'Grizzly Bears']));
+  const meus = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === 0).map((o: any) => o.n).sort();
+  igual(meus, ['Grizzly Bears', 'Hill Giant']);
+});
+prova('Extract from Darkness', 'cada um moe dois; você põe sob seu controle uma criatura de QUALQUER cemitério (aqui, a do oponente)', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Extract from Darkness']] });
+  e.por(1, 'Colossal Dreadmaw', { zona: 'cemiterio' });
+  M.avancar(e); respE0(e, 'Extract from Darkness'); resolveTudo(e, escolheTudo(e, ['Colossal Dreadmaw']));
+  ok(e.campo.some((id: number) => e.objs[id].n === 'Colossal Dreadmaw' && e.objs[id].ctrl === 0), 'o Dreadmaw do oponente é meu');
 });
