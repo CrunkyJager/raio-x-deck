@@ -70,20 +70,22 @@ M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) =
   return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });
 /** "ponha N cartas …" do op mover sem em: quem move escolhe; até N (qtd {ate}); nomesDiferentes: Eerie Ultimatum */
 M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any, ctx?: any): number[] =>
-  f.cadaPaga ? M.cadaPaga(e, ask, j, cand, nq, f, ctx) : f.vmTotal !== undefined ? porVmTotal(e, ask, j, cand, nq, f)
+  f.cadaPaga ? M.cadaPaga(e, ask, j, cand, nq, f, ctx) : f.vmTotal !== undefined ? M.porVmTotal(e, ask, j, cand, nq, f, ctx)
   : M.escolherN(ask, j, 'escolherCarta', cand, nq,
   { podeMenos: !!f.qtd && typeof f.qtd === 'object' && 'ate' in f.qtd, ctx: { op: 'mover', para: f.para, ...(f.decide ? { contra: true } : {}) },
     ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
 // vmTotal: "up to two creature cards with total mana value 4 or less" (Lively Dirge): uma por vez, só as que ainda cabem
-function porVmTotal(e: Estado, ask: any, j: number, cand: number[], nq: number, f: any) {
-  const r: number[] = []; let soma = 0; const vm = (id: number) => M.dadoDe(e, e.objs[id]).vm || 0;
+// buscar também (Protean Hulk); o teto pode ser contado
+M.porVmTotal = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any, ctx?: any, tipo = 'escolherCarta') => {
+  const r: number[] = []; let soma = 0;
+  const lim = typeof f.vmTotal === 'number' ? f.vmTotal : M.qtd(e, f.vmTotal, ctx || {}) ?? 0; const vm = (id: number) => M.dadoDe(e, e.objs[id]).vm || 0;
   while (r.length < nq) {
-    const v = cand.filter(id => !r.includes(id) && soma + vm(id) <= f.vmTotal); if (!v.length) break;
-    const [id] = M.escolherN(ask, j, 'escolherCarta', v, 1, { podeMenos: true, ctx: { op: 'mover', para: f.para } }); if (id === undefined) break;
+    const v = cand.filter(id => !r.includes(id) && soma + vm(id) <= lim); if (!v.length) break;
+    const [id] = M.escolherN(ask, j, tipo, v, 1, { podeMenos: true, ctx: { op: 'mover', para: f.para } }); if (id === undefined) break;
     r.push(id); soma += vm(id);
   }
   return r;
-}
+};
 /** quantos objetos batem f, contando até o teto: no campo para nele (T23: mil Scute Swarm contando terrenos a cada gatilho) */
 M.contaAte = (e: Estado, f: any, ctx: any, teto: number) => {
   if ((f.zona || 'campo') !== 'campo') return M.objetosQue(e, f, ctx).length;
