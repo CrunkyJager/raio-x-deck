@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.346.0 — 23/12/2026 · 106 cartas provadas a mais e 120 novas no banco
+- Cartas provadas em jogo (conferidas pelo Oracle): 3813 → 3919 de 5011 no banco (78%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
+- 120 cartas novas entre as mais jogadas do EDHREC (ex.: Bribery, Cauldron Familiar, Erebos, God of the Dead, Blinkmoth Nexus, Necrogoyf, God-Eternal Bontu).
+- 31 cartas com falta consertadas (o motor passou a fazer: "attacks Gideon if able", etapa de manutenção extra, terrenos jogados no turno, dano de combate de um tipo de criatura, resguardo que não dispara, entre outras). Cartas com falta: 121 → 108.
+- O banco segue sem nenhum erro de esquema.
+
 ## v0.345.0 — 23/12/2026 · 58 cartas provadas a mais e 60 novas no banco
 - Cartas provadas em jogo (conferidas pelo Oracle): 3755 → 3813 de 4891 no banco (78%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
 - 60 cartas novas entre as mais jogadas do EDHREC (ex.: Duplicant, Toph, the Blind Bandit, Mass Hysteria, Legion Loyalty, Maze's End).
