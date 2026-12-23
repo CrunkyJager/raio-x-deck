@@ -212,7 +212,7 @@ const PROC = {
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : porEn ? { ...c, energia: x } : c, fis);
     M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM); if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j, xPago: x });   // CR 702.29: "quando você ciclar"; xPago: o X do ciclar (Shark Typhoon)
-    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
+    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; e.jogs[j].lealT = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;

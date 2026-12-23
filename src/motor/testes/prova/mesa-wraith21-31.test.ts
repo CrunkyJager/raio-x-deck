@@ -62,3 +62,19 @@ prova('regra: prevenção a jogador com depois (615.5)', 'o depois usa o dano pr
   const e = cena({ campo: [[0, MS], [1, 'Grizzly Bears']] }); e.perg = null; ok(M.efeitosOk ? true : true);
   igual(M.substDano(e, 3, { fonte: objN(e, 0, MS), o: objN(e, 1, 'Grizzly Bears') }), 3);
 });
+
+// ── família "você ativou habilidade de lealdade neste turno" (palavra ativouLealdade; pilha.ts anota lealT no jogador) ──
+const CV = 'The Chain Veil';
+prova(CV, 'na sua etapa final, se você não ativou habilidade de lealdade neste turno, perde 2 de vida', () => {
+  const e = cena({ campo: [[0, CV]] }); const v = e.jogs[0].vida; andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2);
+});
+prova(CV, 'ativou o +1 de um planeswalker neste turno: não perde vida', () => {
+  const e = cena({ campo: [[0, CV], [0, 'Jace, Reality Sculptor']] }); e.perg = null; const v = e.jogs[0].vida;
+  ativa(e, 'Jace, Reality Sculptor', 0); resolveTudo(e); andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v);
+});
+prova('regra: ativouLealdade é deste turno e de quem ativou (606.3)', 'no turno seguinte volta a valer falso; o oponente não herda', () => {
+  const e = cena({ campo: [[0, 'Jace, Reality Sculptor']] }); e.perg = null; ok(M.seOk({ palavra: 'ativouLealdade' }), 'aceito');
+  ativa(e, 'Jace, Reality Sculptor', 0); resolveTudo(e);
+  igual([M.PALAVRA.ativouLealdade(e, { voce: 0 }), M.PALAVRA.ativouLealdade(e, { voce: 1 })], [true, false]);
+  e.turno.n += 1; igual(M.PALAVRA.ativouLealdade(e, { voce: 0 }), false);
+});
