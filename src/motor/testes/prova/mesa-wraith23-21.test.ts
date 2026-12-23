@@ -21,3 +21,24 @@ prova(WT, 'controle: com dois Ursos (X = 2) a Tile não paga {3}; e entra virada
   ok(!podeConjurar(e, VC), 'X = 2 não paga {3}');
   igual(M.carta(WT).subst[0].muda, { virada: true }, 'This artifact enters tapped');
 });
+
+// ── família "if this spell was foretold": o motor prevê e conjura pelo custo de prever, mas não lembrava; agora opc.prever e se.conjuradaCom 'prever' ──
+const HV = 'Haunting Voyage';
+const viagem = (prevista: boolean) => {
+  const e = cena({ campo: [...Array(7).fill(0).map(() => [0, 'Swamp'])], mao: [[0, HV], [0, GB], [0, GB], [0, GB]] });
+  for (const id of [...e.jogs[0].zonas.mao]) if (e.objs[id].n === GB) M.mover(e, id, 'cemiterio');
+  if (prevista) { const v = e.objs[e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === HV)]; M.mover(e, v.id, 'exilio'); Object.assign(v, { previsto: 1, faceBaixo: true, olham: [0] }); }
+  e.perg = null; ok(podeConjurar(e, HV), 'pode conjurar'); conj(e, HV); resolveTudo(e);
+  return noCampo(e, 0).filter((n: string) => n === GB).length;
+};
+const GB = 'Grizzly Bears';
+test('regra: se.conjuradaCom prever é aceita e só vale com a opção prever da mágica', () => {
+  ok(M.condValorOk({ conjuradaCom: 'prever' }), 'aceita');
+  ok(M.pagouOpcional({ prever: true } as any, null, 'prever') && !M.pagouOpcional({} as any, null, 'prever'), 'lê opc.prever');
+});
+prova(HV, 'If this spell was foretold, return all creature cards of that type from your graveyard to the battlefield instead (3 Ursos voltam)', () => {
+  igual(viagem(true), 3, 'prevista: todos os Ursos');
+});
+prova(HV, 'controle: conjurada da mão devolve até duas cartas do tipo escolhido', () => {
+  igual(viagem(false), 2, 'da mão: dois Ursos');
+});
