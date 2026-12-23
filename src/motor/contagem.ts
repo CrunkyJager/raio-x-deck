@@ -209,8 +209,7 @@ M.contar = (e, c, ctx: any = {}) => {
         return o === 'vida' ? P.vida : o === 'marcadores' ? (c.marc === 'poison' ? P.veneno || 0 : (P.marc || {})[c.marc] || 0) : P.zonas[o as 'mao'].length; }
       { const cc = ctx.cadaObj, ob = cc && e.objs[cc.id]; if (!ob || ob.ts !== cc.ts) return 0;
         if (o === 'anexos') return M.anexosDe(e, ob).filter((x: any) => !c.f || M.bate(e, x, c.f, ctx)).length;   // "for each Equipment attached to it" (Bruenor), 301.5
-        if (o === 'tipoEmComum') return M.comTipoEmComum(e, ob);   // as outras criaturas que dividem tipo com ela (Coat of Arms)
-        if (o === 'mesmoNome') return M.comMesmoNome(e, ob, c.f, ctx);   // Mirror Box
+        if (o === 'tipoEmComum') return M.comTipoEmComum(e, ob); if (o === 'mesmoNome') return M.comMesmoNome(e, ob, c.f, ctx);   // Coat of Arms; Mirror Box
         if (o === 'ataques') return (e.turno.ataques || []).filter((r: Ref & { entrou?: boolean }) => r.id === ob.id && r.ts === ob.ts && !r.entrou).length;   // "each time it has attacked this turn" (508.1; entrar atacando não é atacar, 508.4)
         return o === 'poder' ? M.poder(e, ob) : o === 'resist' ? M.resistencia(e, ob) : ob.marc[c.marc] || 0; }   // o objeto da vez; poder pode ser negativo (dobrar, 701.10e)
   }

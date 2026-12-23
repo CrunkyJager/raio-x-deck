@@ -14,14 +14,14 @@ const BASE: Record<string, [number, number]> = {
   'combate.ts': [435, 22],   // 16/12: protKwBate foi para estado/leituras.ts
   'contagem.ts': [225, 43],   // 21/12: +1 (grimório menor da mesa: Shelldock Isle); 21/12 (WRAITHSEER r21): +1 (cada anexos: Bruenor); 21/12: +1 (tiposMarcador: Blitzball Stadium); 21/12: +1 (energiaPaga no turno)
   'efeitos.ts': [506, 68],   // 21/12 (WRAITHSEER): pagar X até N foi para fx/amenosque.ts; 21/12: +1 (pagar X de energia); 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
-  'fx/conjurar.ts': [327, 31],
+  'fx/conjurar.ts': [327, 32],   // 23/12: +1 longa (cópia a mais do Twinning Staff, junta r21-32)
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts
   'fx/permanentes.ts': [261, 32],   // 21/12 (WRAITHSEER r21): anexar foi para fx/anexar.ts; 21/12 (WRAITHSEER): amassar foi para fx/amassar.ts (com o fortalecer)
   'fx/zonas.ts': [333, 49],   // 21/12: +3 (buscar ouForaDoJogo, 400.11; buscar fica, Sunforger); 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
-  'estado/filtros.ts': [300, 72],   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
+  'estado/filtros.ts': [300, 75],   // 23/12: +3 longas (alheia, comHabMana, quemBate alvoN: juntas r21-25/27/30)   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts
   'estado/habilidades.ts': [275, 13],
   'estado/jogo.ts': [197, 13],   // 21/12: +1 (equipar menos o poder: Belt of Giant Strength)
   'estado/zonas.ts': [268, 27],

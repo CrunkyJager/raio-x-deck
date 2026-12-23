@@ -87,7 +87,8 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         else if (fz.o === 'jogador') ops = M.vivos(e).map((v: number) => ({ a: 'jogador', v }));   // "choose a player" (Stuffy Doll)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
-        const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta', direcao: 'direcao', jogador: 'jog', oponente: 'jog' } as any)[fz.o] || 'tipo';
+        const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta', direcao: 'direcao',
+          jogador: 'jog', oponente: 'jog' } as any)[fz.o] || 'tipo';
         escolha = { [chave]: r.v };
         break;
       }
