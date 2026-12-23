@@ -55,3 +55,25 @@ prova(GV, '−3: um terreno e um não-terreno também não são "dois não-terre
 prova('regra: para cada oponente que descartou (repetirCada)', 'controle: os dois descartam dois não-terreno: não compra nada', () => {
   igual(garrukMenos3([['Hill Giant', 'Divination'], ['Grizzly Bears', 'Llanowar Elves']]).comprou, 0);
 });
+
+// ── família "soma de marcadores entre permanentes" + "todas menos as N do fundo" (conta {de:{f}, o:'marcadores', marc, junta:'soma'}; cavar deixaFundo) ──
+const JR = 'Jace, Reality Sculptor', JA = 'Jace, Architect of Thought';
+const jaceZero = (lealRS: number, lealA: number, pode = true) => {
+  const e = cena({ jogs: 3, campo: [[0, JR], [0, JA], [1, 'Hill Giant']] });
+  const o = objN(e, 0, JR); o.marc.loyalty = lealRS; objN(e, 0, JA).marc.loyalty = lealA;
+  const fundo1 = e.jogs[1].zonas.grimorio[0]; M.avancar(e);
+  const k = e.perg.ops.findIndex((x: any) => x.a === 'ativar' && x.id === o.id && x.k === 2); ok((k >= 0) === pode, 'ativa 0: ' + pode); if (k >= 0) { M.responder(e, k); resolveTudo(e); }
+  return { e, fundo1 };
+};
+prova(JR, '0: com 25 de lealdade somada entre seus Jaces (20 + 5), exila todo o grimório de cada oponente menos a carta do fundo', () => {
+  const { e, fundo1 } = jaceZero(20, 5);
+  igual([e.jogs[1].zonas.grimorio, e.jogs[2].zonas.grimorio.length, e.jogs[0].zonas.grimorio.length > 1], [[fundo1], 1, true]);
+  ok(e.jogs[1].zonas.exilio.length >= 29, 'exiladas');
+});
+prova(JR, '0: com 24 de lealdade somada não pode ser ativada (Activate only if…)', () => {
+  const { e } = jaceZero(19, 5, false); igual([e.jogs[1].zonas.grimorio.length, e.jogs[1].zonas.exilio.length], [30, 0]);
+});
+prova('regra: conta de marcadores somados entre permanentes', 'conta só os marcadores do tipo pedido nas permanentes que batem (o Hill Giant do oponente não entra)', () => {
+  const e = cena({ campo: [[0, JR], [0, JA], [1, 'Hill Giant']] }); objN(e, 0, JR).marc.loyalty = 7; objN(e, 0, JA).marc.loyalty = 4; objN(e, 1, 'Hill Giant').marc.loyalty = 9;
+  igual(M.contar(e, { de: { f: { tipo: ['Planeswalker'], ctrl: 'voce', zona: 'campo' } }, o: 'marcadores', marc: 'loyalty', junta: 'soma' }, { voce: 0, lki: {} }), 11);
+});

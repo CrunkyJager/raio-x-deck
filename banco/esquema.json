@@ -2411,6 +2411,11 @@
           "type": "boolean",
           "description": "animar: os subtipos de criatura passam a ser só os de sub (perde os outros, 205.1b: \"It's a green Mutant… loses its other creature types\" — The Master, Transcendent)"
         },
+        "deixaFundo": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "cavar sem olha: pega do topo todas menos as N do fundo (\"exile all cards from each opponent's library except the bottom card\": Jace, Reality Sculptor)"
+        },
         "restoMarc": {
           "type": "string",
           "description": "cavar com resto exilio: cada carta do resto é exilada com um marcador deste tipo (\"exile the other with a silver counter on it\": Karn, Scion of Urza)"
