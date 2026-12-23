@@ -4245,6 +4245,10 @@
           "const": true,
           "description": "manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)"
         },
+        "viraCor": {
+          "enum": ["W", "U", "B", "R", "G"],
+          "description": "manaFica: a mana que sairia da reserva vira desta cor em vez de sumir (Ozai, the Phoenix King: 'that mana becomes red instead'; 106.4). incolor true é o mesmo com {C}"
+        },
         "tiraTudo": {
           "const": true,
           "description": "continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica"

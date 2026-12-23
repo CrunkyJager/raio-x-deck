@@ -1094,6 +1094,7 @@ export interface RxFx {
     | 'repetirCada'
     | 'jogar'
     | 'faseExtra'
+    | 'dobrarReserva'
     | 'turnoExtra'
     | 'pularTurno'
     | 'ganharJogo'
@@ -2113,13 +2114,13 @@ export interface RxCond {
     quem?: 'oponente';
   };
   /**
-   * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
-   */
-  atacadoPor?: RxFiltro;
-  /**
    * você atacou neste turno com uma criatura que bate no filtro (Neyali: "during any turn you attacked with a token"; ficha/tipo pela foto do ataque)
    */
   atacouCom?: RxFiltro;
+  /**
+   * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
+   */
+  atacadoPor?: RxFiltro;
   /**
    * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map); 'atacado' = o jogador defensor do ataque (Aerial Surveyor)
    */
@@ -2880,6 +2881,10 @@ export interface RxEst {
    * manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)
    */
   incolor?: true;
+  /**
+   * manaFica: a mana que sairia da reserva vira desta cor em vez de sumir (Ozai, the Phoenix King: 'that mana becomes red instead'; 106.4). incolor true é o mesmo com {C}
+   */
+  viraCor?: 'W' | 'U' | 'B' | 'R' | 'G';
   /**
    * continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica
    */
