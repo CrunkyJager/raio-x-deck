@@ -280,7 +280,7 @@ M.abe = e => {
       if (o.concedida && (!t || !M.temTipo(e, t, 'Creature'))) {     // 702.103f: concedida solta (ou em ilegal) fica no campo e volta a ser criatura
         M.soltarAnexo(e, o); o.concedida = false; mudou = true; M.log(e, o.n, 'solta: volta a ser criatura (702.103f)'); continue;
       }
-      if (aura ? !t || M.protegeDe(e, t, M.dadoDe(e, o), o) : !t || !M.temTipo(e, t, 'Creature') || M.temTipo(e, o, 'Creature') || M.protegeDe(e, t, M.dadoDe(e, o), o)) {   // 702.16c-d: proteção solta a Aura/o Equipamento
+      if (aura ? !t || M.protegeDe(e, t, M.dadoDe(e, o), o) || M.auraIlegal(e, o, t) : !t || !M.temTipo(e, t, 'Creature') || M.temTipo(e, o, 'Creature') || M.protegeDe(e, t, M.dadoDe(e, o), o)) {   // 702.16c-d: proteção solta a Aura/o Equipamento
         if (aura) morrem.push(id); else { M.soltarAnexo(e, o); mudou = true; }
       }
     }
