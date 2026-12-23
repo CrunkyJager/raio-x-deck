@@ -17,12 +17,12 @@ nenhuma
 
 | # | carta | coleção | lançada | tipo | rank EDHREC |
 |---|---|---|---|---|---|
-| 1 | Muad'Dib, Prophet Foretold | SLD | 2026-11-30 | Legendary Creature — Human Noble Warrior | 17877 |
-| 2 | Princess Irulan Corrino | SLD | 2026-11-30 | Legendary Creature — Human Noble Advisor | 18318 |
-| 3 | Chani, Blade of Sietch Tabr | SLD | 2026-11-30 | Legendary Creature — Human Warrior | 18846 |
-| 4 | Shai-Hulud | SLD | 2026-11-30 | Creature — Wurm | 18895 |
-| 5 | Reverend Mother Jessica | SLD | 2026-11-30 | Legendary Creature — Human Noble Advisor | 22340 |
-| 6 | Mohiam, Imperial Truthsayer | SLD | 2026-11-30 | Legendary Creature — Human Advisor | 24111 |
-| 7 | Padishah Emperor Shaddam IV | SLD | 2026-11-30 | Legendary Creature — Human Noble | 25150 |
-| 8 | Paul Atreides, Ducal Heir | SLD | 2026-11-30 | Legendary Creature — Human Noble | 27743 |
-| 9 | Baron Vladimir Harkonnen | SLD | 2026-11-30 | Legendary Creature — Human Noble | 28822 |
+| 1 | Princess Irulan Corrino | SLD | 2026-11-30 | Legendary Creature — Human Noble Advisor | 15902 |
+| 2 | Muad'Dib, Prophet Foretold | SLD | 2026-11-30 | Legendary Creature — Human Noble Warrior | 16074 |
+| 3 | Shai-Hulud | SLD | 2026-11-30 | Creature — Wurm | 16702 |
+| 4 | Chani, Blade of Sietch Tabr | SLD | 2026-11-30 | Legendary Creature — Human Warrior | 16728 |
+| 5 | Reverend Mother Jessica | SLD | 2026-11-30 | Legendary Creature — Human Noble Advisor | 20082 |
+| 6 | Mohiam, Imperial Truthsayer | SLD | 2026-11-30 | Legendary Creature — Human Advisor | 22044 |
+| 7 | Padishah Emperor Shaddam IV | SLD | 2026-11-30 | Legendary Creature — Human Noble | 22604 |
+| 8 | Paul Atreides, Ducal Heir | SLD | 2026-11-30 | Legendary Creature — Human Noble | 25296 |
+| 9 | Baron Vladimir Harkonnen | SLD | 2026-11-30 | Legendary Creature — Human Noble | 27185 |
