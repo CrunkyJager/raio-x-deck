@@ -146,3 +146,11 @@ test('regra: cores repetidas entre as lembradas — incolor e terreno filtrado n
   igual(M.coresRepetidasLembradas(e, { lembrados: [ids[2], ids[3]] } as any), 0);
   ok(M.contaOk({ de: 'lembradas', o: 'cores', junta: 'repetidas', f: { nao: ['Land'] } }, 'cond'), 'vale como condição');
 });
+
+// ── reprovadas nesta rodada (sem conserto genérico seguro no tempo; o motivo vai no caso) ──
+reprovada('Jeweled Amulet', "Note the type of mana spent…; {T}, remove a charge counter: add one mana of the last noted type",
+  'família "mana do tipo anotado": o motor não guarda o tipo da mana gasta num custo de ativação, e a fonte de mana com tirarMarcador + tipo variável não cabe no plano de pagamento', () => {});
+reprovada('The Masamune', 'Equipped creature has "If a creature dying causes a triggered ability of … an emblem you own to trigger, that ability triggers an additional time"',
+  'família "emblema como fonte de gatilho": dobraGatilho só olha permanentes; o motor não tem emblemas com habilidade desencadeada', () => {});
+reprovada('Rona, Herald of Invasion // Rona, Tolarian Obliterator', "Whenever a source deals damage to Rona, that source's controller exiles a card from their hand at random…",
+  'família "dano ao este, efeito do controlador da fonte": exilar da mão ao acaso por outro jogador e conjurar/pôr sob seu controle depois pede gatilho com quem = controlador da fonte e permissão de jogar a carta exilada; sem peça genérica segura', () => {});
