@@ -145,7 +145,7 @@ prova(CP, 'empate 1 × 1 e homenagem 2 × 0 → compra uma a mais que a carnific
 });
 prova('regra: votar sem maioria ("council\'s dilemma")', 'controle: cada voto acontece; com maioria, só uma vez', () => {
   const vota = (maioria?: number) => { const e = cena(); const m = e.jogs[0].zonas.mao.length;
-    M.executar(e, { op: 'votar', votos: ['a', 'b'], ...(maioria === undefined ? {} : { maioria }), modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }], [{ op: 'ganharVida', quem: 'voce', qtd: 1 }]] } as any,
+    M.executar(e, { op: 'votar', votos: ['a', 'b'], ...(maioria === undefined ? {} : { vence: 'mais', empate: maioria }), modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }], [{ op: 'ganharVida', quem: 'voce', qtd: 1 }]] } as any,
       { voce: 0, alvos: [], lki: {} } as any, ((_j: number, _t: string, ops: any[]) => ops[0]) as any);
     return e.jogs[0].zonas.mao.length - m; };
   igual([vota(), vota(1)], [2, 1]);

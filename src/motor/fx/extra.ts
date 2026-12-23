@@ -141,12 +141,20 @@ Object.assign(H, {
     },
   },
   // "choose a creature an opponent controls" (Zenos): escolher não mira (115.10a); fica na fonte (o.escolha.obj, some ao mudar de zona: 607.2)
+  // acumula (Druid of Purification: "each player may choose …; destroy each permanent chosen this way"): dentro do repetirCada quem
+  // escolhe é quem cadaAtual; as escolhas se somam em 'anterior' e o efeito seguinte, fora do repetir, pega todas juntas;
+  // o "may" é o talvez de sempre (quem decide: cadaAtual)
   escolherObjeto: {
-    campos: ['f'], ok: (f: Efeito) => M.filtroOk(f.f),
+    campos: ['f', 'acumula'], ok: (f: Efeito) => M.filtroOk(f.f) && (f.acumula === undefined || f.acumula === true)
+      && [undefined, 'cadaAtual'].includes(f.quem) && (f.quem === undefined || f.acumula),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar) {
-      const l = M.objetosQue(e, f.f, ctx), F = e.objs[ctx.este]; if (!l.length) return;
-      const ops = l.map((x: Obj) => ({ a: 'objeto', id: x.id }));
-      const o = l.length < 2 || !ask ? l[0] : e.objs[ask(ctx.voce, 'escolha', ops, { o: 'objeto', fonte: F && F.n }).id];
+      const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce, F = e.objs[ctx.este];
+      if (f.acumula && !ctx.juntou) { ctx.movidos = []; ctx.juntou = true; }   // a 1ª escolha do lote zera o 'anterior'
+      const vm = (x: Obj) => (x.ctrl === j ? -100 : 0) + (M.dadoDe(e, x).vm || 0);   // a IA (1ª opção): o melhor que não é seu
+      const l = M.objetosQue(e, f.f, ctx).sort((a: Obj, b: Obj) => f.acumula ? vm(b) - vm(a) : 0); if (!l.length) return;
+      const ops: any[] = l.map((x: Obj) => ({ a: 'objeto', id: x.id }));
+      const o = l.length < 2 || !ask ? l[0] : e.objs[ask(j, 'escolha', ops, { o: 'objeto', fonte: F && F.n }).id];
+      if (f.acumula) { ctx.movidos.push({ id: o.id, ts: o.ts }); M.log(e, e.jogs[j].nome, 'escolhe', o.n); return; }
       if (F && F.zona === 'campo') F.escolha = { ...(F.escolha || {}), obj: { id: o.id, ts: o.ts } };
       ctx.movidos = [{ id: o.id, ts: o.ts }]; M.log(e, e.jogs[ctx.voce].nome, 'escolhe', o.n);
     },

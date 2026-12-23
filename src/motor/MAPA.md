@@ -65,6 +65,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/topo.ts` | topoDe(g, n): as N do topo, do topo para baixo; N ≤ 0 = nenhuma (g.slice(-0) era o grimório inteiro). Toda leitura do topo (cavar, vidência, vigiar, revelar/olhar) passa por aqui | 107.3, 701.16 |
 | `fx/*.ts` | a biblioteca `H`, um arquivo por família: zonas, conjurar, permanentes, controle (op ganharControle: troca, ao acaso, jogador alvo), temporario (op efeitoTemporario, T18; gatilho com `quem: alvoJogador` só em emblema, Ob Nixilis Reignited; `M.gastarGrupo`: `umDoGrupo` e `umPorTipo` do `jogar`), animar (T18), marcadores, jogo, topo (op `trocarTopo`: paga vida e troca as N do topo, Lim-Dûl's Vault), mover-se (mover com `paraSe`: as que batem vão para outra zona, Deadbridge Chant); `anexada.ts` = ficha que entra presa (`token.anexadaA`, Stangg) | 608 |
 | `gatilhos.ts` | habilidades desencadeadas | 603 |
+| `gat-estado.ts` | gatilho de estado ("when … has no ice counters", Dark Depths): lido depois das ações de estado, uma vez enquanto pendente ou na pilha | 603.8 |
 | `fx/aproveitar.ts` | harness (The Soul Stone): aproveitada até sair do campo; o ∞ lê se {palavra:'solved'} | — |
 | `fx/porjogador.ts` | mover com porJogador: uma escolha na zona de cada jogador, entram juntas (Breach the Multiverse) | — |
 | `fx/paradigma.ts` | paradigma: exila ao resolver e cria o atrasado que se repete (`sempre`) em cada primeira principal sua | 702.192a |

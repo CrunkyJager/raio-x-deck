@@ -85,7 +85,4 @@ for (const [vs, n] of [[[19, 16, 3], 3], [[7], 1], [[18], 1]] as const) prova(DL
 });
 
 // ── reprovadas nesta rodada (peça nova grande demais para fazer com segurança no tempo; ver provas-falhas.md) ──
-reprovada("Council's Judgment", 'cada jogador vota numa permanente não terreno que você não controla; exila a(s) mais votada(s), sem mirar',
-  'falta op votar (701.38, ordem de turno, empate exila todas) e o voto da IA', () => {});
-reprovada('Dark Depths', 'tirar o último marcador de gelo por qualquer meio: sacrifica e cria Marit Lage', 'falta gatilho de estado (603.8) no laço de ações de estado', () => {});
 reprovada('Defiler of Vigor', 'pode pagar 2 de vida ao conjurar mágica verde de permanente: custa {G} a menos', 'falta custo adicional opcional que tira um símbolo colorido (601.2b/f)', () => {});
