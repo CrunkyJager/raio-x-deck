@@ -91,3 +91,18 @@ prova('Extract from Darkness', 'cada um moe dois; você põe sob seu controle um
   M.avancar(e); respE0(e, 'Extract from Darkness'); resolveTudo(e, escolheTudo(e, ['Colossal Dreadmaw']));
   ok(e.campo.some((id: number) => e.objs[id].n === 'Colossal Dreadmaw' && e.objs[id].ctrl === 0), 'o Dreadmaw do oponente é meu');
 });
+
+// ── família animar que troca o tipo ("becomes a … Dragon creature", sem "that's still a planeswalker": tiraTipo + trocaSub, 205.1a) ──
+const SK = 'Sarkhan, the Dragonspeaker';
+prova(SK, '+1: vira Dragão 4/4 lendário voador, indestrutível, com ímpeto; deixa de ser planeswalker: dano não tira lealdade', () => {
+  const e = cena({ campo: [[0, SK], [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); M.avancar(e); ativa(e, SK, 0); resolveTudo(e); const o = objN(e, 0, SK);
+  igual([M.temTipo(e, o, 'Creature'), M.temTipo(e, o, 'Planeswalker'), M.poder(e, o), M.bate(e, o, { sub: ['Dragon'] }, { voce: 0 }), M.bate(e, o, { super: ['Legendary'] }, { voce: 0 })],
+    [true, false, 4, true, true]);
+  const l = o.marc.loyalty; M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((x: any) => x.o === o.id) : -1);
+  igual([o.marc.loyalty, o.dano], [l, 3], 'lealdade igual; 3 de dano marcado');
+  ok(e.campo.includes(o.id), 'indestrutível, segue no campo');
+});
+prova('regra: controle Gideon, Ally of Zendikar', '"that\'s still a planeswalker": o Gideon animado continua planeswalker', () => {
+  const e = cena({ campo: [[0, 'Gideon, Ally of Zendikar']] }); M.avancar(e); ativa(e, 'Gideon, Ally of Zendikar', 0); resolveTudo(e);
+  const o = objN(e, 0, 'Gideon, Ally of Zendikar'); igual([M.temTipo(e, o, 'Creature'), M.temTipo(e, o, 'Planeswalker')], [true, true]);
+});
