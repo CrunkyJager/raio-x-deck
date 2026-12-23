@@ -41,3 +41,20 @@ prova(PN, 'é Gate, Desert, Cave, Sphere, Locus, Lair, Town, Tower e Urza\'s; n�
 prova('regra: controle Planar Nexus', "sem o Nexus a Urza's Tower sozinha dá só {C}", () => {
   const e = cena({ campo: [[0, "Urza's Tower"]] }); M.avancar(e); igual(maxC(pacotes(e, objN(e, 0, "Urza's Tower"))), 1);
 });
+
+// ── família cópia com habilidade a mais (copiarPermanente gat: "except it's an Illusion … and it has 'When … becomes the target …, sacrifice it'") ──
+const PI = 'Phantasmal Image';
+const comImagem = () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [1, 'Hill Giant']], mao: [[0, PI]] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === PI); resolveTudo(e); return e;
+};
+prova(PI, 'entra como cópia do Hill Giant (3/3, Illusion a mais) e, ao virar alvo, é sacrificada', () => {
+  const e = comImagem(); const c: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature'));
+  ok(c, 'a cópia está no campo'); igual([M.poder(e, c), M.bate(e, c, { sub: ['Illusion'] }, { voce: 0 }), M.bate(e, c, { sub: ['Giant'] }, { voce: 0 })], [3, true, true]);
+  M.evento(e, { ev: 'alvoDe', id: c.id, por: objN(e, 1, 'Hill Giant').id, j: 1 }); M.avancar(e); resolveTudo(e);
+  ok(!e.campo.includes(c.id), 'sacrificada'); ok(naZona(e, 0, 'cemiterio').includes(PI), 'no cemitério');
+});
+prova('regra: controle Hill Giant original', 'o Hill Giant de verdade virar alvo não sacrifica nada', () => {
+  const e = comImagem(); const g = objN(e, 1, 'Hill Giant');
+  M.evento(e, { ev: 'alvoDe', id: g.id, por: g.id, j: 0 }); M.avancar(e); resolveTudo(e); ok(e.campo.includes(g.id));
+});
