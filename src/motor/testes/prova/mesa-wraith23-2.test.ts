@@ -37,3 +37,19 @@ prova('regra: a menos que pague {E} (118.12, 107.14)', 'qtd é contada na hora; 
   igual([vistas, v.zona], [['naoPagar'], 'cemiterio']);
   ok(noCampo(e, 1).includes(VS) || d.zona === 'campo');
 });
+
+// ── família "ganha habilidade sem prazo" (modificar em este, dura sempre, habil gat: já existia — a falta estava desatualizada) ──
+const PO = 'Summon: Primal Odin';
+const odinAtaca = (cap2: boolean) => {
+  const e = cena({ campo: [[0, PO]], jogs: 3 }); e.pend = []; e.perg = null; const o = objN(e, 0, PO); o.doente = false;
+  if (cap2) M.executar(e, M.carta(PO).gat.find((g: any) => g.n === 2).fx[0] as any, { voce: 0, este: o.id, ilegal: {}, lki: {}, alvos: [] } as any, resp('pagar') as any);
+  ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((x: any) => x.a === 'pronto') : -1); resolveTudo(e);
+  return e;
+};
+prova(PO, 'II — Zantetsuken: ganha "sempre que causar dano de combate a um jogador, esse jogador perde o jogo" (sem prazo, vale nos turnos seguintes)', () => {
+  const e = odinAtaca(true); igual([!!e.jogs[1].saiu, !!e.jogs[2].saiu], [true, false], 'só o jogador atingido perde');
+});
+prova('regra: habilidade ganha por modificar dura sempre (611.2, 613.1f)', 'controle: sem o capítulo II o dano de combate só tira vida (o perde-o-jogo vem da habilidade dada)', () => {
+  const e = odinAtaca(false); igual([!!e.jogs[1].saiu, e.jogs[1].vida], [false, 35]);
+});
