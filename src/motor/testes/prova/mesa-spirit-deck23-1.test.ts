@@ -87,3 +87,51 @@ prova(CS, 'controle: sem o Cauldron o Urso morto fica no cemitério', () => {
   const e = cena({ campo: [[0, GB], ...terrenos(3, 0, SW)], mao: [[0, MU]] }); conjura(e, MU, alvoN(e, GB, 0));
   ok(!noCampo(e, 0).includes(GB)); ok(naZona(e, 0, 'cemiterio').includes(GB));
 });
+
+// ── Dark Prophecy ({B}{B}{B} encantamento) ──
+const DP = 'Dark Prophecy';
+prova(DP, 'Whenever a creature you control dies, you draw a card and you lose 1 life', () => {
+  const e = cena({ campo: [[0, DP], [0, GB], ...terrenos(3, 0, SW)], mao: [[0, MU]] }); M.avancar(e); const m0 = mao(e), v0 = vida(e, 0);
+  conjura(e, MU, alvoN(e, GB, 0)); igual(mao(e), m0 - 1 + 1, 'comprou 1'); igual(vida(e, 0), v0 - 1, 'perdeu 1');
+});
+prova(DP, 'controle: criatura do oponente morrendo não dispara', () => {
+  const e = cena({ campo: [[0, DP], [1, GB], ...terrenos(3, 0, SW)], mao: [[0, MU]] }); M.avancar(e); const m0 = mao(e), v0 = vida(e, 0);
+  conjura(e, MU, alvoN(e, GB, 1)); igual(mao(e), m0 - 1); igual(vida(e, 0), v0);
+});
+
+// ── Earwig Squad ({3}{B}{B} Goblin Rogue 5/3; prowl e o gatilho dele em falta) ──
+const ES = 'Earwig Squad';
+prova(ES, 'pelo custo normal: 5/3 Goblin Rogue e não exila nada do oponente (o prowl não foi pago)', () => {
+  const e = cena({ campo: [...terrenos(5, 0, SW)], mao: [[0, ES]] }); const g1 = e.jogs[1].zonas.grimorio.length; conjura(e, ES);
+  const o = objN(e, 0, ES); ok(o, 'entrou'); igual(pt(e, o), [5, 3]); ok(temSub(e, o, 'Goblin', 'Rogue'));
+  igual(e.jogs[1].zonas.grimorio.length, g1, 'grimório do oponente intacto'); igual(naZona(e, 1, 'exilio').length, 0);
+});
+
+// ── Festering Goblin ({B} Zombie Goblin 1/1) ──
+const FG = 'Festering Goblin';
+prova(FG, 'When this creature dies, target creature gets -1/-1 until end of turn (o Urso dele vira 1/1 e volta no fim)', () => {
+  const e = cena({ campo: [[0, FG], [1, GB], ...terrenos(3, 0, SW)], mao: [[0, MU]] });
+  conjura(e, MU, ou(alvoN(e, FG, 0), alvoN(e, GB, 1)));
+  const u = objN(e, 1, GB); igual(pt(e, u), [1, 1], '−1/−1'); andaAte(e, 'limpeza'); M.avancar(e); igual(pt(e, objN(e, 1, GB)), [2, 2], 'passou o turno');
+});
+prova(FG, 'a −1/−1 mata uma 1/1 (Llanowar Elves dele)', () => {
+  const e = cena({ campo: [[0, FG], [1, 'Llanowar Elves'], ...terrenos(3, 0, SW)], mao: [[0, MU]] });
+  conjura(e, MU, ou(alvoN(e, FG, 0), alvoN(e, 'Llanowar Elves', 1))); ok(naZona(e, 1, 'cemiterio').includes('Llanowar Elves'), 'morreu');
+});
+
+// ── Footbottom Feast ({2}{B} instantânea) ──
+const FF = 'Footbottom Feast';
+prova(FF, 'Put any number of target creature cards from your graveyard on top of your library. Draw a card.', () => {
+  const e = cena({ campo: [...terrenos(3, 0, SW)], mao: [[0, FF]] }); noCemiterio(e, GB); noCemiterio(e, HG); noCemiterio(e, LB);
+  M.avancar(e); const m0 = mao(e), g0 = e.jogs[0].zonas.grimorio.length; let vistos: string[] = [];
+  const escolhe = (p: any) => {
+    if (p.tipo !== 'alvo') return -1; vistos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n);
+    for (const n of [GB, HG]) { const k = p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && !o.marcado); if (k >= 0) return k; }
+    return p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'fim');
+  };
+  conjura(e, FF, escolhe);
+  ok(!vistos.includes(LB), 'o Bolt não é alvo'); ok(!naZona(e, 0, 'cemiterio').includes(GB) && !naZona(e, 0, 'cemiterio').includes(HG), 'as duas saíram do cemitério');
+  igual(mao(e), m0 - 1 + 1, 'comprou 1'); igual(e.jogs[0].zonas.grimorio.length, g0 + 1, 'duas no topo, uma comprada');
+  const comprada = naZona(e, 0, 'mao').filter(n => n === GB || n === HG); igual(comprada.length, 1, 'comprou uma delas');
+  const g = e.jogs[0].zonas.grimorio; ok([GB, HG].includes(e.objs[g[g.length - 1]].n), 'a outra está no topo');
+});
