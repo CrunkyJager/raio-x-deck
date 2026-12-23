@@ -76,7 +76,8 @@ const proxOk = (f: Efeito) => !f.proximaMagica || (f.em === undefined && !(f.gat
     || (s.modo === 'continuo' && ehFiltro(s.afeta) && s.afeta.zona === 'pilha')))));   // "the next instant or sorcery … has storm" (Storm, Force of Nature)
 // em alvo + quem lembrada: "sempre que uma delas…" (Tamiyo +1)
 const gatOkT = (f: Efeito, g: Gatilho) => (f.em === undefined || (typeof f.em === 'object' && !!g.quem && g.quem.lembrada === true))
-  && M.gatOk(g) && !(g.quem && g.quem.este);
+  && M.gatOk(g.proxima ? semProxima(g) : g) && !(g.quem && g.quem.este) && (g.proxima === undefined || g.proxima === true);
+const semProxima = ({ proxima: _p, ...g }: Gatilho) => g as Gatilho;   // "when you next …": só no efeito temporário (gatilhos.ts tira depois da 1ª)
 
 const foraDoCampo = (z: any) => ['cemiterio', 'exilio', 'mao', 'grimorio'].includes(z);
 

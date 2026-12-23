@@ -2156,6 +2156,10 @@ export interface RxGat {
    */
   jogAlvo?: number;
   /**
+   * gatilho de efeitoTemporario: "when you next … this turn" — dispara só da próxima vez e some (603.7c; Summon: Fenrir, Thunderclap Drake)
+   */
+  proxima?: true;
+  /**
    * dano: o dano é a um jogador ou batalha (Beamtown Beatstick, CR 310)
    */
   aJogadorOuBatalha?: boolean;

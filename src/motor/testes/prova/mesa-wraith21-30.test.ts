@@ -108,3 +108,25 @@ prova('regra: "choose a player" ao entrar fica no objeto (614.12, 400.7)', 'a es
   M.mover(e, d.id, 'mao'); ok(!e.objs[d.id].escolha || e.objs[d.id].zona !== 'campo', 'fora do campo');
 });
 
+// ── família "quando você conjurar a próxima … neste turno" (gatilho de efeitoTemporario com proxima: dispara uma vez e some, 603.7c) ──
+import { mais1 } from './ajuda';
+const FN = 'Summon: Fenrir', GB = 'Grizzly Bears';
+const capitulo2 = (e: any) => { const F = objN(e, 0, FN); e.perg = null;
+  M.executar(e, M.dadoDe(e, F).gat.find((g: any) => g.ev === 'capitulo' && g.n === 2).fx[0], { voce: 0, este: F.id, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' })); };
+const ursos = (e: any) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === GB).map(mais1);
+prova(FN, 'II — a próxima mágica de criatura neste turno entra com um +1/+1 a mais; a segunda não', () => {
+  const e = cena({ campo: [[0, FN], ...terrenos(4, 0, 'Forest')], mao: [[0, GB], [0, GB]] }); capitulo2(e);
+  conjura(e, GB); igual(ursos(e), [1], 'a primeira ganha'); conjura(e, GB); igual(ursos(e).sort(), [0, 1], 'a segunda não');
+});
+prova(FN, 'II — só mágica de criatura dispara; neste turno só (controle: sem o capítulo II, nada)', () => {
+  const s = cena({ campo: [[0, FN], ...terrenos(2, 0, 'Forest')], mao: [[0, GB]] }); conjura(s, GB); igual(ursos(s), [0], 'sem o capítulo');
+  const e = cena({ campo: [[0, FN], ...terrenos(2, 0, 'Forest')], mao: [[0, GB]] }); capitulo2(e); e.efTemp = e.efTemp.filter((t: any) => t.fim !== 'turno');
+  conjura(e, GB); igual(ursos(e), [0], 'passou o turno');
+});
+prova('regra: gatilho temporário "when you next …" dispara uma vez só (603.7c)', 'aceito só em efeitoTemporario; depois do 1º disparo some do efeito', () => {
+  const g = { ev: 'conjura', jog: 'voce', quem: { tipo: ['Creature'] }, proxima: true, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] };
+  ok(M.fxSuportado([{ op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', gat: [g] }]), 'aceito no temporário');
+  const e = cena({ campo: [...terrenos(4, 0, 'Forest')], mao: [[0, GB], [0, GB]] }); e.perg = null;
+  M.executar(e, { op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', gat: [g] }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
+  const m0 = e.jogs[0].zonas.mao.length; conjura(e, GB); igual(e.jogs[0].zonas.mao.length, m0 - 1 + 1, 'comprou 1'); conjura(e, GB); igual(e.jogs[0].zonas.mao.length, m0 - 1, 'a 2ª não compra');
+});

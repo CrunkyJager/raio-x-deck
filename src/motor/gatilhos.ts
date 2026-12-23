@@ -144,7 +144,7 @@ function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os cria
     const S = !t.emb && t.este && e.objs[t.este.id], id = S && S.ts === t.este!.ts ? S.id : -1;   // 603.7d: a fonte é quem criou o efeito
     const F = { id, ctrl: t.ctrl, ts: t.ts, movidos: t.ids || undefined };
     for (const g of t.gat) {
-      if (!bateEv(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue;
+      if (!bateEv(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue; if (g.proxima) t.gat = t.gat.filter((x: Gatilho) => x !== g);
       if (g.ev === 'danoUmaVez' && juntarDano(e, g, ev, p => p.g === g && p.ts === t.ts)) continue;   // Jace, Cunning Castaway +1
       e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined } });
     }

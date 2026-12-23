@@ -469,6 +469,7 @@
             "umOutroJogador",
             "feridosPorEsteNome",
             "encantado",
+            "escolhido",
             "atacante",
             "controladorDoAtual",
             "controladorDoAlvo",
@@ -3466,6 +3467,10 @@
         "aJogadorOuPw": {
           "type": "boolean",
           "description": "o dano é a um jogador ou planeswalker (Neheb)"
+        },
+        "proxima": {
+          "const": true,
+          "description": "gatilho de efeitoTemporario: \"when you next … this turn\" — dispara só da próxima vez e some (603.7c; Summon: Fenrir, Thunderclap Drake)"
         },
         "jogAlvo": {
           "type": "integer",
