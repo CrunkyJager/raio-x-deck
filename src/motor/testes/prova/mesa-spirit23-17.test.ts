@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-spirit23-17.test.ts — SPIRITSEER nuvem 23/12: cartas novas do EDHREC (Gathering Stone … Nirkana Revenant). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, mais1, podeConjurar, ate, fecha, atacaCom } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, mais1, podeConjurar, ate, fecha, atacaCom, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -131,4 +131,45 @@ prova(GM, 'ao atacar: pode sacrificar uma Food; se fizer, compra (e se não fize
     andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : paga(sn)(p));
     igual([comidas(e), e.jogs[0].zonas.mao.length - m0], sn ? [0, 1] : [1, 0], sn ? 'sacrificou e comprou' : 'não sacrificou');
   }
+});
+
+// ── Spectacular Spider-Man ──
+const SM = 'Spectacular Spider-Man';
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+prova(SM, 'Flash', () => { const e = cena({ campo: [[0, SM]] }); ok(M.temKw(e, objN(e, 0, SM), 'lampejo')); });
+prova(SM, '{1}: ganha voar até o fim do turno', () => {
+  const e = cena({ campo: [[0, SM], [0, 'Wastes'], [0, 'Wastes']] }); const s = objN(e, 0, SM); ok(!M.temKw(e, s, 'voar'), 'antes não voa');
+  ativa(e, SM, 0); resolveTudo(e); ok(M.temKw(e, s, 'voar'), 'voa');
+});
+prova(SM, '{1}, sacrifique: suas criaturas ganham hexproof e indestrutível até o fim do turno (as do oponente não)', () => {
+  const e = cena({ campo: [[0, SM], [0, 'Wastes'], [0, 'Wastes'], [0, GB], [1, 'Hill Giant']] }); ativa(e, SM, 1); resolveTudo(e);
+  ok(naZona(e, 0, 'cemiterio').includes(SM), 'sacrificado'); const u = objN(e, 0, GB), h = objN(e, 1, 'Hill Giant');
+  ok(M.temKw(e, u, 'antimagia') && M.temKw(e, u, 'indestrutivel'), 'Urso protegido'); ok(!M.temKw(e, h, 'indestrutivel'), 'o Gigante não');
+});
+
+// ── Malevolent Rumble ──
+const MR = 'Malevolent Rumble', LB = 'Lightning Bolt';
+prova(MR, 'revela quatro: pode pegar um card de permanente (o Urso; Bolt e Counterspell não servem), o resto vai ao cemitério; cria um Eldrazi Spawn 0/1', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Forest'), mao: [[0, MR]] }); const ids = [LB, GB, 'Counterspell', LB].map(n => noTopo(e, n));
+  conjura(e, MR, sim);
+  igual(ids.map(i => e.objs[i].zona), ['cemiterio', 'mao', 'cemiterio', 'cemiterio'], 'só o Urso (permanente) pode ir à mão');
+  const sp = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0); igual(sp.length, 1, 'uma ficha');
+  const t = cena({ campo: terrenos(2, 0, 'Forest'), mao: [[0, MR]] }); const tid = [LB, 'Island', LB, LB].map(n => noTopo(t, n)); conjura(t, MR, sim);
+  igual(t.objs[tid[1]].zona, 'mao', 'terreno também é card de permanente');
+  igual(pt(e, sp[0]), [0, 1]); igual(M.dadoDe(e, sp[0]).sub, ['Eldrazi', 'Spawn']);
+});
+prova(MR, 'a ficha: sacrifique para {C} (paga o {1} do Urso com uma Floresta)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Forest'), mao: [[0, MR], [0, GB]] }); conjura(e, MR);
+  e.perg = null; ok(podeConjurar(e, GB), 'Floresta + Spawn pagam {1}{G}');
+});
+
+// ── Nirkana Revenant ──
+const NR = 'Nirkana Revenant';
+prova(NR, 'Whenever you tap a Swamp for mana, add an additional {B}: um Pântano paga Sign in Blood {B}{B}', () => {
+  const e = cena({ campo: [[0, NR], [0, 'Swamp']], mao: [[0, 'Sign in Blood']] }); ok(podeConjurar(e, 'Sign in Blood'), 'BB de um Pântano');
+  const s = cena({ campo: [[0, 'Swamp']], mao: [[0, 'Sign in Blood']] }); ok(!podeConjurar(s, 'Sign in Blood'), 'controle: sem o Revenant não');
+});
+prova(NR, '{B}: +1/+1 até o fim do turno (um Pântano dá duas ativações: 6/6)', () => {
+  const e = cena({ campo: [[0, NR], [0, 'Swamp']] }); const r = objN(e, 0, NR); igual(pt(e, r), [4, 4]);
+  ativa(e, NR); resolveTudo(e); ativa(e, NR); resolveTudo(e); igual(pt(e, r), [6, 6]);
 });
