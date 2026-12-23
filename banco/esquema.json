@@ -2704,6 +2704,10 @@
           "type": "integer",
           "description": "votar: votos a mais de quem controla (\"you may vote an additional time\", Tivit)"
         },
+        "acumula": {
+          "const": true,
+          "description": "escolherObjeto dentro do repetirCada (quem cadaAtual): as escolhas de cada jogador se somam em 'anterior' e o efeito seguinte pega todas juntas (Druid of Purification: \"destroy each permanent chosen this way\")"
+        },
         "vence": {
           "const": "mais",
           "description": "votar: \"Will of the council\" — só a(s) opção(ões) com mais votos acontece(m), uma vez (Council's Judgment, Coercive Portal)"

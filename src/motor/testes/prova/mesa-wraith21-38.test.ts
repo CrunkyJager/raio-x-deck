@@ -58,3 +58,28 @@ prova('regra: controle Dark Depths com gelo', 'com 2 marcadores, tirar um não s
   const e = fundo(2); M.avancar(e); ativa(e, DD); resolveTudo(e);
   ok(e.campo.some((id: number) => e.objs[id].n === DD)); ok(!temMarit(e)); igual(objN(e, 0, DD).marc.ice, 1);
 });
+
+// ── família escolhas de cada jogador juntas (escolherObjeto acumula dentro do repetirCada; o efeito seguinte pega todas, 101.4) ──
+const DP = 'Druid of Purification';
+const druida = (resp: (p: any, e: any) => number) => {
+  const e = cena({ jogs: 3, campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Sol Ring'], [1, 'Mind Stone'], [2, 'Arcane Signet'], [1, 'Grizzly Bears']], mao: [[0, DP]] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DP); resolveTudo(e, (p: any) => resp(p, e)); return e;
+};
+const vivo = (e: any, n: string) => e.campo.some((id: number) => e.objs[id].n === n);
+prova(DP, 'cada jogador escolhe um artefato que você não controla; os escolhidos são destruídos juntos no fim (Sol Ring seu fica)', () => {
+  let vistos = 0;
+  const e = druida((p: any, e: any) => {
+    if (p.tipo === 'escolha') { vistos++; ok(!p.ops.some((o: any) => e.objs[o.id].n === 'Sol Ring'), 'o seu não é opção');
+      ok(vivo(e, 'Mind Stone') && vivo(e, 'Arcane Signet'), 'nada destruído antes de todos escolherem');
+      return p.ops.findIndex((o: any) => e.objs[o.id].n === (p.j === 1 ? 'Arcane Signet' : 'Mind Stone')); }
+    return p.tipo === 'talvez' ? 0 : -1;
+  });
+  ok(vistos === 3, 'três escolheram: ' + vistos); ok(!vivo(e, 'Mind Stone') && !vivo(e, 'Arcane Signet')); ok(vivo(e, 'Sol Ring'));
+});
+prova(DP, 'pode não escolher: se ninguém escolhe, nada é destruído', () => {
+  const e = druida((p: any) => p.tipo === 'talvez' ? 1 : -1); ok(vivo(e, 'Mind Stone') && vivo(e, 'Arcane Signet'));
+});
+prova('regra: controle Zenos (escolherObjeto sem acumula)', 'escolher sozinho continua só do controlador e fica na fonte', () => {
+  ok(!M.fxSuportado([{ op: 'escolherObjeto', quem: 'cadaAtual', f: { tipo: ['Creature'], zona: 'campo' } }], { topo: false }), 'cadaAtual sem acumula: inválido');
+  ok(M.fxSuportado([{ op: 'escolherObjeto', f: { tipo: ['Creature'], zona: 'campo' } }], { topo: false }));
+});
