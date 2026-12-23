@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.345.0 — 23/12/2026 · 58 cartas provadas a mais e 60 novas no banco
+- Cartas provadas em jogo (conferidas pelo Oracle): 3755 → 3813 de 4891 no banco (78%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
+- 60 cartas novas entre as mais jogadas do EDHREC (ex.: Duplicant, Toph, the Blind Bandit, Mass Hysteria, Legion Loyalty, Maze's End).
+- Peças novas no motor que valem para várias cartas: descartar X como custo (Gix), pagar energia contada no "a menos que pague", imposto de ataque com prazo, "becomes unattached".
+- O banco segue sem nenhum erro de esquema.
+
 ## v0.344.0 — 23/12/2026 · 384 cartas provadas a mais e o banco sem erros
 - Cartas provadas em jogo (conferidas pelo Oracle): 3371 → 3755 de 4831 no banco (78%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados. Entre as novas: Food Chain, Dark Depths, Protean Hulk, Council's Judgment, Coercive Portal, Entity Tracker, Ellywick Tumblestrum, Questing Beast, Sakashima the Impostor, Not of This World e Talion, the Kindly Lord.
 - O motor ganhou peças que valem para várias cartas: votação "Will of the council" (só a mais votada, empate escolhido, voto numa permanente), gatilho de estado (Dark Depths por qualquer meio), faseamento, tipo e cor fora do campo, reescolher quem a criatura ataca, escolher número ou tipo de terreno básico ao entrar, custo que lê a mana paga, buscar com soma de valor de mana, dano que não pode ser prevenido só em combate.
