@@ -16,7 +16,7 @@ Object.assign(H, {
         if (o.hab || o.copia) { e.pilha.splice(e.pilha.indexOf(id), 1); if (o.hab) delete e.objs[id]; else { o.pil = null; o.zona = 'fora'; } continue; }
         o.pil = null; M.mover(e, id, 'exilio');
       }
-      const T = e.turno; T.combate = null; T.extras = null; T.volta = null;
+      const T = e.turno; T.combate = null; T.extras = null; T.volta = null; T.soAtacam = null;
       T.passo = 'limpeza'; T.feito = false; T.prio = null;
       M.log(e, e.jogs[T.ativo].nome, 'termina o turno');
     },

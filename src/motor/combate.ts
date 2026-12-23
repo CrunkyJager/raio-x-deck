@@ -46,7 +46,7 @@ function podeAtacar(e: Estado, o: Obj, a: number) {
   // 702.3b, 508.1c; atacaComDefensor: "as though it didn't have defender" (Assault Formation)
   if ((kw(e, o, 'defensor') && !estEste(e, o, 'atacaComDefensor', false)) || estEste(e, o, 'naoPodeAtacar', true)) return false;
   if (proibidaDeAtacar(e, o)) return false;
-  return true;
+  return M.atacaNoExtra(e, o);   // combate extra restrito (combate-extra.ts: Bumi)
 }
 // quem pode ser atacado: oponentes vivos e seus planeswalkers (506.2, 508.1b). Batalha precisa do protetor
 // (CR 310.8), que só existe quando a batalha entra pelo motor (T18): por ora não é atacada.

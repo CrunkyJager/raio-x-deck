@@ -2,6 +2,9 @@
 import './estado';
 import './contagem';
 import './estado/entra-sub';   // subst entra muda.sub (Master Biomancer)
+import './pilha/conjurar-so';   // conjurarSo: só durante/antes de um passo (Berserk)
+import './estado/virada-cima';   // subst viradaParaCima (Hooded Hydra)
+import './combate-extra';   // faseExtra soAtacam (Bumi)
 import './qtd-diferenca';   // soma e menos da quantidade ("equal to the difference")
 import './contagem-vm';
 import './historia';   // storied: história duradoura (Óin)   // junta 'repetidas' (Vault 21)
@@ -51,6 +54,7 @@ import './fx/turnos';   // próximo ativo: turno extra e turno pulado (500.11)  
 import './fx/magia-pilha';   // mágica na pilha: dobrar o X (Unbound Flourishing), cópia a mais (Twinning Staff)
 import './fx/numero';   // número escolhido em segredo por jogador (Wheel of Misfortune)
 import './fx/destruir';   // destruir, com 'escolha até N e destrua o resto' (Mount Doom)
+import './fx/reserva';   // dobrarReserva (Doubling Cube)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';   // 706: rolar dado com evento (Mr. House)

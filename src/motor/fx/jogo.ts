@@ -160,13 +160,13 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx) { const q = f.qtd === undefined ? 1 : qtdDe(e, f.qtd, ctx); for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < q; i++) { (e.turnosExtra || (e.turnosExtra = [])).push(j); M.log(e, e.jogs[j].nome, 'terá um turno extra'); } },
   },
   faseExtra: {                                                      // CR 500.8: "after this phase, there is an additional combat phase [followed by an additional main phase]"
-    campos: ['fase', 'depoisDe'],   // depoisDe 'principal2': "after the second main phase this turn" (World at War; turno.ts)
+    campos: ['fase', 'depoisDe', 'soAtacam'],   // depoisDe 'principal2': "after the second main phase this turn" (World at War; turno.ts)
     qtd: q => q === undefined,
-    ok: f => ['combate', 'principal', 'inicial', 'manutencao'].includes(f.fase) && [undefined, 'principal2'].includes(f.depoisDe),
+    ok: f => ['combate', 'principal', 'inicial', 'manutencao'].includes(f.fase) && [undefined, 'principal2'].includes(f.depoisDe) && M.soAtacamOk(f),
     fx(e: Estado, f: Efeito, ctx: Ctx) { if (f.fase === 'manutencao') return M.etapaExtra(e);   // etapa, não fase: etapa-extra.ts
       if (f.depoisDe) return void (e.turno.depoisP2 ||= []).push(f.fase);   // a fila só entra ao sair da 2ª principal (turno.ts)
       ctx._faseX = ctx._faseX || ++e.ts;                             // o mesmo efeito põe as fases em ordem (combate, depois principal)
-      M.faseExtra(e, f.fase, ctx._faseX); M.log(e, 'fase extra depois desta:', f.fase);
+      M.faseExtra(e, f.soAtacam ? { fase: f.fase, so: f.soAtacam, voce: ctx.voce } : f.fase, ctx._faseX); M.log(e, 'fase extra depois desta:', f.fase);
     },
   },
   // "each opponent can't block with more than one creature this combat" (Mirri, Weatherlight Duelist; 509.1c): no combate atual

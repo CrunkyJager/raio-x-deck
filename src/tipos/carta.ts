@@ -177,6 +177,21 @@ export interface Carta {
       | 'combate';
     turno?: 'seu' | 'oponente';
     /**
+     * só antes deste passo do turno, em qualquer turno ("Cast this spell only before the combat damage step": Berserk = 'dano'; "before attackers are declared" = 'atacantes')
+     */
+    antesDe?:
+      | 'desvirar'
+      | 'manutencao'
+      | 'compra'
+      | 'principal1'
+      | 'inicioCombate'
+      | 'atacantes'
+      | 'bloqueadores'
+      | 'dano'
+      | 'fimCombate'
+      | 'principal2'
+      | 'final';
+    /**
      * condição para poder conjurar ("can't be cast during your first, second, or third turns of the game": Jace Reawakened; contagem voce turnos)
      */
     se?: RxCond;
@@ -1385,6 +1400,10 @@ export interface RxFx {
    * marcador com f: para cada cor (W, U, B, R, G), um objeto de f daquela cor recebe o marcador; resultado = quantos objetos distintos receberam (Call the Spirit Dragons)
    */
   cadaCor?: true;
+  /**
+   * faseExtra combate: só criaturas que batem neste filtro podem atacar nessa fase de combate extra ("Only land creatures can attack during that combat phase", Bumi, Unleashed)
+   */
+  soAtacam?: RxFiltro;
   /**
    * faseExtra: a fase extra vem depois da 2ª fase principal normal do turno, não depois da fase atual ("After the second main phase this turn, there's an additional combat phase followed by an additional main phase", World at War)
    */
@@ -3007,7 +3026,7 @@ export interface RxEst {
  */
 export interface RxSubst {
   /**
-   *  copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
+   *  viradaParaCima (quem.este, muda.marcadores): "As this creature is turned face up, put N counters on it" (708.8; Hooded Hydra) · copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
    */
   ev:
     | 'entra'
@@ -3025,7 +3044,8 @@ export interface RxSubst {
     | 'moer'
     | 'explorar'
     | 'proliferar'
-    | 'turnoExtra';
+    | 'turnoExtra'
+    | 'viradaParaCima';
   quem?: RxFiltro;
   muda?: {
     virada?: boolean;
@@ -3302,7 +3322,7 @@ export interface RxContagem {
   junta?:
     'soma' | 'maior' | 'maiorPorDono' | 'controladores' | 'diferentes' | 'repetidas' | 'quantos' | 'menor' | 'ultimo';
   /**
-   * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
+   * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos os tipos (também de {f} com junta soma: Lux Artillery, Maester Seymour)
    */
   marc?: string;
   /**

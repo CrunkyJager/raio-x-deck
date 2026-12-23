@@ -102,7 +102,7 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   marcador: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult ?? s.muda.soma) || (s.muda.impedir ?? s.muda.metade) === true)
     && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog', 'poe'].includes(k)) && [undefined, 'voce', 'oponente'].includes(s.poe) && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'cadaJogador') && !s.quem)),   // jog: no jogador (Winding Constrictor); poe: só quando você põe (Innkeeper's Talent)
   // morre / vaiCemiterio (CR 614.1a, lido no M.mover): muda.para (Liesa), "exile com marcador" (Ravenloft), "embaralhe no grimório" (Blightsteel)
-  morre: s => saidaOk(s), vaiCemiterio: s => saidaOk(s),
+  morre: s => saidaOk(s), vaiCemiterio: s => saidaOk(s), viradaParaCima: s => M.substViradaOk(s),   // estado/virada-cima.ts
   anulada: s => !!s.muda && Object.keys(s.muda).length === 1 && s.muda.impedir === true && Object.keys(s).every(k => ANULADA_K.includes(k))
     && !!s.quem && s.quem.zona === 'pilha' && (!s.por || M.filtroOk(s.por)),   // "não pode ser anulada" (M.anular, pilha.ts); por: Autumn's Veil
   dano: s => !!s.muda && ((Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || M.somaDanoOk(s.muda.soma) || M.somaDanoOk(s.muda.piso) || s.muda.metade === true || s.muda.prevenir === true || Number.isInteger(s.muda.teto) || ((s.muda.vidaMin === 1 || s.muda.redirecionar === 'encantada') && s.jog === 'voce' && s.quem === undefined)))
