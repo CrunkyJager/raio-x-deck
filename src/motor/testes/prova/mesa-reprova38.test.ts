@@ -1121,3 +1121,67 @@ prova('Party Thrasher', 'o Thrasher do OPONENTE não dá convocar à minha mági
   const e = cena({ campo: [[1, 'Party Thrasher'], [0, 'Grizzly Bears']], mao: [[0, 'Shock']] }); const sh = e.objs[e.jogs[0].zonas.mao[0]]; M.mover(e, sh.id, 'exilio');
   ok(!M.convoca(e, 0, e.objs[sh.id]), 'sem convocar');
 });
+
+// ======================= EXARCH nuvem 23/12: provas de novo R45 (Chandras, Chronatog, Incinerator, Boat, Blade, Grand Master, Garruk) =======================
+const r45Leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null!; M.avancar(e); };
+const r45AlvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+const r45Sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
+const r45Ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+const r45Turnos = (e: any, n: number) => { const r: number[] = []; let ult = e.turno.n; for (let g = 0; g < 3000 && r.length < n && !e.fim; g++) { if (e.turno.n !== ult) { ult = e.turno.n; r.push(e.turno.ativo); } if (!e.perg) M.avancar(e); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => ['passar', 'pronto', 'nenhum', 'nao'].includes(o.a)))); } return r; };
+
+for (const [carta, k, lealIni, dano] of [['Chandra Nalaar', 2, 8, 10], ['Chandra, Pyrogenius', 2, 10, 6]] as const)
+  prova(carta, `−${dano === 10 ? 8 : 10} com 3 jogadores: ${dano} no jogador alvo e nas criaturas DELE; o outro oponente e suas criaturas ficam`, () => {
+    const e = cena({ jogs: 3, campo: [[0, carta], [0, URSO], [1, 'Colossal Dreadmaw'], [2, 'Colossal Dreadmaw']] }); const v1 = e.jogs[1].vida, v2 = e.jogs[2].vida;
+    r45Leal(e, carta, lealIni); ativa(e, carta, k); resolveTudo(e, r45AlvoJ(1));
+    igual([v1 - e.jogs[1].vida, v2 - e.jogs[2].vida, noCampo(e, 1), noCampo(e, 2), noCampo(e, 0).includes(URSO)], [dano, 0, [], ['Colossal Dreadmaw'], true]);
+  });
+prova('Chandra Nalaar', '−8 no planeswalker do oponente 1 com 3 jogadores: as criaturas do oponente 2 e a vida dele ficam', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Chandra Nalaar'], [1, 'Jace Beleren', { obj: { marc: { loyalty: 3 } } }], [1, 'Colossal Dreadmaw'], [2, 'Colossal Dreadmaw']] }); const v = e.jogs[1].vida;
+  r45Leal(e, 'Chandra Nalaar', 8); ativa(e, 'Chandra Nalaar', 2); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Jace Beleren') : -1);
+  igual([noCampo(e, 1), noCampo(e, 2), e.jogs[1].vida], [[], ['Colossal Dreadmaw'], v]);
+});
+prova('Chandra, the Firebrand', '−2: criatura conjurada em seguida NÃO gasta a cópia; o Bolt depois dela ainda é copiado (6)', () => {
+  const e = cena({ campo: [[0, 'Chandra, the Firebrand'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Forest']], mao: [[0, URSO], [0, 'Lightning Bolt']] }); const v = e.jogs[1].vida;
+  r45Leal(e, 'Chandra, the Firebrand', 3); ativa(e, 'Chandra, the Firebrand', 1); resolveTudo(e, r45Sim);
+  conj(e, URSO); resolveTudo(e, r45Sim); ok(noCampo(e, 0).filter((n: string) => n === URSO).length === 1, 'só um Urso (criatura não é copiada)');
+  conj(e, 'Lightning Bolt'); resolveTudo(e, r45Ou(r45AlvoJ(1), r45Sim)); igual(v - e.jogs[1].vida, 6, 'Bolt e a cópia');
+});
+prova('Chronatog Totem', 'com 3 jogadores: pulo o meu próximo turno e a ordem segue 1, 2, 1, 2, 0', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Chronatog Totem'], [0, 'Island'], [0, 'Island']] }); M.avancar(e);
+  ativa(e, 'Chronatog Totem', 0); resolveTudo(e); ativa(e, 'Chronatog Totem', 0); resolveTudo(e);
+  igual(r45Turnos(e, 5), [1, 2, 1, 2, 0]);
+});
+prova("Chandra's Incinerator", 'dano fora de combate no 3º jogador também conta; X maior que o genérico só tira o genérico: {R} segue sendo cobrado', () => {
+  const tem = (terr: string, dano: number) => { const e = cena({ jogs: 3, campo: terrenos(1, 0, terr), mao: [[0, "Chandra's Incinerator"]] }); e.perg = null!;
+    if (dano) M.evento(e, { ev: 'dano', jog: 2, q: dano, combate: false }); e.perg = null!; return podeConjurar(e, "Chandra's Incinerator"); };
+  igual([tem('Mountain', 0), tem('Mountain', 9), tem('Forest', 9)], [false, true, false], 'sem dano não; 9 no oponente 2 → {R} com Mountain sim; com Forest não paga o {R}');
+});
+prova('Great Gilded Boat', '"whenever you attack": dois atacantes disparam UMA vez só (compra uma)', () => {
+  const e = cena({ campo: [[0, 'Great Gilded Boat'], [0, URSO], [0, ELFO]], mao: [[0, 'Island']] }); for (let k = 0; k < 3; k++) e.por(0, 'Island', { zona: 'grimorio' });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, URSO)); atacaCom(e, objN(e, 0, ELFO)); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.tipo === 'descartar' ? 0 : -1);
+  igual(naZona(e, 0, 'mao').length + naZona(e, 0, 'cemiterio').length, 2, 'uma compra e um descarte: mão 1 + 1 comprada = 2 cartas entre mão e cemitério');
+});
+prova('Dragonfire Blade', 'criatura de DUAS cores (Baleful Strix) equipa com {2}: 2 terrenos bastam e são pagos', () => {
+  const e = cena({ campo: [[0, 'Dragonfire Blade'], [0, 'Baleful Strix'], ...terrenos(2, 0, 'Forest')] }); e.perg = null!; M.avancar(e);
+  const ops = e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Dragonfire Blade'); ok(ops.length > 0, 'equipar oferecido com 2 terrenos');
+  M.responder(e, e.perg.ops.indexOf(ops[0])); resolveTudo(e);
+  igual(objN(e, 0, 'Dragonfire Blade').anexo?.id === objN(e, 0, 'Baleful Strix').id, true, 'equipou');
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Forest' && e.objs[id].virada).length, 2, 'pagou {2}');
+});
+prova('Grand Master of Flowers', '+1 (1º): a criatura alvo do oponente não bloqueia neste turno (e a sem alvo bloqueia)', () => {
+  const bloqueadores = (alvo: boolean) => {
+    const e = cena({ campo: [[0, 'Grand Master of Flowers'], [0, URSO], [1, ELFO], [1, 'Hill Giant']] }); r45Leal(e, 'Grand Master of Flowers', 3);
+    if (alvo) { ativa(e, 'Grand Master of Flowers', 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1); }
+    e.perg = null!; ate(e, 'atacar'); atacaCom(e, objN(e, 0, URSO)); fecha(e, 'atacar');
+    for (let g = 0; g < 60 && e.perg && e.perg.tipo !== 'bloquear'; g++) M.responder(e, 0);
+    return e.perg?.tipo === 'bloquear' ? e.perg.ops.filter((o: any) => o.a === 'bloquear').map((o: any) => e.objs[o.id ?? o.o]?.n) : null;
+  };
+  const sem = bloqueadores(false), com = bloqueadores(true);
+  ok(sem && sem.includes('Hill Giant'), 'controle: sem o +1 o Hill Giant pode bloquear (' + JSON.stringify(sem) + ')');
+  ok(com === null || !com.includes('Hill Giant'), 'com o +1 o Hill Giant não bloqueia (' + JSON.stringify(com) + ')');
+});
+prova('Garruk, Veiled Butcher', '−2 com 3 jogadores: os DOIS oponentes sacrificam; a Besta vem se eu sacrifiquei', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Garruk, Veiled Butcher'], [0, URSO], [1, URSO], [2, URSO]] }); r45Leal(e, 'Garruk, Veiled Butcher', 5); ativa(e, 'Garruk, Veiled Butcher', 1); resolveTudo(e, r45Sim);
+  igual([noCampo(e, 1), noCampo(e, 2), noCampo(e, 0).filter((n: string) => n !== 'Garruk, Veiled Butcher' && n !== URSO).length], [[], [], 1]);
+});
