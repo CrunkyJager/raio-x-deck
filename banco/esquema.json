@@ -1636,6 +1636,10 @@
             "qtd": {
               "type": "integer",
               "minimum": 1
+            },
+            "tipoMarc": {
+              "type": "string",
+              "description": "só marcadores deste tipo (\"Remove two +1/+1 counters from among artifacts you control\", Iron Spider); sem ele, qualquer tipo"
             }
           },
           "description": "\"Remove three counters from among other artifacts, creatures, and planeswalkers you control\" (Tekuthal): qtd marcadores de qualquer tipo, somados entre as suas permanentes que batem em f; quem ativa escolhe um a um (pilha/tirar-marcadores.ts)"
