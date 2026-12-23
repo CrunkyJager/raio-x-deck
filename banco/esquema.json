@@ -472,7 +472,8 @@
             "atacante",
             "controladorDoAtual",
             "controladorDoAlvo",
-            "controladorDoEvento"
+            "controladorDoEvento",
+            "escolhido"
           ]
         },
         {
@@ -1604,6 +1605,13 @@
       ],
       "description": "um efeito. Campos comuns: talvez (o jogador pode escolher não fazer), quem (jogador que faz/recebe), em (objeto afetado), qtd, se (condição), aMenosQue (outro jogador paga para impedir)",
       "properties": {
+        "jog": {
+          "enum": [
+            "oponente",
+            "jogador"
+          ],
+          "description": "escolherJogador: \"choose an opponent\" (oponente) ou \"choose a player\" (jogador), sem mirar (115.10a); guardado na fonte, lido por jog 'escolhido' no gatilho (Shinryu)"
+        },
         "op": {
           "enum": [
             "mana",
@@ -1671,6 +1679,7 @@
             "prevenirProximo",
             "suspeitar",
             "escolherObjeto",
+            "escolherJogador",
             "fundir",
             "tomarIniciativa",
             "aventurar",
@@ -1920,9 +1929,10 @@
             "tipo",
             "tipoCarta",
             "nome",
-            "direcao"
+            "direcao",
+            "oponente"
           ],
-          "description": "escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
+          "description": "escolher: o quê; jogador/oponente ao entrar = \"As this enters, choose a player / an opponent\" (o.escolha.jog, lido por quem 'escolhido' e gatilho jog 'escolhido': Stuffy Doll); tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
         },
         "escolhe": {
           "type": "object",

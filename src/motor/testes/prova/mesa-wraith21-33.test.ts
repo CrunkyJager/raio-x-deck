@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-33.test.ts — WRAITHSEER nuvem 21/12 (rodada 33): faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, terrenos } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, terrenos, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const conjura = (e: any, n: string) => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e); };
 
@@ -59,3 +59,33 @@ prova(WIC, 'Forgotten Cellar (porta {3}{G}{G}): ao destrancar, neste turno carta
   const dele = e.por(1, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, dele.id, 'cemiterio'); igual(dele.zona, 'cemiterio', 'a do oponente não');
 });
 
+// ── família "jogador escolhido sem mirar" (op escolherJogador guarda o.escolha.jog; gatilho com jog 'escolhido') ──
+const ZE = 'Zenos yae Galvus';
+const shinryu = (escolhe: number) => {
+  const e = cena({ jogs: 3, campo: terrenos(5, 0, 'Swamp'), mao: [[0, ZE]] }); const urso = e.por(escolhe, 'Grizzly Bears');
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === ZE);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ctx && p.ctx.o === 'objeto' ? p.ops.findIndex((o: any) => o.id === urso.id) : p.tipo === 'escolha' && p.ctx && p.ctx.o === 'jogador' ? p.ops.findIndex((o: any) => o.jog === escolhe) : -1);
+  M.mover(e, urso.id, 'cemiterio'); M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ctx && p.ctx.o === 'jogador' ? p.ops.findIndex((o: any) => o.jog === escolhe) : -1);
+  return e;
+};
+prova(ZE, 'a criatura escolhida sai: transforma em Shinryu e escolhe um oponente; quando o escolhido perde o jogo, você ganha', () => {
+  const e = shinryu(1); const z = e.objs[e.campo.find((id: number) => e.objs[id].dono === 0 && e.objs[id].n === ZE)];
+  ok(z && z.face === 0, 'virou Shinryu'); igual(z.escolha && z.escolha.jog, 1, 'escolheu o oponente 1');
+  e.jogs[1].vida = 0; M.avancar(e); resolveTudo(e); ok(e.fim && e.fim.vencedor === 0, 'o escolhido perdeu: você vence ' + JSON.stringify(e.fim));
+});
+prova(ZE, 'controle: perdeu o outro oponente (não o escolhido), o jogo segue', () => {
+  const e = shinryu(1); e.jogs[2].vida = 0; M.avancar(e); resolveTudo(e); ok(!e.fim, 'segue');
+});
+prova('regra: jogador escolhido sem mirar (115.10a)', 'escolherJogador aceito; gatilho com jog escolhido só bate no jogador guardado na fonte', () => {
+  ok(M.fxSuportado([{ op: 'escolherJogador', jog: 'oponente' }]), 'aceito'); ok(!M.fxSuportado([{ op: 'escolherJogador', jog: 'qualquerCoisa' }]), 'f inválido');
+  ok(M.gatOk({ ev: 'perdeJogo', jog: 'escolhido', fx: [{ op: 'ganharJogo', quem: 'voce' }] } as any), 'gatilho aceito');
+});
+const SD = 'Stuffy Doll';
+prova(SD, 'ao entrar escolhe um jogador; sempre que leva dano, causa esse tanto de dano ao jogador escolhido (sem mirar)', () => {
+  const e = cena({ jogs: 3, campo: terrenos(5, 0, 'Plains'), mao: [[0, SD]] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SD);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ctx && p.ctx.o === 'jogador' ? p.ops.findIndex((o: any) => o.v === 2) : -1);
+  const d = e.objs[e.campo.find((id: number) => e.objs[id].n === SD)]; igual(d.escolha && d.escolha.jog, 2, 'escolheu o jogador 2');
+  d.doente = false; const [v1, v2] = [e.jogs[1].vida, e.jogs[2].vida]; ativa(e, SD, 0); resolveTudo(e);
+  igual([e.jogs[1].vida, e.jogs[2].vida], [v1, v2 - 1], '{T}: 1 nela, 1 no escolhido');
+});
