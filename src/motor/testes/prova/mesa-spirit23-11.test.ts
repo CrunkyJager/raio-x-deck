@@ -104,3 +104,47 @@ prova(GS, 'Protection from planeswalkers and from Wizards (criatura comum não)'
   ok(M.protegeDe(e, g, { tipos: ['Planeswalker'] }), 'planeswalker'); ok(M.protegeDe(e, g, { tipos: ['Creature'], sub: ['Human', 'Wizard'] }), 'Wizard');
   ok(!M.protegeDe(e, g, { tipos: ['Creature'], sub: ['Bear'] }), 'urso não');
 });
+
+// ── Outcaster Trailblazer ──
+const OT = 'Outcaster Trailblazer';
+const tot = (e: any) => Object.values<any>(e.jogs[0].reserva).reduce((a: number, b: number) => a + b, 0);
+prova(OT, 'When this creature enters, add one mana of any color (escolho G e, com mais uma Floresta, pago Grizzly Bears)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Forest')], mao: [[0, OT], [0, 'Grizzly Bears']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === OT);
+  for (let g = 0; g < 10 && e.perg && !(e.perg.tipo === 'acao' && !e.pilha.length); g++)
+    M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex((o: any) => o.a === 'passar') : Math.max(0, e.perg.ops.findIndex((o: any) => o.v === 'G')));
+  ok(noCampo(e, 0).includes(OT)); igual([tot(e), e.jogs[0].reserva.G], [1, 1], 'um {G} na reserva');
+  ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'), 'a mana do gatilho + uma Floresta pagam o urso');
+});
+prova(OT, 'Whenever another creature you control with power 4 or greater enters, draw a card (Colossal Dreadmaw compra; Hill Giant 3/3 não)', () => {
+  const e = cena({ campo: [[0, OT], ...terrenos(6, 0, 'Forest')], mao: [[0, 'Colossal Dreadmaw']] }); const m0 = e.jogs[0].zonas.mao.length;
+  conjura(e, 'Colossal Dreadmaw'); igual(e.jogs[0].zonas.mao.length, m0 - 1 + 1, 'Dreadmaw 6/6: compra 1');
+  const s = cena({ campo: [[0, OT], ...terrenos(4, 0, 'Mountain')], mao: [[0, 'Hill Giant']] }); const s0 = s.jogs[0].zonas.mao.length;
+  conjura(s, 'Hill Giant'); igual(s.jogs[0].zonas.mao.length, s0 - 1, 'poder 3: não compra');
+});
+prova(OT, 'Plot {2}{G}: oferece tramar da mão e vai ao exílio', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Forest'), mao: [[0, OT]] }); M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'tramar' && e.objs[o.id].n === OT), 'oferece tramar');
+  respE(e, (o: any) => o.a === 'tramar' && e.objs[o.id].n === OT); resolveTudo(e); ok(naZona(e, 0, 'exilio').includes(OT), 'exilada');
+});
+
+// ── Archetype of Aggression ──
+const AA = 'Archetype of Aggression';
+prova(AA, 'Creatures you control have trample; as do oponente perdem e não podem ganhar atropelar', () => {
+  const e = cena({ campo: [[0, AA], [0, 'Grizzly Bears'], [1, 'Colossal Dreadmaw']] });
+  ok(M.temKw(e, objN(e, 0, 'Grizzly Bears'), 'atropelar'), 'o meu ganha'); ok(M.temKw(e, objN(e, 0, AA), 'atropelar'), 'ele mesmo');
+  ok(!M.temKw(e, objN(e, 1, 'Colossal Dreadmaw'), 'atropelar'), 'o do oponente perde o que tinha');
+  const s = cena({ campo: [[1, 'Colossal Dreadmaw']] }); ok(M.temKw(s, objN(s, 1, 'Colossal Dreadmaw'), 'atropelar'), 'controle: sem o Arquétipo tem');
+});
+
+// ── Lurrus of the Dream-Den ──
+const LU = 'Lurrus of the Dream-Den';
+const segue = (e: any) => { const { passo, n } = e.turno; e.perg = null; M.avancar(e, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
+const doCemit = (e: any, n: string) => !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === 'cemiterio');
+prova(LU, 'uma vez em cada turno seu: conjura permanente de valor 2 ou menos do cemitério (Sol Ring, Bears); não valor 3 nem instantânea', () => {
+  const e = cena({ campo: [[0, LU], ...terrenos(6, 0, 'Forest')] });
+  for (const n of ['Sol Ring', 'Grizzly Bears', 'Hill Giant', 'Giant Growth']) e.por(0, n, { zona: 'cemiterio' });
+  M.avancar(e); ok(doCemit(e, 'Grizzly Bears') && doCemit(e, 'Sol Ring'), 'valor ≤ 2'); ok(!doCemit(e, 'Hill Giant'), 'valor 3 não'); ok(!doCemit(e, 'Giant Growth'), 'instantânea não');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears' && e.objs[o.id].zona === 'cemiterio'); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'entrou'); segue(e); ok(!doCemit(e, 'Sol Ring'), 'só uma vez por turno');
+});
+prova(LU, 'Lifelink', () => { const e = cena({ campo: [[0, LU]] }); ok(M.temKw(e, objN(e, 0, LU), 'vinculoVida')); });
