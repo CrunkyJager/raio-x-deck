@@ -233,7 +233,7 @@ export type RxQtd =
     };
 
 /**
- * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)
+ * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o 'jogador': Stuffy Doll)
  */
 export type RxJogador =
   | (
@@ -255,6 +255,7 @@ export type RxJogador =
       | 'umOutroJogador'
       | 'feridosPorEsteNome'
       | 'encantado'
+      | 'escolhido'
       | 'atacante'
       | 'controladorDoAtual'
       | 'controladorDoAlvo'
@@ -294,7 +295,7 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite)
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite) · alvoN (alvo0…alvo9): o jogador do alvo N, quando há vários jogadores-alvo (Shadrix Silverquill)
    */
   ctrl?:
     | 'voce'
@@ -305,7 +306,8 @@ export interface RxFiltro {
     | 'doEvento'
     | 'atacado'
     | 'encantado'
-    | 'feridosCombatePorEste';
+    | 'feridosCombatePorEste'
+    | `alvo${number}`;
   /**
    * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
    */
@@ -651,7 +653,7 @@ export interface RxAlvo {
   /**
    * "another target": não pode ser o escolhido no alvo N
    */
-  diferenteDe?: number;
+  diferenteDe?: number | number[];
   /**
    * "with different controllers": cada alvo escolhido tem um controlador diferente (Blade Beam)
    */
@@ -669,7 +671,7 @@ export interface RxAlvo {
    */
   ouZona?: RxZona;
   /**
-   * f 'habilidade': "ability you control from an enchantment source" (Weaver of Harmony)
+   * f 'habilidade': "ability you control from an enchantment source" (Weaver of Harmony); com f filtro de mágica, também a habilidade que bate isto (Spider-Sense)
    */
   hab?: {
     /**
@@ -1148,6 +1150,7 @@ export interface RxFx {
      * só modos que esta fonte ainda não escolheu neste turno (Monument to Endurance)
      */
     naoRepeteNoTurno?: boolean;
+    naoRepete?: boolean;
     /**
      * custo a mais de cada modo escolhido, na ordem dos modos (Tiered: Cloud's Limit Break; Spree) — CR 601.2f
      */
@@ -1242,7 +1245,7 @@ export interface RxFx {
   /**
    * faseExtra: qual
    */
-  fase?: 'combate' | 'principal' | 'turno';
+  fase?: 'combate' | 'principal' | 'inicial' | 'turno';
   /**
    * animar: perde estas palavras-chave
    */
@@ -2253,6 +2256,10 @@ export interface RxGat {
    * dano (gatilho de efeitoTemporario): só o dano no jogador do alvo N de quem criou o efeito ("deals combat damage to that player this turn": Great Train Heist)
    */
   jogAlvo?: number;
+  /**
+   * gatilho de efeitoTemporario: "when you next … this turn" — dispara só da próxima vez e some (603.7c; Summon: Fenrir, Thunderclap Drake)
+   */
+  proxima?: true;
   /**
    * dano: o dano é a um jogador ou batalha (Beamtown Beatstick, CR 310)
    */

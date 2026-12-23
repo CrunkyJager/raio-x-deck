@@ -115,7 +115,7 @@ function acaoDoTurno(e: Estado) {
   switch (T.passo) {
     case 'atacantes': case 'bloqueadores': case 'dano': M.acaoCombate(e); break;   // combate.js (CR 508–510)
     case 'desvirar':                                                // CR 502.1 (fases antes), 502.2–502.3
-      J.terrenos = 0;
+      if (!T.volta) J.terrenos = 0;                                 // fase inicial extra (Sphinx of the Second Sun): o turno é o mesmo
       if (e.faseados && e.faseados.length) M.fasearDentro(e, a);
       M.desvirarPermanentes(e, a);                                  // 502.3 (desvirar.ts: naoDesv, naoDesvira, maxDesvirar)
       M.desvirarNoTurnoDeOutro(e, a);                               // Seedborn Muse, Unwinding Clock, emblema do Teferi (desvirar.ts)
@@ -156,7 +156,7 @@ function proximoPasso(e: Estado) {
   T.feito = false; T.prio = null;
   // fases extras (CR 500.8): a fase atual acabou → a próxima da fila; a fila vazia volta ao passo normal guardado
   if (faseDe(T.passo) !== faseDe(PASSOS[i]) && (T.extras && T.extras.length || T.volta)) {
-    if (T.extras && T.extras.length) { if (!T.volta) T.volta = PASSOS[i] || 'fimTurno'; i = PASSOS.indexOf(T.extras.shift() === 'combate' ? 'inicioCombate' : 'principal2'); }
+    if (T.extras && T.extras.length) { if (!T.volta) T.volta = PASSOS[i] || 'fimTurno'; i = PASSOS.indexOf(({ combate: 'inicioCombate', inicial: 'desvirar' } as Record<string, string>)[T.extras.shift()!] || 'principal2'); }
     else { i = T.volta === 'fimTurno' ? PASSOS.length : PASSOS.indexOf(T.volta); T.volta = null; }
   }
   if (i < PASSOS.length) {

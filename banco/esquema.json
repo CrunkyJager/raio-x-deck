@@ -483,6 +483,7 @@
             "umOutroJogador",
             "feridosPorEsteNome",
             "encantado",
+            "escolhido",
             "atacante",
             "controladorDoAtual",
             "controladorDoAlvo",
@@ -503,7 +504,7 @@
           "description": "o jogador que é o alvo N (vários alvos)"
         }
       ],
-      "description": "quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta (\"each other player\", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = \"choose a player\": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = \"a second/third player\": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity)"
+      "description": "quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta (\"each other player\", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = \"choose a player\": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = \"a second/third player\": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o jogador: Stuffy Doll)"
     },
     "filtro": {
       "type": "object",
@@ -575,9 +576,10 @@
             "doEvento",
             "atacado",
             "encantado",
-            "feridosCombatePorEste"
+            "feridosCombatePorEste",
+            "alvo0", "alvo1", "alvo2", "alvo3", "alvo4", "alvo5", "alvo6", "alvo7", "alvo8", "alvo9"
           ],
-          "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno (\"whose controller was dealt combat damage by this creature this turn\", Steel Hellkite)"
+          "description": "alvoN: o jogador do alvo N, quando há vários jogadores-alvo (Shadrix Silverquill) · encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno (\"whose controller was dealt combat damage by this creature this turn\", Steel Hellkite)"
         },
         "dono": {
           "enum": [
@@ -1158,8 +1160,8 @@
           "description": "\"with total mana value N or less\": a soma do valor de mana dos escolhidos neste alvo não passa de N (Rampaging Yao Guai; CR 601.2c)"
         },
         "diferenteDe": {
-          "type": "integer",
-          "description": "\"another target\": não pode ser o escolhido no alvo N"
+          "anyOf": [{ "type": "integer" }, { "type": "array", "items": { "type": "integer" } }],
+          "description": "\"another target\": não pode ser o escolhido no alvo N (lista: em nenhum deles; \"each mode must target a different player\", Shadrix Silverquill)"
         },
         "ctrlDiferentes": {
           "const": true,
@@ -1204,7 +1206,7 @@
               "description": "a fonte da habilidade (saiu de zona: só o tipo impresso)"
             }
           },
-          "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony)"
+          "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony); com f filtro de mágica, o alvo também pode ser a habilidade que bate isto (Spider-Sense: \"instant spell, sorcery spell, or triggered ability\")"
         },
         "exceto": {
           "enum": [
@@ -2023,6 +2025,10 @@
               "type": "boolean",
               "description": "só modos que esta fonte ainda não escolheu neste turno (Monument to Endurance)"
             },
+            "naoRepete": {
+              "type": "boolean",
+              "description": "só modos que esta permanente ainda não escolheu desde que entrou (Silent Hallcreeper: \"choose one that hasn't been chosen\"); sem modo livre, nada"
+            },
             "custoModos": {
               "type": "array",
               "items": {
@@ -2186,9 +2192,10 @@
           "enum": [
             "combate",
             "principal",
+            "inicial",
             "turno"
           ],
-          "description": "faseExtra: qual"
+          "description": "faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun)"
         },
         "tiraKw": {
           "type": "array",
@@ -3550,6 +3557,10 @@
         "aJogadorOuPw": {
           "type": "boolean",
           "description": "o dano é a um jogador ou planeswalker (Neheb)"
+        },
+        "proxima": {
+          "const": true,
+          "description": "gatilho de efeitoTemporario: \"when you next … this turn\" — dispara só da próxima vez e some (603.7c; Summon: Fenrir, Thunderclap Drake)"
         },
         "jogAlvo": {
           "type": "integer",

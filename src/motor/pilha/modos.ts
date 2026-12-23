@@ -56,8 +56,10 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
   if (es.maxSe && M.condicao(e, es.maxSe.se, { voce: j })) max = es.maxSe.max;
   const modos: any[] = [];
   // "escolha um que não foi escolhido neste turno" (Monument to Endurance): memória por objeto (id+ts, 400.7) e turno
-  const F = es.naoRepeteNoTurno && de !== undefined ? e.objs[de] : null, chave = F ? de + ':' + F.ts : null;
-  const MT = chave ? (e.modosTurno && e.modosTurno.t === e.turno.n ? e.modosTurno : (e.modosTurno = { t: e.turno.n, usados: {} })) : null;
+  // naoRepete: "choose one that hasn't been chosen" sem prazo (Silent Hallcreeper): a mesma memória, pela vida do objeto (sai e volta = outro)
+  const F = (es.naoRepeteNoTurno || es.naoRepete) && de !== undefined ? e.objs[de] : null, chave = F ? de + ':' + F.ts : null;
+  const MT = !chave ? null : es.naoRepete ? (e.modosVida ||= { usados: {} })
+    : (e.modosTurno && e.modosTurno.t === e.turno.n ? e.modosTurno : (e.modosTurno = { t: e.turno.n, usados: {} }));
   const jaUsados = MT ? MT.usados[chave as string] || [] : [];
   if (es.pontos) {                                                  // CR 700.2h: "choose up to N {P} worth of modes" (Season of the Burrow): cada
     const P = es.pontos, rep = new Set(es.repete || []);            // modo custa P[m] patinhas; repete: os modos que podem vir mais de uma vez (700.2d).
