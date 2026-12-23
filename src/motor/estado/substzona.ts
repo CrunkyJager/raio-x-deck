@@ -71,9 +71,21 @@ export function cmdVaiAoComando(e: Estado, o: Obj, zona: string, ask: any) {
 // Se não pôde ser anulada, volta como estava.
 M.anularPara = (e: Estado, o: Obj, para?: string) => {
   const exA = para === 'exilio' && !o.hab && !o.exPerm;
-  if (exA) o.exPerm = true;
+  const grA = (para === 'topo' || para === 'fundo') && !o.hab;   // topo/fundo: Memory Lapse (o.anulaGrim)
+  if (exA) o.exPerm = true; if (grA) o.anulaGrim = para;
   const foi = M.anular(e, o.id);
-  if (exA && !foi) delete o.exPerm;
+  if (exA && !foi) delete o.exPerm; if (grA && !foi) delete o.anulaGrim;
   return foi;
 };
 M.perdeFonteOk = (p: any) => p === undefined || (!!p && Object.keys(p).every(k => k === 'f') && M.filtroOk(p.f || {}));   // anular (fx/conjurar.ts)
+// a mágica que sai da pilha sem resolver em permanente vai para outra zona em vez do cemitério (tirarDaPilha, pilha.ts):
+// exPerm = exílio ("If a spell cast this way would be put into your graveyard, exile it instead", Kess);
+// anulaGrim = topo/fundo do grimório do dono ("If that spell is countered this way, put it on top of its owner's library", Memory Lapse).
+M.desviarDaPilha = (e: Estado, o: Obj, resolveu: boolean) => {
+  if (o.exPerm && !(resolveu && M.ehPermanente(e, o))) {
+    delete o.exPerm; o.pil = null; M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (conjurada assim)'); return true;
+  }
+  if (!o.anulaGrim || resolveu) return false;
+  const topo = o.anulaGrim === 'topo'; delete o.anulaGrim; o.pil = null;
+  M.mover(e, o.id, 'grimorio', { topo }); M.log(e, o.n, topo ? 'vai para o topo do grimório' : 'vai para o fundo do grimório'); return true;
+};

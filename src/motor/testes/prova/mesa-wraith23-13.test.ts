@@ -31,3 +31,26 @@ prova('regra 401.4', "cavar restoOu 'fundo': só com resto grimório (topo)", ()
   const s = { op: 'cavar', olha: 1, pega: 1, para: 'campo', resto: 'grimorio', restoOu: 'fundo' } as any;
   ok(M.fxSuportado([s]), 'aceita'); ok(!M.fxSuportado([{ ...s, resto: 'cemiterio' }]), 'resto cemitério não'); ok(!M.fxSuportado([{ ...s, fundo: true }]), 'já ao fundo não');
 });
+
+// ---------- família: a mágica anulada vai ao topo/fundo do grimório em vez do cemitério (anular para 'topo'|'fundo', substzona.ts + pilha.ts tirarDaPilha) ----------
+// Memory Lapse: "Counter target spell. If that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard."
+const ML = 'Memory Lapse';
+const lapso = (resp: string) => {
+  const e = cena({ campo: [...terrenos(2), [1, 'Island'], [1, 'Island']], mao: [[0, LB]] });
+  e.por(1, resp, { zona: 'mao' }); const v = e.jogs[1].vida; M.avancar(e); conj(e, LB);
+  for (let g = 0; e.perg && e.perg.tipo === 'alvo' && g < 3; g++) respE(e, (o: any) => o.jog === 1);
+  for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === resp); resolveTudo(e);
+  const b = Object.values(e.objs).find((o: any) => o.n === LB) as any; return { e, b, dano: v - e.jogs[1].vida };
+};
+prova(ML, 'a mágica anulada vai para o topo do grimório do dono, não para o cemitério', () => {
+  const { e, b, dano } = lapso(ML); igual(dano, 0, 'Bolt anulado'); igual(b.zona, 'grimorio', 'no grimório');
+  const g = e.jogs[0].zonas.grimorio; igual(g[g.length - 1], b.id, 'no topo'); ok(!naZona(e, 0, 'cemiterio').includes(LB), 'não no cemitério');
+});
+prova(ML, 'controle: Counterspell comum põe a anulada no cemitério', () => {
+  const { e, dano } = lapso('Counterspell'); igual(dano, 0, 'anulado'); ok(naZona(e, 0, 'cemiterio').includes(LB), 'no cemitério');
+});
+prova('regra 701.6', "anular para: exílio, topo ou fundo; outra zona não", () => {
+  for (const z of ['exilio', 'topo', 'fundo']) ok(M.fxSuportado([{ op: 'anular', em: { alvo: 0 }, para: z } as any]), z);
+  ok(!M.fxSuportado([{ op: 'anular', em: { alvo: 0 }, para: 'mao' } as any]), 'mão não');
+});

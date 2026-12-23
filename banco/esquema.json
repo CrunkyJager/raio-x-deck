@@ -1949,7 +1949,7 @@
           "$ref": "#/$defs/zona"
         },
         "para": {
-          "$ref": "#/$defs/zona"
+          "oneOf": [{ "$ref": "#/$defs/zona" }, { "enum": ["topo", "fundo"], "description": "anular: a mágica anulada vai para o topo/fundo do grimório do dono em vez do cemitério (\"put it on top of its owner's library instead\", Memory Lapse)" }]
         },
         "f": {
           "$ref": "#/$defs/filtro",
