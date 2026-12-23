@@ -49,12 +49,14 @@ M.ctrlDaVez = (e: Estado, ctx: Ctx) => {
 M.jogDoEvento = (ctx: Ctx) => ctx.ev ? ctx.ev.j ?? ctx.ev.ativo : undefined;
 // alvo jogador com exceto: 'doEvento' (não quem fez o evento) ou 'encantado' (não o que esta Aura encanta: Curse of Surveillance)
 M.jogExcluido = (e: Estado, a: any, jog: number, ctx: Ctx) => !!a.exceto && jog === (a.exceto === 'doEvento' ? M.jogDoEvento(ctx) : M.encantadoDe(e, ctx));
+// controladorDoFerido: quem controlava o permanente que levou o dano (Repercussion; ev.octrl, fx/dano-turno.ts)
 // controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
   if (quem === 'escolhido') {   // o jogador escolhido ao entrar (Stuffy Doll)
     const F = e.objs[ctx.este!] || ctx.lki.este, j = F?.escolha?.jog; return j !== undefined && vivos.includes(j) ? [j] : []; }
-  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.ctrlDaVez(e, ctx);
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx)
+    : quem === 'controladorDoFerido' ? ctx.ev?.octrl : M.ctrlDaVez(e, ctx);
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
 // agente na escolha "choose a player" ao entrar (Stuffy Doll): o oponente com menos vida (nunca você)
@@ -135,3 +137,17 @@ M.ficaTramada = (e: Estado, ids: number[]) => ids.forEach(id => { const o = e.ob
 // "if you didn't activate a loyalty ability of a planeswalker this turn" (The Chain Veil): pilha.ts anota lealT no jogador
 M.PALAVRA.ativouLealdade = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].lealT === e.turno.n;
 M.PALAVRA.saiuCemiterio = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCemT === e.turno.n;
+// Revolt (Fatal Push: "if a permanent left the battlefield under your control this turn"): M.mover (estado/zonas.ts) guarda o turno
+// em saiuCampoT de quem a controlava (fasear não é sair, 702.26d); saiuCemT: a carta que sai do cemitério do dono (Essence Anchor)
+M.lembrarSaida = (e: Estado, o: Obj, zDe: string, zona: string) => {
+  if (zDe === 'cemiterio' && zona !== 'cemiterio' && e.jogs[o.dono]) e.jogs[o.dono].saiuCemT = e.turno.n;
+  if (zDe === 'campo' && zona !== 'campo' && zona !== 'faseado' && e.jogs[o.ctrl]) e.jogs[o.ctrl].saiuCampoT = e.turno.n;
+};
+M.PALAVRA.revolt = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCampoT === e.turno.n;
+// danoCombateCom {sub, ctrl?}: "if a player was dealt combat damage by a Zombie this turn" (Lost Monarch of Ifnir): algum jogador
+// levou dano de combate neste turno de uma criatura com um desses subtipos; ctrl 'voce': só as que você controlava (rondar, 702.76).
+// Lê o danoCombT que combate.ts guarda no controlador de quem causou o dano (os subtipos de quem feriu um jogador no turno).
+M.danoCombateComOk = (c: any) => c === undefined || (!!c && typeof c === 'object' && Array.isArray(c.sub) && c.sub.length > 0
+  && c.sub.every((x: any) => typeof x === 'string') && Object.keys(c).every(k => k === 'sub' || k === 'ctrl') && (c.ctrl === undefined || c.ctrl === 'voce'));
+M.danoCombateCom = (e: Estado, c: { sub: string[], ctrl?: string }, ctx: Ctx) => e.jogs.some((J: any, j: number) => (c.ctrl !== 'voce' || j === ctx.voce)
+  && !!J.danoCombT && J.danoCombT.t === e.turno.n && J.danoCombT.sub.some((x: string) => c.sub.includes(x)));

@@ -21,3 +21,11 @@ export function opcoesDeNome(e: Estado, j: number) {
 M.nomesDoGrimorio = (e: Estado, j: number) => { const vm = new Map<string, number>();
   for (const id of e.jogs[j].zonas.grimorio) vm.set(e.objs[id].n, M.dadoDe(e, e.objs[id]).vm || 0);
   return [...vm].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([v]) => ({ a: 'nome', v })); };
+// nomesDe 'oponentes' (escolher o: 'nome'): "your opponents can't cast spells with the chosen name" (Failure): os nomes das mágicas
+// (não terreno) que os oponentes possuem, em qualquer zona; o que mais se repete primeiro (o agente pega a 1ª). Sem nenhuma: o grimório.
+M.nomesDosOponentes = (e: Estado, j: number) => { const n = new Map<string, number>();
+  for (const o of Object.values<Obj>(e.objs)) if (!o.hab && o.dono !== j && o.zona !== 'fora' && !M.temTipo(e, o, 'Land')) n.set(o.n, (n.get(o.n) || 0) + 1);
+  return n.size ? [...n].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([v]) => ({ a: 'nome', v })) : M.nomesDoGrimorio(e, j); };
+// efeito temporário com f.nome 'escolhido' (611.2: o nome é fixado ao criar; não há permanente que o guarde): troca pelo nome do ctx.escolha
+M.fixarNome = (e: Estado, s: any, ctx: any) => !s.f || s.f.nome !== 'escolhido' ? s
+  : { ...s, f: { ...s.f, nome: (ctx.escolha && ctx.escolha.nome) || ((e.objs[ctx.este] || {}).escolha || {}).nome || '\u0000' } };

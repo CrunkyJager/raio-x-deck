@@ -64,12 +64,19 @@ Object.assign(H, {
   // uma por vez, a que fica mais embaixo das N; a última escolhida fica no topo
   // manifestar (701.40a): a carta do topo do grimório entra virada para baixo como criatura 2/2 sem nada; quem controla pode olhar.
   // Desvirar: pelo custo de mana se é carta de criatura (701.40b, pilha/conjurar.ts). "Its controller manifests" (Reality Shift): quem 'controlador'
+  // pavor: manifest dread (701.62a): olha as duas do topo, manifesta uma e põe a outra no cemitério. A manifestada fica em
+  // ctx.criadas: "then put three +1/+1 counters on that creature" (Moldering Gym // Weight Room) é o em 'criadas' seguinte.
   manifestar: {
+    campos: ['pavor'],
     qtd: q => q === undefined || (Number.isInteger(q) && (q as number) > 0),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
+      ctx.criadas = [];
       for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < (f.qtd || 1); i++) {
         const g = e.jogs[j].zonas.grimorio; if (!g.length) break;
-        const o = M.aplicarEntrada(e, { id: g[g.length - 1], ctrl: j, baixo: 'manifestar' }); if (o) o.olham = [j];
+        const topo = f.pavor ? g.slice(-2) : [g[g.length - 1]];
+        const [id] = topo.length > 1 ? escolherN(ask, j, 'escolherCarta', topo, 1, { ctx: { op: 'manifestarPavor' } }) : topo;
+        const o = M.aplicarEntrada(e, { id, ctrl: j, baixo: 'manifestar' }); if (o) { o.olham = [j]; ctx.criadas.push({ id: o.id, ts: o.ts }); }
+        for (const r of topo) if (r !== id && e.objs[r].zona === 'grimorio') M.mover(e, r, 'cemiterio');
       }
     },
   },

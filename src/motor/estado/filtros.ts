@@ -202,7 +202,7 @@ function devocao0(e: Estado, j: number, cores: string) {
   return n;
 }
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
-const COND_OK = new Set(['semDanoCombate', 'eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'primeiraManutencao', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor']);
+const COND_OK = new Set(['semDanoCombate', 'eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'primeiraManutencao', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor', 'danoCombateCom']);
 // conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
 // (PALAVRA): metalcraft (3+ artefatos), coven (3+ poderes diferentes), blessing (bênção da cidade, 702.131: 10+
 // permanentes uma vez = para sempre), morbid (criatura morreu neste turno, masmorras.ts). Fora daqui a condição é recusada.
@@ -223,7 +223,7 @@ const PALAVRA: Record<string, (e: Estado, ctx: Ctx) => boolean> = {
   maxspeed: (e, ctx) => (e.jogs[ctx.voce] && e.jogs[ctx.voce].vel || 0) >= 4,   // Max speed (702.178a)
   solved: (e, ctx) => { const o = e.objs[ctx.este]; return !!o && o.zona === 'campo' && o.solved === o.ts; },   // Caso resolvido (719.3b; mudou de zona: objeto novo)
 }; M.PALAVRA = PALAVRA;   // fx/extra.ts acrescenta
-M.condValorOk = (se: Cond) => (se.conjuradaCom === undefined || ['kicker', 'flashback', 'cemiterio', 'exilio', 'mao', 'alternativo', 'impending', 'barganha', 'fuga'].includes(se.conjuradaCom)) && (se.palavra === undefined || se.palavra === 'promisedgift' || !!PALAVRA[se.palavra]) && M.condMasmorraOk(se);
+M.condValorOk = (se: Cond) => M.danoCombateComOk(se.danoCombateCom) && (se.conjuradaCom === undefined || ['kicker', 'flashback', 'cemiterio', 'exilio', 'mao', 'alternativo', 'impending', 'barganha', 'fuga'].includes(se.conjuradaCom)) && (se.palavra === undefined || se.palavra === 'promisedgift' || !!PALAVRA[se.palavra]) && M.condMasmorraOk(se);
 M.condicao = (e, se, ctx) => {
   if (!se) return true;
   if (se.nao !== undefined) { const { nao, ...resto } = se; return !M.condicao(e, nao, ctx) && M.condicao(e, resto, ctx); }   // "unless …" (Wayward Swordtooth: sem a bênção da cidade)
@@ -260,7 +260,7 @@ M.condicao = (e, se, ctx) => {
     if (se.palavra === 'promisedgift' && !((op && op.presente) || (cc && cc.presente))) return false;
     if (se.palavra && PALAVRA[se.palavra] && !PALAVRA[se.palavra](e, ctx)) return false;
   }
-  if (se.semDanoCombate && (e.jogs[ctx.voce].danoCombateEm ?? 0) > (e.jogs[ctx.voce].turnoAnt ?? 0)) return false; if ((se.temIniciativa !== undefined || se.monarca !== undefined || se.haMonarca !== undefined || se.completouMasmorra !== undefined || se.desceu !== undefined) && !M.condMasmorra(e, se, ctx)) return false;
+  if (se.semDanoCombate && (e.jogs[ctx.voce].danoCombateEm ?? 0) > (e.jogs[ctx.voce].turnoAnt ?? 0)) return false; if (se.danoCombateCom && !M.danoCombateCom(e, se.danoCombateCom, ctx)) return false; if ((se.temIniciativa !== undefined || se.monarca !== undefined || se.haMonarca !== undefined || se.completouMasmorra !== undefined || se.desceu !== undefined) && !M.condMasmorra(e, se, ctx)) return false;
   if (se.eventoMais !== undefined) {   // "if that player has more cards in hand / lands / life than each other player" (Battle Angels of Tyr): o jogador do evento
     const jj = ctx.ev ? (ctx.ev.jog !== undefined ? ctx.ev.jog : ctx.ev.j) : undefined; if (jj === undefined) return false;
     const v = (j: number) => se.eventoMais === 'mao' ? e.jogs[j].zonas.mao.length : se.eventoMais === 'vida' ? e.jogs[j].vida : e.campo.filter(id => e.objs[id].ctrl === j && M.temTipo(e, e.objs[id], 'Land')).length;

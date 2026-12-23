@@ -124,7 +124,7 @@ prova(SF, 'Ninjutsu {U}{B}: devolvo o atacante não bloqueado e ele entra virado
   ok(comNinjutsu(e, SF, [GB], GB), 'ninjutsu oferecido'); const o = objN(e, 0, SF); ok(o && o.virada); ok(naZona(e, 0, 'mao').includes(GB));
   andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 38);
 });
-// "Ninjutsu abilities you activate cost {1} less to activate." fica em falta (o esquema não tem redução de custo de ninjutsu)
+// "Ninjutsu abilities you activate cost {1} less to activate.": mesa-wraith23-8.test.ts (reduzCusto soHab)
 
 // ── Lost Monarch of Ifnir ──
 const LM = 'Lost Monarch of Ifnir';
@@ -160,5 +160,5 @@ prova(RP, 'encantamento de {1}{R}{R}: conjura e fica no campo', () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Forest']], mao: [[0, RP]] }); conjura(e, RP); ok(objN(e, 0, RP), 'no campo');
   const c = cena({ campo: terrenos(3, 0, 'Forest'), mao: [[0, RP]] }); M.avancar(c); ok(!c.perg.ops.some((o: any) => o.a === 'conjurar' && c.objs[o.id].n === RP), 'sem {R}{R} não');
 });
-// "Whenever a creature is dealt damage, this enchantment deals that much damage to that creature's controller." fica em falta:
+// "Whenever a creature is dealt damage, …": mesa-wraith23-8.test.ts (quem controladorDoFerido). Antes ficava em falta:
 // no gatilho de dano o motor não acha o controlador da criatura ferida sem causar dano nela (deQuemSemEm/lkisDe pulam ev 'dano')

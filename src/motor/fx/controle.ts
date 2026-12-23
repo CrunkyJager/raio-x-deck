@@ -10,7 +10,8 @@ import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } fro
 import { H, objsDe, jogsDe } from '../efeitos';
 
 const DURAS = [undefined, 'sempre', 'fimDoTurno', 'enquantoNoCampo', 'fimProximoTurnoSeu'];   // último: Treasure Nabber
-const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || f.em === 'doEvento'
+// em 'anterior': "you gain control of those creatures" — as escolhidas pelo efeito anterior (Rags // Riches: escolherObjeto acumula)
+const emOk = (f: Efeito) => !!f.em && (typeof f.em.alvo === 'number' || f.em === 'este' || f.em === 'doEvento' || f.em === 'anterior'
   || [f.em.todos, f.em.um].some(q => !!q && M.filtroOk(q)));
 const umSo = (x: any) => x === 'este' || typeof (x || {}).alvo === 'number';
 const trocaOk = (f: Efeito) => f.trocaCom === undefined
