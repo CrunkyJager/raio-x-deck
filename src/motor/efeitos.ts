@@ -26,9 +26,9 @@ export const dadoOk = (q: Quantidade) => !!q && typeof q === 'object' && Number.
 export const ateOk = (q: Quantidade) => (Number.isInteger(q?.ate) || q?.ate === 'X' || q?.ate === 'qualquer') && Object.keys(q).length === 1;
 // {ate: conta}: "up to that many / up to X onde X é uma contagem" (Scapeshift, Kyoshi Island Plaza) — só onde o handler aceita
 export const ateContaOk = (q: Quantidade) => !!q?.ate && typeof q.ate === 'object' && Object.keys(q).length === 1 && qtdOk(q.ate);
-const ehConj = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de;
-export const qtdOk = (q0: Quantidade) => { const q = M.qn(q0); return q === undefined || typeof q === 'number' || q === 'X' || dadoOk(q)
-  || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => 'conta mult soma divCima metade potDe'.split(' ').includes(k))
+const QTD_CHAVES = 'conta mult soma divCima metade potDe menos'.split(' '); const ehConj = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de;
+export const qtdOk = (q0: Quantidade): boolean => { const q = M.qn(q0); return q === undefined || typeof q === 'number' || q === 'X' || dadoOk(q)
+  || (!!q && typeof q === 'object' && M.contaOk(q.conta, 'efeito') && Object.keys(q).every(k => QTD_CHAVES.includes(k)) && M.menosOk(q, qtdOk)
     && (q.metade === undefined || (q.metade === true && !(ehConj(q.conta) && q.conta.junta))) && (q.divCima === undefined || (Number.isInteger(q.divCima) && q.divCima > 1))
     && !(q.conta.de === 'cada' && ((q.conta.o === 'vida' && !dentroCada) || (q.conta.o === 'marcadores' && !dentroObj && !dentroCada)))); };
 export const emOk = (v: Efeito['em']) => v === undefined || v === 'este' || v === 'descartadaCusto' || (v === 'cadaAtual' && dentroObj > 0) || v === 'equipada' || v === 'doEvento' || v === 'danificado' || v === 'criadas' || v === 'anterior' || (v && typeof v === 'object' && (typeof v.alvo === 'number' || (v.todos && M.filtroOk(v.todos)) || (v.um && M.filtroOk(v.um))));
@@ -359,8 +359,8 @@ export const modTipoOk = (f: Efeito) => (f.dura === 'sempre' || (f.trocaCor === 
 export const coresDoAnterior = (e: Estado, ctx: Ctx) => [...new Set((ctx.movidos || []).flatMap((m: Ref) => e.objs[m.id] ? [...(M.dadoDe(e, e.objs[m.id]).cores || '')] : []))].join('');
 // "ganha 'você não pode perder o jogo e seus oponentes não podem vencer'" para sempre (lido por M.naoPerde em estado.ts)
 export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray(f.est) && f.est.length === 1 && f.est[0].modo === 'naoPerdeJogo' && f.est[0].afeta === 'voce' && Object.keys(f.est[0]).length === 2;
-// estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
-export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado'];   export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];
+export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado', 'deveSerBloqueada'];   // deveSerBloqueada: combate-atrai.ts
+export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];   // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
 import { pagouParaImpedir, desviradas, pagarXAte } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 

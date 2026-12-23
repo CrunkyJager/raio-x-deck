@@ -39,6 +39,9 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/mundo.ts` | regra do Mundo: dois ou mais permanentes Mundo, só o mais novo fica (ação de estado, chamada pelo turno.ts) | 704.5k |
 | `estado/tipos-comum.ts` | tipos de criatura, "tipo em comum", tipo escolhido | 205.3m, 702.73a |
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
+| `qtd-diferenca.ts` | o que a quantidade soma e subtrai depois da conta: `soma` (número ou contada) e `menos` ("equal to the difference", Ancient Cellarspawn) | 107.1 |
+| `combate-atrai.ts` | requisito do atacante "must be blocked if able" (est `deveSerBloqueada`, Anzrag): o defensor não fecha sem bloqueá-lo; IA básica `M.bloqueioDevido` | 509.1c |
+| `estado/barra-kw.ts` | "can't have or gain [palavra-chave]" numa estática contínua (`barraKw` com `tiraKw`): a perda vence qualquer timestamp e o marcador (Archetype of Imagination) | 613.1f, 613.7 |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
 | `mana.ts` | reserva, fontes, pagar custos, imposto do comandante | 106, 601.2g, 605, 903.8 |
 | `mana-plano.ts` | o plano automático de mana (quais fontes virar; fonte sem {T} — vida, vire outra permanente — entra uma vez por uso possível, campo `uso`), fontes-filtro (Signet, Selvala: custo em mana, pagas com o que já entrou; Spire of Industry: vida), a dor das fontes (Karplusan, Talisman), est multiplicaMana (Nyxbloom Ancient: permanente virada para mana produz ×N) | 605.3, 106.4, 614.1a |

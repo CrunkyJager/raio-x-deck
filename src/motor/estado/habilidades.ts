@@ -31,7 +31,7 @@ M.kwDe = (e, o) => {
   // marcador de palavra-chave (122.1b): perdeu tudo, o marcador fica e a palavra-chave não; a perda de uma palavra-chave
   // não tira a do marcador (o momento em que o marcador foi posto não é guardado)
   if (o.zona === 'campo' && o.marc && !perdeu(e, o)) for (const m in o.marc) if (o.marc[m] > 0 && MARC_KW[m]) b = b.concat([{ k: MARC_KW[m] }]);
-  for (const a of anim) if (a.barraKw) b = b.filter((x: PalavraChave) => !a.tiraKw.some((k: string) => M.kwTirada(k, x)));   // "can't have or gain" (Arcane Lighthouse)
+  b = M.barrarKw(b, tiras); for (const a of anim) if (a.barraKw) b = b.filter((x: PalavraChave) => !a.tiraKw.some((k: string) => M.kwTirada(k, x)));   // "can't have or gain" (Arcane Lighthouse)
   return M.comSuspeita(e, o, b); };   // fx/extra.ts
 // a palavra-chave k pode vir das camadas (estática contínua do campo ou de fora, efeito "neste turno", efeito de
 // resolução em e.temp)? Se não pode, o kwDe de um objeto só a tem se o dado dele já tem (as camadas só somam a de lá

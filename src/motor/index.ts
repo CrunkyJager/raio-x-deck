@@ -1,6 +1,7 @@
 // src/motor/index.ts — motor do Raio-X (T14+, ex-motor2/). Ordem importa: cada módulo usa o que os anteriores penduraram em M.
 import './estado';
 import './contagem';
+import './qtd-diferenca';   // soma e menos da quantidade ("equal to the difference")
 import './contagem-vm';
 import './historia';   // storied: história duradoura (Óin)   // junta 'repetidas' (Vault 21)
 import './mana';
@@ -53,6 +54,7 @@ import './mao-max';   // 402.2: tamanho máximo de mão (est maoMax de voce/cada
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo
 import './desvirar';   // etapa de desvirar: o que desvira e os tetos (Winter Orb, Static Orb)
 import './combate-bloqueio';   // quem pode e quem deve bloquear (509.1b/c)
+import './combate-atrai';   // "must be blocked if able" (509.1c, requisito do atacante)
 import './protecao';   // proteção de (702.16), lida contra o dado e o objeto fonte
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)

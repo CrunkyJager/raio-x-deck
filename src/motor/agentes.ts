@@ -355,8 +355,8 @@ function bloquearBasico(e: Estado, p: Pergunta) {
   if (pronto < 0 && (p.ctx.devem || []).length) {                                // bloqueio obrigatório (509.1c)
     const k = p.ops.findIndex(op => op.a === 'bloquear' && p.ctx.devem.includes(op.id));
     if (k >= 0) return k;
-  }
-  if (pronto < 0) {                                                               // ameaça com um só: põe outro ou desfaz
+  } if (pronto < 0 && (p.ctx.devemSer || []).length) return M.bloqueioDevido(e, p);   // deve ser bloqueado (combate-atrai.ts)
+  if (pronto < 0) {   // ameaça com um só: põe outro ou desfaz
     const k = p.ops.findIndex(op => op.a === 'bloquear' && p.ctx.bl.some((x: number[]) => x[1] === op.atk));
     return k >= 0 ? k : Math.max(0, p.ops.findIndex(op => op.a === 'desfazer'));
   }

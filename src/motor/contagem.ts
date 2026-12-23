@@ -220,5 +220,5 @@ M.qtdConta = (e: Estado, q: Quantidade, ctx: Ctx) => {
   let v = M.contar(e, q.conta, ctx);
   if (q.divCima) v = Math.ceil(v / q.divCima);
   if (q.metade) v = Math.floor(v / 2); if (q.potDe) v = q.potDe ** Math.max(0, v);   // "half…" (Endless Ranks); 2ˣ (Mathemagics)
-  return v * (q.mult || 1) + (q.soma && typeof q.soma === 'object' ? M.qtd(e, q.soma, ctx) || 0 : q.soma || 0);   // soma contada: Wyll
+  return v * (q.mult || 1) + M.somaQtd(e, q, ctx);   // soma (contada: Wyll) e menos (qtd-diferenca.ts)
 };

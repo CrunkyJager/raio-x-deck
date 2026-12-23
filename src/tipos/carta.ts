@@ -211,6 +211,10 @@ export type RxQtd =
        */
       metade?: boolean;
       /**
+       * subtrai outra quantidade contada antes do piso 0: "equal to the difference" (Ancient Cellarspawn: VM da mágica menos a mana gasta)
+       */
+      menos?: RxQtd;
+      /**
        * potência: N elevado à conta ("draws 2ˣ cards", Mathemagics); vem antes de mult/soma
        */
       potDe?: number;
@@ -2396,6 +2400,7 @@ export interface RxEst {
     | 'naoPodeAtivar'
     | 'ganhaAtivadas'
     | 'deveBloquear'
+    | 'deveSerBloqueada'
     | 'danoPelaResist'
     | 'tripulaComMais'
     | 'selaComMais'
@@ -2518,6 +2523,10 @@ export interface RxEst {
    * continuo: os afetados perdem estas palavras-chave (Colossus Hammer: "and loses flying")
    */
   tiraKw?: RxKw[];
+  /**
+   * continuo com tiraKw: "can't have or gain" — tira as do tiraKw vindas de qualquer fonte, também as dadas depois (timestamp maior) e de marcador (Archetype of Imagination, 613.1f)
+   */
+  barraKw?: true;
   /**
    * manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)
    */

@@ -397,6 +397,10 @@
               "type": "boolean",
               "description": "divide por 2 (arredonda p/ baixo)"
             },
+            "menos": {
+              "$ref": "#/$defs/qtd",
+              "description": "subtrai outra quantidade contada antes do piso 0: \"equal to the difference\" (Ancient Cellarspawn: VM da mágica menos a mana gasta)"
+            },
             "potDe": {
               "type": "integer",
               "minimum": 2,
@@ -3684,6 +3688,7 @@
             "naoPodeAtivar",
             "ganhaAtivadas",
             "deveBloquear",
+            "deveSerBloqueada",
             "danoPelaResist",
             "tripulaComMais",
             "selaComMais",
@@ -3878,6 +3883,10 @@
             "$ref": "#/$defs/kw"
           },
           "description": "continuo: os afetados perdem estas palavras-chave (Colossus Hammer: \"and loses flying\")"
+        },
+        "barraKw": {
+          "const": true,
+          "description": "continuo com tiraKw: \"can't have or gain\" — tira as do tiraKw vindas de qualquer fonte, também as dadas depois (timestamp maior) e de marcador (Archetype of Imagination, 613.1f)"
         },
         "incolor": {
           "const": true,
