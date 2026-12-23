@@ -1,0 +1,1 @@
+{"v":2,"n":"Ambition's Cost","id":"84de4fec-2f38-4293-93d3-b3882c5aac14","oracleHash":"46e4b03d","custo":{"g":3,"p":["B"]},"vm":4,"ci":"B","cores":"B","tipos":["Sorcery"],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-63.test.ts"},"fx":[{"op":"comprar","quem":"voce","qtd":3},{"op":"perderVida","quem":"voce","qtd":3}]}
