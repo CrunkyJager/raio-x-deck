@@ -80,3 +80,42 @@ prova('Turn // Burn', 'fusão: Turn e Burn na mesma criatura: a 4/4 vira 0/1 e m
   joga(e, TU, 'fundida', alvoN(e, SA)); ok(!noCampo(e, 1).includes(SA), 'morreu'); ok(cemit(e, 1).includes(SA));
 });
 
+// ── Vizkopa Guildmage ──
+const VG = 'Vizkopa Guildmage';
+const vizkopa = (duas: boolean) => {
+  const e = cena({ campo: [[0, VG], [0, GB], ...terrenos(3, 0, 'Plains'), ...terrenos(3, 0, 'Swamp')], mao: [A] }); M.avancar(e);
+  ativa(e, VG, 0); resolveTudo(e, alvoN(e, GB)); if (duas) { M.avancar(e); ativa(e, VG, 1); resolveTudo(e); }
+  ok(M.temKw(e, objN(e, 0, GB), 'vinculoVida'), 'Bears ganhou vínculo com a vida');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2'); return e;
+};
+prova(VG, '1ª: vínculo com a vida; 2ª: quando ganho vida neste turno, cada oponente perde o tanto', () => {
+  const e = vizkopa(true); igual(vida(e, 0), 42, 'ganhei 2'); igual(vida(e, 1), 36, '2 de combate + 2 do gatilho');
+});
+prova(VG, 'controle: só a 1ª habilidade: o oponente perde só o combate', () => {
+  const e = vizkopa(false); igual(vida(e, 0), 42); igual(vida(e, 1), 38);
+});
+
+// ── Suppression Ray // Orderly Plaza ──
+const SR = 'Suppression Ray';
+prova('Suppression Ray // Orderly Plaza', 'Suppression Ray: vira todas as criaturas do jogador alvo (as minhas não)', () => {
+  const e = cena({ campo: [[0, GB], [1, SA], [1, GB], ...terrenos(5, 0, 'Plains')], mao: [[0, SR], A] }); joga(e, SR, undefined, alvoJ(1));
+  ok(objN(e, 1, SA).virada && objN(e, 1, GB).virada, 'as dele viraram'); ok(!objN(e, 0, GB).virada, 'a minha não');
+});
+prova('Suppression Ray // Orderly Plaza', 'Orderly Plaza: entra virada; {T}: {W} ou {U}', () => {
+  const e = cena({ campo: [], mao: [[0, SR], A] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === SR && o.face === 0); resolveTudo(e);
+  const p = e.objs[e.campo[e.campo.length - 1]]; ok(p.virada, 'entrou virada'); igual(M.dadoDe(e, p).n, 'Orderly Plaza');
+  igual(M.dadoDe(e, p).atv.map((x: any) => x.fx[0].prod[0]).sort(), ['U', 'W']);
+});
+
+// ── Thrash // Threat ──
+const TH = 'Thrash';
+prova('Thrash // Threat', 'Thrash: minha criatura causa dano igual ao poder dela na criatura dele', () => {
+  const e = cena({ campo: [[0, SA], [1, GB], ...terrenos(2, 0, 'Mountain')], mao: [[0, TH], A] }); joga(e, TH, 'esq', ou(alvoN(e, SA, 0), alvoN(e, GB, 1)));
+  ok(!noCampo(e, 1).includes(GB), 'morreu com 4'); ok(noCampo(e, 0).includes(SA), 'a minha não toma dano'); igual(objN(e, 0, SA).dano || 0, 0);
+});
+prova('Thrash // Threat', 'Threat: ficha 4/4 vermelha e verde Beast com atropelar', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Mountain'), ...terrenos(2, 0, 'Forest')], mao: [[0, TH], A] }); joga(e, TH, 0);
+  const f = fichas(e); igual(f.length, 1); igual(pt(e, f[0]), [4, 4]); ok(M.temKw(e, f[0], 'atropelar')); ok(M.dadoDe(e, f[0]).sub.includes('Beast')); igual(M.dadoDe(e, f[0]).cores, 'RG');
+});
+
