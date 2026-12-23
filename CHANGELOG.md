@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.343.0 — 23/12/2026 · mais 60 cartas provadas e 40 peças novas no motor
+- Cartas provadas em jogo (conferidas pelo Oracle): 3311 → 3371. Entre elas Questing Beast, Protean Hulk, Yawgmoth's Will, Uro, Toxrill, The Chain Veil, Teferi's Time Twist, Terastodon, Grafdigger's Cage, Stuffy Doll, Hoarding Broodlord e Party Thrasher.
+- O motor ganhou peças que valem para várias cartas: dano que não pode ser prevenido (só de combate ou só de certas criaturas), convocar só para mágica conjurada do exílio, "escolha um jogador" sem mirar, Join forces, mão máxima somada, carta que não pode entrar no campo, mágica de outro dono, estática dada ao comandante, fase inicial a mais, cópia a mais de mágica.
+- Cartas que ainda não dá para fazer direito seguem marcadas como reprovadas, com o motivo, em planejamento/provas-falhas.md.
+
 ## v0.342.0 — 21/12/2026 · 158 cartas provadas a mais e o erro do deck Breya (junto com a v0.340 e a v0.341)
 - Cartas provadas em jogo (conferidas pelo Oracle): 140 → 298. Entre elas Kaito, Wrenn and Six, Ugin's Mastery, Jace, Architect of Thought, Karn, Living Legacy, Teferi, Who Slows the Sunset, Vraska the Unseen, Pact Weapon, Urborg e Hammerheim.
 - O motor ganhou peças que valem para várias cartas de uma vez: trocar poder e resistência, fortalecer (ficha de planeswalker), cartas de fora do jogo, jogar do topo do grimório até o fim do turno, mana que só paga habilidade, "saiu do seu cemitério neste turno", tripular/selar, retrospectiva e fuga dadas por emblema.
