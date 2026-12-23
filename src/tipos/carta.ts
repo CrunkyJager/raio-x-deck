@@ -3237,9 +3237,10 @@ export interface RxContagem {
    */
   f?: RxFiltro;
   /**
-   * ultimo (poder/resist, de {f}): o do objeto que chegou por último à zona, o de ts mais novo ("the last creature card exiled with it", Duplicant); menor (de jogadores, o grimorio): o menor grimório da mesa ("if a library has twenty or fewer cards", Shelldock Isle: max 20); quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
+   * controladores (de lembradas, o quantos): quantos jogadores distintos controlavam as do efeito anterior, pelo LKI ("for each player who controlled a permanent destroyed this way", Shai-Hulud); ultimo (poder/resist, de {f}): o do objeto que chegou por último à zona, o de ts mais novo ("the last creature card exiled with it", Duplicant); menor (de jogadores, o grimorio): o menor grimório da mesa ("if a library has twenty or fewer cards", Shelldock Isle: max 20); quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
    */
-  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas' | 'quantos' | 'menor' | 'ultimo';
+  junta?:
+    'soma' | 'maior' | 'maiorPorDono' | 'controladores' | 'diferentes' | 'repetidas' | 'quantos' | 'menor' | 'ultimo';
   /**
    * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
    */

@@ -2,7 +2,7 @@
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
 import fs from 'node:fs';
 import { test } from 'vitest';
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const joga = (e: any, n: string, face: any, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && o.face === face); resolveTudo(e, f); };
 const A = [0, 'Ornithopter'];
@@ -111,3 +111,29 @@ prova('Lunarch Veteran // Luminous Phantom', 'controle: com uma só mana não co
   respE(g, (o: any) => o.a === 'conjurar' && g.objs[o.id].n === LV); resolveTudo(g);
   igual(M.dadoDe(g, noCampoFace(g)).n, LV, 'frente');
 });
+
+// ── família "jogadores distintos entre os afetados": contagem lembradas junta controladores (LKI do efeito anterior) ──
+const SH = 'Shai-Hulud';
+const terrasViradas = (e: any, j: number) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === j && o.virada && M.temTipo(e, o, 'Land') && o.n !== 'Forest').length;
+prova(SH, 'ETB: destrói artefatos e encantamentos; para cada jogador que controlava um destruído, um básico ou Deserto no campo virado', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(9, 0, 'Forest'), [0, 'Ornithopter'], [1, 'Ornithopter'], [1, 'Sol Ring'], [2, GB]], mao: [[0, SH], A] });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SH); resolveTudo(e);
+  ok(objN(e, 0, SH), 'Shai-Hulud no campo'); ok(!noCampo(e, 1).includes('Sol Ring') && !noCampo(e, 0).includes('Ornithopter'), 'artefatos destruídos');
+  igual(terrasViradas(e, 0), 2, 'você e o jogador 1 (dois artefatos dele contam uma vez); o 2 não tinha nenhum');
+  ok(noCampo(e, 2).includes(GB), 'o Urso fica');
+});
+prova(SH, 'controle: sem artefato nem encantamento destruído, nenhum terreno', () => {
+  const e = cena({ campo: [...terrenos(9, 0, 'Forest'), [1, GB]], mao: [[0, SH], A] });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SH); resolveTudo(e);
+  igual(terrasViradas(e, 0), 0);
+});
+test('regra: lembradas quantos junta controladores = jogadores distintos que controlavam as movidas (LKI)', () => {
+  const e = cena({ jogs: 3 }); const a = e.por(1, 'Sol Ring'), b = e.por(1, 'Ornithopter'), c = e.por(2, 'Sol Ring');
+  const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {}, movidos: [a, b, c].map(o => ({ id: o.id, ts: o.ts, antes: { ...o } })) };
+  for (const o of [a, b, c]) M.mover(e, o.id, 'cemiterio');
+  igual(M.contar(e, { de: 'lembradas', o: 'quantos', junta: 'controladores' }, ctx), 2);
+});
+
+// ── Mohiam: fica em falta (reprovada) — três peças ao mesmo tempo, nenhuma genérica pronta ──
+reprovada('Mohiam, Imperial Truthsayer', 'fim do seu turno: pague {2}; exila o topo de dois jogadores-alvo; cada não terreno: o dono perde vida = VM e fica tramada',
+  'faltam: (1) gatilho reflexivo "you may pay {2}. When you do" com dois jogadores-alvo; (2) exilar o topo de CADA alvo (cavar só lê um quem); (3) por carta exilada, perder vida o DONO dela e tramar no exílio sem mover (repetirCada anterior não tem quem donoDoAtual nem op de tramar no lugar)', () => {});
