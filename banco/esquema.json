@@ -1780,7 +1780,7 @@
             "oponente",
             "controladorDoAlvo"
           ],
-          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide (\"that creature's controller may have this artifact deal 1 damage to it\", Requiem Monolith)"
+          "description": "cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno (\"the player whose turn it is may end the turn\", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito (\"target opponent may have you draw three cards\", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide (\"that creature's controller may have this artifact deal 1 damage to it\", Requiem Monolith); buscar com quem cadaJogador e decide 'voce': você procura no grimório de cada jogador (\"For each player, search that player's library for a nonland card\", Jace, Architect of Thought)"
         },
         "quem": {
           "$ref": "#/$defs/jogador",
@@ -2460,6 +2460,11 @@
         "soSub": {
           "type": "boolean",
           "description": "animar: os subtipos de criatura passam a ser só os de sub (perde os outros, 205.1b: \"It's a green Mutant… loses its other creature types\" — The Master, Transcendent)"
+        },
+        "deixaFundo": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "cavar sem olha: pega do topo todas menos as N do fundo (\"exile all cards from each opponent's library except the bottom card\": Jace, Reality Sculptor)"
         },
         "restoMarc": {
           "type": "string",
@@ -3576,6 +3581,10 @@
         "proxima": {
           "const": true,
           "description": "gatilho de efeitoTemporario: \"when you next … this turn\" — dispara só da próxima vez e some (603.7c; Summon: Fenrir, Thunderclap Drake)"
+        },
+        "herdaAlvos": {
+          "const": true,
+          "description": "gatilho de efeitoTemporario sem alvos próprios: os {alvo:N} do fx são os da habilidade que criou o efeito, escolhidos ao resolver ela (603.7c, como o atrasado): \"Choose target creature an opponent controls. Whenever you attack this turn, Jaya deals damage … to that creature\" (Jaya, Fiery Negotiator −2)"
         },
         "jogAlvo": {
           "type": "integer",

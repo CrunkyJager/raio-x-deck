@@ -192,16 +192,16 @@ Object.assign(H, {
   buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
     // fica: acha e deixa no grimório para o efeito seguinte (em 'anterior') conjurar de lá ("search … and cast that card", Sunforger)
     campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio',
-      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe', 'vmTotal'],   // vmTotal: "any number of … with total mana value 6 or less" (Protean Hulk)
+      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe', 'vmTotal', 'decide'],   // vmTotal: Protean Hulk; decide 'voce': procura no de cada um (Jace, Architect)
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
-    ok: f => M.paraSeBuscaOk(f) && (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
+    ok: f => M.paraSeBuscaOk(f) && [undefined, 'voce'].includes(f.decide) && !(f.decide && f.noDe) && (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [], procurou: number[] = [];
       for (const j of jogsDe(e, f, ctx)) {
         const bloq = !f.noDe && j === ctx.voce && M.procuraBloqueada(e, j);
         if (bloq && !f.ouCemiterio && !f.ouForaDoJogo) { M.log(e, e.jogs[j].nome, 'não pode procurar no grimório'); continue; }   // Ashiok, Dream Render
         // noDe {alvo:N}: procura no grimório do jogador alvo (Knowledge Exploitation); quem escolhe é j
-        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) procurou.push(j);   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? j;   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
+        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) procurou.push(j);   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? (f.decide === 'voce' ? ctx.voce : j);   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
         // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
         const cand = [...(bloq ? [] : M.soNoTopo(e, j, dono, M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono }))),
           ...(['cemiterio', 'foraDoJogo'] as const).filter(z => z === 'cemiterio' ? f.ouCemiterio : f.ouForaDoJogo)   // ouForaDoJogo: 400.11
@@ -229,14 +229,14 @@ Object.assign(H, {
     },
   },
   cavar: {   // olhar/revelar do topo (CR 701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of"), o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide', 'restoMarc'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide', 'restoMarc', 'deixaFundo'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
       if (f.aleatorio !== undefined && (f.aleatorio !== true || !f.resto)) return false; if (f.pegaAoAcaso && f.pega !== 1) return false;   // Getaway Barrel
       if (f.umDeCada !== undefined && !(f.umDeCada === true && M.umDeCadaOk(f) && f.pega && ateOk(f.pega))) return false;   // fx/topo.ts
       if (f.restoMarc !== undefined && !(typeof f.restoMarc === 'string' && f.resto === 'exilio')) return false;   // Karn, Scion of Urza
-      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => !['f', 'qtd', 'somaVm'].includes(k)) || ![undefined, true].includes(f.ateAchar.somaVm) : !qtdOk(f.olha) || f.olha === undefined) return false;   // abaixo: pegaAoAcaso só com pega 1 (Getaway Barrel)
+      if (f.ateAchar ? f.olha !== undefined || !M.filtroOk(f.ateAchar.f) || !qtdOk(f.ateAchar.qtd) || Object.keys(f.ateAchar).some(k => !['f', 'qtd', 'somaVm'].includes(k)) || ![undefined, true].includes(f.ateAchar.somaVm) : f.deixaFundo !== undefined ? f.olha !== undefined || !Number.isInteger(f.deixaFundo) || f.deixaFundo < 0 : !qtdOk(f.olha) || f.olha === undefined) return false;   // deixaFundo N: "all but the bottom N cards" (Jace, Reality Sculptor)   // abaixo: pegaAoAcaso só com pega 1 (Getaway Barrel)
       if (!(f.pega === 'tudo' || Number.isInteger(f.pega) || (ateOk(f.pega) && (Number.isInteger(f.pega.ate) || f.pega.ate === 'qualquer')))) return false;
       if (f.destinos ? !f.destinos.every((d: { para: string }) => (Z.includes(d.para) || d.para === 'grimorio') && Object.keys(d).every(k => ['para', 'qtd', 'virada'].includes(k))) || f.para !== undefined : f.pega !== 0 && !Z.includes(f.para)) return false;
       if (f.resto !== undefined && ![...Z, 'grimorio'].includes(f.resto)) return false;
@@ -253,7 +253,7 @@ Object.assign(H, {
           const q = qtdDe(e, f.ateAchar.qtd, ctx), b = bateEm(f.ateAchar.f), vm = f.ateAchar.somaVm;   // somaVm: até a SOMA dos vm chegar a qtd
           vistos = []; let ach = 0;
           for (let i = g.length - 1; i >= 0 && ach < q; i--) { vistos.push(g[i]); if (b.has(g[i])) ach += vm ? M.dadoDe(e, e.objs[g[i]]).vm || 0 : 1; }
-        } else vistos = topoDe(g, qtdDe(e, f.olha, ctx));
+        } else vistos = topoDe(g, f.deixaFundo !== undefined ? g.length - f.deixaFundo : qtdDe(e, f.olha, ctx));   // deixaFundo
         if (!vistos.length) continue;
         if (f.revelar) M.log(e, e.jogs[j].nome, 'revela', vistos.map(id => e.objs[id].n).join(', '));
         const b = f.f ? bateEm(f.f) : null;
