@@ -70,3 +70,17 @@ prova('regra 400.7', 'modificar aoEntrar: só em doEvento, com kw e sem prazo', 
   const s = { op: 'modificar', em: 'doEvento', kw: [{ k: 'pressa' }], aoEntrar: true } as any;
   ok(M.fxSuportado([s]), 'aceita'); ok(!M.fxSuportado([{ ...s, em: 'este' }]), 'em este não'); ok(!M.fxSuportado([{ ...s, dura: 'fimDoTurno' }]), 'com prazo não'); ok(!M.fxSuportado([{ ...s, kw: [] }]), 'sem kw não');
 });
+
+// ---------- família: custo escrito como efeito (custo moer, peça que já existia: Millikin) ----------
+// The Warring Triad: "{T}, Mill a card: Target player adds one mana of any color. Activate only as an instant."
+const WT = 'The Warring Triad';
+prova(WT, 'moer é custo: a carta já está no cemitério antes de a habilidade resolver', () => {
+  const e = cena({ campo: [[0, WT]], mao: [A] }); M.avancar(e); const c0 = naZona(e, 0, 'cemiterio').length;
+  ativa(e, WT); if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
+  ok(e.pilha.length > 0, 'habilidade na pilha'); igual(naZona(e, 0, 'cemiterio').length, c0 + 1, 'moeu ao ativar');
+  resolveTudo(e); ok(objN(e, 0, WT).virada, 'virou');
+});
+prova(WT, 'controle: com o grimório vazio não dá para pagar o custo', () => {
+  const e = cena({ campo: [[0, WT]], mao: [A], grimorio: 0 }); e.jogs[0].zonas.grimorio.length = 0; M.avancar(e);
+  ok(!e.perg || !e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === WT), 'não oferece');
+});

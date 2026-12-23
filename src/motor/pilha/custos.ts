@@ -5,7 +5,7 @@ import { ordemConvocar } from './convocar'; import { planoAgua } from './dobrar-
 import { exilaDe, candExila, planoExila } from './exilar-paga';   // delve e cia.
 export { vidaPhy };
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
-const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores']);
+const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores', 'moer']);
 M.custoSuportado = (c: Custo) => {
   for (const k in c || {}) if (!CUSTO_OK.has(k)) return false; if (c && ![undefined, true].includes(c.descartarMao)) return false;
   if (c && c.vida !== undefined && typeof c.vida !== 'number' && !(c.vida && typeof c.vida === 'object' && M.qtdEstOk(c.vida))) return false;   // contagem: lida ao pagar (War Room)
@@ -74,6 +74,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.fundoEste && (!o || o.zona !== 'campo')) return false; if (c.desanexar && !M.candDesan(e, j, c, o).length) return false;
   if (c.devolver && c.devolver !== 'este' && !M.temPeloMenos(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: o && o.id }, c.devolver.qtd || 1)) return false;
   if (c.tirarMarcador && (!o || (o.marc[c.tirarMarcador.tipo] || 0) < (c.tirarMarcador.qtd ?? 1))) return false;
+  if (c.moer && J.zonas.grimorio.length < c.moer) return false;   // "Mill a card" (Warring Triad), pago em pagar.ts; energia: 107.14, 122.1
   if (c.energia && ((J.marc || {}).energy || 0) < c.energia) return false;   // pagar {E} = tirar marcadores de energia de você (107.14)
   if (c.virarOutros && c.virarOutros.poder === undefined && candVir(e, j, c, o && o.id).length < (c.virarOutros.qtd || 1)) return false;
   if (c.desvirarOutros && candDesv(e, j, c, o && o.id).length < (c.desvirarOutros.qtd || 1)) return false;
