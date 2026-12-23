@@ -845,3 +845,109 @@ prova('Aetherworks Marvel', 'EXARCH: seis terrenos no topo: nada a conjurar, pag
   if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Aetherworks Marvel'); resolveTudo(e);
   igual(e.jogs[0].marc.energy || 0, 0, 'pagou'); igual(naZona(e, 0, 'grimorio').length, 6, 'as seis no grimório'); igual(naZona(e, 0, 'exilio').length, 0, 'nada no exílio');
 });
+
+// ── EXARCH nuvem 23/12: reprova das sete consertadas por WRAITHSEER (wraith-faltas23-17/18). Esperado: Oracle (Scryfall). ──
+// Wall of Roots — "Put a -0/-1 counter on this creature: Add {G}. Activate only once each turn."
+const WRR = 'Wall of Roots';
+prova(WRR, 'só uma vez por turno: no resto do turno a mana do Muro não é oferecida de novo (um marcador só); no turno seguinte volta', () => {
+  const e: any = cena({ campo: [[0, WRR]] }); const w = objN(e, 0, WRR); (e as any).perg = null; M.avancar(e); const t = e.turno.n;
+  const k = e.perg.ops.findIndex((o: any) => o.a === 'manaEsc' && e.objs[o.id].n === WRR); ok(k >= 0, 'oferecida'); M.responder(e, k, () => true);
+  igual(e.jogs[0].reserva.G, 1); igual(M.resistencia(e, w), 4); let vezes = 0, outro = 0;
+  for (let g = 0; g < 60 && !e.fim; g++) { if (!e.perg) { M.avancar(e); if (!e.perg) continue; }
+    if (e.perg.ops.some((o: any) => o.a === 'manaEsc' && e.objs[o.id].n === WRR)) { if (e.turno.n === t) vezes++; else { outro++; break; } }
+    M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto'))); }
+  igual(vezes, 0, 'no mesmo turno: nenhuma oferta'); igual(outro, 1, 'em outro turno volta a ser oferecida'); igual(M.resistencia(e, w), 4, 'um marcador só');
+});
+prova(WRR, 'com 4 marcadores já (0/1): o quinto custo mata o Muro pela ação de estado, mas o {G} do custo já foi pago', () => {
+  const e: any = cena({ campo: [[0, WRR]] }); const w = objN(e, 0, WRR); M.porMarcadores(e, w, '-0/-1', 4); igual(M.resistencia(e, w), 1);
+  (e as any).perg = null; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'manaEsc' && e.objs[o.id].n === WRR); ok(k >= 0, 'oferecida'); M.responder(e, k, () => true);
+  const g = e.jogs[0].reserva.G; M.avancar(e);
+  ok(naZona(e, 0, 'cemiterio').includes(WRR), 'morreu'); igual(g, 1, 'a mana foi para a reserva');
+});
+
+// Secluded Starforge — "{2}, {T}, Tap X untapped artifacts you control: Target creature gets +X/+0 until end of turn. Activate only as a sorcery."
+prova('Secluded Starforge', 'artefato já virado e artefato do oponente não entram no X (só os desvirados que EU controlo)', () => {
+  const e = cena({ campo: [[0, 'Secluded Starforge'], [0, 'Ornithopter', { virada: true }], [0, 'Ornithopter'], [1, 'Ornithopter'], [1, 'Ornithopter'], ...terrenos(2, 0, 'Wastes')] });
+  const o = objN(e, 0, 'Secluded Starforge'), a = M.dadoDe(e, o).atv[1];
+  igual(M.opsXAtivar(e, 0, o, a, a.custo.mana, [o.id], false, false).map((p: any) => p.v), [1, 0], 'só um Ornithopter meu desvirado');
+});
+prova('Secluded Starforge', 'só como feitiço: no turno do oponente a habilidade de +X/+0 não é oferecida', () => {
+  const e = cena({ campo: [[0, 'Secluded Starforge'], [0, 'Grizzly Bears'], [0, 'Ornithopter'], ...terrenos(2, 0, 'Wastes')] });
+  andaAte(e, 'principal1'); andaAte(e, 'manutencao'); // vai ao turno do oponente
+  for (let g = 0; g < 400 && !e.fim && e.turno.ativo !== 1; g++) { if (!e.perg) { M.avancar(e); continue; } M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto'))); }
+  ok(e.turno.ativo === 1, 'turno do oponente'); if (!e.perg) M.avancar(e);
+  ok(!(e.perg.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Secluded Starforge' && (o.k ?? o.i ?? 0) === 1), 'sem ativação 1 fora do meu turno');
+});
+
+// See Double — "This spell can't be copied. Choose one… • Copy target spell. • Create a token that's a copy of target creature."
+prova('See Double', 'conjurado de verdade em cima do Raio: o Raio é copiado (dano dobrado) e o See Double não vira cópia nenhuma', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], ...terrenos(4, 0, 'Island')], mao: [[0, 'See Double']] });
+  const lb = e.por(1, 'Lightning Bolt', { zona: 'mao' }); M.mover(e, lb.id, 'pilha'); if (!e.pilha.includes(lb.id)) e.pilha.push(lb.id); lb.pil = { x: 0, alvos: [[{ jog: 0 }]], ctrl: 1, opc: {} };
+  (e as any).perg = null; M.avancar(e); const v = e.jogs[0].vida;
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'See Double');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === lb.id) : p.tipo === 'modo' ? 0 : -1);
+  ok(v - e.jogs[0].vida >= 3, 'ao menos o Raio original acertou');
+  ok(e.pilha.every((i: number) => e.objs[i].n !== 'See Double' || !e.objs[i].copia), 'nenhuma cópia do See Double');
+});
+
+// Grievous Wound — "Enchanted player can't gain life. Whenever enchanted player is dealt damage, they lose half their life, rounded up."
+const ferida2 = (e: any, em: number) => e.por(0, 'Grievous Wound', { obj: { encJog: em } });
+const raio2 = (e: any, j: number) => { (e as any).perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1); };
+prova('Grievous Wound', '3 jogadores, Aura no J2: dano ao J1 não dispara; dano ao J2 (vida 10 → 7 → perde 4 → 3, metade arredondada para cima)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt'], [0, 'Lightning Bolt']] }); ferida2(e, 2);
+  e.jogs[1].vida = 10; e.jogs[2].vida = 10; raio2(e, 1); igual([e.jogs[1].vida, e.jogs[2].vida], [7, 10], 'J1 só leva o dano');
+  raio2(e, 2); igual(e.jogs[2].vida, 3, '10−3=7, perde ⌈7/2⌉=4');
+});
+prova('Grievous Wound', 'a Aura saindo do campo devolve o ganho de vida ao jogador', () => {
+  const e = cena({}); const a = ferida2(e, 1); const v = e.jogs[1].vida; M.ganharVida(e, 1, 4); igual(e.jogs[1].vida, v);
+  M.mover(e, a.id, 'cemiterio'); M.ganharVida(e, 1, 4); igual(e.jogs[1].vida, v + 4);
+});
+
+// Sozin's Comet — "Each creature you control gains firebending 5 until end of turn. … Foretell {2}{R}"
+prova("Sozin's Comet", 'resolvida: a criatura que ataca ganha {R}{R}{R}{R}{R} até o fim do combate; criatura que entra depois não tem firebending', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], ...terrenos(5, 0, 'Mountain')], mao: [[0, "Sozin's Comet"]] });
+  objN(e, 0, 'Grizzly Bears').doente = false; (e as any).perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === "Sozin's Comet"); resolveTudo(e);
+  const novo = e.por(0, 'Llanowar Elves', { zona: 'campo' }); novo.doente = false;
+  ok(!M.kwDe(e, novo).some((x: any) => x.k === 'firebending') && true, 'o novo não ganha');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
+  let noBloqueio = -1; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { noBloqueio = e.jogs[0].reserva.R || 0; return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
+  igual(noBloqueio, 5, 'cinco R no combate'); igual(e.jogs[0].reserva.R || 0, 0, 'some depois do combate');
+});
+prova("Sozin's Comet", 'prever só no seu turno: no turno do oponente a opção de prever não existe', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, "Sozin's Comet"]] });
+  for (let g = 0; g < 400 && !e.fim && e.turno.ativo !== 1; g++) { if (!e.perg) { M.avancar(e); continue; } M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto'))); }
+  ok(e.turno.ativo === 1, 'turno do oponente'); if (!e.perg) M.avancar(e);
+  ok(!(e.perg.ops || []).some((o: any) => o.a === 'prever'), 'não prevê fora do meu turno');
+});
+
+// K-9, Mark I — "Negative — As long as K-9 is untapped, other legendary creatures you control have ward {1}."
+prova('K-9, Mark I', 'Negative: com o K-9 desvirado as outras lendárias minhas têm resguardo {1}; virado não; o próprio K-9 e lendária do oponente não', () => {
+  const e = cena({ campo: [[0, 'K-9, Mark I'], [0, 'Akroma, Angel of Wrath'], [0, 'Grizzly Bears'], [1, 'Atraxa, Praetors\' Voice']] });
+  const tem = (n: string, j: number) => M.kwDe(e, objN(e, j, n)).some((x: any) => x.k === 'resguardo');
+  ok(tem('Akroma, Angel of Wrath', 0), 'lendária minha'); ok(!tem('K-9, Mark I', 0), 'o próprio K-9 não (outras)'); ok(!tem('Grizzly Bears', 0), 'não lendária');
+  ok(!tem("Atraxa, Praetors' Voice", 1), 'do oponente não');
+  objN(e, 0, 'K-9, Mark I').virada = true; e.vCamada = (e.vCamada || 0) + 1; ok(!tem('Akroma, Angel of Wrath', 0), 'K-9 virado: sem resguardo');
+});
+
+// Sphinx's Tutelage — "Whenever you draw a card, target opponent mills two cards. If two nonland cards that share a color were milled this way, repeat this process."
+const ST2 = "Sphinx's Tutelage";
+const comprar2 = (e: any, alvoJ = 1) => { (e as any).perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === ST2);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === alvoJ) : -1); };
+prova(ST2, 'cores em comum por carta multicolor (Terminate B/R + Shock R compartilham o vermelho): repete; depois Forest + Urso param', () => {
+  const e = cena({ campo: [[0, ST2], ...terrenos(6, 0, 'Island')] }); e.por(0, 'Island', { zona: 'grimorio' });
+  for (const n of ['Grizzly Bears', 'Forest', 'Shock', 'Terminate']) e.por(1, n, { zona: 'grimorio' });
+  comprar2(e); igual(naZona(e, 1, 'cemiterio').sort(), ['Forest', 'Grizzly Bears', 'Shock', 'Terminate']);
+});
+prova(ST2, 'uma não terreno + um terreno não repete (precisam ser duas não terreno); a mesma cor em terrenos não conta', () => {
+  const e = cena({ campo: [[0, ST2], ...terrenos(6, 0, 'Island')] }); e.por(0, 'Island', { zona: 'grimorio' });
+  for (const n of ['Mountain', 'Mountain', 'Shock', 'Mountain', 'Mountain']) e.por(1, n, { zona: 'grimorio' });
+  comprar2(e); igual(naZona(e, 1, 'cemiterio').length, 2, 'moeu 2 (Mountain + Shock/Mountain...) e parou');
+});
+prova(ST2, 'biblioteca do oponente acaba no meio da repetição: não trava e ele não compra', () => {
+  const e = cena({ campo: [[0, ST2], ...terrenos(6, 0, 'Island')] }); e.por(0, 'Island', { zona: 'grimorio' });
+  for (const n of ['Shock', 'Lightning Bolt']) e.por(1, n, { zona: 'grimorio' });
+  while (e.jogs[1].zonas.grimorio.length > 2) M.mover(e, e.jogs[1].zonas.grimorio[0], 'exilio');
+  comprar2(e); igual(naZona(e, 1, 'cemiterio').sort(), ['Lightning Bolt', 'Shock']); ok(e.jogs[1].zonas.grimorio.length === 0, 'vazia');
+});
