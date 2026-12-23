@@ -1185,3 +1185,105 @@ prova('Garruk, Veiled Butcher', '−2 com 3 jogadores: os DOIS oponentes sacrifi
   const e = cena({ jogs: 3, campo: [[0, 'Garruk, Veiled Butcher'], [0, URSO], [1, URSO], [2, URSO]] }); r45Leal(e, 'Garruk, Veiled Butcher', 5); ativa(e, 'Garruk, Veiled Butcher', 1); resolveTudo(e, r45Sim);
   igual([noCampo(e, 1), noCampo(e, 2), noCampo(e, 0).filter((n: string) => n !== 'Garruk, Veiled Butcher' && n !== URSO).length], [[], [], 1]);
 });
+
+// ---------- EXARCH nuvem 23/12 (reprova46): ângulos novos das cartas consertadas ----------
+const CINCO = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
+const alvoNome = (e: any, nome: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === nome) : -1;
+const talvezSim = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+
+// Hoarding Broodlord: "exile it face down": o oponente não olha a carta
+prova('Hoarding Broodlord', 'a carta exilada virada para baixo só eu olho; o oponente não (e ele não tem como jogá-la)', () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Swamp')], mao: [[0, 'Hoarding Broodlord']] }); e.por(0, 'Sol Ring', { zona: 'grimorio' });
+  conj(e, 'Hoarding Broodlord'); resolveTudo(e, (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Sol Ring') : 0);
+  const sr = e.jogs[0].zonas.exilio.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Sol Ring')!; ok(sr, 'Sol Ring exilado');
+  igual([sr.faceBaixo, (sr.olham || []).includes(0), (sr.olham || []).includes(1)], [true, true, false]);
+  igual(M.convoca(e, 1, sr), false, 'a convocar é só da minha conjuração');
+});
+
+// Invasion of Alara: VM 4 conta, VM 5 não ("mana value 4 or less")
+prova('Invasion of Alara', 'fronteira: VM 4 (Wrath of God) entra na contagem e VM 5 (Serra Angel) é pulada para o fundo, sem ir à mão nem ao campo', () => {
+  const e = cena({ campo: CINCO.map(t => [0, t]), mao: [[0, 'Invasion of Alara']] });
+  for (const n of ['Divination', 'Wrath of God', 'Serra Angel']) e.por(0, n, { zona: 'grimorio' });   // topo: Serra Angel, Wrath, Divination
+  M.avancar(e); conj(e, 'Invasion of Alara'); resolveTudo(e, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'nenhum') : -1);
+  const mao = naZona(e, 0, 'mao'), gr = naZona(e, 0, 'grimorio');
+  igual([mao.length, mao.every((n: string) => n === 'Wrath of God' || n === 'Divination'), noCampo(e, 0).includes('Serra Angel')], [1, true, false]);
+  const outra = mao[0] === 'Wrath of God' ? 'Divination' : 'Wrath of God'; ok(gr.includes('Serra Angel') && gr.includes(outra), 'a outra e a Serra Angel no grimório');
+  igual(naZona(e, 0, 'exilio'), [], 'nada fica exilado');
+});
+
+// Invasion of Ravnica: terreno e permanente minha não são alvo; incolor (0 cores) não é "exatamente duas" e pode
+prova('Invasion of Ravnica', 'terreno do oponente não é alvo ("nonland") e sem outro alvo legal nada é exilado; permanente incolor (Sol Ring) pode ser exilada', () => {
+  const e = cena({ campo: [...CINCO.map(t => [0, t]), [1, 'Mountain'], [0, 'Sol Ring']], mao: [[0, 'Invasion of Ravnica']] });
+  M.avancar(e); conj(e, 'Invasion of Ravnica'); resolveTudo(e, talvezSim);
+  igual([noCampo(e, 1).includes('Mountain'), noCampo(e, 0).includes('Sol Ring')], [true, true], 'terreno e a minha ficam');
+  const f = cena({ campo: [...CINCO.map(t => [0, t]), [1, 'Mountain'], [1, 'Sol Ring']], mao: [[0, 'Invasion of Ravnica']] });
+  M.avancar(f); conj(f, 'Invasion of Ravnica'); resolveTudo(f, (p: any) => p.tipo === 'alvo' ? (f.perg.ops.some((o: any) => f.objs[o.o]?.n === 'Mountain') ? -1 : alvoNome(f, 'Sol Ring')(p)) : talvezSim(p));
+  igual([noCampo(f, 1).includes('Sol Ring'), noCampo(f, 1).includes('Mountain')], [false, true]);
+});
+
+// Invasion of Regatha: com 3 jogadores os dois oponentes são alvo, eu não
+prova('Invasion of Regatha', '3 jogadores: os dois oponentes são alvos legais (eu não) e o 3º jogador leva os 4', () => {
+  const e = cena({ jogs: 3, campo: terrenos(3, 0, 'Mountain'), mao: [[0, 'Invasion of Regatha']] }); const v1 = e.jogs[1].vida, v2 = e.jogs[2].vida, v0 = e.jogs[0].vida; let vistos: any[] = [];
+  M.avancar(e); conj(e, 'Invasion of Regatha');
+  resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') { if (!vistos.length) vistos = p.ops.filter((o: any) => o.jog !== undefined).map((o: any) => o.jog); return p.ops.findIndex((o: any) => o.jog === 2); } if (p.ctx?.o === 'protetor') return p.ops.findIndex((o: any) => o.jog === 1); return p.ops.findIndex((o: any) => o.a === 'pronto') >= 0 ? p.ops.findIndex((o: any) => o.a === 'pronto') : talvezSim(p); });
+  igual([vistos.sort(), v1 - e.jogs[1].vida, v2 - e.jogs[2].vida, v0 - e.jogs[0].vida], [[1, 2], 0, 4, 0]);
+});
+
+// Mount Doom: só como feitiço, e só com artefato lendário
+const opsDoom = (e: any) => { e.perg = null; M.avancar(e); return (e.perg?.ops || []).filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Mount Doom' && o.k === 2); };
+const campoDoom = (extra: any[]) => cena({ campo: [[0, 'Mount Doom'], ...extra, ...terrenos(6, 0, 'Mountain'), [0, 'Swamp'], [0, 'Hill Giant'], [1, 'Serra Angel']] });
+prova('Mount Doom', 'sem artefato lendário (nenhum, Sol Ring não lendário, criatura lendária) não pode ativar; com The One Ring pode', () => {
+  igual([opsDoom(campoDoom([])).length, opsDoom(campoDoom([[0, 'Sol Ring']])).length, opsDoom(campoDoom([[0, 'Isamaru, Hound of Konda']])).length], [0, 0, 0]);
+  igual(opsDoom(campoDoom([[0, 'The One Ring']])).length, 1);
+});
+prova('Mount Doom', 'artefato lendário do OPONENTE não serve de custo (sacrifica "a legendary artifact" que eu controlo)', () => {
+  igual(opsDoom(campoDoom([[1, 'The One Ring']])).length, 0);
+});
+prova('Mount Doom', '"activate only as a sorcery": na vez do oponente não é oferecida', () => {
+  const e = campoDoom([[0, 'The One Ring']]); e.turno.ativo = 1; e.perg = null!; M.avancar(e);
+  ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Mount Doom' && o.k === 2), 'não deveria oferecer');
+});
+prova('Mount Doom', 'só criaturas são destruídas: terrenos e outros permanentes ficam; escolho até duas, inclusive a do oponente', () => {
+  const e = campoDoom([[0, 'The One Ring'], [0, 'Sol Ring'], [1, 'Hill Giant']]); const antes = noCampo(e).filter((n: string) => n === 'Mountain' || n === 'Sol Ring' || n === 'Swamp').length;
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Mount Doom' && o.k === 2);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'manter') return -1; const k = p.ops.findIndex((o: any) => o.id && e.objs[o.id].ctrl === 1 && e.objs[o.id].n === 'Serra Angel'); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'nenhum'); });
+  igual([noCampo(e).filter((n: string) => n === 'Mountain' || n === 'Sol Ring' || n === 'Swamp').length, noCampo(e, 1).includes('Serra Angel'), noCampo(e).includes('Hill Giant')], [antes - 0, true, false]);
+});
+
+// Multiversal Passage: a mana é de verdade (paga uma mágica) e com 1 de vida não dá para pagar os 2
+const passagemReal = (tipo: string, vida = 40) => {
+  const e = cena({ mao: [[0, 'Multiversal Passage'], [0, 'Lightning Bolt']] }); e.jogs[0].vida = vida; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Multiversal Passage');
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === tipo) : p.ops.findIndex((o: any) => o.a === (vida >= 2 ? 'pagar' : 'naoPagar'))); return e;
+};
+prova('Multiversal Passage', 'escolhendo Mountain e pagando 2 de vida, ela entra desvirada e paga um Lightning Bolt sozinha; escolhendo Swamp não paga', () => {
+  const e = passagemReal('Mountain'); const p = objN(e, 0, 'Multiversal Passage'); igual([p.virada, e.jogs[0].vida], [false, 38]);
+  M.avancar(e); const k = (e.perg?.ops || []).some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'); ok(k, 'Bolt conjurável com a Passage Mountain');
+  const f = passagemReal('Swamp'); M.avancar(f); ok(!(f.perg?.ops || []).some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === 'Lightning Bolt'), 'Swamp não paga {R}');
+});
+prova('Multiversal Passage', 'com 1 de vida não dá para pagar 2: entra virada', () => {
+  const e = passagemReal('Forest', 1); igual([objN(e, 0, 'Multiversal Passage').virada, e.jogs[0].vida], [true, 1]);
+});
+
+// Magosi, the Waterveil: com 3 jogadores o meu turno é pulado uma vez só
+prova('Magosi, the Waterveil', '3 jogadores: {U},{T} pula só o meu próximo turno (oponentes jogam 1,2,1,2 e depois eu)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Magosi, the Waterveil'], [0, 'Island']] }); ativa(e, 'Magosi, the Waterveil', 0); resolveTudo(e);
+  const r: number[] = []; for (let i = 0; i < 5; i++) { const t = e.turno.n; andaAte(e, 'final', talvezSim); while (e.turno.n === t) andaAte(e, 'manutencao', talvezSim); r.push(e.turno.ativo); }
+  igual(r, [1, 2, 1, 2, 0]);
+});
+
+// Jace, Reality Sculptor: "until your next turn" acaba quando o meu turno começa
+prova('Jace, Reality Sculptor', '−3: no meu próximo turno o efeito acaba (ataque seguinte não leva −5/−0)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Jace, Reality Sculptor'], [1, 'Hill Giant']] }); e.perg = null!; objN(e, 0, 'Jace, Reality Sculptor').marc.loyalty = 5;
+  ativa(e, 'Jace, Reality Sculptor', 1); resolveTudo(e);
+  chega(e, 0, 'principal1'); e.turno.ativo = 1; const g = objN(e, 1, 'Hill Giant');
+  ate(e, 'atacar'); atacaCom(e, g, { jog: 0 }); fecha(e, 'atacar'); resolveTudo(e);
+  igual(M.poder(e, objN(e, 1, 'Hill Giant')), 3);
+});
+
+reprovada('Invasion of Regatha', 'com 3 jogadores o agente básico escolhe o oponente que protege o Siege sem quebrar',
+  'M.oponenteFraco (estado/lembrancas.ts:61) lê op.v, mas a pergunta "protetor" traz ops {a:jogador, jog}: e.jogs[undefined].vida estoura; vale para todo Siege (Alara, Ravnica, Vryn, Regatha) em mesa de 3+', () => {});
+
+prova('Overloaded Mage-Ring', 'sem mágica minha na pilha não há alvo legal: a habilidade não é oferecida', () => {
+  const e = cena({ campo: [[0, 'Invasion of Vryn', { obj: { face: 0 } }], ...terrenos(2, 0, 'Mountain')] }); M.avancar(e);
+  ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Invasion of Vryn'), 'não deveria oferecer');
+});
