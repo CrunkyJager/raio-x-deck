@@ -61,3 +61,39 @@ prova('regra: destrancar totalmente (709.5, destrancaTotal)', 'só com as duas p
   const { e, fr } = comSala(); const o = e.objs[fr], ev = { ev: 'destranca', id: fr, ts: o.ts, porta: 'e', j: 0 };
   igual(M.destrancouTotal(e, ev, 0), false); o.portas = { e: true, d: true }; igual([M.destrancouTotal(e, ev, 0), M.destrancouTotal(e, ev, 1)], [true, false]);
 });
+
+// ── família {E} como custo do "a menos que pague" (107.14, 118.12: aMenosQue custo energia, N ou contado) ──
+const RI = 'Rush of Inspiration';
+const inspira = (energia: number) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain']], mao: [[0, RI], [0, 'Hill Giant']] });
+  e.jogs[0].marc = { energy: energia }; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === RI && !o.face); resolveTudo(e);
+  return e;
+};
+prova(RI, 'com {E}{E}: compra 2 e paga as duas energias, não descarta (mão 3, energia 0)', () => {
+  const e = inspira(2); igual([e.jogs[0].zonas.mao.length, e.jogs[0].marc.energy, e.jogs[0].zonas.cemiterio.length], [3, 0, 1]);
+});
+prova(RI, 'controle: com só {E}: compra 2 e descarta 1 ao acaso (mão 2, energia 1 intacta)', () => {
+  const e = inspira(1); igual([e.jogs[0].zonas.mao.length, e.jogs[0].marc.energy, e.jogs[0].zonas.cemiterio.length], [2, 1, 2]);
+});
+const VS = 'Volatile Stormdrake';
+const troca = (alvo: string, energia: number) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [1, alvo]], mao: [[0, VS]] }); e.jogs[0].marc = { energy: energia };
+  M.avancar(e); conjVS(e); resolveTudo(e); return e;
+};
+const conjVS = (e: any) => respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === VS);
+prova(VS, 'troca com o Hill Giant (VM 4) e ganha {E}x4: paga 4 {E} e fica com o Giant', () => {
+  const e = troca('Hill Giant', 0); const g = objN(e, 0, 'Hill Giant');
+  igual([!!g, e.jogs[0].marc.energy || 0, !!objN(e, 1, VS)], [true, 0, true]);
+});
+prova(VS, 'controle: troca com o Colossal Dreadmaw (VM 6), só 4 {E}: sacrifica o Dreadmaw, fica com as 4 energias', () => {
+  const e = troca('Colossal Dreadmaw', 0);
+  igual([!!objN(e, 0, 'Colossal Dreadmaw'), e.jogs[1].zonas.cemiterio.map((id: number) => e.objs[id].n), e.jogs[0].marc.energy], [false, ['Colossal Dreadmaw'], 4]);
+});
+prova('regra: {E} no "a menos que pague" (107.14, aMenosQue energia)', 'paga tirando os marcadores; sem energia bastante não há opção de pagar', () => {
+  const e = cena({ campo: [[0, 'Island']] }); const ctx = { voce: 0, este: e.campo[0] } as any, f = { op: 'comprar', quem: 'voce', aMenosQue: { quem: 'voce', custo: { energia: 2 } } } as any;
+  igual(M.fxSuportado([f]), true); e.jogs[0].marc = { energy: 3 }; const m0 = e.jogs[0].zonas.mao.length;
+  M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.a === 'pagar') || ops[0]);
+  igual([e.jogs[0].marc.energy, e.jogs[0].zonas.mao.length - m0], [1, 0]);
+  e.jogs[0].marc = { energy: 1 }; M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.a === 'pagar') || ops[0]);
+  igual([e.jogs[0].marc.energy, e.jogs[0].zonas.mao.length - m0], [1, 1]);
+});

@@ -44,7 +44,7 @@ const amqOk = (a: Efeito['aMenosQue']) => !!a && typeof a === 'object' && Object
   && (Object.keys(a.custo).length === 1 || (Object.keys(a.custo).length === 2 && !!a.custo.mana && Number.isInteger(a.custo.vida)))
   && (a.custo.mana ? Object.keys(a.custo.mana).every(k => k === 'g' || k === 'x' || /^[WUBRGC]$/.test(k) || k === 'p') && (!a.custo.mana.x || (a.qtd !== undefined && qtdOk(a.qtd)))
     : a.custo.vida ? Number.isInteger(a.custo.vida) || (typeof a.custo.vida === 'object' && qtdOk(a.custo.vida))
-    : a.custo.dano ? Number.isInteger(a.custo.dano) && a.custo.dano > 0   // "unless [quem] has this deal N damage to them" (Dwarven Scorcher)
+    : a.custo.dano || a.custo.energia ? custoAmqOk(a.custo)   // dano (Dwarven Scorcher) e {E} (Rush of Inspiration): fx/amenosque.ts
     : a.custo.descartar ? Number.isInteger(a.custo.descartar) && a.custo.descartar > 0   // "you may discard a card. When you do…" (Awaken the Honored Dead)
     : a.custo.virarOutros ? typeof a.custo.virarOutros === 'object' && M.filtroOk(a.custo.virarOutros.f || {}) && Object.keys(a.custo.virarOutros).every(k => k === 'f' || k === 'qtd') && Number.isInteger(a.custo.virarOutros.qtd) && a.custo.virarOutros.qtd > 0   // "you may tap five untapped artifacts… If you do" (Thousand Moons Smithy)
     : a.custo.sacrificar === 'este' ? true                                         // "unless you sacrifice this" (Withercrown dá à encantada)
@@ -362,7 +362,7 @@ export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado', 'deveSerBloqueada'];   // deveSerBloqueada: combate-atrai.ts
 export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];   // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
-import { pagouParaImpedir, desviradas, pagarXAte, pagandoComo } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
+import { pagouParaImpedir, desviradas, pagarXAte, pagandoComo, custoAmqOk } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 
 // ---------- executar um efeito ----------
 // e.nAcao: número da ação (eventos ao mesmo tempo, 603.2c/603.3: "uma ou mais" dispara uma vez por ação). Cada efeito de

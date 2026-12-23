@@ -1,7 +1,12 @@
 // src/motor/fx/amenosque.ts — "a menos que [quem] pague" (CR 118.12) e "você pode pagar; se pagar" (pagando).
 // Saiu de efeitos.ts (teto de tamanho). efeitos.ts reexporta pagouParaImpedir e desviradas.
 import { M, type Ctx, type Efeito, type Estado, type Filtro, type Perguntar, type ZonaJog } from '../nucleo';
-import { H, jogsDe, qtdDe, escolherN } from '../efeitos';
+import { H, jogsDe, qtdDe, escolherN, qtdOk } from '../efeitos';
+
+/** custo do aMenosQue fora de mana/vida: dano N ("unless [quem] has this deal N damage to them": Dwarven Scorcher);
+ *  energia N ("unless you pay {E}{E}": Rush of Inspiration) ou contada ("{E} equal to its mana value": Volatile Stormdrake) */
+export const custoAmqOk = (c: any) => c.dano ? Number.isInteger(c.dano) && c.dano > 0
+  : (Number.isInteger(c.energia) && c.energia > 0) || (!!c.energia && typeof c.energia === 'object' && qtdOk(c.energia));
 
 /** as desviradas de quem paga que batem no filtro (virarOutros: Thousand Moons Smithy) */
 export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) =>
@@ -11,7 +16,9 @@ export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) =>
  *  custo dano N: "unless that creature's controller has this deal N damage to them" (Dwarven Scorcher): sempre pode;
  *  o dano é desta fonte (proteção, prevenção e vínculo valem: é o op dano de verdade). */
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
-  const a = f.aMenosQue, c = typeof a.custo.vida === 'object' ? { ...a.custo, vida: qtdDe(e, a.custo.vida, ctx) } : a.custo;   // X de vida (Tymna)
+  const a = f.aMenosQue, c = typeof a.custo.vida === 'object' ? { ...a.custo, vida: qtdDe(e, a.custo.vida, ctx) }
+    : typeof a.custo.energia === 'object' ? { ...a.custo, energia: Math.max(0, qtdDe(e, a.custo.energia, ctx)) }   // {E} contada (Volatile Stormdrake)
+    : a.custo;   // X de vida (Tymna)
   for (const j of jogsDe(e, { ...f, quem: a.quem }, ctx)) {
     const J = e.jogs[j], ops: any[] = [{ a: 'naoPagar' }], chave = JSON.stringify([f, j, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]);
     if (ctx.pagosImp && ctx.pagosImp.includes(chave)) return true;   // já pagou nesta resolução (o processo rodou de novo depois de uma pergunta)
@@ -23,6 +30,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     }
     else if (c.vida) { if (vidaOk(c.vida)) ops.push({ a: 'pagar' }); }
     else if (c.dano) ops.push({ a: 'pagar' });
+    else if (c.energia !== undefined) { if (((J.marc || {}).energy || 0) >= c.energia) ops.push({ a: 'pagar' }); }   // 107.14: {E} seu
     else if (c.sacrificar === 'este') { const o = e.objs[ctx.este]; if (o && o.zona === 'campo' && o.ctrl === j) ops.push({ a: 'pagar' }); }
     else if (c.virarOutros) { if (desviradas(e, c.virarOutros, j, ctx).length >= c.virarOutros.qtd) ops.push({ a: 'pagar' }); }
     else if (c.descartar) { if (J.zonas.mao.length >= c.descartar) ops.push({ a: 'pagar' }); }
@@ -38,6 +46,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     if (!r || r.a !== 'pagar') continue;
     if (mana) { M.pagarComVida(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
     else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
+    else if (c.energia !== undefined) M.marcadorJogador(e, j, 'energy', c.energia, true);
     else if (c.dano) H.dano.fx(e, { op: 'dano', quem: 'cadaAtual', qtd: c.dano }, { ...ctx, cadaAtual: j }, ask);   // CR 120.3a
     else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
     else if (c.virarOutros) {                                                                        // CR 701.26a: vira as escolhidas (dispara 'vira')
