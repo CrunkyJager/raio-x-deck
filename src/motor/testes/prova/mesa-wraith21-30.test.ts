@@ -17,3 +17,17 @@ prova(SH, 'Your opponents can\'t search libraries (o que já saía certo)', () =
   ok(JSON.stringify(M.dadoDe(cena({ campo: [[0, SH]] }), objN(cena({ campo: [[0, SH]] }), 0, SH)).est).includes('oponentesNaoProcuram'));
 });
 
+// ── família warp (palavra dobra já existia: Haliya) ──
+const SV = 'Starfield Vocalist';
+prova(SV, 'Warp {1}{U}: com só duas Ilhas entra pela dobra e é exilada no próximo final', () => {
+  const e = cena({ campo: [...terrenos(2, 0, IS)], mao: [[0, SV]] }); conjura(e, SV);
+  ok(noCampo(e, 0).includes(SV), 'entrou por {1}{U}'); andaAte(e, 'final'); andaAte(e, 'limpeza');
+  ok(naZona(e, 0, 'exilio').includes(SV), 'exilada no final');
+});
+prova(SV, 'controle: com {3}{U} pode conjurar pelo custo cheio e ficar', () => {
+  const e = cena({ campo: [...terrenos(4, 0, IS)], mao: [[0, SV]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SV);
+  resolveTudo(e, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => o.v && !o.v.dobra) : -1);
+  andaAte(e, 'final'); andaAte(e, 'limpeza'); ok(noCampo(e, 0).includes(SV), 'pelo custo cheio fica');
+});
+
