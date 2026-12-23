@@ -878,6 +878,10 @@
           ],
           "description": "tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); \"sacrificada\" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)"
         },
+        "ehAlvo": {
+          "type": "integer",
+          "description": "é o objeto escolhido como alvo N desta mágica/habilidade (\"creatures blocking or blocked by target creature\" = combateCom {ehAlvo:0}: Trial)"
+        },
         "naoAlvo": {
           "type": "integer",
           "description": "não é o objeto escolhido como alvo N desta mágica/habilidade (\"each other creature\" depois de mirar uma: Chandra's Ignition)"

@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-39.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, respE, resolveTudo, alvoJog } from './ajuda';
+import { prova, cena, M, ok, igual, objN, respE, resolveTudo, alvoJog, alvoObj, reprovada } from './ajuda';
 
 // ── família exceção condicional na cópia (707.9b: kwSeFalta = "has [kw] if that creature doesn't have [kw]") ──
 const FD = 'Flesh Duplicate';
@@ -126,3 +126,30 @@ prova('regra: virar todas guarda as viradas desta vez em anterior', 'escolherObj
   igual(ctx.movidos.map((m: any) => e.objs[m.id].n), ['Hill Giant']);
   igual([M.fxSuportado([{ op: 'escolherObjeto', em: 'anterior', qtd: { ate: 1 } }]), M.fxSuportado([{ op: 'escolherObjeto', em: 'anterior' }])], [true, false]);
 });
+
+// ── família "alvo N" dentro do filtro (ehAlvo, par do naoAlvo: combateCom {ehAlvo:0} = "blocking or blocked by target creature") ──
+const TR = 'Trial';
+const julga = (alvo: string) => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Island'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Serra Angel'], [1, 'Hill Giant']], mao: [[0, TR]] });
+  const hg = objN(e, 1, 'Hill Giant'), gb = objN(e, 0, 'Grizzly Bears'), le = objN(e, 0, 'Llanowar Elves');
+  e.turno.combate = { atk: [{ id: hg.id, ts: hg.ts, alvo: { jog: 0 }, def: 0, bloq: [{ id: gb.id, ts: gb.ts }, { id: le.id, ts: le.ts }], bloqueado: true }] } as any;
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TR && (!o.face || o.face === 'esq'));
+  alvoObj(e, alvo); resolveTudo(e); return e;
+};
+const maoDe = (e: any) => e.jogs[0].zonas.mao.map((id: number) => e.objs[id].n).sort();
+prova(TR, 'mira o Hill Giant atacante: as duas criaturas que o bloqueiam voltam à mão do dono; o Giant e a Serra ficam', () => {
+  const e = julga('Hill Giant'); igual([maoDe(e), !!objN(e, 1, 'Hill Giant'), !!objN(e, 0, 'Serra Angel')], [['Grizzly Bears', 'Llanowar Elves'], true, true]);
+});
+prova(TR, 'controle: mira a Serra Angel (fora do combate): ninguém volta', () => {
+  const e = julga('Serra Angel'); igual([maoDe(e), !!objN(e, 0, 'Grizzly Bears')], [[], true]);
+});
+prova('regra: ehAlvo no filtro (é o alvo N, mesmo objeto)', 'bate só no alvo N com o mesmo ts; naoAlvo é o contrário', () => {
+  const e = cena({ campo: [[0, 'Hill Giant'], [0, 'Grizzly Bears']] }); const hg = objN(e, 0, 'Hill Giant'), gb = objN(e, 0, 'Grizzly Bears');
+  const ctx = { voce: 0, alvos: [[{ o: hg.id, ts: hg.ts }]] } as any;
+  igual([M.bate(e, hg, { ehAlvo: 0 }, ctx), M.bate(e, gb, { ehAlvo: 0 }, ctx), M.bate(e, gb, { naoAlvo: 0 }, ctx), M.filtroOk({ ehAlvo: 0 })], [true, false, true, true]);
+});
+
+// ── Drowner of Truth: reprovada (WRAITHSEER nuvem 23/12). O "if {C} was spent" já existe (manaGasta de este cores C, adamante),
+// mas com o gatilho conjura quem este zonaAtiva pilha a cena com Wastes não criou ficha nenhuma: a causa (gatilho de conjurar
+// desta mágica ou a mana por tipo gravada depois do evento 601.2i) não foi achada a tempo.
+reprovada('Drowner of Truth', 'conjurada com {C} gasto: cria duas fichas Eldrazi Spawn 0/1', 'gatilho "when you cast" com manaGasta C não dispara na cena; causa não achada', () => {});
