@@ -6,27 +6,38 @@ import { H, qtdDe } from '../efeitos';
 
 Object.assign(H, {
   rolarDado: {
-    campos: ['lados', 'maisPorTesouro', 'moeda'],
+    campos: ['lados', 'maisPorTesouro', 'moeda', 'escolheUm'],
     ok: (f: Efeito) => Number.isInteger(f.lados) && f.lados >= 2 && f.em === undefined && (f.quem === undefined || f.quem === 'voce')
       && (f.moeda === undefined || (f.moeda === true && f.lados === 2))
-      && (f.maisPorTesouro === undefined || f.maisPorTesouro === true),
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
+      && (f.maisPorTesouro === undefined || f.maisPorTesouro === true)
+      && (f.escolheUm === undefined || (f.escolheUm === true && !f.moeda && Number.isInteger(f.qtd) && f.qtd >= 2)),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask?: any) {
       const item = e.objs[ctx.item], n = (f.qtd === undefined ? 1 : qtdDe(e, f.qtd, ctx)) + (f.maisPorTesouro && item && item.pil ? item.pil.tesouros || 0 : 0);
       if (f.moeda) ctx.resultado = 0;
+      // escolheUm (706.3 "choose one result", Reckless Endeavor): PERGUNTAR ANTES DE MEXER NO ESTADO (pilha.ts) — sorteia da semente, volta
+      // a semente e pergunta; a resposta gravada repete a mesma sorte no processo de novo. dado = o escolhido; dadoOutro = a soma dos outros
+      let k = -1;
+      if (f.escolheUm && n > 1) {
+        const r0 = e.rng, vs = Array.from({ length: n }, () => 1 + Math.floor(M.aleat(e) * f.lados)); e.rng = r0;
+        const ops = vs.map((v, i) => ({ a: 'escolha', v, i })).sort((a, b) => b.v - a.v);
+        const r = ask ? ask(ctx.voce, 'escolha', ops, { op: 'rolarDado', id: ctx.este }) : ops[0]; k = (r && r.i !== undefined ? r : ops[0]).i;
+      }
+      const saiu: number[] = [];
       for (let i = 0; i < n && !e.fim; i++) {
         const v = 1 + Math.floor(M.aleat(e) * f.lados);
         // moeda (705.1): não é dado, não vira evento rolaDado; ctx.resultado = quantas ganhou (Invert Polarity: 1 ou 0; Ral Zarek: de cinco)
         if (f.moeda) { ctx.resultado! += v - 1; M.log(e, e.jogs[ctx.voce].nome, v === 2 ? 'ganha no cara ou coroa' : 'perde no cara ou coroa'); continue; }
         M.log(e, e.jogs[ctx.voce].nome, 'rola d' + f.lados + ':', v);
-        ctx.dado = v;   // conta {de:'dado'}: o último que saiu ("1—9 | X is one", Wand of Wonder); o ctx.resultado o próximo efeito troca
+        ctx.dado = v; saiu.push(v);   // conta {de:'dado'}: o último que saiu ("1—9 | X is one", Wand of Wonder); o ctx.resultado o próximo efeito troca
         M.evento(e, { ev: 'rolaDado', j: ctx.voce, v, lados: f.lados });
       }
+      if (k >= 0 && saiu.length === n) { (ctx as any).dado = saiu[k]; (ctx as any).dadoOutro = saiu.reduce((s, v, i) => i === k ? s : s + v, 0); }
     },
   },
 } satisfies Record<string, Manipulador>);
 // o que o reflexo leva ao gatilho (pend.mem → ctx): x, sac (LKI, Minsc & Boo) e o dado que saiu ("roll a d20. When you
 // do, put X +1/+1 counters on each of up to two target creatures": um dado só para todos os alvos, Ancient Bronze Dragon)
 M.memReflexo = (ctx: Ctx) => {
-  const m: any = {}; for (const k of ['x', 'sac', 'dado', 'resultado']) if ((ctx as any)[k]) m[k] = (ctx as any)[k];
+  const m: any = {}; for (const k of ['x', 'sac', 'dado', 'dadoOutro', 'resultado']) if ((ctx as any)[k]) m[k] = (ctx as any)[k];
   return Object.keys(m).length ? m : null;
 };
