@@ -9,7 +9,13 @@ M.somaDanoOk = (q: Quantidade) => Number.isInteger(q) || (!!q && typeof q === 'o
 // que recebe (relativo a quem tem a substituição); quem = a permanente que recebe; por = a fonte. Prevenir antes de dobrar.
 /** o objeto lembrado (id+ts) ainda é o mesmo e está no campo (400.7): efeitoTemporario com substituição em "este" (Gideon) */
 M.refNoCampo = (e: Estado, x?: Ref | null) => !!x && !!e.objs[x.id] && e.objs[x.id].ts === x.ts && e.objs[x.id].zona === 'campo';
-M.danoNaoPrevenivel = (e: Estado) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) => s.modo === 'danoNaoPrevenivel'));
+// "damage can't be prevented" (615.12): efeito com prazo (Bonecrusher Giant) ou estática no campo; afeta 'cadaJogador' = todo dano,
+// filtro = só o dano dessa fonte ("by creatures you control": Questing Beast); combate = só dano de combate (Frenzied Baloth)
+const naoPrevVale = (e: Estado, s: Estatica, ctx: any, fonte?: Obj, combate?: boolean) => s.modo === 'danoNaoPrevenivel'
+  && (!s.combate || !!combate) && (s.afeta === 'cadaJogador' || (!!fonte && M.bate(e, fonte, s.afeta, ctx)));
+M.danoNaoPrevenivel = (e: Estado, fonte?: Obj, combate?: boolean) => !!e.efTemp?.some((t: EfTemp) => t.est.some((s: Estatica) =>
+  naoPrevVale(e, s, { voce: t.ctrl }, fonte, combate))) || M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
+  return !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => naoPrevVale(e, s, { voce: F.ctrl, este: F.id }, fonte, combate)); });
 // "all damage that would be dealt to you is dealt to enchanted creature instead" (Pariah, 614.9): a fonte causa o dano à
 // criatura (com as substituições dela, o evento e o vínculo com a vida); ao jogador, nada
 function redirecionar(e: Estado, q: number, fonte: Obj | undefined, combate: boolean, o: Obj) {
@@ -40,8 +46,8 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido
   const SR = combate && o && e.turno.combate && e.turno.combate.semDanoRec;
-  if (SR && SR[o.id] === o.ts && !M.danoNaoPrevenivel(e)) return 0;
-  if (o && !M.danoNaoPrevenivel(e) && M.escudo(e, o, combate)) return 0;
+  if (SR && SR[o.id] === o.ts && !M.danoNaoPrevenivel(e, fonte, combate)) return 0;
+  if (o && !M.danoNaoPrevenivel(e, fonte, combate) && M.escudo(e, o, combate)) return 0;
   const lista = substsDe(e, 'dano').filter(({ F, s }) => {
     if (s.combate !== undefined && !!s.combate !== !!combate) return false;
     if (s._j !== undefined) {                                          // "esse jogador ou permanente que ele controla" (Lightning, Army of One)
@@ -60,7 +66,7 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   });
   const rd = jog !== undefined && lista.find(r => r.s.muda.redirecionar === 'encantada' && M.anexadoA(e, r.F)?.zona === 'campo');
   if (rd) return redirecionar(e, q, fonte, combate, M.anexadoA(e, rd.F));
-  if (lista.some(r => r.s.muda.prevenir) && !M.danoNaoPrevenivel(e)) {   // Bonecrusher Giant: prevenir não vale (615.12)
+  if (lista.some(r => r.s.muda.prevenir) && !M.danoNaoPrevenivel(e, fonte, combate)) {   // Bonecrusher Giant: prevenir não vale (615.12)
     // "whenever damage that would be dealt to you is prevented" (Selfless Squire)
     if (jog !== undefined && M.evento) M.evento(e, { ev: 'danoPrevenido', jog, q, combate });
     // "for each 1 damage prevented this way, create…" (Inkshield): um escudo só leva o crédito
@@ -78,7 +84,7 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
     return 0;
   }
   // "prevent the next 2 damage" (Eiganjo Castle, 615.7), antes de dobrar (a ordem que dá menos dano, 616.1): fx/desviar-dano.ts
-  if (o && e.efTemp?.length && !M.danoNaoPrevenivel(e) && !(q = M.gastarEscudoPontos(e, q, o))) return 0;
+  if (o && e.efTemp?.length && !M.danoNaoPrevenivel(e, fonte, combate) && !(q = M.gastarEscudoPontos(e, q, o))) return 0;
   for (const r of lista) if (r.s.muda.teto !== undefined) q = Math.min(q, r.s.muda.teto);
   for (const r of lista) if (r.s.muda.mult) q *= r.s.muda.mult;
   // "deals that much damage plus N instead" (Torbran, 614.1a). Com dobrar junto, quem recebe escolhe a ordem (616.1):
@@ -87,7 +93,7 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   // "deals damage equal to [power] instead" se menor (Ojer Axonil): depois da soma e antes da metade, a ordem que dá menos (616.1)
   for (const { F, s } of lista) if (s.muda.piso !== undefined) q = Math.max(q, M.qtd(e, s.muda.piso, { voce: F.ctrl, este: F.id }) || 0);
   // "prevent half that damage, rounded up" (Gisela): passa a metade arredondada para baixo
-  if (!M.danoNaoPrevenivel(e)) for (const r of lista) if (r.s.muda.metade) q = Math.floor(q / 2);
+  if (!M.danoNaoPrevenivel(e, fonte, combate)) for (const r of lista) if (r.s.muda.metade) q = Math.floor(q / 2);
   // "damage that would reduce your life total to less than 1 reduces it to 1 instead" (Serra the Benevolent, Worship)
   if (jog !== undefined && lista.some(r => r.s.muda.vidaMin === 1)) q = Math.max(0, Math.min(q, e.jogs[jog].vida - 1));
   return q;

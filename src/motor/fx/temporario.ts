@@ -31,9 +31,12 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'direcaoAtaque': return f.em === undefined && so();   // Teyo −2: escolhe esquerda/direita ao resolver (estado/lembrancas.ts)
     case 'terraExtra': return s.afeta === 'voce' && so('qtd') && Number.isInteger(s.qtd) && s.qtd > 0;   // lido em turno.ts
     case 'maoMax': return s.afeta === 'voce' && so('qtd') && (s.qtd === 'tudo' || Number.isInteger(s.qtd));
-    case 'danoNaoPrevenivel': return s.afeta === 'cadaJogador' && so();                                 // efeitos.ts M.substDano
-    case 'ptDefinido': return f.em === undefined && ehFiltro(s.afeta) && so('pBase', 'rBase')          // 7b (Sephiroth): e.temp.base
-      && Number.isInteger(s.pBase) && Number.isInteger(s.rBase) && f.dura === 'fimDoTurno';
+    case 'danoNaoPrevenivel': return (s.afeta === 'cadaJogador' || ehFiltro(s.afeta)) && so('combate')   // M.substDano
+      && [undefined, true].includes(s.combate);
+    // 7b com prazo (Sephiroth): e.temp.base; 'este' e só pBase/rBase, número ou contagem lida ao resolver (PuPu UFO, 608.2h)
+    case 'ptDefinido': return f.em === undefined && (ehFiltro(s.afeta) || s.afeta === 'este') && so('pBase', 'rBase') && f.dura === 'fimDoTurno'
+      && [s.pBase, s.rBase].every(n => n === undefined || Number.isInteger(n) || (!!n && typeof n === 'object' && !!(n as any).conta))
+      && (s.pBase !== undefined || s.rBase !== undefined);
     // com filtro: "creatures can't attack this turn" (Orim's Chant com chute): combate.ts estEste
     case 'naoPodeAtacar': return (so('contra') && contraVoce(s)) || (ehFiltro(s.afeta) && so());
     case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
@@ -133,8 +136,10 @@ Object.assign(H, {
       const subst = (f.subst || []).map((x: Subst) => x.jog === 'doEvento' ? { ...x, _j: ctx.ev && ctx.ev.jog } : x)
         .filter((x: Subst) => !(x.jog === 'doEvento' && x._j === undefined));
       for (const s of (f.est || []).filter((x: Estatica) => x.modo === 'ptDefinido')) {   // 611.2c: o conjunto fica preso na resolução
-        const os = M.objetosQue(e, { zona: 'campo', ...s.afeta }, ctx).filter(o => o.zona === 'campo');
-        if (os.length) (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: 0, r: 0, kw: [], base: [s.pBase, s.rBase], ts: ++e.ts });
+        const os = s.afeta === 'este' ? [e.objs[ctx.este]].filter(o => o && o.zona === 'campo' && !(ctx.lki?.este && ctx.lki.este.ts !== o.ts))
+          : M.objetosQue(e, { zona: 'campo', ...s.afeta }, ctx).filter(o => o.zona === 'campo');
+        const base = [s.pBase, s.rBase].map(n => n === undefined || Number.isInteger(n) ? n : M.qtd(e, n, ctx));
+        if (os.length) (e.temp || (e.temp = [])).push({ ids: os.map(o => ({ id: o.id, ts: o.ts })), p: 0, r: 0, kw: [], base, ts: ++e.ts });
       }
       const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => x.modo === 'direcaoAtaque' ? { ...x, dir } : x)
         .map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
