@@ -90,11 +90,14 @@ M.porAtacando = (e: Estado, o: Obj, alvo: Atacado) => {
 // não lê → o custo vale (restrição nunca some sem ler a regra).
 function custoCombate(e: Estado, modo: string, o: Obj, alvo?: Atacado) {
   const r = { g: 0, p: [] as string[] };
-  for (const id of M.indiceCampo(e).est) {
-    const F = e.objs[id]; if (!F || F.zona !== 'campo') continue;
-    for (const s of M.dadoDe(e, F).est || []) {
+  // fontes: as permanentes com a estática e o efeitoTemporario ("until your next turn": Summon: Yojimbo; o "você" é quem o criou)
+  const fontes: [Estatica[], number, number][] = M.indiceCampo(e).est.map((id: number) => e.objs[id]).filter((F: Obj) => F && F.zona === 'campo')
+    .map((F: Obj) => [M.dadoDe(e, F).est || [], F.ctrl, F.id]);
+  for (const t of e.efTemp || []) fontes.push([t.est, t.ctrl, t.este ? t.este.id : -1]);
+  for (const [ests, dono, fonte] of fontes) {
+    for (const s of ests) {
       if (s.modo !== modo || !s.custo) continue;
-      const ctx = { voce: F.ctrl, este: F.id };
+      const ctx = { voce: dono, este: fonte }, F = { ctrl: dono };
       if (s.se) { let v = true; try { v = M.condicao(e, s.se, ctx); } catch (_) { v = true; } if (!v) continue; }
       if (s.afeta && typeof s.afeta === 'object' && !bateF(e, o, s.afeta, ctx)) continue;
       if (modo === 'ataqueCusta') {

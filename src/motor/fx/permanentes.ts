@@ -216,7 +216,7 @@ Object.assign(H, {
       if (f.qtd !== undefined) ctx.resultado = os.length;           // quantas desvirou (o "se fizer")
     },
   },
-  soltar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.anexo) { o.anexo = null; e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'solta (volta a ser criatura)'); } } },   // reconfigurar (702.151a)
+  soltar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.anexo) { M.soltarAnexo(e, o); M.log(e, o.n, 'solta (volta a ser criatura)'); } } },   // reconfigurar (702.151a)
   // CR 701.3d: desanexar ("unattach") — o Equipamento/Aura fica no campo, solto de quem o levava (301.5c: Equipamento
   // solto continua no campo). em: os anexos a soltar; ou f (o que solta, padrão Equipamento) + presaA (filtro de quem
   // o leva), e quem faz escolhe um ao resolver, sem alvo (Akiri, Fearless Voyager). Depois: em 'anterior' = as
@@ -232,7 +232,7 @@ Object.assign(H, {
       if (f.em === undefined && os.length > 1) { const id = ask!(ctx.voce, 'um', os.map(o => ({ a: 'um', id: o.id })), { op: 'desanexar' }).id; os = os.filter(o => o.id === id); }
       else if (f.em === undefined) os = os.slice(0, 1);
       const de: any[] = [];
-      for (const o of os) { const t = M.anexadoA(e, o); o.anexo = null; de.push(t.id); e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'desanexado de', t.n); }
+      for (const o of os) { const t = M.anexadoA(e, o); M.soltarAnexo(e, o); de.push(t.id); M.log(e, o.n, 'desanexado de', t.n); }
       ctx.movidos = movidos(e, [...new Set(de)]);
       if (!de.length && f.talvez) ctx.pagou = false;
     },

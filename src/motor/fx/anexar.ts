@@ -28,6 +28,7 @@ Object.assign(H, {
           if (!k || !k.f || !M.bate(e, t, { ...k.f, zona: 'campo' }, ctx)) continue; }
         else if (!M.viraAuraOk(e, f, o, t)) continue;   // virarAura: Necromancy (estado/auras.ts)
         if (o.anexo && o.anexo.id === t.id && o.anexo.ts === t.ts) continue;
+        if (o.anexo) M.soltarAnexo(e, o);   // estava em outra: solta dela (701.3b)
         o.anexo = { id: t.id, ts: t.ts }; e.vCamada = (e.vCamada || 0) + 1; M.log(e, o.n, 'anexado a', t.n);
       }
     },
