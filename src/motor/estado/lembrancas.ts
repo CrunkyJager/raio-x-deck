@@ -142,3 +142,10 @@ M.lembrarSaida = (e: Estado, o: Obj, zDe: string, zona: string) => {
   if (zDe === 'campo' && zona !== 'campo' && zona !== 'faseado' && e.jogs[o.ctrl]) e.jogs[o.ctrl].saiuCampoT = e.turno.n;
 };
 M.PALAVRA.revolt = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCampoT === e.turno.n;
+// danoCombateCom {sub, ctrl?}: "if a player was dealt combat damage by a Zombie this turn" (Lost Monarch of Ifnir): algum jogador
+// levou dano de combate neste turno de uma criatura com um desses subtipos; ctrl 'voce': só as que você controlava (rondar, 702.76).
+// Lê o danoCombT que combate.ts guarda no controlador de quem causou o dano (os subtipos de quem feriu um jogador no turno).
+M.danoCombateComOk = (c: any) => c === undefined || (!!c && typeof c === 'object' && Array.isArray(c.sub) && c.sub.length > 0
+  && c.sub.every((x: any) => typeof x === 'string') && Object.keys(c).every(k => k === 'sub' || k === 'ctrl') && (c.ctrl === undefined || c.ctrl === 'voce'));
+M.danoCombateCom = (e: Estado, c: { sub: string[], ctrl?: string }, ctx: Ctx) => e.jogs.some((J: any, j: number) => (c.ctrl !== 'voce' || j === ctx.voce)
+  && !!J.danoCombT && J.danoCombT.t === e.turno.n && J.danoCombT.sub.some((x: string) => c.sub.includes(x)));

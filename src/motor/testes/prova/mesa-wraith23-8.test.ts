@@ -63,3 +63,27 @@ prova('regra 207.2c', 'revolt: só permanente que EU controlava; a saída do tur
   M.mover(e, objN(e, 0, 'Forest').id, 'mao'); ok(M.PALAVRA.revolt(e, ctx), 'a minha voltou à mão: conta');
   e.turno.n += 1; ok(!M.PALAVRA.revolt(e, ctx), 'no turno seguinte não');
 });
+
+// ---------- família: "if a player was dealt combat damage by a [subtipo] this turn" (condição danoCombateCom, estado/lembrancas.ts) ----------
+// Lost Monarch of Ifnir: "At the beginning of your second main phase, if a player was dealt combat damage by a Zombie this turn,
+// mill three cards, then you may return a creature card from your graveyard to your hand."
+const LM = 'Lost Monarch of Ifnir';
+const monarca = (quem: string[]) => {
+  const e = cena({ campo: [[0, LM, { obj: { doente: false } }], [0, GB, { obj: { doente: false } }]], mao: [A] });
+  for (const n of ['Forest', 'Island', HG]) e.por(0, n, { zona: 'grimorio' });
+  segue(e); ataca(e, quem, pega(e, HG)); if (!e.perg) M.avancar(e); resolveTudo(e, pega(e, HG)); return e;
+};
+prova(LM, 'o Zumbi (ele mesmo) causou dano de combate: na 2ª fase principal mói três e devolvo o Hill Giant à mão', () => {
+  const e = monarca([LM]); igual(vida(e, 1), 36, '4 de dano'); igual(e.turno.passo, 'principal2');
+  ok(naZona(e, 0, 'mao').includes(HG), 'Hill Giant na mão: ' + JSON.stringify([naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio'), naZona(e, 0, 'grimorio').slice(-4), e.pilha.length, e.perg && e.perg.tipo])); ok(['Forest', 'Island'].every(n => naZona(e, 0, 'cemiterio').includes(n)), 'os outros dois moídos');
+});
+prova(LM, 'controle: só o Urso (não é Zumbi) causou dano: nada é moído', () => {
+  const e = monarca([GB]); igual(vida(e, 1), 38); igual(naZona(e, 0, 'cemiterio'), [], 'cemitério vazio'); ok(!naZona(e, 0, 'mao').includes(HG));
+});
+prova('regra 510.2', 'danoCombateCom: o subtipo de quem feriu um jogador neste turno; ctrl voce só os meus', () => {
+  const e = cena({ campo: [[0, GB]] }); M.avancar(e); const c = { sub: ['Zombie'] }, ctx = { voce: 0, este: -1 } as any;
+  ok(!M.danoCombateCom(e, c, ctx), 'nada'); (e.jogs[1] as any).danoCombT = { t: e.turno.n, sub: ['Zombie'], cmd: false };
+  ok(M.danoCombateCom(e, c, ctx), 'o Zumbi do oponente conta'); ok(!M.danoCombateCom(e, { ...c, ctrl: 'voce' }, ctx), 'ctrl voce: não');
+  (e.jogs[1] as any).danoCombT.t = e.turno.n - 1; ok(!M.danoCombateCom(e, c, ctx), 'de outro turno não');
+  ok(M.danoCombateComOk(c) && !M.danoCombateComOk({ sub: [] }) && !M.danoCombateComOk({ sub: ['Zombie'], ctrl: 'oponente' }), 'validação');
+});

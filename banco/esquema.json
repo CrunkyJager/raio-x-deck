@@ -3126,6 +3126,16 @@
           ],
           "description": "true: você tem um Portador do Anel (o Anel te tentou); 'este': esta é o seu Portador (Frodo)"
         },
+        "danoCombateCom": {
+          "type": "object",
+          "required": ["sub"],
+          "additionalProperties": false,
+          "properties": {
+            "sub": { "type": "array", "items": { "type": "string" } },
+            "ctrl": { "const": "voce" }
+          },
+          "description": "um jogador levou dano de combate neste turno de uma criatura com um destes subtipos (\"if a player was dealt combat damage by a Zombie this turn\", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava"
+        },
         "atacadoPor": {
           "$ref": "#/$defs/filtro",
           "description": "o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: \"if that player was attacked this turn by an Assassin you controlled\")"
