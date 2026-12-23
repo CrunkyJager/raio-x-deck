@@ -24,3 +24,20 @@ prova('regra: furtividade (skulk, 702.118b)', 'poder igual bloqueia; poder maior
   const e = cena({ campo: [[0, GO], [1, 'Grizzly Bears']] }); const g = objN(e, 0, GO); g.marc['+1/+1'] = 1;
   ok(M.bloqueiaEste(e, objN(e, 1, 'Grizzly Bears'), g), '2 contra 2');
 });
+
+// ── família "todos os tipos de terreno não básico" (205.3i: escrito como a lista inteira de subtipos de terreno não básico) ──
+const PN = 'Planar Nexus';
+const pacotes = (e: any, o: any) => M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes);
+const maxC = (ps: any[]) => Math.max(0, ...ps.map((p: any) => (p.C || 0) + (Array.isArray(p) ? p.filter((c: string) => c === 'C').length : 0)));
+prova(PN, "é Mine e Power-Plant: com o Nexus, a Urza's Tower dá {C}{C}{C}", () => {
+  const e = cena({ campo: [[0, PN], [0, "Urza's Tower"]] }); M.avancar(e);
+  igual(maxC(pacotes(e, objN(e, 0, "Urza's Tower"))), 3);
+});
+prova(PN, 'é Gate, Desert, Cave, Sphere, Locus, Lair, Town, Tower e Urza\'s; não é tipo básico (Forest) nem de criatura', () => {
+  const e = cena({ campo: [[0, PN]] }); const o = objN(e, 0, PN);
+  igual(['Gate', 'Desert', 'Cave', 'Sphere', 'Locus', 'Lair', 'Town', 'Tower', "Urza's", 'Forest', 'Elf'].map(s => M.bate(e, o, { sub: [s] }, { voce: 0 })),
+    [true, true, true, true, true, true, true, true, true, false, false]);
+});
+prova('regra: controle Planar Nexus', "sem o Nexus a Urza's Tower sozinha dá só {C}", () => {
+  const e = cena({ campo: [[0, "Urza's Tower"]] }); M.avancar(e); igual(maxC(pacotes(e, objN(e, 0, "Urza's Tower"))), 1);
+});
