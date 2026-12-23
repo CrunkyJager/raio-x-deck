@@ -26,3 +26,25 @@ prova('regra: presságio x Aventura', 'a Aventura resolvida continua indo ao ex�
   joga(e, 'Bonecrusher Giant', 0, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.j === 1) : -1);
   igual(ondeEsta(e, 'Bonecrusher Giant'), ['exilio']);
 });
+
+// ── família cópia de mágica "except it isn't legendary" (copiarMagica naoLendaria; 707.10c) ──
+const DM = 'Double Major', FY = 'Fynn, the Fangbearer';
+const miraObj = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
+const dobra = (n: string) => {
+  const e = cena({ campo: [...terrenos(1, 0, 'Forest'), [0, 'Forest'], [0, 'Island'], [0, 'Forest']], mao: [[0, n], [0, DM]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DM); resolveTudo(e, miraObj(e, n)); return e;
+};
+prova(DM, 'copia a mágica de criatura lendária: a cópia não é lendária e os dois Fynn ficam (sem regra da lenda)', () => {
+  const e = dobra(FY); const l = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.n === FY);
+  igual(l.length, 2, 'dois Fynn no campo'); const t = l.find((o: any) => o.ficha);
+  ok(t && !(M.dadoDe(e, t).super || []).includes('Legendary'), 'a ficha não é lendária');
+  ok(l.some((o: any) => !o.ficha && (M.dadoDe(e, o).super || []).includes('Legendary')), 'a original continua lendária');
+});
+prova(DM, 'controle: criatura não lendária copiada vira ficha igual (dois Ursos)', () => {
+  const e = dobra('Grizzly Bears'); igual(noCampo(e, 0).filter((n: string) => n === 'Grizzly Bears').length, 2);
+});
+prova('regra: copiarMagica sem naoLendaria', 'cópia de mágica lendária sem a exceção fica lendária (a regra da lenda tira uma)', () => {
+  const d = M.carta(DM); const f0 = d.fx[0]; delete f0.naoLendaria;
+  try { const e = dobra(FY); igual(noCampo(e, 0).filter((n: string) => n === FY).length, 1, 'só um Fynn'); } finally { f0.naoLendaria = true; }
+});

@@ -48,7 +48,8 @@ M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responde
 };
 // "this spell can't be copied" (Display of Power): subst {ev:'copiada', quem:{este, zona:'pilha'}, muda:{impedir}}, como a 'anulada'.
 SUBST.copiada = s => SUBST.anulada(s) && !!s.quem!.este;
-M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac }: { alvos: Esc[][]; novos: boolean; pressaSac?: boolean }) => {
+type PlanoCopia = { alvos: Esc[][]; novos: boolean; pressaSac?: boolean; naoLendaria?: boolean };
+M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac, naoLendaria }: PlanoCopia) => {
   if (!o.hab && (M.dadoDe(e, o).subst || []).some((sb: any) => sb.ev === 'copiada' && sb.quem && sb.quem.este && M.substOk(sb))) {
     M.log(e, o.n, 'não pode ser copiada'); return null;                // "this spell can't be copied" (Display of Power)
   }
@@ -56,6 +57,7 @@ M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac }: { alv
   e.objs[id] = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha', ts: ++e.ts, virada: false, dano: 0, marc: {} as any,
     doente: false, cmd: false, face: o.face ?? null, copia: true,
     ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.copiaPrep ? { copiaPrep: o.copiaPrep } : {}),
+    ...(naoLendaria && !o.hab ? { clone: M.comExceto(M.dadoBase(e, o), { naoLendaria: true }) } : {}),   // "isn't legendary" (707.10c; ficha 608.3f)
     ...(o.hab ? { hab: { ...o.hab } } : {}),   // CR 707.10: cópia de habilidade ativada/desencadeada (a fonte é a mesma, 707.10a)
     pil: { ...o.pil, ctrl: j, alvos, opc: o.pil.opc || pressaSac ? { ...o.pil.opc, ...(pressaSac ? { pressaSac } : {}) } : o.pil.opc,
       lki: o.hab ? o.pil.lki : undefined } };

@@ -2680,7 +2680,7 @@
         },
         "naoLendaria": {
           "type": "boolean",
-          "description": "copiarPermanente (707.9b): a cópia não é lendária (Spark Double)"
+          "description": "copiarPermanente e copiarMagica (707.9b/707.10): a cópia não é lendária (Spark Double; Double Major: a cópia da mágica de criatura lendária entra como ficha não lendária)"
         },
         "mantemHabil": {
           "enum": [
