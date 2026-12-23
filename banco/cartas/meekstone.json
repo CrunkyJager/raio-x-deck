@@ -1,0 +1,1 @@
+{"v":2,"n":"Meekstone","id":"5ba73182-30a7-4bad-9cb6-c0feecc2db33","oracleHash":"ccceca70","custo":{"g":1},"vm":1,"ci":"","cores":"","tipos":["Artifact"],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-11.test.ts"},"est":[{"modo":"naoDesvira","afeta":{"tipo":["Creature"],"zona":"campo","poder":{"min":3}}}]}
