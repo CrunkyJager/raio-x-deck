@@ -100,6 +100,13 @@ const daImprov = (e: Estado, o: Obj, s: Estatica, j: number, este: number) => s.
 M.improvisa = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'improvisar') || (!o.hab && e.campo.some(id => { const F = e.objs[id];
   return F.ctrl === j && (M.dadoDe(e, F).est || []).some((s: Estatica) => daImprov(e, o, s, F.ctrl, F.id)); }))
   || M.kwDaProxima(e, j, o, 'improvisar');
+// a mágica conjurada é "a próxima" deste efeito? o filtro vem do est (lampejo/continuo: a próxima DO TIPO, Progenitor's Icon)
+// e do quem da subst anulada ("the next instant or sorcery spell you cast this turn can't be countered", Overmaster):
+// mágica de outro tipo conjurada antes não gasta o efeito (gatilhos.ts: M.evento prende t.mag)
+M.proximaBate = (e: Estado, t: any, o: Obj) => { const cx = { voce: t.ctrl, este: t.este ? t.este.id : -1 };
+  return t.est.every((s: Estatica) => { const f = s.modo === 'continuo' ? s.afeta : s.modo === 'conjurarComLampejo' && s.f;
+    return !f || M.bate(e, o, f, cx); })
+    && (t.subst || []).every((sb: any) => sb.ev !== 'anulada' || M.bate(e, o, { ...sb.quem, zona: 'pilha' }, cx)); };
 // "the next spell you cast this turn has <kw>" (efeito temporário proximaMagica ainda sem mágica): improvisar (Archway), convocar (Wand of the Worldsoul)
 M.kwDaProxima = (e: Estado, j: number, o: Obj, kw: string) => !o.hab && (e.efTemp || []).some((t: any) => t.proxMag && !t.mag
   && t.ctrl === j && t.est.some((s: Estatica) => s.modo === 'continuo' && (s.kw || []).some((k: PalavraChave) => k.k === kw)

@@ -2227,7 +2227,7 @@
         },
         "proximaMagica": {
           "type": "boolean",
-          "description": "efeitoTemporario: vale só para a próxima mágica que você conjurar (Mistrise Village: subst anulada)"
+          "description": "efeitoTemporario: vale só para a próxima mágica que você conjurar (Mistrise Village: subst anulada); a próxima DO TIPO vem do filtro do est (afeta/f) ou do quem da subst anulada ({zona:pilha, tipo:[Instant,Sorcery]}: Overmaster) — mágica de outro tipo não gasta o efeito"
         },
         "novoAlvo": {
           "type": "boolean",

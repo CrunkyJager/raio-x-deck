@@ -48,3 +48,27 @@ prova('regra: copiarMagica sem naoLendaria', 'cópia de mágica lendária sem a 
   const d = M.carta(DM); const f0 = d.fx[0]; delete f0.naoLendaria;
   try { const e = dobra(FY); igual(noCampo(e, 0).filter((n: string) => n === FY).length, 1, 'só um Fynn'); } finally { f0.naoLendaria = true; }
 });
+
+// ── família "a próxima mágica DO TIPO" na substituição anulada (proximaMagica + subst quem com filtro) ──
+const OV = 'Overmaster';
+const contra = (comOver: boolean, criaturaAntes = false) => {
+  const e = cena({ campo: [...terrenos(2), ...(criaturaAntes ? terrenos(1, 0, 'Forest') : []), [1, 'Island'], [1, 'Island']], mao: [[0, 'Lightning Bolt'], ...(comOver ? [[0, OV]] : []), ...(criaturaAntes ? [[0, 'Llanowar Elves']] : [])] });
+  e.por(1, 'Counterspell', { zona: 'mao' }); M.avancar(e);
+  if (comOver) { respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === OV); resolveTudo(e); }
+  if (criaturaAntes) { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Llanowar Elves'); resolveTudo(e); }
+  const v = e.jogs[1].vida; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+  for (let g = 0; e.perg && e.perg.tipo === 'alvo' && g < 3; g++) respE(e, (o: any) => o.jog === 1);
+  for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  ok(e.perg && e.perg.j === 1, 'oponente com prioridade'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell'); resolveTudo(e);
+  return v - e.jogs[1].vida;
+};
+prova(OV, 'The next instant or sorcery spell you cast this turn can\'t be countered: a criatura conjurada antes não gasta o efeito (Bolt passa)', () => {
+  igual(contra(true, true), 3);
+});
+prova(OV, 'controle: sem criatura antes o Bolt passa; sem Overmaster é anulado', () => { igual([contra(true), contra(false)], [3, 0]); });
+prova('regra: próxima mágica do tipo (subst anulada)', 'o efeito prende só a mágica que bate o filtro; sem filtro (Mistrise Village) a primeira mágica qualquer', () => {
+  const e = cena({ campo: [] }); const t: any = { ctrl: 0, est: [], subst: [{ ev: 'anulada', quem: { zona: 'pilha', tipo: ['Instant', 'Sorcery'] } }] };
+  const gb = e.por(0, 'Grizzly Bears', { zona: 'pilha' }), lb = e.por(0, 'Lightning Bolt', { zona: 'pilha' });
+  ok(!M.proximaBate(e, t, gb) && M.proximaBate(e, t, lb), 'criatura não, instantânea sim');
+  ok(M.proximaBate(e, { ...t, subst: [{ ev: 'anulada', quem: { zona: 'pilha' } }] }, gb), 'sem filtro: qualquer uma');
+});
