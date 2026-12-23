@@ -3280,7 +3280,7 @@ export interface RxContagem {
   junta?:
     'soma' | 'maior' | 'maiorPorDono' | 'controladores' | 'diferentes' | 'repetidas' | 'quantos' | 'menor' | 'ultimo';
   /**
-   * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
+   * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos os tipos (também de {f} com junta soma: Lux Artillery, Maester Seymour)
    */
   marc?: string;
   /**

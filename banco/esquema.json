@@ -4837,7 +4837,7 @@
         },
         "marc": {
           "type": "string",
-          "description": "o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos"
+          "description": "o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos os tipos (também de {f} com junta soma: Lux Artillery, Maester Seymour)"
         },
         "cores": {
           "type": "string",
