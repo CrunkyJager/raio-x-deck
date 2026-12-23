@@ -1,0 +1,28 @@
+// src/motor/testes/prova/mesa-wraith23-12.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos } from './ajuda';
+const cena = (cfg?: any): any => cenaBase(cfg);
+const joga = (e: any, n: string, face: any, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && o.face === face); resolveTudo(e, f); };
+const ondeEsta = (e: any, n: string) => (Object.values(e.objs) as any[]).filter((o: any) => o.n === n && !o.ficha).map((o: any) => o.zona);
+
+// ── família presságio (Omen): a mágica resolvida é embaralhada no grimório do dono ──
+const MR = 'Marang River Regent';
+prova(MR, 'Coil and Catch resolvida: compra 3, descarta 1 e a carta é embaralhada no grimório (não vai ao exílio)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Island')], mao: [[0, MR], [0, 'Grizzly Bears']] });
+  const g0 = naZona(e, 0, 'grimorio').length;
+  joga(e, MR, 0); igual(ondeEsta(e, MR), ['grimorio'], 'no grimório');
+  igual(naZona(e, 0, 'grimorio').length, g0 - 3 + 1, 'comprou 3 e a carta voltou');
+});
+prova(MR, 'controle: do grimório não se conjura a criatura (não há permissão de exílio como na Aventura)', () => {
+  const e = cena({ campo: [...terrenos(10, 0, 'Island')], mao: [[0, MR], [0, 'Grizzly Bears']] });
+  joga(e, MR, 0); if (!e.perg) M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === MR), 'nada a conjurar dela');
+});
+prova(MR, 'controle: a criatura ainda se conjura da mão (face da frente)', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Island')], mao: [[0, MR]] }); joga(e, MR, undefined);
+  ok(noCampo(e, 0).includes(MR), 'no campo');
+});
+prova('regra: presságio x Aventura', 'a Aventura resolvida continua indo ao exílio (Bonecrusher Giant // Stomp)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Mountain')], mao: [[0, 'Bonecrusher Giant']] });
+  joga(e, 'Bonecrusher Giant', 0, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.j === 1) : -1);
+  igual(ondeEsta(e, 'Bonecrusher Giant'), ['exilio']);
+});

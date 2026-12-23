@@ -145,9 +145,10 @@
         "modal",
         "flip",
         "fundir",
-        "preparar"
+        "preparar",
+        "presagio"
       ],
-      "description": "fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio"
+      "description": "presagio: faces[0] é a mágica Omen (sub Omen): conjurada da mão como a Aventura, mas ao resolver a carta é embaralhada no grimório do dono (anulada vai ao cemitério); fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio"
     },
     "montagem": {
       "type": "object",

@@ -328,10 +328,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
   }
   if (M.exilaParadigma(e, o, ctrl, !!resolveu)) return;   // 702.192a (fx/paradigma.ts)
   if (cifra) { cifrar(e, o, cifra); return; } if (M.voltaRecompra(e, o, resolveu && recompra)) return;   // 702.99a; recompra 702.27a (fx/extra.ts)
-  if (resolveu && o.face === 0 && M.formaDe(e, o) === 'aventura') {               // 716.3d: a Aventura vai para o exílio
-    M.mover(e, o.id, 'exilio'); o.aventura = ctrl;                                // e quem conjurou pode conjurar a criatura de lá
-    return;
-  }
+  if (resolveu && o.face === 0 && M.destinoDaFace(e, o, ctrl)) return;          // Aventura → exílio (716.3d); presságio → grimório (pilha/conjurar.ts)
   M.mover(e, o.id, 'cemiterio');
 }
 M.tirarDaPilha = tirarDaPilha;
