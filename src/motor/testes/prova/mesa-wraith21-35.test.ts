@@ -112,3 +112,8 @@ prova(JY, '−2: atacando com duas criaturas, Jaya causa 2 de dano à criatura e
 });
 prova(JY, '−2: atacando com uma, 1 de dano', () => { igual(jayaMenos2(1).alvo.dano, 1); });
 prova('regra: gatilho temporário com alvo herdado', 'controle: sem atacar, nenhum dano', () => { igual(jayaMenos2(0).alvo.dano, 0); });
+
+// ── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md) ──
+reprovada('Chocobo Camp', '{T}: Add {G}; a próxima mágica de criatura Pássaro do turno entra com um marcador +1/+1 a mais', 'falta "na próxima vez que conjurar … neste turno" dentro de habilidade de mana (efeitoTemporario proximaMagica numa habilidade deMana)', () => {});
+reprovada('Lukka, Coppercoat Outcast', '+1: criaturas exiladas podem ser conjuradas enquanto você controlar um Lukka; −2: revela até uma criatura de VM maior que a exilada', 'falta permissão de jogar com prazo "enquanto você controlar X" e filtro de VM relativo ao objeto exilado pelo efeito', () => {});
+reprovada('The Enigma Jewel', 'Artesanato com quatro ou mais não-terrenos com habilidade ativada {8}{U}; Locus of Enlightenment tem as habilidades ativadas das exiladas e copia as não-mana que você ativa', 'falta artesanato (702.167) e "tem as habilidades das cartas exiladas"', () => {});
