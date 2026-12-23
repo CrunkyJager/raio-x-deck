@@ -4340,6 +4340,11 @@
     "subst": {
       "type": "object",
       "required": [
+        "kwConj": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "podeJogar: a mágica conjurada por esta permissão ganha estas palavras-chave até o fim do turno, na permanente em que virar (\"If you cast a creature spell this way, it gains haste until end of turn\", Thundermane Dragon)"
+        },
         "ev"
       ],
       "additionalProperties": false,

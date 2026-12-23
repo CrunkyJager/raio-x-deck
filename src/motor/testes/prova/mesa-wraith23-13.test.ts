@@ -54,3 +54,17 @@ prova('regra 701.6', "anular para: exílio, topo ou fundo; outra zona não", () 
   for (const z of ['exilio', 'topo', 'fundo']) ok(M.fxSuportado([{ op: 'anular', em: { alvo: 0 }, para: z } as any]), z);
   ok(!M.fxSuportado([{ op: 'anular', em: { alvo: 0 }, para: 'mao' } as any]), 'mão não');
 });
+
+// ---------- família: a mágica conjurada por uma permissão ganha palavra-chave até o fim do turno (podeJogar kwConj, pilha.ts kwTurno) ----------
+// Thundermane Dragon: "If you cast a creature spell this way, it gains haste until end of turn."
+const TD = 'Thundermane Dragon', CD = 'Colossal Dreadmaw';
+const dragao = (daMao: boolean) => {
+  const e = cena({ campo: [[0, TD], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']], mao: daMao ? [[0, CD]] : [] }); if (!daMao) e.por(0, CD, { zona: 'grimorio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === CD); resolveTudo(e); return e;
+};
+prova(TD, 'a criatura conjurada do topo do grimório entra com ímpeto', () => {
+  const e = dragao(false); ok(noCampo(e, 0).includes(CD), 'entrou'); ok(M.temKw(e, objN(e, 0, CD), 'pressa'), 'tem ímpeto');
+});
+prova(TD, 'controle: a mesma criatura conjurada da mão não ganha ímpeto', () => {
+  const e = dragao(true); ok(noCampo(e, 0).includes(CD), 'entrou'); ok(!M.temKw(e, objN(e, 0, CD), 'pressa'), 'sem ímpeto');
+});
