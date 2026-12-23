@@ -36,6 +36,9 @@ function porBate(e: Estado, F: FonteSubst, por: Filtro, fonte: Obj) {
   if (lembrada && !(F.temp && M.tempTem(F.temp, fonte))) return false;
   return !Object.keys(resto).length || M.bate(e, fonte, resto, { voce: F.ctrl, este: F.id });
 }
+// depois da prevenção (615.5): efeitos sem escolha e sem dano novo (Vigor, Bloatfly Swarm: marcador; The Mindskinner: moer)
+const DEPOIS_OK = new Set(['marcador', 'moer', 'perderVida', 'ganharVida', 'comprar', 'ficha']);
+M.depoisOk = (fxs: any[]) => fxs.every((f: any) => f && DEPOIS_OK.has(f.op)) && M.fxSuportado(fxs);
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido

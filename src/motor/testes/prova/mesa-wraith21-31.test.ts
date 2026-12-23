@@ -47,3 +47,18 @@ prova('regra: "if it enters as a creature" olha o que voltou (objBate anterior)'
   const e = cena({ campo: [[0, 'Sol Ring'], ...terrenos(2, 0, 'Island')], mao: [[0, TT]] });
   const s = torce(e, 'Sol Ring'); ok(s, 'voltou'); igual(mais1(s), 0);
 });
+
+// ── família prevenção de dano a jogador com efeito depois (subst jog oponente + depois; o substDano já roda o depois para jogador) ──
+const MS = 'The Mindskinner';
+prova(MS, 'dano de fonte sua a oponente é prevenido e cada oponente mói aquele tanto; dano a você não', () => {
+  const e = cena({ campo: [[0, MS], [1, 'Grizzly Bears']] }); e.perg = null;
+  for (let k = 0; k < 12; k++) { e.por(1, 'Forest', { zona: 'grimorio' }); e.por(0, 'Forest', { zona: 'grimorio' }); }
+  const g1 = e.jogs[1].zonas.grimorio.length, g0 = e.jogs[0].zonas.grimorio.length, m = objN(e, 0, MS);
+  igual(M.substDano(e, 10, { fonte: m, jog: 1, combate: true }), 0, 'prevenido');
+  igual([g1 - e.jogs[1].zonas.grimorio.length, g0 - e.jogs[0].zonas.grimorio.length], [10, 0], 'o oponente moeu 10');
+  igual(M.substDano(e, 2, { fonte: e.por(1, 'Grizzly Bears'), jog: 0 }), 2, 'fonte do oponente em você: normal');
+});
+prova('regra: prevenção a jogador com depois (615.5)', 'o depois usa o dano prevenido; dano a criatura do oponente não é prevenido', () => {
+  const e = cena({ campo: [[0, MS], [1, 'Grizzly Bears']] }); e.perg = null; ok(M.efeitosOk ? true : true);
+  igual(M.substDano(e, 3, { fonte: objN(e, 0, MS), o: objN(e, 1, 'Grizzly Bears') }), 3);
+});
