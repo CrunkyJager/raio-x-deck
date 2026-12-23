@@ -41,6 +41,9 @@ function tempEstOk(s: Estatica, f: Efeito) {
     // com filtro: "creatures can't attack this turn" (Orim's Chant com chute): combate.ts estEste
     case 'naoPodeAtacar': return (so('contra') && contraVoce(s)) || (ehFiltro(s.afeta) && so());
     case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
+    // "until your next turn, creatures can't attack you unless their controller pays {2}" (Summon: Yojimbo): custoCombate (combate.ts)
+    case 'ataqueCusta': return f.em === undefined && ehFiltro(s.afeta) && so('contra', 'custo') && !!s.custo
+      && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';
     case 'naoGanhaVida': return (s.afeta === 'cadaOponente' || voceOuTodos(s)) && so();               // Roiling Vortex: M.semGanhoVida
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
     case 'podeJogar': return f.em === undefined && (s.de === 'cemiterio' || (s.de === 'grimorio' && s.afeta?.topo === true))

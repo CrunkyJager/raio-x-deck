@@ -20,7 +20,8 @@ M.naoSacrificavel = (e: Estado, o: Obj) => (M.dadoDe(e, o).est || []).some((s: E
  *  oferecida. soma: a escolhida entra na conta (atacar com todas até onde a mana dá). */
 M.pagaAtaque = (e: Estado, a: number, decl: Record<string, any>) => {
   const taxa = M.indiceCampo(e).est.some((id: number) => e.objs[id]?.zona === 'campo'
-    && (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'ataqueCusta'));
+    && (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'ataqueCusta'))
+    || (e.efTemp || []).some(t => t.est.some((s: Estatica) => s.modo === 'ataqueCusta'));   // com prazo (Summon: Yojimbo)
   if (!taxa) return () => true;
   const junta = (x: any, y: any) => ({ g: x.g + y.g, p: [...x.p, ...y.p] }), memo = new Map<string, boolean>();
   let ja = Object.keys(decl).reduce((s, k) => junta(s, M.custoCombate(e, 'ataqueCusta', e.objs[+k], decl[k])), { g: 0, p: [] as string[] });

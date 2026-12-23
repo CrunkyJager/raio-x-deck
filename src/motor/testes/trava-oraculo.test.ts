@@ -65,8 +65,10 @@ test('Oracle "can\'t attack you or planeswalkers you control unless": ataqueCust
     const pw = /attack you or (a )?planeswalkers? you control[^.]*unless/i.test(t), so = /can't attack you unless/i.test(t);
     if (!pw && !so) continue;
     vistas.push(n);
-    if (((db[n] as any).falta || []).some((x: string) => /can't attack you/i.test(x))) continue;   // lacuna declarada na carta (Summon: Yojimbo): não promete o efeito
-    const est = ((db[n] as any).est || []).filter((s: any) => s.modo === 'ataqueCusta');
+    if (((db[n] as any).falta || []).some((x: string) => /can't attack you/i.test(x))) continue;   // lacuna declarada na carta: não promete o efeito
+    // com prazo ("until your next turn", Summon: Yojimbo): o efeitoTemporario dos gatilhos
+    const temp = ((db[n] as any).gat || []).flatMap((g: any) => g.fx || []).filter((f: any) => f.op === 'efeitoTemporario').flatMap((f: any) => f.est || []);
+    const est = [...((db[n] as any).est || []), ...temp].filter((s: any) => s.modo === 'ataqueCusta');
     if (!est.length || est.some((s: any) => !!s.contra?.f !== pw || (pw && !(s.contra.f.tipo || []).includes('Planeswalker')))) ruim.push(n);
   }
   expect(vistas.length).toBeGreaterThanOrEqual(5);
