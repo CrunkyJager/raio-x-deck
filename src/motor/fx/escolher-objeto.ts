@@ -21,7 +21,8 @@ Object.assign(H, {
         ctx.movidos = ids.map((id: number) => ({ id, ts: e.objs[id].ts })); return; }
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce, F = e.objs[ctx.este];
       if (f.acumula && !ctx.juntou) { ctx.movidos = []; ctx.juntou = true; }   // a 1ª escolha do lote zera o 'anterior'
-      const vm = (x: Obj) => (x.ctrl === j ? -100 : 0) + (M.dadoDe(e, x).vm || 0);   // a IA (1ª opção): o melhor que não é seu
+      // a IA (1ª opção): o melhor que não é seu; dos seus, o pior (Riches: o oponente entrega uma das dele)
+      const vm = (x: Obj) => x.ctrl === j ? -100 - (M.dadoDe(e, x).vm || 0) : M.dadoDe(e, x).vm || 0;
       const l = M.objetosQue(e, f.f, ctx).sort((a: Obj, b: Obj) => f.acumula ? vm(b) - vm(a) : 0); if (!l.length) return;
       const ops: any[] = l.map((x: Obj) => ({ a: 'objeto', id: x.id }));
       const o = l.length < 2 || !ask ? l[0] : e.objs[ask(j, 'escolha', ops, { o: 'objeto', fonte: F && F.n }).id];

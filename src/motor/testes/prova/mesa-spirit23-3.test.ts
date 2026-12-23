@@ -17,7 +17,7 @@ const facesOfertadas = (e: any, n: string, zona: string) => {
 };
 const SW = 'Swamp', IS = 'Island', MT = 'Mountain', FO = 'Forest', PL = 'Plains', GB = 'Grizzly Bears', HG = 'Hill Giant';
 
-// ── Rags // Riches ({2}{B}{B} // {5}{U}{U}, aftermath). Riches ("cada oponente escolhe") está em falta: não se testa ──
+// ── Rags // Riches ({2}{B}{B} // {5}{U}{U}, aftermath). Riches ("cada oponente escolhe"): mesa-wraith23-8.test.ts ──
 const RG = 'Rags';
 prova('Rags', 'All creatures get -2/-2 until end of turn: o Urso (2/2) dos dois lados morre, o Gigante (3/3) fica 1/1 e volta a 3/3 depois', () => {
   const e = cena({ campo: [...terrenos(4, 0, SW), [0, GB], [1, GB], [1, HG]], mao: [[0, RG]] });

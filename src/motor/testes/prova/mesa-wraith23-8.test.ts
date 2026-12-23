@@ -135,3 +135,22 @@ prova('regra 701.40a', 'controle: manifestar sem pavor só pega a do topo e não
 });
 
 // ---------- família: "each opponent chooses a creature they control" (repetirCada + escolherObjeto acumula ctrl cadaAtual) ----------
+// Rags // Riches: Riches (aftermath {5}{U}{U}): "Each opponent chooses a creature they control. You gain control of those creatures."
+const RG = 'Rags';
+const riquezas = (escolhe?: string) => {
+  const e = cena({ campo: [...terrenos(7, 0, 'Island'), [0, OR], [1, HG], [1, GB], [0, RG, { zona: 'cemiterio' }]], mao: [A] });
+  const n = e.jogs.length; if (n > 2) e.por(2, 'Serra Angel', { zona: 'campo' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === RG && o.face !== 'esq');
+  resolveTudo(e, (p: any) => escolhe && p.j === 1 && p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === escolhe) : -1); return { e, n };
+};
+const deQuem = (e: any, n: string) => e.campo.filter((id: number) => e.objs[id].n === n).map((id: number) => e.objs[id].ctrl);
+prova(RG, 'Riches do cemitério: cada oponente escolhe uma criatura dele e eu ganho o controle (ele escolhe o Hill Giant; o Urso fica com ele)', () => {
+  const { e, n } = riquezas(HG);
+  igual(deQuem(e, HG), [0], 'Hill Giant é meu'); igual(deQuem(e, GB), [1], 'o Urso fica com ele');
+  if (n > 2) igual(deQuem(e, 'Serra Angel'), [0], 'a única criatura do outro oponente também');
+  ok(naZona(e, 0, 'exilio').includes(RG), 'aftermath: exilada');
+});
+prova(RG, 'quem escolhe é o oponente: a IA dele entrega a pior (o Urso), não a melhor', () => {
+  const { e } = riquezas(); igual(deQuem(e, GB), [0], 'o Urso veio'); igual(deQuem(e, HG), [1], 'o Gigante ficou');
+});
+prova(RG, 'controle: a minha criatura não entra na escolha e segue minha', () => { const { e } = riquezas(); igual(deQuem(e, OR), [0]); });
