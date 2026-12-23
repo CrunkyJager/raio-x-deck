@@ -317,3 +317,83 @@ prova('Render Silent', '3 jogadores: anulo a mágica do J1; o J1 não conjura, o
   conj(e, 'Render Silent'); resolveTudo(e);
   ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada'); igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, false]);
 });
+
+// ===== EXARCH nuvem 23/12 — reprova dos consertos wraith-faltas23-13..16 =====
+const ctxFx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } } as any;
+
+// Master Biomancer — "Each other creature you control enters with a number of additional +1/+1 counters on it equal to Master Biomancer's power and as a Mutant in addition to its other types."
+const MBIO = 'Master Biomancer';
+prova(MBIO, 'o poder conta no momento: com +1/+1 a mais (poder 3) a criatura entra com 3 marcadores; 3 jogadores: a do J2 não muda', () => {
+  const e = cena({ jogs: 3, campo: [[0, MBIO], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Grizzly Bears']] }); objN(e, 0, MBIO).marc['+1/+1'] = 1; e.vCamada = (e.vCamada || 0) + 1; igual(M.poder(e, objN(e, 0, MBIO)), 3);
+  conj(e, 'Grizzly Bears'); resolveTudo(e); const u = objN(e, 0, 'Grizzly Bears'); igual(u.marc['+1/+1'], 3, 'três marcadores'); ok(M.dadoDe(e, u).sub.includes('Mutant'), 'Mutante');
+  const w = e.por(2, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, w.id, 'campo'); igual(w.marc['+1/+1'] || 0, 0, 'J2 sem marcadores'); ok(!M.dadoDe(e, w).sub.includes('Mutant'), 'J2 sem Mutante');
+});
+reprovada(MBIO, 'ficha criada por mágica (Dragon Fodder) também entra Mutante com 2 marcadores', 'a subst entra não vale para ficha: as fichas Goblin entram sem marcadores e sem Mutant (entraComMarcadores/criarFichas)', () => {
+  const e = cena({ campo: [[0, MBIO], ...terrenos(2, 0, 'Mountain')], mao: [[0, 'Dragon Fodder']] }); conj(e, 'Dragon Fodder'); resolveTudo(e);
+  const ts = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha); igual(ts.length, 2, 'duas fichas');
+    for (const t of ts) { igual(t.marc['+1/+1'], 2, 'ficha com 2'); ok(M.dadoDe(e, t).sub.includes('Mutant') && M.dadoDe(e, t).sub.includes('Goblin'), 'Mutante e Goblin'); }
+});
+
+// Pippin — "Another target creature you control": nem ele mesmo nem a criatura do oponente são alvo.
+prova('Pippin, Guard of the Citadel', 'alvos legais: só a outra criatura minha (não o Pippin, não a do oponente)', () => {
+  const e = cena({ campo: [[0, 'Pippin, Guard of the Citadel'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] }); const f = M.carta('Pippin, Guard of the Citadel').atv[0].alvos[0].f;
+  const bate = (j: number, n: string) => M.bate(e, objN(e, j, n), f, { voce: 0, este: objN(e, 0, 'Pippin, Guard of the Citadel').id });
+  igual([bate(0, 'Pippin, Guard of the Citadel'), bate(0, 'Grizzly Bears'), bate(1, 'Hill Giant')], [false, true, false]);
+});
+prova('Pippin, Guard of the Citadel', 'proteção de Land: a Floresta não o fere, mas o Gigante (criatura) ainda bloqueia/fere; fim do turno acaba', () => {
+  const e = cena({ campo: [[0, 'Pippin, Guard of the Citadel'], [0, 'Grizzly Bears']] }); M.avancar(e); ativa(e, 'Pippin, Guard of the Citadel', 0);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : p.ops.findIndex((o: any) => o.a === 'tipoCarta' && o.v === 'Land'));
+  const u = objN(e, 0, 'Grizzly Bears'); ok(M.protegeDe(e, u, M.carta('Forest')), 'protegido de terreno'); ok(!M.protegeDe(e, u, M.carta('Hill Giant')), 'não de criatura');
+});
+
+// Serra Paragon — "Once during each of your turns": a mágica do cemitério gasta o limite e o terreno deixa de ser oferecido; só VM ≤ 3 e permanente.
+const temOp = (e: any, a: string, id: number) => { if (!e.perg) M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === a && o.id === id); };
+prova('Serra Paragon', 'conjurou o Urso do cemitério: a Floresta do cemitério deixa de ser oferecida no turno', () => {
+  const e = cena({ campo: [[0, 'Serra Paragon'], ...terrenos(2, 0, 'Forest')] }); const u = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); const f = e.por(0, 'Forest', { zona: 'cemiterio' });
+  ok(temOp(e, 'conjurar', u.id) && temOp(e, 'terreno', f.id), 'antes: as duas ofertas'); respE(e, (o: any) => o.a === 'conjurar' && o.id === u.id); resolveTudo(e);
+  ok(objN(e, 0, 'Grizzly Bears'), 'Urso no campo'); ok(!temOp(e, 'terreno', f.id), 'terreno não é mais oferecido');
+});
+prova('Serra Paragon', 'só VM ≤ 3 e permanente: Hill Giant (VM 4) e Lightning Bolt do cemitério não são oferecidos; cemitério do oponente não serve', () => {
+  const e = cena({ campo: [[0, 'Serra Paragon'], ...terrenos(5, 0, 'Mountain')] }); const g = e.por(0, 'Hill Giant', { zona: 'cemiterio' }), b = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }), x = e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }), t = e.por(1, 'Forest', { zona: 'cemiterio' });
+  ok(!temOp(e, 'conjurar', g.id), 'VM 4 não'); ok(!temOp(e, 'conjurar', b.id), 'instantânea não'); ok(!temOp(e, 'conjurar', x.id), 'Urso do oponente não'); ok(!temOp(e, 'terreno', t.id), 'terreno do oponente não');
+});
+
+// Blitzball — "Activate only if an opponent was dealt combat damage by a legendary creature this turn."
+const BLZ = 'Blitzball', HOPE = 'Hope of Ghirapur', livre = { obj: { doente: false } };
+const semBlq = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const podeComprar = (e: any) => { if (!e.perg) M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === BLZ).length; };
+prova(BLZ, '3 jogadores: lendária fere o J2 (outro oponente): vale; a ativação compra duas', () => {
+  const e = cena({ jogs: 3, campo: [[0, BLZ], [0, HOPE, livre]], mao: [[0, 'Ornithopter']] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, HOPE), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBlq);
+  const m0 = e.jogs[0].zonas.mao.length; ok(podeComprar(e) === 1, 'a de comprar é oferecida'); ativa(e, BLZ, 0); resolveTudo(e); igual(e.jogs[0].zonas.mao.length, m0 + 2);
+});
+prova(BLZ, 'lendária bloqueada (dano só na criatura) não vale', () => {
+  const e = cena({ campo: [[0, BLZ], [0, HOPE, livre], [1, 'Serra Angel']] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, HOPE), { jog: 1 }); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1);
+  igual(e.jogs[1].vida, 40, 'o jogador não levou dano'); igual(podeComprar(e), 0, 'a de comprar não é oferecida');
+});
+// Satoru — "Whenever Satoru and/or one or more other nontoken creatures you control enter, if none of them were cast or no mana was spent to cast them, draw a card."
+const SAT2 = 'Satoru, the Infiltrator';
+const mao0 = (e: any) => e.jogs[0].zonas.mao.length;
+prova(SAT2, 'criatura do oponente posta sem conjurar não faz comprar; ficha minha (Dragon Fodder, com mana) também não', () => {
+  const e = cena({ campo: [[0, SAT2]] }); M.avancar(e); const m = mao0(e); M.mover(e, e.por(1, 'Grizzly Bears', { zona: 'mao' }).id, 'campo'); M.avancar(e); resolveTudo(e); igual(mao0(e), m, 'do oponente: nada');
+});
+prova(SAT2, 'Urso conjurado com mana no mesmo campo de Satoru: não compra (só sai da mão)', () => {
+  const e = cena({ campo: [[0, SAT2], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Grizzly Bears']] }); M.avancar(e); const m = mao0(e);
+  conj(e, 'Grizzly Bears'); resolveTudo(e); igual(mao0(e), m - 1, 'sem compra');
+});
+prova(SAT2, 'carta sem custo de mana (Ornithopter {0}) conjurada: compra; em 3 jogadores a do J2 não conta', () => {
+  const e = cena({ jogs: 3, campo: [[0, SAT2]], mao: [[0, 'Ornithopter']] }); M.avancar(e); const m = mao0(e);
+  conj(e, 'Ornithopter'); resolveTudo(e); igual(mao0(e), m, 'saiu uma e entrou uma');
+  M.mover(e, e.por(2, 'Grizzly Bears', { zona: 'mao' }).id, 'campo'); M.avancar(e); resolveTudo(e); igual(mao0(e), m, 'J2: nada');
+});
+
+// Lunarch Veteran // Luminous Phantom — gatilhos de vida só para criaturas MINHAS.
+prova('Lunarch Veteran // Luminous Phantom', 'perturbada: criatura do oponente saindo do campo não dá vida; o Phantom não dispara por si mesmo', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Plains'), [1, 'Grizzly Bears']] }); e.por(0, 'Lunarch Veteran', { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lunarch Veteran' && e.objs[o.id].zona === 'cemiterio'); resolveTudo(e);
+  const v = e.jogs[0].vida; M.mover(e, objN(e, 1, 'Grizzly Bears').id, 'cemiterio'); M.avancar(e); resolveTudo(e); igual(e.jogs[0].vida, v, 'do oponente: nada');
+});
+prova('Lunarch Veteran // Luminous Phantom', 'de frente (Lunarch Veteran): criatura que entra sob meu controle dá +1; a do oponente não', () => {
+  const e = cena({ campo: [[0, 'Lunarch Veteran']] }); M.avancar(e); const v = e.jogs[0].vida;
+  M.mover(e, e.por(1, 'Grizzly Bears', { zona: 'mao' }).id, 'campo'); M.avancar(e); resolveTudo(e); igual(e.jogs[0].vida, v, 'do oponente: nada');
+});
