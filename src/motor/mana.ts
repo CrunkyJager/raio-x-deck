@@ -337,7 +337,7 @@ M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.c
 // Fontes: as estáticas do campo (afeta filtro: a mágica que você conjura, ou o permanente dono da habilidade) e a da
 // própria carta (afeta 'este', de 'mao' = só da mão: Ghalta, Otawara). O filtro com zona 'pilha' fala da mágica que
 // está sendo conjurada (ainda na mão quando o custo é calculado). A redução de genérico que sobra abate do X (redX).
-const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar', 'seAlvo', 'acao', 'primeiraNoTurno', 'soHab']);
+const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar', 'seAlvo', 'acao', 'primeiraNoTurno', 'soHab','semMana']);
 M.estReduzOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
   && (!s.seAlvo || M.estReduzAlvoOk(s)) && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.de === undefined || ['mao', 'cemiterio', 'exilio'].includes(s.de))   // de: só conjurada de lá (Visions of Glory; Doc Aurlock)

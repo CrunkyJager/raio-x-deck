@@ -31,5 +31,7 @@ M.custoAcao = (e: Estado, j: number, o: Obj, acao: string, c: any) => {
 // {1} less to activate" (Silver-Fur Master: 'ninjutsu', 702.49), "equip abilities you activate cost {1} less" ('equipar', 702.6;
 // o soEquipar antigo é o mesmo). A habilidade vem marcada pela palavra-chave que a gerou (_ninjutsu, _equipar).
 const SO_HAB = ['equipar', 'ninjutsu'];
-M.soHabOk = (s: Estatica) => s.soHab === undefined || (SO_HAB.includes(s.soHab) && s.deHabil === true);
-M.ehHabDe = (s: Estatica, hab?: any) => (!s.soEquipar || !!(hab && hab._equipar)) && (!s.soHab || !!(hab && hab['_' + s.soHab]));
+// semMana: "abilities you activate that aren't mana abilities" (Zirda, the Dawnwaker; 605.1a): a de mana fica com o custo cheio
+M.soHabOk = (s: Estatica) => (s.soHab === undefined || (SO_HAB.includes(s.soHab) && s.deHabil === true))
+  && (s.semMana === undefined || (s.semMana === true && s.deHabil === true));
+M.ehHabDe = (s: Estatica, hab?: any) => !(s.semMana && hab?.deMana) && (!s.soEquipar || !!(hab && hab._equipar)) && (!s.soHab || !!(hab && hab['_' + s.soHab]));

@@ -37,3 +37,24 @@ prova(AL, 'controle: a terceira mágica volta ao preço cheio (a pedra só dá {
   const e = cena({ campo: [[0, AL]], mao: [[0, OR], [0, MS], [0, MS]] }); conjura(e, OR); conjura(e, MS);
   ok(!podeConjurar(e, MS), 'terceira: cheio');
 });
+
+// ---------- família: redução de habilidade que não vale para as de mana (reduzCusto deHabil semMana, mana.ts + mana-reducao.ts) ----------
+// Zirda, the Dawnwaker: "Abilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce
+// the mana in that cost to less than one mana." (antes: só permanentes do campo e sem excluir as de mana)
+const ZI = 'Zirda, the Dawnwaker', RP = "Rogue's Passage", BM = 'Basalt Monolith';
+prova(ZI, "Rogue's Passage ({4},{T}) ativa com só duas Wastes", () => {
+  const e = cena({ campo: [[0, ZI], [0, RP], ...terrenos(2, 0, 'Wastes')], mao: [[0, OR]] });
+  M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === RP), 'oferecida');
+});
+prova(ZI, 'controle: sem Zirda não ativa; o desconto não baixa de {1} (Basalt Monolith {3} → {1})', () => {
+  const e = cena({ campo: [[0, RP], ...terrenos(2, 0, 'Wastes')], mao: [[0, OR]] });
+  M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === RP), 'não oferecida');
+  const z = cena({ campo: [[0, ZI], [0, BM]], mao: [[0, OR]] }), b = objN(z, 0, BM);
+  igual(M.custoAtv(z, b, M.dadoDe(z, b).atv[1]).g, 1, 'mínimo um');
+});
+prova('regra 605.1a', 'reduzCusto semMana: a habilidade de mana fica com o custo cheio; semMana só com deHabil', () => {
+  const z = cena({ campo: [[0, ZI], [0, BM]], mao: [[0, OR]] }), b = objN(z, 0, BM), a = M.dadoDe(z, b).atv[1];
+  igual(M.custoAtv(z, b, { ...a, deMana: true }).g, 3, 'de mana: cheio');
+  ok(!M.estReduzOk({ modo: 'reduzCusto', afeta: { ctrl: 'voce' }, semMana: true, qtd: 2 } as any), 'sem deHabil não');
+  ok(M.estReduzOk(M.carta(ZI).est[0]), 'a da Zirda vale');
+});

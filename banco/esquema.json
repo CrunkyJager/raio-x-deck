@@ -4323,6 +4323,10 @@
           "enum": ["equipar", "ninjutsu"],
           "description": "reduzCusto deHabil: só as habilidades dessa palavra-chave (\"ninjutsu abilities you activate cost {1} less to activate\", Silver-Fur Master; equipar = soEquipar)"
         },
+        "semMana": {
+          "const": true,
+          "description": "reduzCusto deHabil: não vale para habilidade de mana (605.1a): \"abilities you activate that aren't mana abilities cost {2} less\" (Zirda, the Dawnwaker)"
+        },
         "soEquipar": {
           "const": true,
           "description": "reduzCusto deHabil aoMirar: só as habilidades de equipar (\"equip abilities you activate that target enchanted creature cost {3} less\", Strong Back)"
