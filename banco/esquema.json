@@ -241,6 +241,16 @@
       },
       "description": "rastreio de quem escreveu e quando"
     },
+    "exilaParaPagar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "de": { "enum": ["mao", "cemiterio"] },
+        "f": { "$ref": "#/$defs/filtro" },
+        "vale": { "type": "integer", "minimum": 1 }
+      },
+      "description": "custo adicional opcional: exila qualquer número de cartas da zona de (que batam em f) ao conjurar e cada uma paga {vale} genérico da mágica, incluindo o {X} (\"As an additional cost to cast this spell, you may exile any number of blue cards from your hand. This spell costs {2} less to cast for each card exiled this way\": March of Swirling Mist); o motor exila só o mínimo que fecha o custo"
+    },
     "impostoPorAlvo": {
       "$ref": "#/$defs/mana",
       "description": "custo a mais para cada alvo além do primeiro (Fireball)"

@@ -1,6 +1,7 @@
 // src/motor/testes/prova/mesa-wraith21-26.test.ts — WRAITHSEER nuvem 21/12 (ramo wraith-faltas21-26): faltas consertadas pela causa
 // (família). Esperado: Oracle.
 import { prova, cena, M, ok, igual, objN, terrenos, resolveTudo, resolvePilha } from './ajuda';
+import { manaMax } from '../../pilha/custos';
 const nAtv = (e: any, n: string) => { if (!e.perg) M.avancar(e); return e.perg ? e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === n).length : -1; };
 const ctxDe = (e: any, o: any) => ({ voce: o.ctrl, este: o.id, lki: {} }) as any;
 
@@ -45,4 +46,22 @@ prova(MA, 'controle: ninguém tem mana sobrando → X = 0, ninguém compra', () 
   M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar')); resolvePilha(e);
   igual([e.jogs[0].zonas.mao.length, e.jogs[1].zonas.mao.length, e.jogs[0].zonas.cemiterio.length], [0, m1 + (e.turno.ativo === 1 ? 1 : 0), 1],
     'resolveu sem compra (sem nada a fazer, a vez passa sozinha e o oponente só compra a do turno dele)');
+});
+
+// ── família exiladas pagam o genérico (exilaParaPagar, junto do delve em pilha/exilar-paga.ts) ──
+const MS = 'March of Swirling Mist';
+const conjMS = (e: any, X: number) => { M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === MS));
+  resolvePilha(e); let g = 0; while (e.perg && e.perg.tipo !== 'acao' && g++ < 20) M.responder(e, e.perg.tipo === 'x' ? e.perg.ops.findIndex((o: any) => o.v === X)
+    : e.perg.tipo === 'alvo' ? Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'alvo')) : 0); resolvePilha(e); };
+prova(MS, 'uma Island e X = 2: exila UMA carta azul da mão ({2} a menos) e as duas criaturas saem de fase', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Grizzly Bears'], [0, 'Ornithopter']], mao: [[0, MS], [0, 'Counterspell'], [0, 'Ponder'], [0, 'Lightning Bolt']] });
+  conjMS(e, 2);
+  igual([e.jogs[0].zonas.exilio.length, e.jogs[0].zonas.mao.length, e.jogs[0].zonas.cemiterio.length], [1, 2, 1], '1 azul exilada; Bolt (vermelha) fica');
+  ok(e.objs[e.jogs[0].zonas.exilio[0]].n !== 'Lightning Bolt', 'só carta azul paga');
+  igual(((e as any).faseados || []).length, 2, 'até X = 2 criaturas saem de fase');
+});
+prova(MS, 'controle: sem carta azul na mão, uma Island só paga X = 0', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Grizzly Bears']], mao: [[0, MS], [0, 'Lightning Bolt']] }); M.avancar(e);
+  const o = e.objs[e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === MS)!];
+  igual([manaMax(e, 0, null, o), e.jogs[0].zonas.exilio.length], [1, 0]);
 });

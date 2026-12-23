@@ -55,3 +55,12 @@ test('Join forces — juntaForcas: eu pago 1, o oponente paga 2 (ordem: eu prime
   M.executar(e, { op: 'comprar', quem: 'cadaJogador', qtd: 'X', pagando: { mana: { x: 1 } }, xAte: 99, juntaForcas: true } as any, { voce: 0, este: -1, lki: {} } as any, ask as any);
   expect([vez, e.jogs.map((J: any, i: number) => J.zonas.mao.length - m[i])]).toEqual([[0, 1], [3, 3]]);
 });
+
+// 601.2f/118.7: exilaParaPagar (pilha/exilar-paga.ts, junto do delve): cada exilada tira {vale} do genérico com o {X};
+// a redução maior que o genérico que sobrou não vira mana (Counterspell paga {2}, o X = 1 só precisava de {1}); exila o mínimo
+test('601.2f — exilaParaPagar: {X}{U} com X = 1 e uma Island: uma azul exilada paga o {1} (sobra não conta), a outra fica', () => {
+  const e: any = cena({ campo: [[0, 'Island'], [0, 'Grizzly Bears']], mao: [[0, 'March of Swirling Mist'], [0, 'Counterspell'], [0, 'Ponder']] });
+  M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar'));
+  for (let g = 0; g < 6 && e.perg && e.perg.tipo !== 'acao'; g++) M.responder(e, e.perg.tipo === 'x' ? e.perg.ops.findIndex((o: any) => o.v === 1) : Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'alvo')));
+  expect([e.jogs[0].zonas.exilio.length, e.jogs[0].zonas.mao.length, (e.faseados || []).length]).toEqual([1, 1, 1]);
+});
