@@ -1755,6 +1755,7 @@
             "oponenteDevolve",
             "reordenarTopo",
             "trocarTopo",
+            "trocarMaoTopo",
             "manifestar",
             "virarParaCima",
             "pilhasTopo",

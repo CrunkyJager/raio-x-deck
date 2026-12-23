@@ -1009,6 +1009,7 @@ export interface RxFx {
     | 'oponenteDevolve'
     | 'reordenarTopo'
     | 'trocarTopo'
+    | 'trocarMaoTopo'
     | 'manifestar'
     | 'virarParaCima'
     | 'pilhasTopo'

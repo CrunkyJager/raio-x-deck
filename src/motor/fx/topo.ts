@@ -131,6 +131,30 @@ Object.assign(H, {
       }
     },
   },
+  // "Exile any number of cards from your hand face down. Put that many cards from the top of your library into your hand.
+  // Then look at the exiled cards and put them on top of your library in any order" (Scroll Rack): troca cartas da mão pelas do
+  // topo; pôr na mão não é comprar (121.1, sem gatilho de compra). qtd (opcional): no máximo tantas
+  trocarMaoTopo: {
+    qtd: q => q === undefined || (Number.isInteger(q) && (q as number) > 0),
+    ok: f => f.em === undefined && f.quem === undefined,
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {
+      const j = ctx.voce, J = e.jogs[j], g = J.zonas.grimorio;
+      const max = Math.min(J.zonas.mao.length, f.qtd ?? Infinity);
+      const ids = escolherN(ask, j, 'escolherCarta', J.zonas.mao.slice(), max, { podeMenos: true, ctx: { op: 'trocarMaoTopo' } });
+      if (!ids.length) return;
+      // as perguntas vêm antes de mexer (a resolução é refeita com as respostas): a ordem de volta das escolhidas já aqui
+      const resto = ids.slice(), nova: number[] = [];   // uma por vez, a de baixo primeiro
+      while (resto.length > 1) {
+        const [id] = escolherN(ask, j, 'escolherCarta', resto, 1, { ctx: { op: 'reordenarTopo' } }); resto.splice(resto.indexOf(id), 1); nova.push(id);
+      }
+      const exi = [...nova, ...resto].map(id => M.mover(e, id, 'exilio', { baixo: true, efeito: true }))   // virada para baixo (406.3)
+        .filter((o: any) => o && o.zona === 'exilio').map((o: any) => o.id);
+      const n = Math.min(ids.length, g.length);
+      for (let k = 0; k < n; k++) M.mover(e, g[g.length - 1], 'mao', { efeito: true });   // pôr na mão, não comprar
+      for (const id of exi) M.mover(e, id, 'grimorio', { topo: true, efeito: true });
+      M.log(e, J.nome, 'troca', ids.length, 'cartas da mão pelas', n, 'do topo');
+    },
+  },
   // "An opponent chooses one of those cards. Shuffle that card into your library" (Emergent Ultimatum): das que o efeito anterior
   // moveu, o próximo oponente na ordem do turno escolhe uma, que volta ao grimório do dono embaralhada; 'anterior' fica o resto
   oponenteDevolve: {
