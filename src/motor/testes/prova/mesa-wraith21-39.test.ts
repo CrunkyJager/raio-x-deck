@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-39.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, respE, resolveTudo } from './ajuda';
+import { prova, cena, M, ok, igual, objN, respE, resolveTudo, noCampo, naZona } from './ajuda';
 
 // ── família exceção condicional na cópia (707.9b: kwSeFalta = "has [kw] if that creature doesn't have [kw]") ──
 const FD = 'Flesh Duplicate';
@@ -98,4 +98,32 @@ prova('regra: escolher número ao entrar (subst entra emVez escolher numero, xDe
   const sem = M.faixaNumero(cena({}), { op: 'escolher', o: 'numero' }, { voce: 0 }).map((o: any) => o.v);
   const com = M.faixaNumero(cena({}), { op: 'escolher', o: 'numero', xDe: 2, xAte: 4 }, { voce: 0 }).map((o: any) => o.v);
   igual([sem.length, sem[0], com], [11, 0, [2, 3, 4]]);
+});
+
+// ── família "escolha até N e destrua o resto" (destruir com exceto {qtd}: quem resolve escolhe as que ficam; 701.8, 115.10a) ──
+const MD = 'Mount Doom';
+const condenar = (ficam: string[]) => {
+  const e = cena({ campo: [[0, MD], [0, 'The One Ring'], ...Array(6).fill(0).map(() => [0, 'Mountain']), [0, 'Swamp'],
+    [0, 'Hill Giant'], [0, 'Grizzly Bears'], [1, 'Serra Angel'], [1, 'Llanowar Elves']] }); e.pend = [];
+  const vistas: string[][] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === MD && o.k === 2);
+  resolveTudo(e, (p: any) => {
+    if (p.tipo !== 'manter') return -1; vistas.push(p.ops.map((o: any) => o.id ? e.objs[o.id].n : o.a));
+    const k = p.ops.findIndex((o: any) => o.id && ficam.includes(e.objs[o.id].n)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'nenhum');
+  });
+  return { e, vistas };
+};
+prova(MD, 'sacrifica ele e The One Ring; escolhe Hill Giant e Serra Angel: as outras criaturas (Bears, Elves) são destruídas', () => {
+  const { e } = condenar(['Hill Giant', 'Serra Angel']);
+  igual([noCampo(e).filter(n => ['Hill Giant', 'Grizzly Bears', 'Serra Angel', 'Llanowar Elves'].includes(n)).sort(),
+    naZona(e, 0, 'cemiterio').includes(MD), naZona(e, 0, 'cemiterio').includes('The One Ring'), naZona(e, 1, 'cemiterio').includes('Llanowar Elves')],
+  [['Hill Giant', 'Serra Angel'], true, true, true]);
+});
+prova(MD, 'controle: "up to two": não escolher nenhuma destrói todas as criaturas', () => {
+  const { e, vistas } = condenar([]);
+  igual([noCampo(e).filter(n => ['Hill Giant', 'Grizzly Bears', 'Serra Angel', 'Llanowar Elves'].includes(n)), vistas[0].includes('nenhum')], [[], true]);
+});
+prova('regra: destruir com exceto {qtd} ("choose up to N, then destroy the rest")', 'o formato aceita só qtd inteiro positivo', () => {
+  igual([M.fxSuportado([{ op: 'destruir', em: { todos: { tipo: ['Creature'] } }, exceto: { qtd: 2 } }]),
+    M.fxSuportado([{ op: 'destruir', em: { todos: { tipo: ['Creature'] } }, exceto: { qtd: 1, porTipo: ['Creature'] } }])], [true, false]);
 });

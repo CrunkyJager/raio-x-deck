@@ -18,7 +18,7 @@ const BASE: Record<string, [number, number]> = {
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts
   'fx/permanentes.ts': [261, 32],   // 21/12 (WRAITHSEER r21): anexar foi para fx/anexar.ts; 21/12 (WRAITHSEER): amassar foi para fx/amassar.ts (com o fortalecer)
-  'fx/zonas.ts': [333, 49],   // 21/12: +3 (buscar ouForaDoJogo, 400.11; buscar fica, Sunforger); 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
+  'fx/zonas.ts': [332, 49],   // 23/12 (WRAITHSEER): destruir foi para fx/destruir.ts; 21/12: +3 (buscar ouForaDoJogo, 400.11; buscar fica, Sunforger); 21/12: +1 (exilarEste/exilarDe com campo, volta transformada: Tithing Blade)
   'estado/base.ts': [236, 29],
   'estado/dados.ts': [417, 26],
   'estado/filtros.ts': [300, 75],   // 23/12: +3 longas (alheia, comHabMana, quemBate alvoN: juntas r21-25/27/30)   // 10/12: tipos em comum/escolhido foram para estado/tipos-comum.ts

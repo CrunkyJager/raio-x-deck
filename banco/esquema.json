@@ -2381,7 +2381,8 @@
           "additionalProperties": false,
           "properties": {
             "qtd": {
-              "type": "integer"
+              "type": "integer",
+              "description": "quantas ficam; no destruir (só qtd): \"choose up to N, then destroy the rest\" — quem resolve escolhe até N entre as afetadas (Mount Doom)"
             },
             "porTipo": {
               "type": "array",
