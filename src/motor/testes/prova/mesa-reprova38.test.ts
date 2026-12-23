@@ -11,7 +11,7 @@ const alvosDiv = (e: any, nomes: string[], v: number) => { let n = 0; return (p:
 const awaken = (campoMeu: string[], nomes: string[], v: number) => {
   const e = cena({ campo: [[0, 'Invasion of Alara'], ...campoMeu.map(n => [0, n]), [1, 'Hill Giant']] }); const b = objN(e, 0, 'Invasion of Alara'); b.marc.defense = 0;
   for (let k = 0; k < 4; k++) e.por(0, 'Island', { zona: 'grimorio' });
-  M.evento(e, { ev: 'dano', fonte: objN(e, 0, campoMeu[0]).id, fctrl: 0, combate: true, q: 7, o: b.id }); e.perg = null; M.avancar(e);
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, campoMeu[0]).id, fctrl: 0, combate: true, q: 7, o: b.id }); e.perg = null!; M.avancar(e);
   resolveTudo(e, alvosDiv(e, nomes, v)); return e;
 };
 prova('Invasion of Alara', 'Awaken the Maelstrom (batalha derrotada): três +1/+1 divididos 2 e 1 entre duas criaturas minhas; compro 2 e destrói a do oponente', () => {
@@ -28,20 +28,20 @@ prova('Invasion of Alara', 'Awaken the Maelstrom: uma só criatura recebe os tr�
 const chega = (e: any, j: number, passo: string, apos = e.turno.n) => { const para = (x: any) => x.turno.n > apos && x.turno.ativo === j && x.turno.passo === passo;
   for (let g = 0; g < 600 && !para(e) && !e.fim; g++) { if (!e.perg) { M.avancar(e, para); continue; } const p = e.perg;
     M.responder(e, p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : M.agenteBasico()(e, p), para); } ok(para(e), 'não chegou em ' + passo); };
-const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
+const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null!; M.avancar(e); };
 const doJogador = (e: any, j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
 
 // ---------- Invasion of Kamigawa: só a própria Rooftop Saboteurs compra ----------
 prova('Invasion of Kamigawa', 'outra criatura minha ferindo o jogador não faz comprar (o gatilho é desta)', () => {
   const e = cena({ campo: [[0, 'Invasion of Kamigawa'], [0, URSO]] }); for (let k = 0; k < 3; k++) e.por(0, 'Island', { zona: 'grimorio' });
   (objN(e, 0, 'Invasion of Kamigawa') as any).face = 0;
-  M.evento(e, { ev: 'dano', fonte: objN(e, 0, URSO).id, fctrl: 0, combate: true, q: 2, jog: 1 }); e.perg = null; M.avancar(e); resolveTudo(e, sim);
+  M.evento(e, { ev: 'dano', fonte: objN(e, 0, URSO).id, fctrl: 0, combate: true, q: 2, jog: 1 }); e.perg = null!; M.avancar(e); resolveTudo(e, sim);
   igual(naZona(e, 0, 'mao').length, 0);
 });
 prova('Invasion of Kamigawa', 'dano que não é de combate (a jogador) não compra', () => {
   const e = cena({ campo: [[0, 'Invasion of Kamigawa']] }); for (let k = 0; k < 3; k++) e.por(0, 'Island', { zona: 'grimorio' });
   const s = objN(e, 0, 'Invasion of Kamigawa'); (s as any).face = 0;
-  M.evento(e, { ev: 'dano', fonte: s.id, fctrl: 0, combate: false, q: 2, jog: 1 }); e.perg = null; M.avancar(e); resolveTudo(e, sim);
+  M.evento(e, { ev: 'dano', fonte: s.id, fctrl: 0, combate: false, q: 2, jog: 1 }); e.perg = null!; M.avancar(e); resolveTudo(e, sim);
   igual(naZona(e, 0, 'mao').length, 0);
 });
 
@@ -79,7 +79,7 @@ prova('Sorin, Vampire Lord', '−8: a habilidade dos Vampiros some depois do fim
 
 // ---------- Thomil: o gatilho real da manutenção ----------
 const lordReal = (extra: any[]) => {
-  const e = cena({ campo: [[0, 'Thomil, the Destroyer'], ...extra] }); e.perg = null; const t = objN(e, 0, 'Thomil, the Destroyer'); t.marc.loyalty = 5; M.avancar(e);
+  const e = cena({ campo: [[0, 'Thomil, the Destroyer'], ...extra] }); e.perg = null!; const t = objN(e, 0, 'Thomil, the Destroyer'); t.marc.loyalty = 5; M.avancar(e);
   const k = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && o.id === t.id && o.k === 2); M.responder(e, k); resolveTudo(e); return e;
 };
 prova('Thomil, the Destroyer', 'na MINHA manutenção de verdade: sozinho, o Lord causa 7 a mim e fica; com outra criatura, ela é sacrificada e a vida não muda', () => {
@@ -94,7 +94,7 @@ prova('Thomil, the Destroyer', 'na manutenção do OPONENTE o Lord não faz nada
 
 // ---------- Naked Singularity: manutenção de verdade ----------
 prova('Naked Singularity', 'na manutenção sem mana ({3}) é sacrificada; só na MINHA manutenção', () => {
-  const e = cena({ campo: [[0, 'Naked Singularity']] }); e.perg = null; chega(e, 1, 'principal1'); ok(noCampo(e, 0).includes('Naked Singularity'), 'manutenção do oponente: nada');
+  const e = cena({ campo: [[0, 'Naked Singularity']] }); e.perg = null!; chega(e, 1, 'principal1'); ok(noCampo(e, 0).includes('Naked Singularity'), 'manutenção do oponente: nada');
   chega(e, 0, 'principal1'); ok(!noCampo(e, 0).includes('Naked Singularity'), 'sem pagar: sacrificada');
 });
 
@@ -233,7 +233,7 @@ prova('Glissa Sunslayer', 'bloqueada por criatura (dano de combate a criatura, n
 const gixDano = (cenaCfg: any, dono: number, alvoJog: number, paga: boolean) => {
   const e = cena({ jogs: 3, campo: [[0, 'Gix, Yawgmoth Praetor'], [dono, 'Grizzly Bears'], ...(cenaCfg || [])] });
   const mao = [0, 1, 2].map(j => e.jogs[j].zonas.mao.length), v = [0, 1, 2].map(j => e.jogs[j].vida);
-  M.evento(e, { ev: 'dano', fonte: objN(e, dono, 'Grizzly Bears').id, fctrl: dono, combate: true, q: 2, jog: alvoJog }); e.perg = null; M.avancar(e);
+  M.evento(e, { ev: 'dano', fonte: objN(e, dono, 'Grizzly Bears').id, fctrl: dono, combate: true, q: 2, jog: alvoJog }); e.perg = null!; M.avancar(e);
   resolveTudo(e, (p: any) => p.tipo === 'pagarImpedir' || (p.ops || []).some((o: any) => o.a === 'naoPagar') ? p.ops.findIndex((o: any) => o.a === (paga ? 'pagar' : 'naoPagar')) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (paga ? 'sim' : 'nao')) : -1);
   return [0, 1, 2].map(j => [e.jogs[j].zonas.mao.length - mao[j], v[j] - e.jogs[j].vida]);
 };
