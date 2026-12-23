@@ -41,6 +41,10 @@ M.moverTodosMarc = (e: Estado, de: Obj, para: Obj) => {
 // repetirCada de objetos: o objeto da vez (fonte 'cadaAtual') e o controlador dele (quem 'controladorDoAtual'):
 // "each creature deals 1 damage to its controller" (Rakdos Charm)
 M.objDaVez = (e: Estado, ctx: Ctx) => { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts ? o : null; };
+// o controlador do objeto da vez; fora do campo, o de quando a lista saiu (LKI: Terastodon, Winds of Abandon)
+M.ctrlDaVez = (e: Estado, ctx: Ctx) => {
+  const o = M.objDaVez(e, ctx); return o && o.zona !== 'campo' && ctx.cadaObj.ctrl !== undefined ? ctx.cadaObj.ctrl : o?.ctrl;
+};
 // "another target player" (alvo exceto 'doEvento', The Lord of Pain): o jogador do evento (quem conjurou)
 M.jogDoEvento = (ctx: Ctx) => ctx.ev ? ctx.ev.j ?? ctx.ev.ativo : undefined;
 // alvo jogador com exceto: 'doEvento' (não quem fez o evento) ou 'encantado' (não o que esta Aura encanta: Curse of Surveillance)
@@ -48,7 +52,7 @@ M.jogExcluido = (e: Estado, a: any, jog: number, ctx: Ctx) => !!a.exceto && jog 
 // controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
-  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.objDaVez(e, ctx)?.ctrl;
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.ctrlDaVez(e, ctx);
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
 M.ctrlDoEvento = (e: Estado, ctx: Ctx) => {

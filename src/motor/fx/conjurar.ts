@@ -125,12 +125,12 @@ Object.assign(H, {
     campos: ['cada', 'fx', 'entre'],   // entre 'maisVida': "choose a player with the most life or tied" (estado/lembrancas.ts)
     ok: f => !dentroCada && !dentroObj && Array.isArray(f.fx) && f.fx.length > 0 && f.fx.every(x => x.op !== 'modal') && M.entreOk(f)
       && ((f.cada === 'cadaOponente' || f.cada === 'cadaJogador' || f.cada === 'umJogador' || f.cada === 'oponente' || f.cada === 'naoEncantado') ? comCada(() => M.fxSuportado(f.fx, { topo: false }))
-        : !!f.cada && typeof f.cada === 'object' && (Number.isInteger(f.cada.alvo) && Object.keys(f.cada).length === 1 || M.filtroOk(f.cada)) && comObj(() => M.fxSuportado(f.fx, { topo: false }))),
+        : (f.cada === 'anterior' || !!f.cada && typeof f.cada === 'object' && (Number.isInteger(f.cada.alvo) && Object.keys(f.cada).length === 1 || M.filtroOk(f.cada))) && comObj(() => M.fxSuportado(f.fx, { topo: false }))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar & { etapa?(): void }) {
-      const obj = typeof f.cada === 'object';
+      const obj = typeof f.cada === 'object' || f.cada === 'anterior';
       let R = ctx.rep;
       if (!R) {   // a lista sai antes de tudo; se perguntou (cada 'umJogador'), a resposta já ficou na lista: zera para os efeitos de dentro
-        R = ctx.rep = { f, js: obj ? (Number.isInteger(f.cada.alvo) ? objsDe(e, { em: f.cada }, ctx) : M.objetosQue(e, f.cada.zona ? f.cada : { ...f.cada, zona: 'campo' }, ctx)).map(o => ({ id: o.id, ts: o.ts, ctrl: o.ctrl, dono: o.dono, zona: o.zona }))/* ctrl/dono: quem controlava quando a lista saiu, para o objeto que já deixou o campo (lkisDe; Winds of Abandon) */ : jogsDe(e, { quem: f.cada, op: 'repetirCada', entre: f.entre }, ctx), k: 0, i: 0 };
+        R = ctx.rep = { f, js: f.cada === 'anterior' ? M.movidosDaVez(e, ctx) : obj ? (Number.isInteger(f.cada.alvo) ? objsDe(e, { em: f.cada }, ctx) : M.objetosQue(e, f.cada.zona ? f.cada : { ...f.cada, zona: 'campo' }, ctx)).map(o => ({ id: o.id, ts: o.ts, ctrl: o.ctrl, dono: o.dono, zona: o.zona }))/* ctrl/dono: quem controlava quando a lista saiu, para o objeto que já deixou o campo (lkisDe; Winds of Abandon) */ : jogsDe(e, { quem: f.cada, op: 'repetirCada', entre: f.entre }, ctx), k: 0, i: 0 };
         if (ask && ask.etapa) ask.etapa();
       }
       while (R.k < R.js.length) {

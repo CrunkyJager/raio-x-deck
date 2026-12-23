@@ -14,3 +14,20 @@ prova('regra: alvo jogador exceto doEvento (115.1, "another target player")', 'o
   ok(M.alvoSuportado(a), 'aceito no formato');
   igual([M.alvoLegal(e, a, { jog: 1 }, ctx), M.alvoLegal(e, a, { jog: 0 }, ctx)], [false, true]);
 });
+
+// ── família "for each permanent put into a graveyard this way" (repetirCada cada 'anterior': o que o efeito anterior moveu, com o controlador LKI) ──
+const TE = 'Terastodon';
+const elefantes = (e: any, j: number) => noCampo(e, j).filter((n: string) => n !== TE && !['Sol Ring', 'Forest', 'Darksteel Ingot'].includes(n)).length;
+prova(TE, 'ao entrar: destrói até três não-criatura; cada controlador ganha um Elefante 3/3 por permanente que foi ao cemitério (o indestrutível não conta)', () => {
+  const e = cena({ campo: [[1, 'Sol Ring'], [1, 'Forest'], [1, 'Darksteel Ingot'], [0, 'Forest']], mao: [[0, TE]] }); e.perg = null;
+  const ctx = { voce: 0, este: -1, alvos: [['Sol Ring', 'Forest', 'Darksteel Ingot'].map(n => { const o = objN(e, 1, n); return { o: o.id, ts: o.ts }; })], ilegal: {}, lki: {}, criadas: [] };
+  for (const f of M.carta(TE).gat[0].fx) M.executar(e, f, ctx, () => ({ a: 'nao' }));
+  igual([elefantes(e, 1), elefantes(e, 0), noCampo(e, 1).includes('Darksteel Ingot')], [2, 0, true], 'duas fichas para o oponente');
+});
+prova('regra: repetirCada anterior dá a ficha ao controlador de quando estava no campo (608.2h, LKI)', 'permanente roubado destruído: o Elefante vai para quem o controlava, não para o dono', () => {
+  const e = cena({ campo: [[1, 'Sol Ring']] }); e.perg = null; const s = objN(e, 1, 'Sol Ring'); s.ctrl = 0;
+  const fx = M.carta(TE).gat[0].fx; ok(M.fxSuportado(fx), 'aceito');
+  const ctx = { voce: 1, este: -1, alvos: [[{ o: s.id, ts: s.ts }]], ilegal: {}, lki: {}, criadas: [] };
+  for (const f of fx) M.executar(e, f, ctx, () => ({ a: 'nao' }));
+  igual([elefantes(e, 0), elefantes(e, 1)], [1, 0]);
+});

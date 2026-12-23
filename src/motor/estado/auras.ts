@@ -107,6 +107,10 @@ M.destruirGuardando = (e: Estado, os: Obj[], semRegenerar: boolean, ctx: Ctx, se
   }
   ctx.movidos = feitos; ctx.resultado = feitos.filter(m => !(semFichas && m.antes.ficha)).length;
 };
+// repetirCada 'anterior' ("for each permanent put into a graveyard this way", Terastodon): cada um que o efeito anterior
+// moveu, com o controlador de quando estava no campo (LKI; 'controladorDoAtual' dá a ficha a ele)
+M.movidosDaVez = (e: Estado, ctx: Ctx) => (ctx.movidos || []).filter((m: any) => e.objs[m.id])
+  .map((m: any) => { const o = e.objs[m.id], A = m.antes || o; return { id: o.id, ts: m.ts, ctrl: A.ctrl, dono: o.dono, zona: o.zona }; });
 // objBate em 'anterior' depois de um destruir: as destruídas como estavam; null = o caminho normal
 M.antesDe = (ctx: Ctx, em: any) => {
   const ms = em === 'anterior' ? ctx.movidos || [] : [];
