@@ -112,3 +112,58 @@ prova(VP, 'resguardo pago: o oponente sacrifica o Urso; Urso e Ripper morrem e c
   ok(naZona(e, 1, 'cemiterio').includes(GB), 'sacrificou'); ok(naZona(e, 0, 'cemiterio').includes(VP), 'Murder resolveu');
   igual([vida(e, 0), vida(e, 1)], [44, 36], 'duas mortes');
 });
+
+// ── Repulsive Mutation ──
+const RM = 'Repulsive Mutation';
+prova(RM, 'X=3: três +1/+1 na criatura alvo minha (a parte de anular está em falta)', () => {
+  const e = cena({ campo: [[0, GB], [1, HG], ...terrenos(3, 0, 'Wastes'), [0, 'Forest'], [0, 'Island']], mao: [[0, RM]] }); e.perg = null!; M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === RM && (o.x === undefined || o.x === 3));
+  const l: string[] = [];
+  resolveTudo(e, (p: any) => { if (p.tipo === 'x') return p.ops.findIndex((o: any) => o.x === 3 || o.v === 3); if (p.tipo === 'alvo' && !l.length) l.push(...p.ops.map((o: any) => e.objs[o.o]?.n)); return alvoN(e, GB, 0)(p); });
+  igual(mais1(objN(e, 0, GB)), 3); ok(!l.includes(HG), 'criatura dele não é alvo: ' + l);
+});
+
+// ── Gleeful Arsonist ──
+const GA = 'Gleeful Arsonist';
+prova(GA, 'oponente conjura mágica não-criatura: causa dano igual ao poder a ele; controle: criatura e mágica minha não', () => {
+  const e = cena({ campo: [[0, GA], ...terrenos(2, 1, 'Forest'), ...terrenos(5, 1, 'Island')], mao: [] });
+  e.por(1, 'Divination', { zona: 'mao' }); e.por(1, GB, { zona: 'mao' }); e.turno.ativo = 1; M.avancar(e);
+  conj(e, 'Divination'); resolveTudo(e); igual(vida(e, 1), 39, 'Divination: 1 de dano');
+  const k = cena({ campo: [[0, GA], ...terrenos(2, 1, 'Forest')], mao: [] }); k.por(1, GB, { zona: 'mao' }); k.turno.ativo = 1; M.avancar(k);
+  conj(k, GB); resolveTudo(k); ok(noCampo(k, 1).includes(GB), 'Urso entrou'); igual(vida(k, 1), 40, 'criatura não');
+  const c = cena({ campo: [[0, GA], ...terrenos(3, 0, 'Island')], mao: [[0, 'Divination']] }); joga(c, 'Divination'); igual(vida(c, 1), 40, 'a minha não');
+});
+prova(GA, 'imortal: morre sem marcador e volta com +1/+1 (2/3): agora causa 2', () => {
+  const e = cena({ campo: [[0, GA], [0, 'Mountain']], mao: [[0, LB]] }); joga(e, LB, alvoN(e, GA, 0));
+  const g = objN(e, 0, GA); ok(g, 'voltou'); igual(mais1(g), 1); igual(M.poder(e, g), 2);
+  e.por(1, 'Divination', { zona: 'mao' }); for (let k = 0; k < 3; k++) e.por(1, 'Island');
+  e.turno.ativo = 1; e.perg = null!; M.avancar(e); conj(e, 'Divination'); resolveTudo(e); igual(vida(e, 1), 38, '2 de dano');
+});
+
+// ── Nykthos Paragon ──
+const NP = 'Nykthos Paragon';
+prova(NP, 'ganho 3 de vida: pode pôr três +1/+1 em cada criatura minha (só uma vez por turno)', () => {
+  const e = cena({ campo: [[0, NP], [0, GB], [1, HG]], mao: [[0, OR]] }); M.ganharVida(e, 0, 3); e.perg = null!; M.avancar(e, (x: any) => !!x.perg); resolveTudo(e, sim);
+  igual([mais1(objN(e, 0, NP)), mais1(objN(e, 0, GB)), mais1(objN(e, 1, HG))], [3, 3, 0]);
+  M.ganharVida(e, 0, 2); e.perg = null!; M.avancar(e, (x: any) => !!x.perg); resolveTudo(e, sim); igual(mais1(objN(e, 0, GB)), 3, 'segunda vez no turno: nada');
+});
+prova(NP, '"you may": recusando a primeira, a segunda vida do turno ainda põe; controle: vida do oponente não', () => {
+  const e = cena({ campo: [[0, NP], [0, GB]], mao: [[0, OR]] });
+  const nao = (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'nao' || o.v === false) : -1;
+  M.ganharVida(e, 0, 3); e.perg = null!; M.avancar(e, (x: any) => !!x.perg); resolveTudo(e, nao); igual(mais1(objN(e, 0, GB)), 0, 'recusou');
+  M.ganharVida(e, 0, 2); e.perg = null!; M.avancar(e, (x: any) => !!x.perg); resolveTudo(e, sim); igual(mais1(objN(e, 0, GB)), 2, 'agora pôs 2');
+  M.ganharVida(e, 1, 4); e.perg = null!; M.avancar(e, (x: any) => !!x.perg); resolveTudo(e, sim); igual(mais1(objN(e, 0, GB)), 2, 'oponente ganhou: nada');
+});
+
+// ── Drift of Phantasms ──
+const DP = 'Drift of Phantasms';
+prova(DP, 'defensor e voar (0/5, não ataca)', () => {
+  const e = cena({ campo: [[0, DP], [0, GB]] }); const d = objN(e, 0, DP); ok(M.temKw(e, d, 'defensor') && M.temKw(e, d, 'voar'));
+  ate(e, 'atacar'); ok(e.perg.ops.some((o: any) => o.a === 'atacar' && e.objs[o.id]?.n === GB), 'o Urso pode'); ok(!e.perg.ops.some((o: any) => o.a === 'atacar' && o.id === d.id), 'o Drift não ataca');
+});
+prova(DP, 'transmutar {1}{U}{U}: descarta e busca carta de VM 3 para a mão (Divination sim; Grizzly Bears não)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, DP], [0, OR]] }); e.por(0, 'Divination', { zona: 'grimorio' }); e.por(0, GB, { zona: 'grimorio' });
+  const vistos: string[] = []; M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === DP);
+  resolveTudo(e, (p: any) => { const k = p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === 'Divination') || (o.o !== undefined && e.objs[o.o]?.n === 'Divination')); if (k >= 0) p.ops.forEach((o: any) => vistos.push(e.objs[o.id ?? o.o]?.n)); return k; });
+  ok(naZona(e, 0, 'mao').includes('Divination'), 'Divination na mão'); ok(!naZona(e, 0, 'mao').includes(GB), 'Urso ficou'); ok(naZona(e, 0, 'cemiterio').includes(DP), 'descartada'); ok(!vistos.includes(GB), 'VM 2 não: ' + vistos);
+});
