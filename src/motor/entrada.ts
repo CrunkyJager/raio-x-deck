@@ -39,7 +39,7 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
       if (r.a !== 'nenhum' && e.objs[r.id]) {
         const S = e.objs[r.id], { faces, forma, ...base } = M.dadoBase(e, S);
         // 707.9b: as exceções ("except it's a Bird … and it has flying") fazem parte dos valores copiáveis (fx/copia.ts)
-        clone = M.comExceto({ ...base, n: base.n || S.n }, { ...fz, maisTipos: fz.tipos, maisSub: fz.sub }, d);
+        clone = M.comExceto({ ...base, n: base.n || S.n }, { ...fz, maisTipos: fz.tipos, maisSub: fz.sub, maisSuper: fz.super }, d);
         if (fz.virada) vir = true;                                     // "enter tapped as a copy" (Vesuva)
         if (fz.dura === 'fimDoTurno') cloneFim = true;                  // "… until end of turn" (Cursed Mirror)
         const tc = clone.tipos || [];                                   // Spark Double: um marcador a mais
