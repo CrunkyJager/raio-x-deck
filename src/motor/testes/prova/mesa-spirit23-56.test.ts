@@ -134,3 +134,69 @@ prova(JO, 'capítulo III: volta do cemitério criaturas alvo com VM total até 6
   const o = objN(e, 0, JO); ok(o && M.temTipo(e, o, 'Creature') && !M.temTipo(e, o, 'Enchantment'), 'Joshua de frente'); igual(pt(e, o), [3, 4]);
 });
 
+// ── Winged Words ({2}{U} feitiço) ──
+const WW = 'Winged Words', SA = 'Serra Angel';
+prova(WW, 'This spell costs {1} less if you control a creature with flying: com o Serra Angel sai com duas Ilhas; Draw two cards', () => {
+  const e = cena({ campo: [[0, SA], [0, IS], [0, IS]], mao: [[0, WW]] }); ok(podeConjurar(e, WW), 'com voador: {1}{U}');
+  const m = mao(e); conjura(e, WW); igual(mao(e), m - 1 + 2, 'comprou 2'); ok(naZona(e, 0, 'cemiterio').includes(WW));
+});
+prova(WW, 'controle: sem voador (só o Urso) não sai com duas Ilhas; o voador do oponente não conta', () => {
+  const e = cena({ campo: [[0, GB], [1, SA], [0, IS], [0, IS]], mao: [[0, WW]] }); ok(!podeConjurar(e, WW));
+});
+
+// ── Stone of Erech ({1} artefato lendário) ──
+const SE = 'Stone of Erech';
+prova(SE, 'If a creature an opponent controls would die, exile it instead: o Urso do oponente vai para o exílio; o meu vai para o cemitério', () => {
+  const e = cena({ campo: [[0, SE], [1, GB], [0, HG], ...terrenos(3, 0, SW)], mao: [[0, 'Murder']] });
+  conjura(e, 'Murder', alvoN(e, GB, 1)); ok(naZona(e, 1, 'exilio').includes(GB), 'exilado'); ok(!naZona(e, 1, 'cemiterio').includes(GB));
+  const c = cena({ campo: [[0, SE], [0, GB], ...terrenos(3, 0, SW)], mao: [[0, 'Murder']] });
+  conjura(c, 'Murder', alvoN(c, GB, 0)); ok(naZona(c, 0, 'cemiterio').includes(GB), 'controle: o meu morre normal');
+});
+prova(SE, '{2}, {T}, Sacrifice: Exile target player\'s graveyard. Draw a card', () => {
+  const e = cena({ campo: [[0, SE], ...terrenos(2, 0, MT)] }); for (const n of [GB, HG]) e.por(1, n, { zona: 'cemiterio' }); e.por(0, FO, { zona: 'cemiterio' });
+  const m = mao(e); ativa(e, SE, 0); resolveTudo(e, alvoJ(1));
+  igual(naZona(e, 1, 'cemiterio'), [], 'cemitério do oponente exilado'); igual(naZona(e, 1, 'exilio').sort(), [GB, HG].sort());
+  ok(naZona(e, 0, 'cemiterio').includes(FO), 'o meu fica'); ok(naZona(e, 0, 'cemiterio').includes(SE), 'sacrificada'); igual(mao(e), m + 1, 'comprou');
+});
+
+// ── Incarnation Technique ({4}{B} feitiço, demonstrar) ──
+const IT = 'Incarnation Technique';
+prova(IT, 'Mill five cards, then return a creature card from your graveyard to the battlefield (sem demonstrar): o Gigante do meu cemitério volta', () => {
+  const e = cena({ campo: terrenos(5, 0, SW), mao: [[0, IT]] }); e.por(0, HG, { zona: 'cemiterio' }); e.por(1, GB, { zona: 'cemiterio' });
+  const g = e.jogs[0].zonas.grimorio.length; conjura(e, IT, nao);
+  igual(g - e.jogs[0].zonas.grimorio.length, 5, 'moeu 5'); ok(noCampo(e, 0).includes(HG), 'o Gigante voltou'); ok(naZona(e, 1, 'cemiterio').includes(GB), 'o do oponente fica');
+  igual(e.jogs[1].zonas.grimorio.length, 30, 'o oponente não moeu');
+});
+prova(IT, 'Demonstrate: copio; se copiei, um oponente também copia (eu volto o Gigante; ele mói 5 e volta o Urso dele)', () => {
+  const e = cena({ campo: terrenos(5, 0, SW), mao: [[0, IT]] }); e.por(0, HG, { zona: 'cemiterio' }); e.por(0, 'Craterhoof Behemoth', { zona: 'cemiterio' }); e.por(1, GB, { zona: 'cemiterio' });
+  const g0 = e.jogs[0].zonas.grimorio.length, g1 = e.jogs[1].zonas.grimorio.length; conjura(e, IT, sim);
+  igual(g0 - e.jogs[0].zonas.grimorio.length, 10, 'eu moí 5 + 5 (a original e a minha cópia)'); igual(g1 - e.jogs[1].zonas.grimorio.length, 5, 'o oponente moeu 5');
+  ok(noCampo(e, 0).includes(HG) && noCampo(e, 0).includes('Craterhoof Behemoth'), 'voltei duas criaturas'); ok(noCampo(e, 1).includes(GB), 'o oponente voltou o Urso');
+});
+prova(IT, 'Demonstrate com 3 jogadores: só UM oponente (o escolhido) copia', () => {
+  const e = cena({ jogs: 3, campo: terrenos(5, 0, SW), mao: [[0, IT]] }); e.por(0, HG, { zona: 'cemiterio' });
+  const g1 = e.jogs[1].zonas.grimorio.length, g2 = e.jogs[2].zonas.grimorio.length; conjura(e, IT, sim);
+  igual([g1 - e.jogs[1].zonas.grimorio.length, g2 - e.jogs[2].zonas.grimorio.length].sort(), [0, 5], 'um oponente moeu 5, o outro nada');
+});
+
+// ── Detection Tower (terreno) — a habilidade de {1}, {T} está em falta ──
+const DT = 'Detection Tower';
+prova(DT, '{T}: Add {C}: paga o Sol Ring', () => {
+  const e = cena({ campo: [[0, DT]], mao: [[0, 'Sol Ring']] }); conjura(e, 'Sol Ring'); ok(noCampo(e, 0).includes('Sol Ring'), 'pago com o {C}');
+  ok(objN(e, 0, DT).virada, 'virou');
+});
+
+// ── Skyline Despot ({5}{R}{R} Dragon 5/5, voar) ──
+const SD = 'Skyline Despot';
+prova(SD, 'Flying; When this creature enters, you become the monarch', () => {
+  const e = cena({ campo: terrenos(7, 0, MT), mao: [[0, SD]] }); conjura(e, SD); const o = objN(e, 0, SD);
+  igual(pt(e, o), [5, 5]); ok(kw(e, o, 'voar')); igual(e.monarca, 0, 'monarca');
+});
+prova(SD, 'At the beginning of your upkeep, if you\'re the monarch, create a 5/5 red Dragon token with flying', () => {
+  const e = cena({ campo: [[0, SD]] }); e.monarca = 0; meuProximo(e);
+  const f = fichas(e).filter((o: any) => o.n !== SD && M.temTipo(e, o, 'Creature')); igual(f.length, 1, 'um Dragão');
+  igual(pt(e, f[0]), [5, 5]); ok(kw(e, f[0], 'voar')); ok(M.temTipo(e, f[0], 'Creature'));
+});
+prova(SD, 'controle: sem ser o monarca, nada na manutenção', () => {
+  const e = cena({ campo: [[0, SD, { virada: true }]] }); e.monarca = 1; meuProximo(e); igual(e.monarca, 1, 'segue com o oponente (o Despot virado não atacou)'); igual(fichas(e).length, 0);
+});
