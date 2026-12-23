@@ -349,9 +349,9 @@ export interface RxFiltro {
   zona?: RxZona | [RxZona, RxZona, ...RxZona[]];
   virada?: boolean;
   /**
-   * 'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)
+   * 'voce': atacando você, o jogador (não planeswalker seu: Lulu) · 'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)
    */
-  atacando?: boolean | ('oponente' | 'maisVida' | 'ouBloqueando' | 'encantado');
+  atacando?: boolean | ('oponente' | 'maisVida' | 'ouBloqueando' | 'encantado' | 'voce');
   /**
    * a criatura que este equipamento/aura está anexado
    */
@@ -369,6 +369,10 @@ export interface RxFiltro {
    * presa (Aura/Equipamento) a um objeto que bate no filtro ("each Aura you control that's attached to a creature": Sage's Reverie)
    */
   presaA?: RxFiltro;
+  /**
+   * true = é o Portador do Anel de quem o controla (701.54; "your Ring-bearer's power": One Ring to Rule Them All com ctrl voce)
+   */
+  portador?: boolean;
   /**
    * true = quem controla (na pilha: quem conjura) não é o dono ("a spell they don't own": Gonti, Night Minister; "creature you control but don't own"); false = é o dono
    */
@@ -401,6 +405,10 @@ export interface RxFiltro {
    * equipada, encantada ou com marcador
    */
   modificada?: boolean;
+  /**
+   * permanente que entrou conjurada e com mana gasta (false: "if none of them were cast or no mana was spent to cast them", Satoru, the Infiltrator)
+   */
+  conjuradaComMana?: boolean;
   /**
    * foi conjurada (não só posta); com zona: conjurada DE lá ("if you cast it from your hand" = 'mao'; Cyclone Summoner, Wakening Sun's Avatar)
    */
@@ -745,6 +753,10 @@ export interface RxAlvo {
     fonte?: RxFiltro;
   };
   /**
+   * alvo jogador: só quem levou dano de combate desta fonte neste turno ("target player who was dealt combat damage by Hope of Ghirapur this turn")
+   */
+  feridoPor?: 'este';
+  /**
    * 'este': não a própria fonte ("any other target": Phyrexian Vindicator) · 'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento ("choose another target player": The Lord of Pain) · "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
    */
   exceto?: 'equipada' | 'encantado' | 'doEvento' | 'este';
@@ -849,6 +861,10 @@ export interface RxCustoAtv {
          * qtd 'X': o menor X ("X can't be 0" = 1)
          */
         xMin?: number;
+        /**
+         * qtd 'X' no custoAd: o maior X (casualty N = sacrificar até 1 criatura de poder N+, 702.153a: Cut Your Losses)
+         */
+        xMax?: number;
         /**
          * uma permanente para cada filtro, todas diferentes (Jarad: 'Sacrifice a Swamp and a Forest'); no lugar de f/qtd
          */
@@ -1166,7 +1182,7 @@ export interface RxFx {
    */
   seProd?: boolean;
   de?: RxZona;
-  para?: RxZona;
+  para?: RxZona | ('topo' | 'fundo');
   /**
    * buscar/cavar/escolher: o que pode ser pego
    */
@@ -1197,9 +1213,9 @@ export interface RxFx {
   pegaAoAcaso?: boolean;
   resto?: RxZona;
   /**
-   * cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona ("If you don't put the card into your hand, you may put it into your graveyard": Gathering Stone)
+   * cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona ("If you don't put the card into your hand, you may put it into your graveyard": Gathering Stone; "fundo" com resto grimorio = pôr no fundo do grimório: Lurking Predators)
    */
-  restoOu?: RxZona;
+  restoOu?: RxZona | 'fundo';
   /**
    * buscar com divisão (Cultivate: 1 no campo virado, 1 na mão); também no cavar (Expressive Iteration: 1 na mão, 1 no fundo, 1 no exílio jogável)
    */
@@ -2057,11 +2073,13 @@ export interface RxCond {
    */
   portadorDoAnel?: boolean | 'este';
   /**
-   * um jogador levou dano de combate neste turno de uma criatura com um destes subtipos ("if a player was dealt combat damage by a Zombie this turn", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava
+   * f: filtro sobre a fonte como estava ao causar o dano ("an opponent was dealt combat damage by a legendary creature this turn", Blitzball); quem 'oponente': só dano em oponente; sub ou f obrigatório. Um jogador levou dano de combate neste turno de uma criatura com um destes subtipos ("if a player was dealt combat damage by a Zombie this turn", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava
    */
   danoCombateCom?: {
-    sub: string[];
+    sub?: string[];
     ctrl?: 'voce';
+    f?: RxFiltro;
+    quem?: 'oponente';
   };
   /**
    * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
@@ -2334,6 +2352,10 @@ export interface RxAtv {
    */
   limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar' | 'umaSo';
   /**
+   * habilidade ativada: "This ability can't be copied" — nenhuma cópia dela é criada (Gogo, Master of Mimicry; pilha/copia.ts)
+   */
+  naoCopiavel?: true;
+  /**
    * habilidade de mana: não usa a pilha (CR 605)
    */
   deMana?: boolean;
@@ -2499,9 +2521,9 @@ export interface RxGat {
    */
   aJogadorOuBatalha?: boolean;
   /**
-   * no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence)
+   * no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence; encantadoOuPw = ele e/ou um planeswalker dele, Tenuous Truce)
    */
-  defensor?: 'voce' | 'voceOuPw' | 'encantado';
+  defensor?: 'voce' | 'voceOuPw' | 'encantado' | 'encantadoOuPw';
   /**
    * o dano/alvo é um OPONENTE de quem controla o gatilho (Curiosity); no atacaJogador: o jogador atacado é seu oponente (Breena)
    */
@@ -2760,6 +2782,10 @@ export interface RxEst {
    */
   custoAd?: RxCustoAtv;
   /**
+   * podeJogar: efeitos ao usar a permissão, com doEvento = a carta jogada (a mágica na pilha ou o terreno no campo); cada efeito pode ter se (filtro na carta: 'If you cast a creature spell this way'). Serra Paragon
+   */
+  aoJogar?: unknown[];
+  /**
    * podeJogar de 'exilio': a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Valgavoth, Terror Eater; 118.9, 119.4)
    */
   pagarVida?: true;
@@ -2934,6 +2960,10 @@ export interface RxEst {
    */
   soHab?: 'equipar' | 'ninjutsu';
   /**
+   * reduzCusto deHabil: não vale para habilidade de mana (605.1a): "abilities you activate that aren't mana abilities cost {2} less" (Zirda, the Dawnwaker)
+   */
+  semMana?: true;
+  /**
    * reduzCusto deHabil aoMirar: só as habilidades de equipar ("equip abilities you activate that target enchanted creature cost {3} less", Strong Back)
    */
   soEquipar?: true;
@@ -2941,6 +2971,10 @@ export interface RxEst {
    * naoPodeAtivar: "unless they're mana abilities" — as habilidades de mana continuam ativando (Pithing Needle)
    */
   menosMana?: boolean;
+  /**
+   * podeJogar: a mágica conjurada por esta permissão ganha estas palavras-chave até o fim do turno, na permanente em que virar ("If you cast a creature spell this way, it gains haste until end of turn", Thundermane Dragon)
+   */
+  kwConj?: {}[];
   /**
    * podeJogar: só conjurar ("you may cast … spells from"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)
    */
@@ -2985,6 +3019,10 @@ export interface RxSubst {
     marcadores?: {
       [k: string]: RxQtd;
     };
+    /**
+     * ev entra: entra também com estes subtipos, além dos seus ("and as a Mutant in addition to its other types", Master Biomancer)
+     */
+    sub?: string[];
     para?: RxZona;
     /**
      * dano (jog voce): o dano que deixaria sua vida abaixo de 1 a deixa em 1 (Serra the Benevolent, Worship)
