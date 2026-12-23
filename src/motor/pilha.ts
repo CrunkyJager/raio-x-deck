@@ -41,7 +41,7 @@ M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia 
   return M.kwDe(e, o).some(x => x.k === k); };   // com as palavras-chave dadas pelas camadas (estado.ts)
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
-const lampejoOk = (e: Estado, j: number, o: Obj, s: Estatica, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx)) && M.estSeOk(e, s, ctx);   // se: Radagast
+const lampejoOk = (e: Estado, o: Obj, s: Estatica, x: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, x)) && M.estSeOk(e, s, x);
 M.lampejoDado = (e: Estado, j: number, o: Obj) => {
   if (M.memo) {                                                       // T50: na lista de opções, as fontes de lampejo de j uma vez só
     const mk = 'lj' + j; let L = M.memo[mk];
@@ -50,14 +50,14 @@ M.lampejoDado = (e: Estado, j: number, o: Obj) => {
       for (const id of e.campo) { const F = e.objs[id]; for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && s.modo === 'conjurarComLampejo') L.push([s, { voce: j, este: F.id }]); }
       for (const t of e.efTemp || []) if (t.ctrl === j && !(t.proxMag && t.mag)) for (const s of t.est) if (s.modo === 'conjurarComLampejo') L.push([s, { voce: j, este: t.este ? t.este.id : -1 }]);
     }
-    for (const [s, ctx] of L) if (lampejoOk(e, j, o, s, ctx)) return true;
+    for (const [s, ctx] of L) if (lampejoOk(e, o, s, ctx)) return true;
     return false;
   }
   for (const id of e.campo) {
     const F = e.objs[id];
-    for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && lampejoOk(e, j, o, s, { voce: j, este: F.id })) return true;
+    for (const s of M.dadoDe(e, F).est || []) if ((s.afeta === 'cadaJogador' || (s.afeta === 'voce' && F.ctrl === j)) && lampejoOk(e, o, s, { voce: j, este: F.id })) return true;
   }
-  for (const t of e.efTemp || []) if (t.ctrl === j && !(t.proxMag && t.mag)) for (const s of t.est) if (lampejoOk(e, j, o, s, { voce: j, este: t.este ? t.este.id : -1 })) return true;
+  for (const t of e.efTemp || []) if (t.ctrl === j && !(t.proxMag && t.mag)) for (const s of t.est) if (lampejoOk(e, o, s, { voce: j, este: t.este ? t.este.id : -1 })) return true;
   return false;
 };
 // velocidade (CR 307.1, 117.1a): mágica de feitiço só na principal do ativo com a pilha vazia
