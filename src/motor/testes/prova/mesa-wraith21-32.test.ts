@@ -28,3 +28,12 @@ prova('Twilight Diviner', 'Whenever one or more other creatures you control ente
     igual(noCampo(e, 0).filter(n => n === 'Grizzly Bears').length, doCem ? 2 : 1, doCem ? 'do cemitério: urso + cópia' : 'da mão: só o urso');
   }
 });
+
+// ---------- família 3: "mana of any type can be spent" no conjurar imediato (qualquerCor do op jogar, antes só com dura) ----------
+for (const n of ['Swamp', 'Wastes'])
+  prova('Tinybones, the Pickpocket', 'combat damage to a player: conjura o Urso ({1}{G}) do cemitério do oponente pagando com ' + n + ' (mana of any type can be spent)', () => {
+    const e = cena({ campo: [[0, 'Tinybones, the Pickpocket'], [0, n], [0, n]] }); e.pend = []; e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
+    const t = objN(e, 0, 'Tinybones, the Pickpocket');
+    ate(e, 'atacar'); atacaCom(e, t); fecha(e, 'atacar'); resolveTudo(e);
+    ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso conjurado sob meu controle: ' + noCampo(e, 0).join(','));
+  });
