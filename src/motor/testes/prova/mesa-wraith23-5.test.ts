@@ -23,3 +23,25 @@ prova('regra 118.3', 'tirarMarcadores.tipoMarc: aceito no formato; sem ele qualq
   ok(!M.podeTirarMarcs(e, 0, { tirarMarcadores: { qtd: 2, tipoMarc: '+1/+1' } } as any, null), 'só +1/+1');
 });
 
+// ---------- família: "if you played a land this turn" (contagem turno/terrenosJogados, carimbada no turno; turno.ts jogar terreno) ----------
+// River of Tears: "{T}: Add {U}. If you played a land this turn, add {B} instead."
+// (Wastes como o terreno jogado: só {C}; o Vampiric Tutor {B} só sai se o Rio der {B})
+const rio = (jogaTerreno: boolean) => {
+  const e = cena({ campo: [[0, 'River of Tears']], mao: [[0, 'Wastes'], [0, 'Vampiric Tutor']] }); M.avancar(e);
+  if (jogaTerreno) { const k = e.perg!.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Wastes'); M.responder(e, k, () => true); }
+  if (!e.perg) M.avancar(e, () => true); if (!e.perg) M.avancar(e);
+  return e;
+};
+prova('River of Tears', 'depois de jogar um terreno no turno, {T} dá {B} em vez de {U}: paga o Vampiric Tutor', () => {
+  const e = rio(true); ok(podeConjurar(e, 'Vampiric Tutor'), 'conjura com o {B} do Rio');
+});
+prova('River of Tears', 'controle: sem terreno jogado no turno, {T} dá {U}', () => {
+  const e = rio(false); ok(!podeConjurar(e, 'Vampiric Tutor'), 'sem {B}'); mana(e, 'River of Tears'); igual([e.jogs[0].reserva.B || 0, e.jogs[0].reserva.U || 0], [0, 1]);
+});
+prova('regra 305.1', 'terrenosJogados: conta os terrenos jogados por você só neste turno (carimbo de turno)', () => {
+  const e = cena({ campo: [] }); const q = { conta: { de: 'turno', o: 'terrenosJogados' } } as any;
+  const tem = () => M.condicao(e, { conta: { q, min: 1 } } as any, { voce: 0 });
+  ok(!tem(), 'nenhum'); (e.jogs[0] as any).terrJT = { t: e.turno.n, n: 1 }; ok(tem(), 'um');
+  (e.jogs[0] as any).terrJT = { t: e.turno.n - 1, n: 1 }; ok(!tem(), 'do turno passado não conta'); ok(M.contaOk(q.conta, 'cond'), 'formato aceito');
+});
+
