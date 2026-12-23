@@ -60,3 +60,28 @@ test('regra: moer deixa as moídas lembradas para o efeito seguinte (f.lembrada)
   M.executar(e, { op: 'mover', f: { tipo: ['Creature'], lembrada: true, dono: 'voce', zona: 'cemiterio' }, qtd: 2, de: 'cemiterio', para: 'mao' }, ctx, ask);
   igual(naZona(e, 0, 'mao').filter((n: string) => n === 'Llanowar Elves' || n === GB), ['Llanowar Elves'], 'só a moída volta');
 });
+
+// ── família jump-start (702.133a): não existia; agora kw saltoInicial = conjurar do cemitério pelo custo da carta + descartar 1, depois exila ──
+const QD = 'Quasiduplicate';
+const podeDoCem = (e: any, n: string) => { if (!e.perg) M.avancar(e); return e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === 'cemiterio'); };
+const fichasDe = (e: any, n: string) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0 && o.n === n);
+prova(QD, 'Jump-start: do cemitério, pagando {1}{U}{U} e descartando uma carta; cria a cópia e depois é exilada', () => {
+  const e = cena({ campo: [[0, GB], ...terrenos(3, 0, 'Island')], mao: [[0, 'Serra Angel']] }); e.por(0, QD, { zona: 'cemiterio' });
+  ok(podeDoCem(e, QD), 'oferece conjurar do cemitério');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === QD); resolveTudo(e);
+  igual(fichasDe(e, GB).length, 1, 'ficha cópia do Urso');
+  ok(naZona(e, 0, 'exilio').includes(QD) && !naZona(e, 0, 'cemiterio').includes(QD), 'exilada depois de resolver');
+  ok(naZona(e, 0, 'cemiterio').includes('Serra Angel') && !naZona(e, 0, 'mao').includes('Serra Angel'), 'descartou o Anjo como custo');
+});
+prova(QD, 'controle: sem carta na mão para descartar, não conjura do cemitério; da mão vai ao cemitério', () => {
+  const e = cena({ campo: [[0, GB], ...terrenos(3, 0, 'Island')] }); e.por(0, QD, { zona: 'cemiterio' });
+  ok(!podeDoCem(e, QD), 'sem descarte, não oferece');
+  const f = cena({ campo: [[0, GB], ...terrenos(3, 0, 'Island')], mao: [[0, QD]] }); if (!f.perg) M.avancar(f);
+  respE(f, (o: any) => o.a === 'conjurar' && f.objs[o.id].n === QD); resolveTudo(f);
+  igual(fichasDe(f, GB).length, 1, 'cópia'); ok(naZona(f, 0, 'cemiterio').includes(QD), 'da mão: cemitério');
+});
+test('regra: saltoInicial só vale do cemitério e soma o descarte ao custo da carta', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island')] }); const o = e.por(0, QD, { zona: 'cemiterio' });
+  ok(M.porFlash(e, 0, o), 'do cemitério conta como conjurar de lá'); igual(M.custoAdDe(e, 0, o, {}), { descartar: 1 });
+  const m = e.por(0, QD, { zona: 'mao' }); ok(!M.porFlash(e, 0, m), 'da mão não'); igual(M.custoAdDe(e, 0, m, {}), undefined);
+});

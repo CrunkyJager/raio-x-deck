@@ -46,7 +46,9 @@ M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || 
   for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
 };
 M.cascatas = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'cascata');   // 702.85
-export const flashDe = (e: Estado, o: Obj) => { const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' ? flashDado(e, o) : null; };
+export const flashDe = (e: Estado, o: Obj) => { const d = M.dadoDe(e, o), k = (d.kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' && saltoDe(d) ? d.custo || {} : o.zona === 'cemiterio' ? flashDado(e, o) : null; };
+// jump-start (702.133a): do cemitério pelo custo de mana da própria carta + descartar uma carta (custoAdDe, custosalt.ts); depois exila (o.flash)
+export const saltoDe = (d: any) => (d.kw || []).some((x: PalavraChave) => x.k === 'saltoInicial'); M.saltoDe = saltoDe;
 export const porFlash = (e: Estado, j: number, o: Obj) => o.zona === 'cemiterio' && o.dono === j && !!flashDe(e, o) && !M.podeJogarDe(e, j, o);
 M.porFlash = porFlash;
 export const porFuga = (e: Estado, j: number, o: Obj) => !porFlash(e, j, o) && !M.podeJogarDe(e, j, o) && (() => { const f = fugaDe(e, j, o); return !!f && e.jogs[j].zonas.cemiterio.length - 1 >= f.exilar && (!f.descTerreno || terrasNaMao(e, j).length > 0); })();
