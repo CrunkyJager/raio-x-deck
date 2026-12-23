@@ -209,8 +209,15 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
 M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || M.kwDaProxima(e, j, o, 'convocar') || e.campo.some(id => {
   const p = e.objs[id];
   return p.ctrl === j && (M.dadoDe(e, p).est || []).some((s: any) => s.modo === 'continuo' && s.afeta && s.afeta.zona === 'pilha'
-    && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j, este: id }));
+    && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, M.afetaAoConjurar(s.afeta, o), { voce: j, este: id }));
 });
+// filtro "spells you cast [from Z]" testado na carta que está sendo conjurada: ela já está na pilha ao pagar (601.2a, 601.2h),
+// então a zona de onde vem conta como conjurada:Z ("Noncreature spells you cast from exile have convoke", Party Thrasher)
+M.afetaAoConjurar = (afeta: any, o: Obj) => {
+  if (typeof afeta.conjurada !== 'string' || o.zona === 'pilha') return { ...afeta, ctrl: undefined, zona: o.zona };
+  if (afeta.conjurada !== o.zona) return { ...afeta, ctrl: undefined, zona: '__nenhuma' };
+  const { conjurada: _c, ...resto } = afeta; return { ...resto, ctrl: undefined, zona: o.zona };
+};
 // "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): o genérico vira símbolos da cor
 M.daCor = (o: Obj, a: Ativada, c: Custo) => a.soCorEscolhida && c.g ? { ...c, g: 0, p: [...(c.p || []), ...Array(c.g).fill(o.escolha?.cor || 'C')] } : c;
 // "If you tap a permanent for mana, it produces three times as much of that mana instead" (Nyxbloom Ancient; Mana Reflection:

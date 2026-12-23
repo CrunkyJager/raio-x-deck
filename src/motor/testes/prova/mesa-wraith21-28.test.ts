@@ -58,3 +58,18 @@ prova('regra: controle Hill Giant original', 'o Hill Giant de verdade virar alvo
   const e = comImagem(); const g = objN(e, 1, 'Hill Giant');
   M.evento(e, { ev: 'alvoDe', id: g.id, por: g.id, j: 0 }); M.avancar(e); resolveTudo(e); ok(e.campo.includes(g.id));
 });
+
+// ── família "spells you cast from exile have convoke" (M.afetaAoConjurar: a carta sendo conjurada conta como conjurada da zona onde está, 601.2a) ──
+const PT = 'Party Thrasher', HB = 'Hoarding Broodlord';
+prova(PT, 'mágica não criatura conjurada do exílio tem convoke; da mão não; criatura do exílio não', () => {
+  const e = cena({ campo: [[0, PT], [0, 'Grizzly Bears']] });
+  const ex = e.por(0, 'Lightning Bolt', { zona: 'exilio' }), mao = e.por(0, 'Lightning Bolt', { zona: 'mao' }), cri = e.por(0, 'Hill Giant', { zona: 'exilio' });
+  igual([M.convoca(e, 0, ex), M.convoca(e, 0, mao), M.convoca(e, 0, cri)], [true, false, false]);
+});
+prova(HB, 'qualquer mágica conjurada do exílio (até criatura) tem convoke; da mão não', () => {
+  const e = cena({ campo: [[0, HB]] });
+  igual([M.convoca(e, 0, e.por(0, 'Hill Giant', { zona: 'exilio' })), M.convoca(e, 0, e.por(0, 'Hill Giant', { zona: 'mao' }))], [true, false]);
+});
+prova('regra: convoke dado a "spells you cast from exile" (702.51, 601.2a)', 'controle: sem a fonte, a mágica do exílio não tem convoke; do oponente não conta', () => {
+  const e = cena({ campo: [[1, PT]] }); igual(M.convoca(e, 0, e.por(0, 'Lightning Bolt', { zona: 'exilio' })), false);
+});
