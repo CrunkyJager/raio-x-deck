@@ -9,16 +9,17 @@ import { H, fonteDado, objsDe, qtdDe } from '../efeitos';
 
 Object.assign(H, {
   prevenirDeFonte: {
-    campos: ['devolve'],
+    campos: ['devolve', 'todo'],   // todo: "prevent all damage a source of your choice would deal this turn" (Prahv): a tudo, o turno todo
     qtd: (q: unknown) => q === undefined,
-    ok: (f: Efeito) => (f.quem === undefined || f.quem === 'voce') && f.em === undefined && (f.devolve === undefined || f.devolve === true),
+    ok: (f: Efeito) => (f.quem === undefined || f.quem === 'voce') && f.em === undefined && (f.devolve === undefined || f.devolve === true)
+      && (f.todo === undefined || (f.todo === true && !f.devolve)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
       const pilha = [...e.pilha].reverse().map(id => e.objs[id]).filter(o => o && !o.hab && o.id !== ctx.item);   // do topo
       const ops = [...pilha, ...e.campo.map(id => e.objs[id])].map(o => ({ o: o.id }));
       if (!ops.length) return;
       const k = ask ? ask(ctx.voce, 'alvo', ops, { fonteDano: true }) : null, x = e.objs[(k && k.o) ?? ops[0].o];
       const C = e.objs[ctx.item], devolve = f.devolve ? { id: ctx.item, n: C ? C.n : '?', kw: fonteDado(e, ctx).kw || [] } : undefined;
-      const s = { ev: 'dano', jog: 'voce', muda: { prevenir: true }, _fonte: { id: x.id, ts: x.ts }, _uma: true, _ctrl: ctx.voce,
+      const s = { ev: 'dano', ...(f.todo ? {} : { jog: 'voce', _uma: true }), muda: { prevenir: true }, _fonte: { id: x.id, ts: x.ts }, _ctrl: ctx.voce,
         ...(devolve ? { _devolve: devolve } : {}) };
       const t = { ctrl: ctx.voce, est: [], subst: [s], gat: [], n: C ? C.n : '?', este: null, ids: null, fim: 'turno' as const, ts: ++e.ts };
       (e.efTemp || (e.efTemp = [])).push(t);
