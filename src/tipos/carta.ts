@@ -759,6 +759,17 @@ export interface RxAlvo {
     algum?: true;
   };
   /**
+   * restrição de alvo que só vale quando a condição se NÃO vale ao escolher (601.2c, depois do custo em 601.2b): o alvo também tem que bater em f (com naoBate: não pode bater). Cleave (702.148): os colchetes saem só com o custo alternativo (Wash Away: "Counter target spell [that wasn't cast from its owner's hand]" = seNao {se: {conjuradaCom: alternativo}, f: {conjurada: mao}, naoBate: true})
+   */
+  seNao?: {
+    se: RxCond;
+    f: RxFiltro;
+    /**
+     * o alvo NÃO pode bater em f
+     */
+    naoBate?: true;
+  };
+  /**
    * magicaOuHab: se o alvo for mágica (não habilidade), tem que bater com este filtro ("target instant spell, sorcery spell, activated ability, or triggered ability": Return the Favor)
    */
   seMagica?: RxFiltro;

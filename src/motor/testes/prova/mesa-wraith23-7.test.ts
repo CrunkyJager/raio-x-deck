@@ -70,3 +70,23 @@ prova(MW, '{1},{T}: desvira criatura alvo que tem habilidade ativada com {T} no 
 prova('regra: comAtvVirar', 'o Urso (sem {T}) não pode ser alvo; o Llanowar Elves ({T}: G, habilidade de mana) pode', () => {
   const { vistos } = pedra(); ok(!vistos.includes(GB), 'Urso fora: ' + vistos); ok(vistos.includes('Llanowar Elves'), 'Elfo dentro: ' + vistos);
 });
+
+// ── família restrição de alvo que só vale sem o custo alternativo (seNao; cleave 702.148: os [colchetes]) ──
+const WA = 'Wash Away', MD = 'Storm Crow';
+const corvo = (de?: string) => {
+  const e = cena({ campo: terrenos(1, 0, 'Island'), mao: [[0, WA]] });
+  e.por(1, MD, { zona: 'mao' }); for (let i = 0; i < 2; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === MD) : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'o oponente conjurou'); if (de) e.objs[e.pilha[e.pilha.length - 1]].pil.de = de; if (!e.perg) M.avancar(e); return e;
+};
+const temWA = (e: any) => e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WA);
+prova(WA, 'pelo {U}: anula mágica que NÃO foi conjurada da mão do dono (Storm Crow conjurado do exílio vai ao cemitério)', () => {
+  const e = corvo('exilio'); ok(temWA(e), 'pode conjurar'); conjura(e, WA, alvoN(e, MD));
+  ok(!noCampo(e, 1).includes(MD), 'não entrou'); ok(naZona(e, 1, 'cemiterio').includes(MD), 'anulado');
+});
+prova('regra: seNao (alvo restrito sem o custo alternativo)', 'controle: o Corvo conjurado da mão não é alvo pelo {U} (Wash Away nem aparece com 1 Ilha)', () => {
+  const e = corvo(); ok(!temWA(e), 'sem alvo legal');
+});
