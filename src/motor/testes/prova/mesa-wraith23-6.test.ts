@@ -86,3 +86,31 @@ prova('Nowhere to Run', 'controle: sem ele, o resguardo anula o Bolt (não tenho
   resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === THOP) : -1);
   ok(noCampo(e, 1).includes(THOP), 'Adrix and Nev ficou');
 });
+
+// ---------- família: etapa extra dentro da fase (faseExtra fase 'manutencao' + condição primeiraManutencao; depoisDoPasso em combate.ts) ----------
+// Paradox Haze: "Enchant player / At the beginning of enchanted player's first upkeep each turn, that player gets an additional
+// upkeep step after this step."
+const PH = 'Paradox Haze', ARENA = 'Phyrexian Arena';
+const manutencoes = (haze: boolean) => {
+  const e = cena({ campo: [[1, ARENA], ...(haze ? [[0, PH]] : [])] as [number, string][] });
+  if (haze) objN(e, 0, PH).encJog = 1;
+  let n = 0; const v0 = e.jogs[1].vida;
+  for (let g = 0; g < 400 && !(e.turno.ativo === 1 && e.turno.passo === 'compra'); g++) {
+    if (!e.perg) { M.avancar(e, (x: any) => x.turno.ativo === 1 && x.turno.passo === 'compra'); continue; }
+    const antes = e.turno.passo;
+    M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex((o: any) => o.a === 'passar') : 0);
+    if (antes !== 'manutencao' && e.turno.passo === 'manutencao' && e.turno.ativo === 1) n++;
+  }
+  return { e, perdeu: v0 - e.jogs[1].vida };
+};
+test('regra (500.8): faseExtra manutencao põe uma etapa de manutenção logo depois desta; primeiraManutencao só na primeira', () => {
+  const e = cena({}); e.turno.passo = 'manutencao';
+  ok(M.seOk({ primeiraManutencao: true }), 'condição conhecida');
+  M.executar(e, { op: 'faseExtra', fase: 'manutencao' } as any, { voce: 0 });
+  igual(M.depoisDoPasso(e, 'manutencao'), 'manutencao', 'a próxima etapa é outra manutenção');
+  igual(M.depoisDoPasso(e, 'manutencao'), null, 'só uma');
+});
+prova('Paradox Haze', 'o jogador encantado tem duas manutenções: o Phyrexian Arena dele dispara duas vezes (perde 2)', () => {
+  const { e, perdeu } = manutencoes(true); igual(perdeu, 2, 'duas manutenções, não infinitas'); igual(e.turno.ativo, 1);
+});
+prova('Paradox Haze', 'controle: sem a aura, uma manutenção só (perde 1)', () => { igual(manutencoes(false).perdeu, 1); });

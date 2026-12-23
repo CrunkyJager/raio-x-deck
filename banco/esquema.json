@@ -2237,9 +2237,10 @@
             "combate",
             "principal",
             "inicial",
-            "turno"
+            "turno",
+            "manutencao"
           ],
-          "description": "faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun)"
+          "description": "faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun; manutencao = uma etapa de manutenção extra logo depois desta etapa, 500.8: Paradox Haze)"
         },
         "tiraKw": {
           "type": "array",
@@ -3141,6 +3142,10 @@
         "primeiroCombate": {
           "type": "boolean",
           "description": "é a primeira fase de combate do turno (Genji Glove, Karlach)"
+        },
+        "primeiraManutencao": {
+          "type": "boolean",
+          "description": "é a primeira etapa de manutenção do turno (\"first upkeep each turn\": Paradox Haze; a extra de faseExtra manutencao não é)"
         },
         "emCombate": {
           "type": "boolean",

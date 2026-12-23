@@ -1247,7 +1247,7 @@ export interface RxFx {
   /**
    * faseExtra: qual
    */
-  fase?: 'combate' | 'principal' | 'inicial' | 'turno';
+  fase?: 'combate' | 'principal' | 'inicial' | 'turno' | 'manutencao';
   /**
    * animar: perde estas palavras-chave
    */
@@ -1864,6 +1864,10 @@ export interface RxCond {
    * é a primeira fase de combate do turno (Genji Glove, Karlach)
    */
   primeiroCombate?: boolean;
+  /**
+   * é a primeira etapa de manutenção do turno ("first upkeep each turn": Paradox Haze; a extra de faseExtra manutencao não é)
+   */
+  primeiraManutencao?: boolean;
   /**
    * é a fase de combate, de qualquer jogador (Marisi: 'can't cast spells during combat')
    */
