@@ -71,6 +71,12 @@ M.suspensoEvento = (e: Estado, j: number) => {
       n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'fase', passo: 'manutencao', j } });
   }
 };
+// os gatilhos de palavra-chave que o evento acorda (chamado uma vez por evento no gatilhos.ts)
+M.kwGatEvento = (e: Estado, ev: Evento) => {
+  if (ev.ev === 'alvoDe') M.resguardoGat(e, ev);
+  if (ev.ev === 'conjura') M.proezaGat(e, ev);
+  if (ev.ev === 'atacantesDeclarados' && ev.n === 1) M.exaltadoGat(e, ev);
+};
 M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atras.filter(A => !(A.g.nesteTurno && A.t !== e.turno.n)); };
 // "fully unlock a Room" (709.5): destrancar a última porta trancada; o evento destranca do quem destrancou (j) deixou as duas abertas
 M.destrancouTotal = (e: Estado, ev: any, j: number) => { const R = ev.ev === 'destranca' ? e.objs[ev.id] : null;

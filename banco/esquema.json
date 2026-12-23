@@ -2917,6 +2917,10 @@
         "moeda": {
           "const": true
         },
+        "atePerder": {
+          "const": true,
+          "description": "rolarDado com moeda: \"flip a coin until you lose a flip\" (Okaun, Eye of Chaos, 705): joga até perder; {conta:{de:'resultado'}} = quantas ganhou. Cada moeda ganha dispara o evento ganhaMoeda"
+        },
         "maisPorTesouro": {
           "type": "boolean",
           "description": "rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)"
@@ -3655,6 +3659,7 @@
           "enum": [
             "estado",
             "rolaDado",
+            "ganhaMoeda",
             "videncia",
             "vigia",
             "videnciaOuVigia",
