@@ -1818,6 +1818,22 @@
                 }
               },
               "description": "uma mana de CADA cor entre os objetos que batem (Faeburrow Elder, Bloom Tender: 'for each color among permanents you control, add one mana of that color'); qtd multiplica cada uma"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "poderiaProduzir"
+              ],
+              "properties": {
+                "poderiaProduzir": {
+                  "$ref": "#/$defs/filtro"
+                },
+                "soCores": {
+                  "const": true
+                }
+              },
+              "description": "um tipo de mana que um objeto do filtro poderia produzir (106.7; Gond Gate: 'any color that a Gate you control could produce' = {poderiaProduzir:{sub:[Gate],ctrl:voce},soCores:true}); soCores: sem incolor ('any color')"
             }
           ]
         },
@@ -1900,7 +1916,7 @@
         },
         "tipoMarc": {
           "type": "string",
-          "description": "marcador: +1/+1, -1/-1, loyalty, charge…; 'todos' (só com tirar) = todos os marcadores do objeto (\"remove all counters from target permanent\", Marchesa); 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha (\"choose a counter on target permanent\", Ichormoon Gauntlet)"
+          "description": "marcador: +1/+1, -1/-1, loyalty, charge…; 'todos' (só com tirar) = todos os marcadores do objeto (\"remove all counters from target permanent\", Marchesa); 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha (\"choose a counter on target permanent\", Ichormoon Gauntlet); 'quaisquer' (só com tirar) = até qtd marcadores de qualquer tipo, um a um à escolha (\"remove up to three counters from target permanent\", Glissa Sunslayer)"
         },
         "p": {
           "$ref": "#/$defs/qtd"
@@ -4024,6 +4040,10 @@
         "primeiraNoSeuTurno": {
           "type": "boolean",
           "description": "reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)"
+        },
+        "soCombate": {
+          "const": true,
+          "description": "danoNaoPrevenivel: só o dano de combate (\"combat damage can't be prevented\", Frenzied Baloth); sem ele vale para todo dano"
         },
         "soVida": {
           "const": true,

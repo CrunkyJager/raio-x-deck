@@ -342,11 +342,11 @@ export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | 'cadaAtual' 
   return null;
 }
 
-// modificar 'enquantoNoCampo' (Urza's Saga): só 'este' ganhando habilidade ativada que o motor ativa
+// modificar habil.atv: 'enquantoNoCampo' só 'este' (Urza's Saga); 'fimDoTurno' qualquer em (Glorious Sunrise: o terreno alvo)
 export const habilDeOk = (f: Efeito) => f.dura === 'fimDoTurno' && f.em === 'este' && !!f.habilDe && typeof f.habilDe === 'object' && Number.isInteger(f.habilDe.alvo) && Object.keys(f.habilDe).length === 1
   && ['p', 'r', 'kw', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor'].every(k => f[k] === undefined);
-export const ganhoOk = (f: Efeito) => f.em === 'este' && f.p === undefined && f.r === undefined && !(f.kw || []).length && !(f.est || []).length
-  && !!f.habil && Object.keys(f.habil).length === 1 && Array.isArray(f.habil.atv) && f.habil.atv.length > 0 && f.habil.atv.every((a: Ativada) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }));
+export const ganhoOk = (f: Efeito) => (f.em === 'este' || (f.dura === 'fimDoTurno' && f.em !== undefined)) && f.p === undefined && f.r === undefined
+  && !(f.kw || []).length && !(f.est || []).length && !!f.habil && Object.keys(f.habil).length === 1 && Array.isArray(f.habil.atv) && f.habil.atv.length > 0 && f.habil.atv.every((a: Ativada) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }));
 export const gatSempre = (f: Efeito) => f.dura === 'sempre' && !!f.habil && Array.isArray(f.habil.gat);
 // tipo/cor "além dos outros" e/ou disparada ganha para sempre; P/R e kw juntos só se a parte de P/R/kw sozinha passa
 // trocaCor: "vira [cor]" (105.3: perde as outras), também até o fim do turno (Crimson Wisps); sem ele, cores é "além das outras"
@@ -362,7 +362,7 @@ export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado', 'deveSerBloqueada'];   // deveSerBloqueada: combate-atrai.ts
 export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];   // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
-import { pagouParaImpedir, desviradas, pagarXAte } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
+import { pagouParaImpedir, desviradas, pagarXAte, pagandoComo } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 
 // ---------- executar um efeito ----------
 // e.nAcao: número da ação (eventos ao mesmo tempo, 603.2c/603.3: "uma ou mais" dispara uma vez por ação). Cada efeito de
@@ -385,7 +385,7 @@ const executar0 = (e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) => {
   if (f.aMenosQue && pagouParaImpedir(e, f, ctx, ask)) { ctx.pagou = false; return; }   // CR 118.12: alguém pagou, o efeito não acontece
   if (f.pagando && f.xAte !== undefined) { if (!pagarXAte(e, f, ctx, ask)) return;   // "you may pay {X}, where X ≤ N" (fx/amenosque.ts)
   } else if (f.pagando) {   // "você pode pagar X. Se pagar, …"; decide 'ativo': paga o do turno (Dance of the Dead)
-    const pagou = pagouParaImpedir(e, { op: 'pagando', aMenosQue: { quem: f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }, ctx, ask);
+    const pagou = pagouParaImpedir(e, pagandoComo(f), ctx, ask);
     ctx.pagou = pagou; if (!pagou) return;
   }
   const h = H[f.op];

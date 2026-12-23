@@ -19,7 +19,7 @@ Object.assign(H, {
       let total = 0; const evs: any[] = [];
       const parte = (o: Obj | null, jg?: number) => { const v = M.parteDividida(ctx, f, o, jg); return v === null ? q : v; };   // dividir à escolha (601.2d)
       // 702.16e: dano de fonte com a qualidade da proteção é prevenido
-      const prot = (o: Obj) => !!fonte.o && M.protegeDe(e, o, M.dadoDe(e, fonte.o), fonte.o) && !M.danoNaoPrevenivel(e);
+      const prot = (o: Obj) => !!fonte.o && M.protegeDe(e, o, M.dadoDe(e, fonte.o), fonte.o) && !M.danoNaoPrevenivel(e, false, fonte.o);
       for (const o of objsDe(e, f, ctx)) { if (prot(o)) continue; const v = M.substDano(e, M.parteExc(e, f, o, parte(o), fonte), { fonte: fonte.o, o }); if (v > 0) { const exc = danoEm(e, o, v, fonte); total += v; evs.push({ o: o.id, q: v, exc }); } }   // 615, 614.1a
       const js = f.em && typeof f.em.alvo === 'number' ? jogsAlvo(e, f.em.alvo, ctx) : [];
       const jq = f.quem ? jogsDe(e, f, ctx) : [];
@@ -55,7 +55,7 @@ Object.assign(H, {
   // mana na resolução (CR 106.3: Neheb, Birgi). prod em lista = uma cor à escolha (combinar: cada mana a sua, Radha); ficaNoTurno: até o fim do turno
   mana: {
     campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
-    ok: f => f.prod !== undefined && !['refletida', 'deSeusTerrenos'].includes(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
+    ok: f => f.prod !== undefined && !M.ehReflexo(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       if (f.quem === 'alvoJogador') { for (const j of jogsDe(e, f, ctx)) H.mana.fx(e, { ...f, quem: undefined }, { ...ctx, voce: j }, ask); return; }   // 106.4
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
