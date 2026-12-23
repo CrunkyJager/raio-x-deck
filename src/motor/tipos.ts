@@ -163,6 +163,7 @@ export interface Motor {
   gatDe(e: Estado, o: Obj, lote?: Obj[]): Gatilho[];
   // estado/filtros.ts
   filtroOk(f: Filtro): boolean;
+  tipoFiltroOk(t: unknown): boolean;
   bate(e: Estado, o: Obj, f: Filtro, ctx?: Ctx): boolean;
   objetosQue(e: Estado, f: Filtro, ctx?: Ctx): Obj[];
   qtd(e: Estado, q0: Quantidade, ctx?: Ctx): number;
