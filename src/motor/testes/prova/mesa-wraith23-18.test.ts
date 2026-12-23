@@ -123,3 +123,26 @@ test("regra: toda palavra de montar comandante duplo (parceiro, parceiroCom, esc
   for (const k of ['parceiro', 'parceiroCom', 'escolhaAntecedente', 'companheiroDoutor']) { ok(M.KW_SO_DECK.has(k), k); ok(esq.includes(`"${k}"`), 'esquema ' + k); }
   igual(cartas().filter(d => (d.falta || []).some((t: string) => /^Doctor's companion/.test(t))).map(d => d.n), []);
 });
+
+// ── família "if two … cards that share a color were milled this way, repeat": conta lembradas o 'cores' junta 'repetidas'
+//    (M.coresRepetidasLembradas, fx/extra.ts) como condição do repetirTalvez (enquanto) ──
+const ST = "Sphinx's Tutelage";
+const comprar1 = (e: any) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === ST);   // {5}{U}: Draw a card, then discard
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); };
+prova(ST, 'Whenever you draw a card, target opponent mills two cards. If two nonland cards that share a color were milled this way, repeat', () => {
+  const e = cena({ campo: [[0, ST], ...terrenos(6, 0, 'Island')] }); e.por(0, 'Island', { zona: 'grimorio' });
+  for (const n of ['Island', 'Island', 'Grizzly Bears', 'Forest', 'Lightning Bolt', 'Shock']) e.por(1, n, { zona: 'grimorio' });   // topo: Shock, Bolt (vermelhas) → repete
+  comprar1(e);
+  igual(naZona(e, 1, 'cemiterio').length, 4, 'Shock+Bolt repetem; Forest+Urso não'); igual(naZona(e, 1, 'cemiterio').sort(), ['Forest', 'Grizzly Bears', 'Lightning Bolt', 'Shock'], 'parou depois de Forest+Urso');
+});
+prova(ST, 'controle: duas não terreno de cores diferentes não repetem', () => {
+  const e = cena({ campo: [[0, ST], ...terrenos(6, 0, 'Island')] }); e.por(0, 'Island', { zona: 'grimorio' });
+  for (const n of ['Island', 'Island', 'Grizzly Bears', 'Lightning Bolt']) e.por(1, n, { zona: 'grimorio' });
+  comprar1(e); igual(naZona(e, 1, 'cemiterio').length, 2);
+});
+test('regra: cores repetidas entre as lembradas — incolor e terreno filtrado não contam; uma cor em comum basta', () => {
+  const e = cena({}); const ids = ['Lightning Bolt', 'Shock', 'Ornithopter', 'Grizzly Bears'].map(n => e.por(0, n, { zona: 'cemiterio' }).id);
+  igual(M.coresRepetidasLembradas(e, { lembrados: ids } as any), 2, 'as duas vermelhas');
+  igual(M.coresRepetidasLembradas(e, { lembrados: [ids[2], ids[3]] } as any), 0);
+  ok(M.contaOk({ de: 'lembradas', o: 'cores', junta: 'repetidas', f: { nao: ['Land'] } }, 'cond'), 'vale como condição');
+});
