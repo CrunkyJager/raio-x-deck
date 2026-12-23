@@ -181,7 +181,7 @@ const PROC = {
     let x = M.xLealdade(e, j, o, a, ask);   // −X (606.4): fx/extra.ts
     const porMana = !!(mana && mana.x);   // {X} na mana (xMin: "X can't be 0", Lair of the Hydra) ou "Sacrifice X artifacts" (Ruthless Technomancer)
     const porEn = c.energia === 'X';   // "Pay X {E}" (Chthonian Nightmare)
-    if (porMana || porEn || (c.sacrificar && c.sacrificar.qtd === 'X')) {   // anuncia o X (601.2b via 602.2b): pilha/xAlvo.ts
+    if (porMana || porEn || (c.sacrificar && c.sacrificar.qtd === 'X') || c.descartar === 'X') {   // anuncia o X (601.2b via 602.2b): pilha/xAlvo.ts
       const ops = M.opsXAtivar(e, j, o, a, mana, ex, porMana, porEn); if (!ops.length) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
       x = ask(j, 'x', ops, { id: o.id }).v; }
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa
@@ -194,7 +194,7 @@ const PROC = {
     if (imp.g) mana = M.somaCusto(mana || {}, { g: imp.g });
     if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }   // 119.4
     const red = reducaoAlvo(e, j, alvos, a); if (red.g && mana && mana.g) mana = { ...mana, g: Math.max(0, mana.g - red.g) };   // Professor Hojo
-    const fis = escolherCustoFisico(e, j, c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } } : M.custoComAlvo(e, c, alvos), o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
+    const fis = escolherCustoFisico(e, j, M.custoComAlvo(e, M.custoComX(c, x), alvos), o.id, c.descartarEste ? o.id : null, ask, (a.fx || []).some((f: Efeito) => f && f.qtd && f.qtd.conta && f.qtd.conta.de === 'viradas' && f.qtd.conta.o === 'poder'));
     const exA = [...ex, ...M.foraDaMana(e, j, [...fis.sac, ...fis.dev]), ...fis.vir], pa = { ...o, hab: { fonte: o.id } } as any, pl = mana ? pagarAMao(e, j, plano(e, j, mana, x, exA, pa), mana, x, exA, pa, ask) : semMana();   // pa: a habilidade é o 'para' da mana (Castle Garenbrig)
     e.proc = null;
     if (!pl) { M.desisteAtivar(e, j, o, P.k); return; }

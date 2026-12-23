@@ -1424,7 +1424,8 @@
           ]
         },
         "descartar": {
-          "type": "integer"
+          "oneOf": [{ "type": "integer" }, { "const": "X" }],
+          "description": "descartar N cartas; 'X' = \"Discard X cards\": o X é anunciado ao ativar, de 0 ao tamanho da mão (Gix, Yawgmoth Praetor; CR 602.2b → 601.2b)"
         },
         "revelar": {
           "type": "object",

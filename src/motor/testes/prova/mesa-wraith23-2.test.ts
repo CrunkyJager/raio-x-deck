@@ -92,3 +92,28 @@ prova('regra: alvo da cópia no cemitério com vm X (115.1, 707.2)', 'com X = 2 
   const { e, u } = looter(); const f = M.carta(LL).atv[1].alvos[0].f;
   igual(M.objetosQue(e, f, { voce: 0, x: 2 } as any).map((o: any) => o.id), [u.id]);
 });
+
+// ── família "custo descartar X" (custo descartar 'X' na ativada: X anunciado de 0 à mão, 602.2b → 601.2b; pilha/xAlvo.ts custoComX) ──
+const GX = 'Gix, Yawgmoth Praetor';
+const gix = (xQuer: number) => {
+  const e = cena({ campo: [[0, GX], ...terrenos(7, 0, 'Swamp')], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest']] }); e.perg = null;
+  const topo = e.jogs[1].zonas.grimorio.slice(-3);
+  ativa(e, GX, 0); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === xQuer) : -1);
+  return { e, topo };
+};
+prova(GX, '{4}{B}{B}{B}, descartar X: exila as X do topo do oponente alvo; você pode jogar/conjurar delas sem pagar, sem prazo', () => {
+  const { e } = gix(2);
+  igual([naZona(e, 0, 'mao').length, naZona(e, 0, 'cemiterio').length, e.jogs[1].zonas.exilio.length], [1, 2, 2], 'descartou 2, exilou 2');
+  const ex = e.jogs[1].zonas.exilio.slice();
+  ok(ex.every((id: number) => !!M.permJogar(e, 0, e.objs[id])), 'pode jogar as exiladas');
+  ok(ex.every((id: number) => (M.permJogar(e, 0, e.objs[id]) || {}).gratis), 'sem pagar o custo de mana');
+});
+prova('regra: descartar X como custo (602.2b, 601.2b)', 'o X vai de 0 ao tamanho da mão; X = 0 não descarta nem exila', () => {
+  const { e } = gix(0); igual([naZona(e, 0, 'mao').length, e.jogs[1].zonas.exilio.length], [3, 0]);
+  const e2 = cena({ campo: [[0, GX], ...terrenos(7, 0, 'Swamp')], mao: [[0, 'Forest'], [0, 'Forest']] }); e2.perg = null; let xs: number[] = [];
+  ativa(e2, GX, 0); resolveTudo(e2, (p: any) => { if (p.tipo === 'x') xs = p.ops.map((o: any) => o.v); return -1; });
+  igual(xs, [2, 1, 0]);
+});
+
+// ── reprovada nesta rodada (motivo em planejamento/provas-falhas.md) ──
+reprovada('Abundance', 'se fosse comprar, pode escolher terreno ou não-terreno e revelar até achar; o resto vai para o fundo', 'a substituição de compra (estado/compras.ts) roda o emVez sem ask: não há como decidir o "pode" nem escolher o tipo no meio da compra', () => {});
