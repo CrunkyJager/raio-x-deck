@@ -13,4 +13,5 @@ import './estado/base';
 import './estado/auras';
 import './estado/leituras';
 import './estado/mundo';
+import './estado/nome';   // "is named X" (201.2)
 import './estado/barra-kw';   // "can't have or gain" (estática barraKw)

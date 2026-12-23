@@ -1078,7 +1078,7 @@ prova('Flesh Duplicate', 'copiando criatura minha também ganha desaparecer 3 (a
 });
 
 // ---------- Food Chain: ficha de VM 0 dá 1; a mana só serve para criatura ----------
-reprovada('Food Chain', 'exilando criatura de VM 0 (Memnite) dá 1 mana de uma cor, só para criatura (X = 1 + VM)',
+reprovada('Food Chain', 'exilando criatura de VM 0 (Memnite) dá 1 mana de uma cor, só para criatura (X = 1 + VM)',   // refeita em mesa-wraith23-1 (com criatura na mão; sem ela o passo acaba e a reserva esvazia, 500.4)
   'exilar Memnite (VM 0) deixa a reserva restrita vazia em vez de 1 mana; M.qtd com exi [{vm:0}] dá 1, então o erro está no caminho do pagamento (pilha/manaesc.ts, LKI do exilado)', () => {});
 prova('Food Chain', 'com mana restrita a criatura, Rampant Growth ({1}{G}, feitiço) não pode ser conjurado, Grizzly Bears sim', () => {
   const e = cena({ campo: [[0, 'Food Chain'], [0, 'Hill Giant']], mao: [[0, 'Rampant Growth'], [0, 'Grizzly Bears']] }); M.avancar(e);

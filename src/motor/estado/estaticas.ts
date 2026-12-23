@@ -9,9 +9,9 @@ export const TERRA_BASICA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'F
 const temBasica = (s: Estatica) => (s.sub || []).some((x: string) => TERRA_BASICA.has(x));
 
 /** a estática da equipada muda tipo ou P/R base (camadas 4/7b)? */
-export const equipMuda = (s: Estatica) => !!(s.tipo || s.sub || s.tiraTipo) || Number.isInteger(s.pBase);
+export const equipMuda = (s: Estatica) => !!(s.tipo || s.sub || s.tiraTipo) || Number.isInteger(s.pBase) || typeof s.nome === 'string';
 /** campos de camada 4/7b da equipada (o resto passa pelo contOk como estática comum) */
-export const EQ_K = new Set(['tipo', 'sub', 'trocaSub', 'tiraTipo', 'pBase', 'rBase']);
+export const EQ_K = new Set(['tipo', 'sub', 'trocaSub', 'tiraTipo', 'pBase', 'rBase', 'nome']);   // nome: "is named X" (Witness Protection, 201.2)
 /** a estática sem os campos de camada 4/7b (o resto é validado como estática comum) */
 const SEM = new WeakMap<object, Estatica>();
 export const semEquip = (s: Estatica) => {
@@ -27,7 +27,7 @@ export const ptBaseOk = (s: Estatica) => s.pBase === undefined ? s.rBase === und
 export const equipTipo = (s: Estatica) => ({
   tipo: s.tipo, sub: s.sub, se: s.se, trocaSub: s.trocaSub, tiraTipo: s.tiraTipo,
   ...(Number.isInteger(s.pBase) ? { pt: [s.pBase, s.rBase] } : {}),
-  ...(s.tiraTudo && temBasica(s) ? { tiraTudo: true } : {}),
+  ...(s.tiraTudo && temBasica(s) ? { tiraTudo: true } : {}), ...(typeof s.nome === 'string' ? { nome: s.nome } : {}),
 });
 
 /** fonte de "perde todas as habilidades" (613.1f) lida no perdeTs. Terreno básico: no misto (camada 4, 305.7);

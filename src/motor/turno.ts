@@ -320,7 +320,7 @@ M.abe = e => {
     const lend: any = {};
     M.lote(() => { for (const id of e.campo) {
       const o = e.objs[id];
-      const d = M.dadoDe(e, o), nm = o.clone ? d.n || o.n : o.n;      // o clone tem o nome copiado (707.2)
+      const d = M.dadoDe(e, o), nm = M.nomeDe(e, o, d);               // o nome de agora (clone 707.2; "is named X" 201.2: estado/nome.ts)
       if ((d.super || []).includes('Legendary')) (lend[o.ctrl + '|' + nm] = lend[o.ctrl + '|' + nm] || []).push(id);
     } });
     let dup = Object.values<any>(lend).find(l => l.length > 1);
