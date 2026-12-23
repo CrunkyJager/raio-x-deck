@@ -283,7 +283,7 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite)
+   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite) · alvoN (alvo0…alvo9): o jogador do alvo N, quando há vários jogadores-alvo (Shadrix Silverquill)
    */
   ctrl?:
     | 'voce'
@@ -619,7 +619,7 @@ export interface RxAlvo {
   /**
    * "another target": não pode ser o escolhido no alvo N
    */
-  diferenteDe?: number;
+  diferenteDe?: number | number[];
   /**
    * "with different controllers": cada alvo escolhido tem um controlador diferente (Blade Beam)
    */

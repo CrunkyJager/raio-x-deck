@@ -99,6 +99,7 @@ export const alvosUsadosDe = (d: Dado, fx: Efeito[]) => {
   const s = new Set<number>(alvosUsados(fx));
   if (/"alvoJogador"|"(ctrl|dono)":"alvo"/.test(JSON.stringify(fx || [])))   // "creatures target opponent controls" (Call the Coppercoats); dono: Bojuka Bog
     (d.alvos || []).forEach((a: Alvo, i: number) => { if (a && (a.f === 'jogador' || a.f === 'oponente')) s.add(i); });
+  for (const m of JSON.stringify(fx || []).matchAll(/"(ctrl|dono)":"alvo(\d)"/g)) s.add(+m[2]);   // alvoN: o jogador do alvo N (Shadrix Silverquill)
   return [...s].sort((a, b) => a - b);
 };
 

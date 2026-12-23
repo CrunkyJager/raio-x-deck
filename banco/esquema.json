@@ -562,9 +562,10 @@
             "doEvento",
             "atacado",
             "encantado",
-            "feridosCombatePorEste"
+            "feridosCombatePorEste",
+            "alvo0", "alvo1", "alvo2", "alvo3", "alvo4", "alvo5", "alvo6", "alvo7", "alvo8", "alvo9"
           ],
-          "description": "encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno (\"whose controller was dealt combat damage by this creature this turn\", Steel Hellkite)"
+          "description": "alvoN: o jogador do alvo N, quando há vários jogadores-alvo (Shadrix Silverquill) · encantado: o jogador que esta Aura encanta (\"under enchanted player's control\", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno (\"whose controller was dealt combat damage by this creature this turn\", Steel Hellkite)"
         },
         "dono": {
           "enum": [
@@ -1125,8 +1126,8 @@
           "description": "\"with total mana value N or less\": a soma do valor de mana dos escolhidos neste alvo não passa de N (Rampaging Yao Guai; CR 601.2c)"
         },
         "diferenteDe": {
-          "type": "integer",
-          "description": "\"another target\": não pode ser o escolhido no alvo N"
+          "anyOf": [{ "type": "integer" }, { "type": "array", "items": { "type": "integer" } }],
+          "description": "\"another target\": não pode ser o escolhido no alvo N (lista: em nenhum deles; \"each mode must target a different player\", Shadrix Silverquill)"
         },
         "ctrlDiferentes": {
           "const": true,

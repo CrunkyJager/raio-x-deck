@@ -130,3 +130,27 @@ prova('regra: gatilho temporário "when you next …" dispara uma vez só (603.7
   M.executar(e, { op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', gat: [g] }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
   const m0 = e.jogs[0].zonas.mao.length; conjura(e, GB); igual(e.jogs[0].zonas.mao.length, m0 - 1 + 1, 'comprou 1'); conjura(e, GB); igual(e.jogs[0].zonas.mao.length, m0 - 1, 'a 2ª não compra');
 });
+
+// ── família "cada modo mira um jogador diferente" (diferenteDe em lista) + "each creature target player controls" com vários jogadores-alvo (ctrl 'alvoN') ──
+const SX = 'Shadrix Silverquill';
+const combateShadrix = (e: any, modos: number[], alvoDe: (i: number) => number, visto: any[] = []) => andaAte(e, 'atacantes', (p: any) => {
+  if (p.tipo === 'modo') return p.ops.findIndex((o: any) => o.m === modos.find((m: number) => p.ops.some((x: any) => x.m === m && !p.ja?.includes(m))) && !visto.some(v => v.m === o.m) && (visto.push({ m: o.m }), true));
+  if (p.tipo === 'alvo') { visto.push({ alvo: p.ctx?.i, jogs: p.ops.filter((o: any) => o.jog !== undefined).map((o: any) => o.jog) }); return p.ops.findIndex((o: any) => o.jog === alvoDe(p.ctx?.i)); }
+  if (p.tipo === 'talvez' || p.tipo === 'sim') return p.ops.findIndex((o: any) => o.a === 'sim');
+  return -1; });
+prova(SX, 'início do combate: dois modos, cada um mirando um jogador diferente; o +1/+1 vai só nas criaturas do jogador-alvo DESSE modo', () => {
+  const e = cena({ jogs: 3, campo: [[0, SX], [1, GB], [2, GB], [2, GB]] }); const visto: any[] = [];
+  combateShadrix(e, [1, 2], i => (i === 1 ? 1 : 2), visto);
+  const alvos = visto.filter(v => v.alvo !== undefined); igual(alvos.length, 2, 'dois alvos: ' + JSON.stringify(visto));
+  ok(!alvos[1].jogs.includes(1), 'o 2º modo não pode mirar o jogador do 1º: ' + JSON.stringify(alvos));
+  const c = (j: number) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === j && o.n === GB).map(mais1);
+  igual([c(1), c(2)], [[0], [1, 1]], 'só as do jogador 2 (o alvo do modo do marcador), não as do jogador 1 (alvo do outro modo)');
+  igual(e.jogs[1].vida, 39, 'o jogador 1 comprou e perdeu 1');
+});
+prova('regra: ctrl alvoN lê só o jogador do alvo N; diferenteDe em lista (115.3)', 'com dois jogadores-alvo, "creatures that player controls" é do alvo certo; ctrl alvo (qualquer jogador-alvo) pega os dois', () => {
+  const e = cena({ jogs: 3, campo: [[1, GB], [2, GB]] }); const ctx = { voce: 0, alvos: [[{ jog: 1 }], [{ jog: 2 }]], ilegal: {}, lki: {} };
+  const de = (ctrl: string) => M.objetosQue(e, { tipo: ['Creature'], ctrl, zona: 'campo' } as any, ctx as any).map((o: any) => o.ctrl).sort();
+  igual([de('alvo0'), de('alvo1'), de('alvo')], [[1], [2], [1, 2]]);
+  ok(M.fxSuportado([{ op: 'modal', escolhe: { min: 1, max: 1 }, modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }]] }]), 'controle');
+});
+
