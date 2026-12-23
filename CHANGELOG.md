@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.350.0 — 23/12/2026 · 71 cartas provadas a mais e 80 novas no banco
+- Cartas provadas em jogo (conferidas pelo Oracle): 4136 → 4207 de 5339 no banco (79%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
+- 80 cartas novas entre as mais jogadas do EDHREC (ex.: Screaming Nemesis, Syncopate, Reveillark, White Lotus Tile, Rise and Shine).
+- 22 cartas com falta consertadas (ex.: Doubling Cube, Aetherworks Marvel, Hooded Hydra, Sozin's Comet, Radagast of Rhosgobel); já estão sendo provadas de novo em jogo.
+- Haunting Voyage passa a ter Foretell (o bônus de quando foi prevista segue em falta).
+- Cartas com falta: 123 → 118 (16 delas já estão no conserto).
+
 ## v0.349.0 — 23/12/2026 · 55 cartas provadas a mais e 60 novas no banco
 - Cartas provadas em jogo (conferidas pelo Oracle): 4081 → 4136 de 5259 no banco (79%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
 - 60 cartas novas entre as mais jogadas do EDHREC (ex.: Andúril, Flame of the West, Bedrock Tortoise, Blood Pact, Burning Inquiry).
