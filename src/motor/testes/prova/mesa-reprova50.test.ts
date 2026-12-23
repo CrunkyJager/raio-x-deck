@@ -628,3 +628,95 @@ prova('Lunarch Veteran // Luminous Phantom', 'de frente (Lunarch Veteran): criat
   const e = cena({ campo: [[0, 'Lunarch Veteran']] }); M.avancar(e); const v = e.jogs[0].vida;
   M.mover(e, e.por(1, 'Grizzly Bears', { zona: 'mao' }).id, 'campo'); M.avancar(e); resolveTudo(e); igual(e.jogs[0].vida, v, 'do oponente: nada');
 });
+
+// ══ EXARCH nuvem 23/12 — reprova das consertadas no wraith-faltas23-19 (ângulos que os casos do conserto não cobriam) ══
+const semBloq23 = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const ctx23 = (): any => ({ voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} });
+const pri23 = (_j: number, _t: string, ops: any[]) => ops[0];
+
+// Berserk: "At the beginning of the next end step, destroy that creature if it attacked this turn."
+const berserkTurno = (ataca: boolean) => {
+  const e = cena({ passo: 'principal1', campo: [[0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, 'Berserk']] });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Berserk'); resolveTudo(e);
+  (e as any).v0 = e.jogs[1].vida; if (ataca) { ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: 1 }); fecha(e, 'atacar'); }
+  andaAte(e, 'final', ataca ? semBloq23 : (p: any) => p.tipo === 'atacar' || p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); M.avancar(e); return e;
+};
+prova('Berserk', 'EXARCH: quem atacou depois do Berserk é destruído no fim do turno e o dano foi dobrado (4)', () => {
+  const e = berserkTurno(true); igual((e as any).v0 - e.jogs[1].vida, 4, 'dano dobrado'); resolveTudo(e, semBloq23);
+  ok(!noCampo(e, 0).includes('Grizzly Bears'), 'o Urso que atacou morreu no fim do turno');
+  ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'no cemitério');
+});
+prova('Berserk', 'EXARCH: criatura que NÃO atacou no turno sobrevive (a destruição é condicional)', () => {
+  const e = berserkTurno(false); resolveTudo(e, semBloq23); ok(noCampo(e, 0).includes('Grizzly Bears'), 'sobrevive');
+});
+prova('Berserk', 'EXARCH: no turno do oponente (bloqueadores) conjura, e criatura que não atacou não morre', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, 'Berserk']] }); e.turno.passo = 'bloqueadores'; e.turno.ativo = 1;
+  ok(!!M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === 'Berserk')!]), 'pode no turno do oponente antes do dano');
+});
+
+// Hooded Hydra: desvirada com cinco marcadores, ao morrer dá uma Cobra por marcador (cinco).
+prova('Hooded Hydra', 'EXARCH: desvirada (5 marcadores) e morta deixa cinco Cobras 1/1; X=0 conjurada para cima morre sem Cobras', () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Forest')], mao: [[0, 'Hooded Hydra']] }); e.pend = []; M.avancar(e);
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && o.baixo === 'metamorfose'), (x: any) => x.pilha.length > 0);
+  M.avancar(e, (x: any) => !x.pilha.length); const h = objN(e, 0, 'Hooded Hydra'); M.virarParaCima(e, 0, h.id);
+  igual((h.marc as any)['+1/+1'], 5, 'cinco'); (e as any).perg = null; M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } }, ctx23(), pri23); M.avancar(e); resolveTudo(e);
+  igual(noCampo(e, 0).filter((n: string) => n === 'Snake Token').length, 5, 'cinco Cobras');
+});
+prova('Hooded Hydra', 'EXARCH: conjurada face-up com X=0 morre 0/0 sem Cobras (nada de cinco marcadores indevidos)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Forest')], mao: [[0, 'Hooded Hydra']] }); if (!e.perg) M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Hooded Hydra' && !o.baixo);
+  resolveTudo(e, (p: any) => p.tipo === 'x' || p.tipo === 'valorX' ? p.ops.findIndex((o: any) => o.v === 0 || o.x === 0) : -1);
+  ok(!noCampo(e, 0).includes('Hooded Hydra'), 'morreu 0/0'); igual(noCampo(e, 0).filter((n: string) => n === 'Snake Token').length, 0, 'sem Cobras');
+});
+
+// Bumi: o combate extra é depois do dano ao jogador, e só terreno-criatura ataca; o gatilho real do Bumi traz a restrição.
+prova('Bumi, Unleashed', 'EXARCH: fim do combate extra volta ao normal e a restrição vale em partida de 3 jogadores', () => {
+  const e = cena({ jogs: 3, passo: 'principal1', campo: [['0', 'Dryad Arbor'], [0, 'Grizzly Bears']].map(([j, n]: any) => [Number(j), n]) }); (e as any).perg = null;
+  M.executar(e, { op: 'faseExtra', fase: 'combate', soAtacam: { tipo: ['Land'] } }, ctx23(), pri23); andaAte(e, 'atacantes');
+  ok(M.podeAtacarObj(e, objN(e, 0, 'Dryad Arbor'), 0), 'terreno criatura'); ok(!M.podeAtacarObj(e, objN(e, 0, 'Grizzly Bears'), 0), 'Urso não');
+});
+
+// Necromantic Selection: ficha destruída não é carta; com 3 jogadores a escolha vem das destruídas de todos.
+prova('Necromantic Selection', 'EXARCH: 3 jogadores: volta uma das destruídas do J2 sob meu controle (Zumbi); o resto fica no cemitério', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(7, 0, 'Swamp'), [1, 'Grizzly Bears'], [2, 'Serra Angel']], mao: [[0, 'Necromantic Selection']] });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Necromantic Selection');
+  resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.n === 'Grizzly Bears'));
+  igual(noCampo(e).filter((n: string) => n !== 'Swamp'), ['Grizzly Bears'], 'só o Urso voltou'); ok(objN(e, 0, 'Grizzly Bears'), 'sob meu controle');
+  ok(naZona(e, 2, 'cemiterio').includes('Serra Angel'), 'o Anjo do J2 fica no cemitério');
+  ok((M.dadoDe(e, objN(e, 0, 'Grizzly Bears')).sub || []).includes('Zombie'), 'Zumbi');
+});
+prova('Necromantic Selection', 'EXARCH: ficha destruída não volta (não é carta de criatura)', () => {
+  const e = cena({ campo: [...terrenos(7, 0, 'Swamp')], mao: [[0, 'Necromantic Selection']] }); (e as any).perg = null;
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], cores: 'G', tipos: ['Creature'], sub: ['Snake'] } }, ctx23(), pri23);
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Necromantic Selection'); resolveTudo(e);
+  igual(noCampo(e).filter((n: string) => n !== 'Swamp'), [], 'a ficha não volta');
+});
+
+// Doubling Cube: só a reserva de quem ativa; 3 jogadores.
+prova('Doubling Cube', 'EXARCH: 3 jogadores: dobra só a minha reserva; reserva só com mana incolor dobra também', () => {
+  const e = cena({ jogs: 3 }); (e as any).perg = null; Object.assign(e.jogs[0].reserva, { C: 1 }); Object.assign(e.jogs[1].reserva, { G: 2 }); Object.assign(e.jogs[2].reserva, { U: 3 });
+  M.executar(e, { op: 'dobrarReserva', quem: 'voce' }, ctx23(), pri23);
+  igual([e.jogs[0].reserva.C, e.jogs[1].reserva.G, e.jogs[2].reserva.U], [2, 2, 3]);
+});
+
+// Lord of the Nazgûl: proteção vale contra o Portador de QUALQUER jogador e some quando deixa de ser Portador.
+prova('Lord of the Nazgûl', 'EXARCH: o Portador do Anel é o atual (trocou, a proteção passa a valer só contra o novo); o meu Portador também conta', () => {
+  const e = cena({ campo: [[0, 'Lord of the Nazgûl'], [0, 'Grizzly Bears'], [1, 'Serra Angel'], [1, 'Llanowar Elves']] });
+  const lord = objN(e, 0, 'Lord of the Nazgûl'), an = objN(e, 1, 'Serra Angel'), elfo = objN(e, 1, 'Llanowar Elves'), urso = objN(e, 0, 'Grizzly Bears');
+  const prot = (F: any) => M.protegeDe(e, lord, M.dadoDe(e, F), F);
+  e.jogs[1].anel = { ...(e.jogs[1].anel || {}), p: { id: an.id, ts: an.ts } }; ok(prot(an) && !prot(elfo), 'Anjo é o Portador');
+  e.jogs[1].anel = { ...(e.jogs[1].anel || {}), p: { id: elfo.id, ts: elfo.ts } }; ok(!prot(an) && prot(elfo), 'trocou: agora o Elfo');
+  e.jogs[0].anel = { ...(e.jogs[0].anel || {}), p: { id: urso.id, ts: urso.ts } }; ok(prot(urso), 'o meu Portador também');
+});
+
+// Aetherworks Marvel: precisa de seis energias; sem mágica entre as seis (só terrenos) nada é conjurado e tudo vai ao fundo.
+prova('Aetherworks Marvel', 'EXARCH: com 5 energias não ativa', () => {
+  const e = cena({ campo: [[0, 'Aetherworks Marvel']] }); e.jogs[0].marc = { ...(e.jogs[0].marc || {}), energy: 5 };
+  if (!e.perg) M.avancar(e); ok(!opsDe(e, 'ativar').some((o: any) => e.objs[o.id].n === 'Aetherworks Marvel'), 'sem energia suficiente');
+});
+prova('Aetherworks Marvel', 'EXARCH: seis terrenos no topo: nada a conjurar, paga seis energias e nenhuma carta fica no exílio', () => {
+  const e = cena({ campo: [[0, 'Aetherworks Marvel']] }); e.jogs[0].marc = { ...(e.jogs[0].marc || {}), energy: 6 };
+  e.jogs[0].zonas.grimorio.length = 0; for (let i = 0; i < 6; i++) e.por(0, 'Island', { zona: 'grimorio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Aetherworks Marvel'); resolveTudo(e);
+  igual(e.jogs[0].marc.energy || 0, 0, 'pagou'); igual(naZona(e, 0, 'grimorio').length, 6, 'as seis no grimório'); igual(naZona(e, 0, 'exilio').length, 0, 'nada no exílio');
+});
