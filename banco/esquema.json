@@ -2121,9 +2121,10 @@
           "enum": [
             "combate",
             "principal",
+            "inicial",
             "turno"
           ],
-          "description": "faseExtra: qual"
+          "description": "faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun)"
         },
         "tiraKw": {
           "type": "array",

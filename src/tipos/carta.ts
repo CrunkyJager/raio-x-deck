@@ -294,7 +294,8 @@ export interface RxFiltro {
     | 'doEvento'
     | 'atacado'
     | 'encantado'
-    | 'feridosCombatePorEste';
+    | 'feridosCombatePorEste'
+    | `alvo${number}`;
   /**
    * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
    */
@@ -1187,7 +1188,7 @@ export interface RxFx {
   /**
    * faseExtra: qual
    */
-  fase?: 'combate' | 'principal' | 'turno';
+  fase?: 'combate' | 'principal' | 'inicial' | 'turno';
   /**
    * animar: perde estas palavras-chave
    */

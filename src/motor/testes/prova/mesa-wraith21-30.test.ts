@@ -154,3 +154,18 @@ prova('regra: ctrl alvoN lê só o jogador do alvo N; diferenteDe em lista (115.
   ok(M.fxSuportado([{ op: 'modal', escolhe: { min: 1, max: 1 }, modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }]] }]), 'controle');
 });
 
+// ── família "fase inicial adicional" (faseExtra fase 'inicial': desvirar, manutenção e compra no mesmo turno, 500.8) ──
+const SPX = 'Sphinx of the Second Sun';
+prova(SPX, 'no começo da sua principal pós-combate: uma fase inicial a mais (desvira e compra), depois o final; o turno é o mesmo', () => {
+  const e = cena({ campo: [[0, SPX], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Forest']] }); const n = e.turno.n;
+  andaAte(e, 'principal2'); for (const id of e.campo) if (e.objs[id].n === 'Forest') e.objs[id].virada = true;
+  e.jogs[0].terrenos = 1; const m0 = e.jogs[0].zonas.mao.length;
+  andaAte(e, 'compra'); igual([e.turno.n, e.turno.ativo], [n, 0], 'mesmo turno');
+  andaAte(e, 'final'); igual(e.turno.n, n, 'depois vem o final do mesmo turno');
+  igual(e.jogs[0].zonas.mao.length, m0 + 1, 'comprou na compra extra'); ok(e.campo.every((id: number) => e.objs[id].n !== 'Forest' || !e.objs[id].virada), 'desvirou');
+  igual(e.jogs[0].terrenos, 1, 'a jogada de terreno do turno não volta');
+});
+prova(SPX, 'controle: no turno do oponente (principal pós-combate dele) não há fase extra', () => {
+  const e = cena({ campo: [[0, SPX]] }); e.turno.ativo = 1; const n = e.turno.n, m0 = e.jogs[1].zonas.mao.length;
+  andaAte(e, 'principal2'); andaAte(e, 'final'); igual([e.turno.n, e.jogs[1].zonas.mao.length], [n, m0]);
+});
