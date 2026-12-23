@@ -353,3 +353,36 @@ prova('Oscorp Industries', 'descartada pelo oponente (ele a descarta de mim) só
   const e = cena({ mao: [[0, 'Oscorp Industries']] }); const t = e.por(0, 'Oscorp Industries', { zona: 'mao' }); M.descartar(e, 0, [t.id]); e.turno.ativo = 1;
   ok(!M.ehMayhemTerreno(e, 1, e.objs[t.id]), 'oponente não'); 
 });
+
+// Zirda, the Dawnwaker — "Abilities you activate ... cost {2} less ... can't reduce the mana in that cost to less than one mana." Só as ativadas por VOCÊ.
+prova('Zirda, the Dawnwaker', "Rogue's Passage do oponente não ganha desconto (a Zirda é minha); a minha própria habilidade {1} não cai a zero", () => {
+  const e = cena({ campo: [[0, 'Zirda, the Dawnwaker', { obj: { doente: false } }], [1, "Rogue's Passage"], ...terrenos(2, 1, 'Wastes')] });
+  const rp = objN(e, 1, "Rogue's Passage"); const cheio = M.custoAtv(e, rp, M.dadoDe(e, rp).atv[1]).g;
+  const e2 = cena({ campo: [[0, "Rogue's Passage"], ...terrenos(2, 0, 'Wastes')] }); const rp2 = objN(e2, 0, "Rogue's Passage");
+  igual(cheio, M.custoAtv(e2, rp2, M.dadoDe(e2, rp2).atv[1]).g, 'oponente paga o custo cheio'); ok(cheio > 2, 'cheio é {4}');
+  const z = cena({ campo: [[0, 'Zirda, the Dawnwaker', { obj: { doente: false } }], [1, 'Hill Giant']] }); const zo = objN(z, 0, 'Zirda, the Dawnwaker');
+  igual(M.custoAtv(z, zo, M.dadoDe(z, zo).atv[0]).g, 1, 'mínimo de um mana');
+  M.avancar(z); ok(!z.perg.ops.some((o: any) => o.a === 'ativar' && z.objs[o.id].n === 'Zirda, the Dawnwaker'), 'sem mana nenhuma não ativa');
+});
+// Cut Your Losses — "Target player mills half their library, rounded down." Biblioteca ímpar e 3 jogadores: a cópia pode escolher outro alvo.
+prova('Cut Your Losses', 'grimório de 11: sem casualty moe 5; com casualty a cópia no J2 (grimório 7) moe 3 e o J1 moe 5', () => {
+  const montar = (sac: boolean) => { const e = cena({ jogs: 3, campo: [...terrenos(6, 0, 'Island'), [0, 'Grizzly Bears']], mao: [[0, 'Cut Your Losses']] });
+    for (const j of [1, 2]) { e.jogs[j].zonas.grimorio.length = 0; for (let i = 0; i < (j === 1 ? 11 : 7); i++) e.por(j, 'Forest', { zona: 'grimorio' }); }
+    M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Cut Your Losses');
+    if (e.perg && e.perg.tipo === 'alvo') alvoJog(e, 1);
+    if (e.perg && e.perg.tipo === 'x') respE(e, (o: any) => o.v === (sac ? 1 : 0));
+    if (e.perg && e.perg.tipo === 'talvez') respE(e, (o: any) => o.a === 'sim');
+    resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 2) : -1);
+    return e; };
+  const a = montar(false); igual([a.jogs[1].zonas.grimorio.length, a.jogs[2].zonas.grimorio.length], [6, 7], 'sem casualty: só o J1, metade arredondada para baixo');
+  const b = montar(true); igual([b.jogs[1].zonas.grimorio.length, b.jogs[2].zonas.grimorio.length], [6, 4], 'cópia com novo alvo (J2 moe 3 de 7)');
+});
+// Quasiduplicate — jump-start: "exile it" também quando a mágica não resolve; só o dono-controlador copia criatura que ele controla.
+prova('Quasiduplicate', 'do cemitério com alvo ilegal ao resolver (Urso morreu em resposta): ainda vai ao exílio, não volta ao cemitério', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], ...terrenos(3, 0, 'Island')], mao: [[0, 'Serra Angel']] }); const q = e.por(0, 'Quasiduplicate', { zona: 'cemiterio' });
+  M.avancar(e); const pronta = (x: any) => x.pilha.length > 0; M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Quasiduplicate'), pronta);
+  for (let g = 0; g < 8 && !e.pilha.length && e.perg && e.perg.tipo !== 'acao'; g++) M.responder(e, 0, pronta);
+  ok(e.pilha.length === 1, 'na pilha: ' + e.pilha.length + ' ' + (e.perg && e.perg.tipo)); M.mover(e, objN(e, 0, 'Grizzly Bears').id, 'cemiterio'); if (!e.perg) M.avancar(e); resolveTudo(e);
+  igual(e.campo.filter((i: number) => e.objs[i].ficha).length, 0, 'sem ficha');
+  igual(e.objs[q.id].zona, 'exilio', 'exilada mesmo sem resolver');
+});
