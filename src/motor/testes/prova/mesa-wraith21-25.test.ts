@@ -49,3 +49,17 @@ prova('regra: proibição de entrar no campo (101.2) só pega a carta que casa c
   ok(M.aplicarEntrada(e, { id: gi, ctrl: 0 }), 'da mão entra'); igual(e.objs[gi].zona, 'campo');
 });
 
+// ── família "filtro escrito sem a restrição que já existe" (presaA: Aura/Equipamento presa a criatura que bate no filtro) ──
+const HV = 'Halvar, God of Battle';
+const halvar = () => {
+  const e = cena({ campo: [[0, HV], [0, 'Hill Giant'], [0, 'Bonesplitter'], [0, 'Vulshok Morningstar'], [1, 'Hill Giant'], [1, 'Bonesplitter']] });
+  const gi = objN(e, 0, 'Hill Giant'), bs = objN(e, 0, 'Bonesplitter'), dele = objN(e, 1, 'Bonesplitter');
+  bs.anexo = { id: gi.id, ts: gi.ts }; const g1 = objN(e, 1, 'Hill Giant'); dele.anexo = { id: g1.id, ts: g1.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  let ops: any[] | null = null; const f = (p: any) => { if (p.tipo === 'talvez') return 0; if (p.tipo !== 'alvo') return 0; if (!ops) ops = p.ops.map((o: any) => o.o); const m = Math.max(...p.ops.map((o: any) => o.o ?? -1)); return p.ops.findIndex((o: any) => o.o === m); };
+  M.avancar(e); for (let k = 0; k < 40 && e.turno.passo !== 'inicioCombate'; k++) { if (e.perg && e.perg.tipo === 'acao') M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar')); else if (e.perg) M.responder(e, Math.max(0, f(e.perg))); }
+  resolveTudo(e, f); return { e, ops: ops as any, bs, dele, vm: objN(e, 0, 'Vulshok Morningstar') };
+};
+prova(HV, 'início do combate: o 1º alvo é Aura/Equipamento PRESO a criatura sua (não o solto, não o preso à do oponente)', () => {
+  const { e, ops, bs, dele, vm } = halvar(); ok(ops, 'pediu o 2º alvo (o 1º só tinha uma opção legal)');
+  igual([M.anexadoA(e, bs)?.n, M.anexadoA(e, bs)?.dono, M.anexadoA(e, dele)?.dono, vm.anexo || null], ['Hill Giant', 0, 1, null], 'só o Bonesplitter preso à sua criatura pode ir (aqui, ao mesmo Gigante); os outros ficam');
+});
