@@ -1,0 +1,89 @@
+// src/motor/testes/prova/mesa-spirit-deck23-1.test.ts — SPIRITSEER nuvem 23/12: cartas dos decks Gorbag of Minas Morgul e Okaun/Zndrsplt.
+// O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` (prowl) não se testa.
+import { prova, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, ativa, andaAte } from './ajuda';
+const GB = 'Grizzly Bears', HG = 'Hill Giant', BB = 'Boggart Brute', OE = 'Orzhov Enforcer', MU = 'Murder', LB = 'Lightning Bolt';
+const SW = 'Swamp', MT = 'Mountain', IS = 'Island', FO = 'Forest';
+const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const kw = (e: any, o: any, k: string) => M.temKw(e, o, k);
+const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
+const nao = (p: any) => p.tipo === 'talvez' ? 1 : -1;
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+const pega = (e: any, n: string, j?: number) => (p: any) => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n && (j === undefined || e.objs[i].ctrl === j)));
+const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' ? pega(e, n, j)(p) : -1;
+const modo = (m: number) => (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === m) : -1;
+const fichas = (e: any, j = 0) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === j);
+const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+const podeConjurar = (e: any, n: string) => { if (!e.perg && !e.fim) M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); };
+const pronta = (o: any) => { o.doente = false; o.entrouT = -1; return o; };
+const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { ate(e, 'atacar'); for (const n of quem) atacaCom(e, pronta(objN(e, 0, n))); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(f)); };
+const noCemiterio = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'cemiterio' });
+const temSub = (e: any, o: any, ...ss: string[]) => ss.every(x => (M.dadoDe(e, o).sub || []).includes(x));
+const comMoeda = <T,>(cara: boolean, fn: () => T): T => { const A = M.aleat; try { M.aleat = () => (cara ? 0.9 : 0.1); return fn(); } finally { M.aleat = A; } };
+
+// ── Auntie's Snitch ({2}{B} Goblin Rogue 3/1) ──
+const AS = "Auntie's Snitch";
+prova(AS, "3/1 Goblin Rogue; This creature can't block (o Urso pode)", () => {
+  const e = cena({ campo: [[0, AS], [0, GB]] }); const s = objN(e, 0, AS); igual(pt(e, s), [3, 1]);
+  ok(M.estEste(e, s, 'naoPodeBloquear', true), 'não bloqueia'); ok(!M.estEste(e, objN(e, 0, GB), 'naoPodeBloquear', true), 'controle: o Urso bloqueia');
+});
+prova(AS, 'Goblin seu causa dano de combate a jogador com o Snitch no cemitério: pode voltar para a mão', () => {
+  const e = cena({ campo: [[0, BB]] }); noCemiterio(e, AS); ataca(e, [BB], sim);
+  ok(naZona(e, 0, 'mao').includes(AS), 'voltou para a mão'); ok(!naZona(e, 0, 'cemiterio').includes(AS));
+});
+prova(AS, 'Rogue também serve; recusando fica no cemitério', () => {
+  const e = cena({ campo: [[0, OE]] }); noCemiterio(e, AS); ataca(e, [OE], sim); ok(naZona(e, 0, 'mao').includes(AS), 'Rogue: voltou');
+  const n = cena({ campo: [[0, BB]] }); noCemiterio(n, AS); ataca(n, [BB], nao); ok(naZona(n, 0, 'cemiterio').includes(AS), 'disse não: fica');
+});
+prova(AS, 'controle: o Urso (nem Goblin nem Rogue) causando dano não traz o Snitch', () => {
+  const e = cena({ campo: [[0, GB]] }); noCemiterio(e, AS); ataca(e, [GB], sim);
+  igual(vida(e, 1), 38, 'o Urso bateu'); ok(naZona(e, 0, 'cemiterio').includes(AS), 'ficou no cemitério');
+});
+
+// ── Boggart Birth Rite ({B} feitiço tribal Goblin) ──
+const BR = 'Boggart Birth Rite';
+const objDoCem = (e: any, n: string) => e.objs[e.jogs[0].zonas.cemiterio.find((id: number) => e.objs[id].n === n)];
+prova(BR, 'Return target Goblin card from your graveyard to your hand: o Boggart Brute volta; o Urso não é alvo', () => {
+  const e = cena({ campo: [[0, SW]], mao: [[0, BR]] }); noCemiterio(e, BB); noCemiterio(e, GB);
+  let vistos: string[] = [];
+  conjura(e, BR, (p: any) => { if (p.tipo !== 'alvo') return -1; vistos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return pega(e, BB)(p); });
+  ok(!vistos.includes(GB), 'Urso não é alvo: ' + vistos); ok(naZona(e, 0, 'mao').includes(BB), 'Brute na mão'); ok(naZona(e, 0, 'cemiterio').includes(GB));
+  ok(naZona(e, 0, 'cemiterio').includes(BR), 'o feitiço vai ao cemitério'); ok(M.temTipo(e, objDoCem(e, BR), 'Kindred'), 'tribal');
+});
+
+// ── Boggart Mob ({3}{B} Goblin Warrior 5/5, champion a Goblin) ──
+const BM = 'Boggart Mob';
+prova(BM, 'Champion a Goblin: entra e exila outro Goblin seu (o Brute); a Mob fica', () => {
+  const e = cena({ campo: [[0, BB], ...terrenos(4, 0, SW)], mao: [[0, BM]] }); conjura(e, BM, ou(sim, pega(e, BB)));
+  ok(noCampo(e, 0).includes(BM), 'a Mob ficou'); ok(naZona(e, 0, 'exilio').includes(BB), 'Brute exilado'); igual(pt(e, objN(e, 0, BM)), [5, 5]);
+});
+prova(BM, 'Champion: sem outro Goblin (só o Urso) é sacrificada', () => {
+  const e = cena({ campo: [[0, GB], ...terrenos(4, 0, SW)], mao: [[0, BM]] }); conjura(e, BM, sim);
+  ok(!noCampo(e, 0).includes(BM), 'saiu'); ok(naZona(e, 0, 'cemiterio').includes(BM)); ok(noCampo(e, 0).includes(GB), 'o Urso não é exilado');
+});
+prova(BM, 'When this leaves the battlefield, that card returns to the battlefield (Murder na Mob: o Brute volta)', () => {
+  const e = cena({ campo: [[0, BB], ...terrenos(7, 0, SW)], mao: [[0, BM], [0, MU]] }); conjura(e, BM, ou(sim, pega(e, BB)));
+  ok(naZona(e, 0, 'exilio').includes(BB)); conjura(e, MU, alvoN(e, BM, 0));
+  ok(noCampo(e, 0).includes(BB), 'o Brute voltou'); ok(!noCampo(e, 0).includes(BM));
+});
+prova(BM, 'Goblin seu causa dano de combate a jogador: pode criar ficha 1/1 preta Goblin Rogue (não Goblin: nada)', () => {
+  const e = cena({ campo: [[0, BM], [0, BB], [0, GB]] }); ataca(e, [BB, GB], sim);
+  const f = fichas(e); igual(f.length, 1, 'uma ficha (só o Brute é Goblin)'); igual(pt(e, f[0]), [1, 1]);
+  ok(temSub(e, f[0], 'Goblin', 'Rogue'), 'Goblin Rogue'); ok(JSON.stringify(M.dadoDe(e, f[0]).cores || f[0].cores || '').includes('B'), 'preta');
+  const n = cena({ campo: [[0, BM], [0, BB]] }); ataca(n, [BB], nao); igual(fichas(n).length, 0, 'disse não');
+});
+
+// ── Cauldron of Souls ({5} artefato) ──
+const CS = 'Cauldron of Souls';
+prova(CS, '{T}: alvos ganham persist até o fim do turno: o Urso morre e volta com −1/−1', () => {
+  const e = cena({ campo: [[0, CS], [0, GB], ...terrenos(3, 0, SW)], mao: [[0, MU]] }); M.avancar(e);
+  ativa(e, CS); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? (pega(e, GB, 0)(p) >= 0 && !e.perg.ops.some((o: any) => o.escolhido) ? pega(e, GB, 0)(p) : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'fim')) : -1);
+  ok(kw(e, objN(e, 0, GB), 'persistir'), 'Urso com persist');
+  conjura(e, MU, alvoN(e, GB, 0)); const v = objN(e, 0, GB); ok(v, 'voltou'); igual((v.marc as any)['-1/-1'], 1); igual(pt(e, v), [1, 1]);
+});
+prova(CS, 'controle: sem o Cauldron o Urso morto fica no cemitério', () => {
+  const e = cena({ campo: [[0, GB], ...terrenos(3, 0, SW)], mao: [[0, MU]] }); conjura(e, MU, alvoN(e, GB, 0));
+  ok(!noCampo(e, 0).includes(GB)); ok(naZona(e, 0, 'cemiterio').includes(GB));
+});
