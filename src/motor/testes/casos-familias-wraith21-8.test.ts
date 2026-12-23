@@ -29,3 +29,10 @@ test('603.7 — gatilhoAtrasado nesteTurno criado neste turno e não disparado s
   M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar')); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
   expect(e.jogs[0].vida).toBe(40);
 });
+
+// 402.2: "maximum hand size is reduced/increased by N" (est maoMax com soma) soma depois dos números fixos, sem passar de 0
+test('402.2 — maoMax com soma: −7 sobre 7 dá 0, sobre 20 (Twenty-Toed Toad) dá 13; sem máximo fica sem máximo', () => {
+  const e: any = cena({ campo: [[0, 'Twenty-Toed Toad']] });
+  const t = objN(e, 0, 'Twenty-Toed Toad'); const est = M.dadoDe(e, t).est; est.push({ modo: 'maoMax', afeta: 'voce', soma: -7 });
+  expect(M.maoMax(e, 0)).toBe(13); est.pop(); est.push({ modo: 'maoMax', afeta: 'voce', soma: -30 }); expect(M.maoMax(e, 0)).toBe(0); est.pop();
+});

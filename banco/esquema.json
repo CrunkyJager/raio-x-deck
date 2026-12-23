@@ -3627,6 +3627,10 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "soma": {
+          "type": "integer",
+          "description": "maoMax: soma ao tamanho máximo de mão em vez de fixar (402.2: \"maximum hand size is increased/reduced by N\"), aplicada depois dos números fixos e sem passar de 0 (Jin-Gitaxias, Core Augur: -7 a cada oponente). Não mexe em quem não tem máximo"
+        },
         "primeiraNoTurno": {
           "const": true,
           "description": "continuo com afeta de zona pilha: só a primeira mágica do turno que bate em afeta (Rain of Riches: \"the first spell you cast each turn that...\"); reduzCusto deHabil: só a primeira habilidade ativada que você ativa a cada turno (seu ou não) de um objeto que bata em afeta; as já ativadas neste turno contam mesmo sem a redução (Tezzeret, Betrayer of Flesh: \"The first activated ability of an artifact you activate each turn costs {2} less\")"
