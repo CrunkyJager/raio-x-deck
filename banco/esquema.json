@@ -3959,6 +3959,10 @@
           "const": true,
           "description": "aumentaCusto: só fora do turno de quem conjura (Defense Grid)"
         },
+        "seAlvo": {
+          "$ref": "#/$defs/alvo",
+          "description": "reduzCusto afeta 'este' (qtd número): \"this spell costs {N} less to cast if it targets …\" — o desconto vale se o alvo 0 escolhido também é legal para este alvo (601.2f depois de 601.2c; Not of This World: mágica ou habilidade que mira criatura sua de poder 7+)"
+        },
         "aoMirar": {
           "type": "boolean",
           "description": "aumentaCusto/reduzCusto: só mágicas/habilidades que miram o afetado (reduzCusto aoMirar: com deHabil, habilidades — Professor Hojo; sem deHabil, com de = filtro da mágica — Strong Back: Aura que mira a encantada)"
