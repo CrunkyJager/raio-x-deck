@@ -96,3 +96,8 @@ prova(GW, 'ao atacar: até o fim do turno olha o topo e joga cartas do topo; a m
   igual([e.objs[topo].zona, vida - e.jogs[0].vida], ['campo', 4], 'Hill Giant (VM 4) entrou por 4 de vida');
 });
 
+// ── não consertadas (ver planejamento/provas-falhas.md) ──
+reprovada('Grafted Exoskeleton', 'quando o Equipamento é desanexado de uma permanente, sacrifica essa permanente', 'não há evento "desanexa": o anexo muda em vários pontos (equipar de novo, ações de estado, desanexar, o Equipamento sair do campo) sem aviso', () => {});
+reprovada('Grip of Chaos', 'mágica ou habilidade com um único alvo posta na pilha: o alvo é sorteado de novo', 'não há gatilho "posto na pilha" para habilidades nem troca de alvo ao acaso (115.7)', () => {});
+reprovada("Hazel's Brewmaster", 'Comidas suas têm todas as habilidades ativadas das cartas de criatura exiladas com ela', 'ganhaAtivadas não lê as habilidades de cartas exiladas comEste (só de um filtro no campo)', () => {});
+reprovada('Gonti, Night Minister', 'dano de combate a oponente seu: o CONTROLADOR da criatura olha o topo do grimório desse oponente, exila virado e pode jogá-lo', 'o cavar/jogar é feito por você (ctx.voce), não pelo controlador da criatura do evento', () => {});
