@@ -1,0 +1,1 @@
+{"v":2,"n":"Infernal Plunge","id":"0b67dff0-5bb7-44fe-a72b-d3b1a6c0ee72","oracleHash":"de48c968","custo":{"p":["R"]},"vm":1,"ci":"R","cores":"R","tipos":["Sorcery"],"custoAd":{"sacrificar":{"f":{"tipo":["Creature"]},"qtd":1}},"fx":[{"op":"mana","prod":["R"],"qtd":3}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-20.test.ts"}}
