@@ -347,3 +347,105 @@ prova('Inspiring Leader', 'comandante meu que não é criatura (fora do campo / 
 
 // ---------- Gonti: a 2ª metade segue sem prova verde (o controlador da criatura é quem cava) ----------
 reprovada('Gonti, Night Minister', '3 jogadores: a criatura do oponente fere o outro oponente do dono do Gonti; o CONTROLADOR dela (não o dono do Gonti) olha o topo e exila', 'o JSON ainda lista a cláusula em "falta" e escreve cavar quem:doEvento com gatilho {ctrl:voce}: só vale para criatura de quem controla o Gonti (R40)', () => {});
+
+// ---------- Mirror Box ----------
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+prova('Mirror Box', 'o Mirror Box do OPONENTE não dá nada às minhas criaturas (nem à lendária, nem às de mesmo nome)', () => {
+  const e = cena({ campo: [[1, 'Mirror Box'], [0, URSO], [0, URSO], [0, 'Thalia, Guardian of Thraben']] }); e.perg = null!;
+  igual([pt(e, objN(e, 0, URSO)), pt(e, objN(e, 0, 'Thalia, Guardian of Thraben'))], [[2, 2], [2, 1]]);
+});
+prova('Mirror Box', 'lendária: +1/+1 pelo texto das lendárias; e ainda +1/+1 por outra do mesmo nome (a regra da lenda não a derruba)', () => {
+  const e = cena({ campo: [[0, 'Mirror Box'], [0, 'Thalia, Guardian of Thraben'], [0, 'Thalia, Guardian of Thraben']] }); e.perg = null!;
+  igual(noCampo(e, 0).filter(n => n.startsWith('Thalia')).length, 2, 'as duas ficam (semRegraLenda)');
+  igual(pt(e, objN(e, 0, 'Thalia, Guardian of Thraben')), [2 + 1 + 1, 1 + 1 + 1], '+1 lendária +1 outra do mesmo nome');
+});
+
+// ---------- Moonsilver Key: o que realmente vai à mão ----------
+prova('Moonsilver Key', 'sacrifica a si mesma (custo) e põe na mão revelada a carta escolhida; escolher o Sol Ring traz o Sol Ring', () => {
+  const e = cena({ campo: [[0, 'Moonsilver Key'], [0, 'Forest']] }); e.perg = null!;
+  for (const n of ['Sol Ring', 'Island']) e.por(0, n, { zona: 'grimorio' });
+  ativa(e, 'Moonsilver Key', 0); resolveTudo(e, (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Sol Ring') : -1);
+  igual([naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio')], [['Sol Ring'], ['Moonsilver Key']]);
+});
+prova('Moonsilver Key', 'a carta de outro tipo (criatura sem mana) não é oferecida; só o grimório do dono é procurado (o do oponente não)', () => {
+  const e = cena({ campo: [[0, 'Moonsilver Key'], [0, 'Forest']] }); e.perg = null!; e.por(0, URSO, { zona: 'grimorio' }); e.por(1, 'Sol Ring', { zona: 'grimorio' });
+  let vistos: string[] = []; ativa(e, 'Moonsilver Key', 0); resolveTudo(e, (p: any) => { if (p.tipo === 'buscar') vistos = p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n); return -1; });
+  ok(!vistos.includes(URSO) && !vistos.includes('Sol Ring'), 'oferecido: ' + vistos);
+});
+
+// ---------- Nine-Lives Familiar: sem conjurar, com um marcador, de novo ----------
+const NLF = 'Nine-Lives Familiar';
+const matar = (e: any) => { M.executar(e, { op: 'destruir', em: { todos: { nome: NLF, zona: 'campo' } } }, { voce: 1, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' })); resolveTudo(e); };
+const volta = (e: any) => { for (let g = 0; g < 400 && !noCampo(e, 0).includes(NLF); g++) { M.avancar(e); if (e.perg) M.responder(e, 0); } return noCampo(e, 0).includes(NLF); };
+prova(NLF, 'posto no campo SEM ser conjurado entra sem marcadores e, ao morrer, não volta', () => {
+  const e = cena({ campo: [[0, NLF]] }); igual((objN(e, 0, NLF).marc as any).revival || 0, 0, 'sem marcador'); matar(e);
+  ok(!noCampo(e, 0).includes(NLF), 'morreu'); const al = noCampo(e, 0).includes(NLF); for (let g = 0; g < 60; g++) { M.avancar(e); if (e.perg) M.responder(e, 0); }
+  igual([al, noCampo(e, 0).includes(NLF)], [false, false]);
+});
+prova(NLF, 'com UM marcador volta com zero; morrendo de novo sem marcador, fica no cemitério', () => {
+  const e = cena({ campo: [[0, NLF]] }); (objN(e, 0, NLF).marc as any).revival = 1; matar(e);
+  ok(volta(e), 'voltou'); igual((objN(e, 0, NLF).marc as any).revival || 0, 0, 'com zero'); matar(e);
+  const dnv = (() => { for (let g = 0; g < 80; g++) { M.avancar(e); if (e.perg) M.responder(e, 0); } return noCampo(e, 0).includes(NLF); })();
+  igual([dnv, naZona(e, 0, 'cemiterio').includes(NLF)], [false, true]);
+});
+
+// ---------- Nalfeshnee: o gatilho de verdade (zona de origem e quem conjura) ----------
+const nalf = (quem: number, de: string, carta: string) => {
+  const e = cena({ campo: [[0, 'Nalfeshnee']], mao: [[0, carta]] }); const c = e.objs[e.jogs[0].zonas.mao[0]]; if (quem === 1) { c.dono = 1; }
+  M.mover(e, c.id, 'pilha'); e.pilha.includes(c.id) || e.pilha.push(c.id); const o = e.objs[c.id]; o.ctrl = quem;
+  o.pil = { x: 0, alvos: carta === 'Shock' ? [[{ jog: 1 }]] : [], ctrl: quem, opc: {}, de } as any;
+  M.evento(e, { ev: 'conjura', j: quem, id: c.id, de }); e.perg = null!; M.avancar(e); resolveTudo(e); return e;
+};
+prova('Nalfeshnee', 'instantânea conjurada do exílio: a cópia resolve também (dois Shocks = 4 de dano) e não há ficha nem sacrifício', () => {
+  const e = nalf(0, 'exilio', 'Shock'); igual(e.jogs[1].vida, 36);
+});
+prova('Nalfeshnee', 'a mesma mágica conjurada da MÃO não é copiada (só 2 de dano)', () => {
+  const e = nalf(0, 'mao', 'Shock'); igual(e.jogs[1].vida, 38);
+});
+prova('Nalfeshnee', 'mágica de permanente do exílio: a original e a cópia (ficha) ficam no campo até a etapa final; da mão só uma', () => {
+  const e = nalf(0, 'exilio', URSO); igual(noCampo(e, 0).filter(n => n === URSO).length, 2);
+  const f = nalf(0, 'mao', URSO); igual(noCampo(f, 0).filter(n => n === URSO).length, 1);
+});
+
+// ---------- Protean Hulk: nenhuma cabe ----------
+prova('Protean Hulk', 'só há criaturas de VM maior que 6 no grimório: nada entra, o Hulk morre e o jogo segue', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Protean Hulk']], mao: [[0, 'Murder']] }); e.por(0, 'Craterhoof Behemoth', { zona: 'grimorio' }); e.por(0, 'Blightsteel Colossus', { zona: 'grimorio' });
+  M.avancar(e); conj(e, 'Murder'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? Math.max(0, p.ops.findIndex((o: any) => e.objs[o.o]?.n === 'Protean Hulk')) : p.tipo === 'talvez' ? 0 : -1);
+  igual([noCampo(e, 0).filter(n => !['Swamp'].includes(n)), naZona(e, 0, 'cemiterio').includes('Protean Hulk')], [[], true]);
+});
+
+// ---------- PuPu UFO ----------
+const pupu = (campo: any[]) => { const e = cena({ campo: [[0, 'PuPu UFO'], ...campo, ...terrenos(3, 0, 'Mountain')] }); const o = objN(e, 0, 'PuPu UFO'); M.avancar(e); ativa(e, 'PuPu UFO', 1); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : -1); return { e, o }; };
+prova('PuPu UFO', 'sem nenhuma Town: o poder base vira 0 (continua 0/4); Town do OPONENTE não conta', () => {
+  const { e, o } = pupu([[1, "Adventurer's Inn"]]); igual(pt(e, o), [0, 4]);
+});
+prova('PuPu UFO', 'o poder BASE muda, o resto soma por cima: com um marcador +1/+1 e duas Towns, 3/5', () => {
+  const e = cena({ campo: [[0, 'PuPu UFO'], [0, "Adventurer's Inn"], [0, "Clive's Hideaway"], ...terrenos(3, 0, 'Mountain')] }); const o = objN(e, 0, 'PuPu UFO'); (o.marc as any)['+1/+1'] = 1;
+  M.avancar(e); ativa(e, 'PuPu UFO', 1); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : -1); igual(pt(e, o), [3, 5]);
+});
+prova('PuPu UFO', 'até o fim do turno: no turno seguinte o poder base volta a 0', () => {
+  const { e, o } = pupu([[0, "Adventurer's Inn"], [0, "Clive's Hideaway"]]); igual(M.poder(e, o), 2, 'neste turno'); chega(e, 0, 'principal1', e.turno.n + 1); igual(M.poder(e, objN(e, 0, 'PuPu UFO')), 0);
+});
+
+// ---------- Nashi, Moon Sage's Scion: gatilho de combate de verdade, 3 jogadores, uma só carta ----------
+const NSH = "Nashi, Moon Sage's Scion";
+const nashiAtaca = (bloqueia: boolean) => {
+  const e = cena({ jogs: 3, campo: [[0, NSH], ...(bloqueia ? [[1, 'Hill Giant']] : [])] }); objN(e, 0, NSH).doente = false;
+  const tops = [0, 1, 2].map(j => { const g = e.jogs[j].zonas.grimorio; const id = g[g.length - 1]; e.objs[id].n = j === 0 ? 'Hill Giant' : j === 1 ? URSO : ELFO; return id; });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, NSH)); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? (bloqueia ? p.ops.findIndex((o: any) => o.a === 'bloquear') : p.ops.findIndex((o: any) => o.a === 'pronto')) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.ops.some((o: any) => o.id === tops[1] || o.o === tops[1]) ? p.ops.findIndex((o: any) => o.id === tops[1] || o.o === tops[1]) : -1);
+  return { e, tops };
+};
+prova(NSH, 'dano de combate ao jogador: exila o topo de CADA grimório (três jogadores = três cartas exiladas)', () => {
+  const { e, tops } = nashiAtaca(false); igual(tops.map(id => e.objs[id].zona), ['exilio', 'exilio', 'exilio']);
+});
+prova(NSH, 'bloqueada por criatura (sem dano a jogador): nada é exilado', () => {
+  const { e, tops } = nashiAtaca(true); igual(tops.map(id => e.objs[id].zona), ['grimorio', 'grimorio', 'grimorio']);
+});
+prova(NSH, 'só UMA das exiladas pode ser jogada: depois de conjurar o Urso, o Elfo e o Gigante não', () => {
+  const { e, tops } = nashiAtaca(false); const v = e.jogs[0].vida; M.avancar(e);
+  ok(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && o.id === tops[1]), 'o Urso do oponente pode: ' + e.turno.passo + ' ' + JSON.stringify(e.perg && [e.perg.tipo, e.perg.ops.map((o: any) => [o.a, e.objs[o.id ?? o.o]?.n])]));
+  respE(e, (o: any) => o.a === 'conjurar' && o.id === tops[1]); resolveTudo(e); igual(e.objs[tops[1]].zona, 'campo');
+  igual(e.jogs[0].vida, v - 2, 'pagou 2 de vida');
+  if (!e.perg) M.avancar(e); ok(!(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && (o.id === tops[0] || o.id === tops[2]))), 'as outras não se conjuram mais');
+});
