@@ -37,7 +37,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       : o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : ['mao', 'grimorio', 'vida', 'vidaInicial', 'tentacoes', 'cores', 'turnos'].includes(o) && chaves(c, []);   // turnos: quantos turnos seus já começaram, o atual incluído (Starting Town)   // cores: da identidade dos seus comandantes (903.4; War Room)
     case 'turno': if (o === 'entraram' || o === 'sacrificadas') return chaves(c, ['f']) && (c.f === undefined || M.filtroOk(c.f));   // os que entraram no campo neste turno (filtro f)
       if (o === 'excesso') return chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'oponentes');   // objetos (criatura/planeswalker) que levaram dano excedente (120.10)
-      return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior' || j === 'quantos'))
+      return ['vidaPerdida', 'compras'].includes(o) ? chaves(c, ['quem', 'junta']) && (c.quem === undefined || c.quem === 'cadaAtual' || (c.quem === 'doEvento' && o === 'vidaPerdida') ? j === undefined : (c.quem === 'oponentes' || c.quem === 'jogadores') && (j === 'soma' || j === 'maior' || j === 'quantos'))
       : o === 'magias' && (c.quem || c.f) ? chaves(c, ['quem', 'f', 'junta']) && M.magiasDeOk(c)   // leituras.ts
       : o === 'cartasAoCemiterio' ? chaves(c, ['quem']) && (c.quem === undefined || c.quem === 'encantado' || c.quem === 'cadaAtual')   // de qualquer zona (Fraying Sanity)
       : ['magias', 'vmMagias', 'morreram', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'oponentesAtacadosNoTurno', 'oponentesDanoCombate', 'aoCemiterio', 'energiaPaga', 'danoForaCombateOponentes', 'doCampoAoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
@@ -146,7 +146,7 @@ M.contar = (e, c, ctx: any = {}) => {
         const de = (jj: number) => { const T = o === 'vidaPerdida' ? e.jogs[jj].perdT : e.jogs[jj].compT; return T && T.t === e.turno.n ? T.n : 0; };
         // jogadores: você e os oponentes ("if a player lost 4 or more life this turn", Knight of the Ebon Legion)
         if (c.quem === 'oponentes' || c.quem === 'jogadores') { const v = M.vivos(e).filter(x => c.quem === 'jogadores' || x !== ctx.voce).map(de); return c.junta === 'quantos' ? v.filter(n => n > 0).length : c.junta === 'soma' ? v.reduce((a, b) => a + b, 0) : Math.max(0, ...v); }   // quantos: Reaper's Scythe
-        return de(c.quem === 'cadaAtual' ? ctx.cadaAtual ?? ctx.voce : ctx.voce);
+        const jj = M.jogDaConta(c, ctx); return jj === undefined ? 0 : de(jj);   // qtd-diferenca.ts
       }
       if (o === 'sacrificadas') { const S = J.sacT; return S && S.t === e.turno.n ? S.l.filter((x: Obj) => !c.f || M.bate(e, x, { ...c.f, zona: 'campo' }, ctx)).length : 0; }   // as que você sacrificou neste turno (LKI; Elanor Gardner)
       if (o === 'vidaGanha') { const D = J.vgT; return D && D.t === e.turno.n ? D.n : 0; }     // "life you gained this turn" (Gwaihir, Gollum)

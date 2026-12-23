@@ -4523,9 +4523,10 @@
             "oponentes",
             "cadaAtual",
             "encantado",
-            "jogadores"
+            "jogadores",
+            "doEvento"
           ],
-          "description": "de: turno — de quem (padrão: você; cadaAtual = o jogador da vez no repetirCada); encantado = o jogador que esta Aura encanta; jogadores = você e os oponentes (com junta soma/maior: \"if a player lost 4 or more life this turn\")"
+          "description": "de: turno — de quem (padrão: você; cadaAtual = o jogador da vez no repetirCada); encantado = o jogador que esta Aura encanta; jogadores = você e os oponentes (com junta soma/maior: \"if a player lost 4 or more life this turn\"); doEvento (só vidaPerdida) = o jogador do evento: \"if that player lost less than 8 life this turn\" (Lolth, emblema)"
         },
         "cond": {
           "type": "string",
