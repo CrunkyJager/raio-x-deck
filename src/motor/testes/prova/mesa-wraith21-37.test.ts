@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-37.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, cena, M, ok, igual, objN, ate, atacaCom, fecha, andaAte, respE, resolveTudo } from './ajuda';
 
 // ── família "total mana value N or less" (601.2c): vmTotal contado (o d20) nos alvos e vmTotal no buscar ──
 const ABD = 'Ancient Brass Dragon', PH = 'Protean Hulk';
@@ -40,5 +40,24 @@ prova(PH, 'morre: busca QUANTAS criaturas quiser com VM total 6 ou menos (Urso 2
 });
 prova('regra: buscar com vmTotal', 'o Craterhoof (VM 8) nunca é opção', () => {
   ok(!hulk().some((o: any) => o.n === 'Craterhoof Behemoth'));
+});
+
+// ── família desencadeada reflexa "when you do" (603.12): o 2º alvo só é escolhido depois do 1º efeito ──
+const NN = 'Novel Nunchaku';
+const nunchaku = (oponente: string[]) => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Hill Giant'], ...oponente.map(n => [1, n])], mao: [[0, NN]] });
+  const vistos: string[] = []; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === NN);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; vistos.push(p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n).join('+') + (objN(e, 0, NN)?.anexo ? ' (já preso)' : ' (solto)'));
+    const k = p.ops.findIndex((o: any) => o.o !== undefined && (e.objs[o.o].ctrl === 0 ? e.objs[o.o].n === 'Hill Giant' : true)); return k; });
+  return { e, vistos };
+};
+prova(NN, 'entra: anexa ao Hill Giant (3/3 → 4/4 com atropelar) e, quando o faz, ele luta com o Urso do oponente', () => {
+  const { e, vistos } = nunchaku(['Grizzly Bears']); const g = objN(e, 0, 'Hill Giant'), n = objN(e, 0, NN);
+  igual(n.anexo?.id, g.id, 'anexado'); igual([M.poder(e, g), M.temKw(e, g, 'atropelar')], [4, true]);
+  ok(!e.campo.some((id: number) => e.objs[id].n === 'Grizzly Bears'), 'o Urso morreu na luta'); igual(g.dano, 2, 'o Gigante levou 2');
+  igual(vistos.filter(v => v.includes('Grizzly Bears')), ['Grizzly Bears (já preso)'], 'o alvo da luta só é pedido depois de anexar: ' + vistos.join(' | '));
+});
+prova('regra: reflexa sem alvo (603.12, "up to one")', 'sem criatura do oponente: anexa e não há luta', () => {
+  const { e } = nunchaku([]); igual(objN(e, 0, NN).anexo?.id, objN(e, 0, 'Hill Giant').id); igual(objN(e, 0, 'Hill Giant').dano, 0);
 });
 
