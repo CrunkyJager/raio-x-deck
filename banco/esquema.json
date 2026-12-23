@@ -740,6 +740,10 @@
           "type": "boolean",
           "description": "equipada, encantada ou com marcador"
         },
+        "conjuradaComMana": {
+          "type": "boolean",
+          "description": "permanente que entrou conjurada e com mana gasta (false: \"if none of them were cast or no mana was spent to cast them\", Satoru, the Infiltrator)"
+        },
         "conjurada": {
           "anyOf": [
             {

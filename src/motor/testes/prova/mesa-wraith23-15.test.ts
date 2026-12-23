@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith23-15.test.ts — WRAITHSEER nuvem 23/12: famílias de "falta" consertadas pela causa. Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, respE, resolveTudo, objN, naZona, terrenos, podeConjurar, ate, atacaCom, fecha, andaAte, ativa } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, respE, resolveTudo, objN, naZona, terrenos, podeConjurar, ate, atacaCom, fecha, andaAte, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const GB = 'Grizzly Bears';
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
@@ -144,3 +144,31 @@ prova('regra 702.153a', 'sacrificar X com xMax: o anúncio vai de 0 até o teto,
   conjura(e, CL, (p: any) => { if (p.tipo === 'x') { ops = p.ops.map((o: any) => o.v); return p.ops.findIndex((o: any) => o.v === 1); } return p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1; });
   igual(ops.sort(), [0, 1], 'só 0 ou 1'); igual(naZona(e, 0, 'cemiterio').filter(n => n === GB).length, 1, 'uma sacrificada');
 });
+
+// ---------- família: condição sobre o grupo que entrou (filtro conjuradaComMana + se nao existe doLote, estado/filtros.ts) ----------
+// Satoru, the Infiltrator: "Whenever Satoru and/or one or more other nontoken creatures you control enter, if none of them were cast
+// or no mana was spent to cast them, draw a card."
+const comprouCom = (campo: any[], f: (e: any) => void) => { const e = cena({ campo: [[0, SAT], ...campo], mao: [[0, GB], [0, OR]] }); M.avancar(e);
+  const m0 = e.jogs[0].zonas.mao.length; f(e); return e.jogs[0].zonas.mao.length - m0; };
+prova(SAT, 'criatura posta no campo sem conjurar (efeito): compra uma', () => {
+  igual(comprouCom([], (e: any) => { M.mover(e, e.por(0, GB, { zona: 'mao' }).id, 'campo'); M.avancar(e); resolveTudo(e); }), 0, 'saiu um da mão e entrou um comprado');
+});
+prova(SAT, 'Ornithopter conjurado sem gastar mana: compra; Urso conjurado com mana: não compra', () => {
+  igual(comprouCom([], (e: any) => { conjura(e, OR); M.avancar(e); resolveTudo(e); }), 0, 'Ornithopter: -1 +1');
+  igual(comprouCom(terrenos(2, 0, 'Forest'), (e: any) => { conjura(e, GB); M.avancar(e); resolveTudo(e); }), -1, 'Urso: só saiu da mão');
+});
+prova('regra 603.2c', 'conjuradaComMana: só a permanente conjurada com mana gasta; carta que mudou de zona perde (400.7)', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Forest'), mao: [[0, GB], [0, OR]] }); conjura(e, GB); conjura(e, OR);
+  ok(M.bate(e, objN(e, 0, GB), { conjuradaComMana: true }, { voce: 0 }), 'Urso pago'); ok(!M.bate(e, objN(e, 0, OR), { conjuradaComMana: true }, { voce: 0 }), 'Ornithopter de graça');
+  M.mover(e, objN(e, 0, GB).id, 'mao'); M.mover(e, e.por(0, GB, { zona: 'mao' }).id, 'campo'); ok(!M.bate(e, objN(e, 0, GB), { conjuradaComMana: true }, { voce: 0 }), 'voltou: não conjurado');
+  ok(M.filtroOk({ conjuradaComMana: false }), 'filtro aceito');
+});
+
+// ---------- família: virada para baixo que não é criatura 2/2 (REPROVADA: estado/base.ts dadoVirada só conhece a 2/2) ----------
+// Yedora, Grave Gardener: "Whenever another nontoken creature you control dies, you may return it to the battlefield face down under
+// its owner's control. It's a Forest land. (It has no other types or abilities.)"
+reprovada('Yedora, Grave Gardener', 'o Urso que morre volta virada como Floresta (terreno sem outros tipos)',
+  'falta viradaComo terreno Floresta em dadoVirada, mover para o campo virada e "não pode ser desvirada"', () => {
+    const e = cena({ campo: [[0, 'Yedora, Grave Gardener'], [0, GB]], mao: [[0, OR]] }); M.mover(e, objN(e, 0, GB).id, 'cemiterio'); M.avancar(e); resolveTudo(e);
+    const f = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.faceBaixo); ok(f && M.temTipo(e, f, 'Land') && !M.temTipo(e, f, 'Creature'), 'Floresta virada');
+  });
