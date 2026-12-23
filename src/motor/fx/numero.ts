@@ -28,9 +28,18 @@ Object.assign(H, {
 } satisfies Record<string, Manipulador>);
 const valores = (ctx: Ctx) => Object.values<number>(ctx.escolha?.numeros || {});
 // {de:'escolhido'}: o número do escolher 'numero' (Expel the Interlopers); com o 'maior', o maior revelado aqui
-M.escolhidoN = (ctx: Ctx, o?: string) => { if (o !== 'maior') return ctx.escolha?.n || 0; const v = valores(ctx); return v.length ? Math.max(...v) : 0; };
+// sem número nesta resolução: o escolhido ao entrar, guardado na fonte (614.12, subst entra emVez escolher numero: Talion)
+M.escolhidoN = (ctx: Ctx, o?: string, e?: Estado) => {
+  const guardado = e && ctx.este !== undefined ? e.objs[ctx.este]?.escolha?.n : undefined;
+  if (o !== 'maior') return ctx.escolha?.n ?? guardado ?? 0; const v = valores(ctx); return v.length ? Math.max(...v) : 0;
+};
 M.jogsDoNumero = (ctx: Ctx, quem: string, vivos: number[]) => {
   const ns = ctx.escolha?.numeros || {}, v = valores(ctx); if (!v.length) return [];
   const alvo = quem === 'numMaior' ? Math.max(...v) : Math.min(...v);
   return vivos.filter(j => ns[j] !== undefined && (quem === 'numMaior' ? ns[j] === alvo : ns[j] !== alvo));
+};
+// opções do escolher 'numero': de xDe (padrão 0) a xAte (padrão 10); "choose a number between 1 and 10" (Talion)
+M.faixaNumero = (e: Estado, f: any, ctx: Ctx) => {
+  const de = f.xDe === undefined ? 0 : M.qtd(e, f.xDe, ctx), ate = f.xAte === undefined ? 10 : M.qtd(e, f.xAte, ctx);
+  return Array.from({ length: Math.max(0, ate - de + 1) }, (_, k) => ({ a: 'numero', v: de + k }));
 };

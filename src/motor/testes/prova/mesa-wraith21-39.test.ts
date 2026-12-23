@@ -61,3 +61,41 @@ prova('regra: destrancar totalmente (709.5, destrancaTotal)', 'só com as duas p
   const { e, fr } = comSala(); const o = e.objs[fr], ev = { ev: 'destranca', id: fr, ts: o.ts, porta: 'e', j: 0 };
   igual(M.destrancouTotal(e, ev, 0), false); o.portas = { e: true, d: true }; igual([M.destrancouTotal(e, ev, 0), M.destrancouTotal(e, ev, 1)], [true, false]);
 });
+
+// ── família escolher número ao entrar (614.12 / 614.1c: subst entra emVez escolher numero, faixa xDe–xAte; guardado na permanente) ──
+const TA = 'Talion, the Kindly Lord';
+const talion = (n: number) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, TA]] });
+  let faixa: number[] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TA);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'escolha' || p.ops[0]?.a !== 'numero') return -1; faixa = p.ops.map((o: any) => o.v); return faixa.indexOf(n); });
+  return { e, t: objN(e, 0, TA), faixa };
+};
+prova(TA, 'ao entrar escolhe um número entre 1 e 10 (não 0): escolhe 3 e ele fica guardado no Talion', () => {
+  const { t, faixa } = talion(3);
+  igual([faixa[0], faixa[faixa.length - 1], faixa.length, t.escolha], [1, 10, 10, { n: 3 }]);
+});
+const boltContra = (n: number) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp'], [1, 'Mountain']], mao: [[0, TA], [1, 'Lightning Bolt']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TA);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ops[0]?.a === 'numero' ? p.ops.findIndex((o: any) => o.v === n) : -1);
+  const mao0 = e.jogs[0].zonas.mao.length, vida1 = e.jogs[1].vida;
+  for (let g = 0; g < 10 && e.perg && !e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id]?.n === 'Lightning Bolt'); g++) respE(e, (o: any) => o.a === 'passar');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'); resolveTudo(e);
+  return { vida: e.jogs[1].vida - vida1, compra: e.jogs[0].zonas.mao.length - mao0 };
+};
+prova(TA, 'escolheu 1: o oponente conjura Lightning Bolt (VM 1): ele perde 2 de vida e você compra 1', () => {
+  const r = boltContra(1); igual([r.vida <= -2, r.compra], [true, 1]);
+});
+prova(TA, 'controle: escolheu 5: o Lightning Bolt (VM 1, sem poder) não dispara nada', () => {
+  const r = boltContra(5); igual([r.vida, r.compra], [0, 0]);
+});
+prova(TA, 'a conta {de:escolhido} lê o número guardado no Talion fora da resolução da escolha', () => {
+  const { e, t } = talion(4);
+  igual(M.qtdDe(e, { conta: { de: 'escolhido' } }, { voce: 0, este: t.id }), 4);
+});
+prova('regra: escolher número ao entrar (subst entra emVez escolher numero, xDe/xAte)', 'a subst é aceita e a faixa padrão vai de 0 a 10', () => {
+  const sem = M.faixaNumero(cena({}), { op: 'escolher', o: 'numero' }, { voce: 0 }).map((o: any) => o.v);
+  const com = M.faixaNumero(cena({}), { op: 'escolher', o: 'numero', xDe: 2, xAte: 4 }, { voce: 0 }).map((o: any) => o.v);
+  igual([sem.length, sem[0], com], [11, 0, [2, 3, 4]]);
+});
