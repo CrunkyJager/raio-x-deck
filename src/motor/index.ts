@@ -17,7 +17,7 @@ import './pilha/barganha';   // 702.166: barganha
 import './pilha/equipe';   // teamwork N (HULK SMASH!)
 import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
-import './pilha/unir';   // emendar (702.47)
+import './pilha/unir'; import './pilha/tramar';   // emendar (702.47)
 import './estado/caldeirao'; import './estado/desanexa';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
 import './estado/completado';   // completado (702.150): lealdade a menos pela vida paga no {H}
 import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
@@ -36,7 +36,7 @@ import './fx/copia';
 import './fx/anexada';
 import './fx/maldicao';
 import './fx/marcadores';
-import './fx/proliferar'; import './fx/dobrar-marcadores';
+import './fx/proliferar'; import './fx/dobrar-marcadores'; import './fx/lealdade-extra';
 import './fx/jogo';
 import './fx/aproveitar';
 import './ia/terreno-basico';

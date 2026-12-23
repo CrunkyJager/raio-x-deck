@@ -186,6 +186,7 @@ export interface Motor {
   temKw(e: Estado, o: Obj, k: string): boolean;
   lkiDe(e: Estado, o: Obj): any;
   dobraAlvo(fx: Efeito[], i: number): boolean;
+  lealExtraN(e: Estado, o: Obj): number;
   valorDobrar(e: Estado, j: number, o: Obj): number;
   podeAtivar(e: Estado, j: number, o: Obj, k: number): any;
   opcoesPrioridade(e: Estado, j: number, soAcao?: boolean): any[];

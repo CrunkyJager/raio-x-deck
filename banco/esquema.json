@@ -1707,6 +1707,7 @@
             "marcador",
             "proliferar",
             "dobrarMarcadores",
+            "lealdadeExtra",
             "modificar",
             "animar",
             "ganharControle",
@@ -4222,6 +4223,10 @@
         "soVida": {
           "const": true,
           "description": "naoPerdeJogo: só não perde por vida ≤ 0 (704.5a: \"don't lose the game for having 0 or less life\", Pact Weapon); veneno, grimório vazio e dano de comandante continuam"
+        },
+        "acao": {
+          "enum": ["tramar", "destrancar"],
+          "description": "reduzCusto: só o custo da ação especial (116.2), não de mágica: \"plotting cards from your hand costs {2} less\" (Doc Aurlock, tramar), \"unlock costs you pay cost {1} less\" (Inquisitive Glimmer, destrancar)"
         },
         "soEquipar": {
           "const": true,
