@@ -83,3 +83,23 @@ prova('regra 614.1c', 'subst entra muda.sub: lista de subtipos; sozinha ou com m
   const s = (muda: any) => M.substOk({ ev: 'entra', quem: { tipo: ['Creature'], outro: true, ctrl: 'voce' }, muda } as any);
   ok(s({ sub: ['Zombie'] }), 'só sub'); ok(s({ sub: ['Mutant'], marcadores: { '+1/+1': 1 } }), 'com marcadores'); ok(!s({ sub: [] }), 'vazia não'); ok(!s({ sub: 'Mutant' }), 'texto solto não');
 });
+
+// ---------- família: gatilho de atacar o jogador encantado OU um planeswalker dele (atacaJogador defensor 'encantadoOuPw', gatilhos.ts) ----------
+// Tenuous Truce: "When you attack enchanted player or a planeswalker they control ... sacrifice this Aura."
+const TT = 'Tenuous Truce', PW = 'Jace Reawakened';
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const tregua = (alvoAura: number, atacaPw: boolean) => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Wastes'], [0, GB, { obj: { doente: false } }], [1, PW], [2, 'Wastes']], mao: [[0, TT]], jogs: 3 });
+  conjura(e, TT, alvoJ(alvoAura)); ok(noCampo(e, 0).includes(TT), 'Aura no campo');
+  ate(e, 'atacar'); const pw = objN(e, 1, PW); atacaCom(e, objN(e, 0, GB), atacaPw ? { o: pw.id } : { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio); return e;
+};
+prova(TT, 'atacar só um planeswalker do encantado sacrifica a Aura', () => {
+  const e = tregua(1, true); ok(naZona(e, 0, 'cemiterio').includes(TT), 'sacrificada');
+});
+prova(TT, 'controle: atacar outro jogador não sacrifica', () => {
+  const e = tregua(1, false); ok(noCampo(e, 0).includes(TT), 'continua');
+});
+prova('regra 508.1', "atacaJogador defensor 'encantadoOuPw': aceito no gatilho", () => {
+  ok(M.gatOk({ ev: 'atacaJogador', jog: 'voce', defensor: 'encantadoOuPw', fx: [{ op: 'sacrificar', em: 'este' }] } as any), 'aceita');
+});

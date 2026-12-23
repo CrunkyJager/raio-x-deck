@@ -3763,9 +3763,10 @@
           "enum": [
             "voce",
             "voceOuPw",
-            "encantado"
+            "encantado",
+            "encantadoOuPw"
           ],
-          "description": "no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence)"
+          "description": "no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence; encantadoOuPw = ele e/ou um planeswalker dele, Tenuous Truce)"
         },
         "aOponente": {
           "type": "boolean",
