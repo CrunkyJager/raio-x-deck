@@ -243,3 +243,91 @@ prova('Gix, Yawgmoth Praetor', 'criatura do jogador 1 fere o jogador 2 (oponente
 prova('Gix, Yawgmoth Praetor', 'dano a MIM (o dono do Gix) não dispara: não é um dos meus oponentes sendo ferido', () => {
   const r = gixDano(null, 1, 0, true); igual([r[0][0], r[1][0]], [0, 0], 'ninguém compra');
 });
+
+// ================= EXARCH nuvem 23/12: reprova das 15 cartas consertadas (wraith21-31..34) — ângulos novos =================
+const magiasT = (e: any, j: number, ns: string[], t = e.turno.n) => { e.jogs[j].conjH = { t, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; };
+
+// ---------- The Chain Veil ----------
+prova('The Chain Veil', 'etapa final do OPONENTE: não perco vida (o gatilho é "your end step")', () => {
+  const e = cena({ campo: [[0, 'The Chain Veil']] }); const v = e.jogs[0].vida;
+  andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2, 'meu turno: perdi 2');
+  andaAte(e, 'principal1'); andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2, 'turno do oponente: nada a mais');
+});
+prova('The Chain Veil', 'ativar habilidade que NÃO é de lealdade (Urza\'s Bauble) não livra dos 2 de vida', () => {
+  const e = cena({ campo: [[0, 'The Chain Veil'], [0, "Urza's Bauble"], [0, 'Jace, Reality Sculptor']] }); e.perg = null; const v = e.jogs[0].vida;
+  ativa(e, "Urza's Bauble"); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2);
+});
+prova('The Chain Veil', 'com 3 jogadores: planeswalker ativado por MIM livra; só eu perco, os outros não', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'The Chain Veil'], [0, 'Jace, Reality Sculptor']] }); e.perg = null; const v = e.jogs.map((j: any) => j.vida);
+  ativa(e, 'Jace, Reality Sculptor', 0); resolveTudo(e); andaAte(e, 'limpeza'); igual(e.jogs.map((j: any) => j.vida), v);
+});
+
+// ---------- Toxrill ----------
+prova('Toxrill, the Corrosive', 'com 3 jogadores: criaturas dos DOIS oponentes encolhem, e saindo o Toxrill o −1/−1 some', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Toxrill, the Corrosive'], [1, 'Hill Giant', { obj: { marc: { slime: 1 } } }], [2, 'Hill Giant', { obj: { marc: { slime: 2 } } }]] });
+  const pt = (j: number) => M.poder(e, objN(e, j, 'Hill Giant'));
+  igual([pt(1), pt(2)], [2, 1], 'Gigante 3/3: −1 e −2');
+  M.mover(e, objN(e, 0, 'Toxrill, the Corrosive').id, 'cemiterio'); igual([pt(1), pt(2)], [3, 3], 'sem Toxrill, normal');
+});
+prova('Toxrill, the Corrosive', 'a etapa final de cada jogador põe um slime em cada criatura que não é minha (e nenhum nas minhas)', () => {
+  const e = cena({ campo: [[0, 'Toxrill, the Corrosive'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  andaAte(e, 'limpeza'); const sl = (j: number, n: string) => (objN(e, j, n).marc as any).slime || 0;
+  igual([sl(1, 'Hill Giant'), sl(0, 'Grizzly Bears')], [1, 0]);
+});
+
+// ---------- Urabrask ----------
+prova('Urabrask', 'mágicas conjuradas em turno ANTERIOR não contam para as três deste turno', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); const u = objN(e, 0, 'Urabrask'), a = M.carta('Urabrask').atv[0];
+  magiasT(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt'], e.turno.n - 1); ok(!M.atvSeOk(e, a, u), 'turno passado não vale');
+  magiasT(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt']); ok(M.atvSeOk(e, a, u), 'neste turno vale');
+});
+prova('Urabrask', 'três mágicas do OPONENTE no turno não liberam (são "you\'ve cast")', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); const u = objN(e, 0, 'Urabrask'), a = M.carta('Urabrask').atv[0];
+  magiasT(e, 1, ['Lightning Bolt', 'Divination', 'Lightning Bolt']); ok(!M.atvSeOk(e, a, u), 'do oponente não conta');
+});
+prova('Urabrask', '{R} de verdade com 3 mágicas: Urabrask é exilado e volta transformado (The Great Work)', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); magiasT(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt']);
+  ativa(e, 'Urabrask'); resolveTudo(e);
+  const o = e.campo.map((id: number) => e.objs[id]).find((x: any) => x.dono === 0 && x.zona === 'campo' && x.n !== 'Mountain');
+  ok(o && (o.face === 1 || o.n === 'The Great Work' || o.transformada || o.face !== undefined), 'voltou transformado: ' + JSON.stringify(o && { n: o.n, face: o.face }));
+});
+
+// ---------- Twilight Diviner ----------
+prova('Twilight Diviner', 'criatura REANIMADA do cemitério (entrou de lá, sem conjurar) gera a cópia', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Twilight Diviner']], mao: [[0, 'Reanimate']] }); e.pend = [];
+  e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); M.avancar(e); conj(e, 'Reanimate');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === 'Grizzly Bears') : -1);
+  igual(noCampo(e, 0).filter(n => n === 'Grizzly Bears').length, 2, 'urso + cópia');
+});
+prova('Twilight Diviner', 'só UMA vez por turno: duas reanimações no mesmo turno dão uma cópia só', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Twilight Diviner']], mao: [[0, 'Reanimate'], [0, 'Reanimate']] }); e.pend = [];
+  e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(0, 'Hill Giant', { zona: 'cemiterio' });
+  for (const alvo of ['Grizzly Bears', 'Hill Giant']) { M.avancar(e); conj(e, 'Reanimate');
+    resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === alvo) : -1); }
+  igual(noCampo(e, 0).filter(n => n === 'Grizzly Bears' || n === 'Hill Giant').length, 3, '2 reanimadas + 1 cópia');
+});
+prova('Twilight Diviner', 'criatura do OPONENTE reanimada pelo oponente não me dá cópia ("you control")', () => {
+  const e = cena({ campo: [[0, 'Twilight Diviner'], [1, 'Swamp']], mao: [[1, 'Reanimate']] }); e.pend = [];
+  e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }); e.turno.ativo = 1; M.avancar(e); conj(e, 'Reanimate');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === 'Grizzly Bears') : -1);
+  igual([noCampo(e, 0).filter(n => n === 'Grizzly Bears').length, noCampo(e, 1).filter(n => n === 'Grizzly Bears').length], [0, 1]);
+});
+
+// ---------- Tinybones ----------
+const tinyAtaca = (e: any) => { const t = objN(e, 0, 'Tinybones, the Pickpocket'); ate(e, 'atacar'); atacaCom(e, t); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e); };
+prova('Tinybones, the Pickpocket', 'terreno no cemitério do jogador ferido NÃO pode ser conjurado (nonland)', () => {
+  const e = cena({ campo: [[0, 'Tinybones, the Pickpocket'], [0, 'Forest'], [0, 'Forest']] }); e.pend = []; e.por(1, 'Forest', { zona: 'cemiterio' });
+  tinyAtaca(e); igual(noCampo(e, 0).includes('Forest') && noCampo(e, 0).filter(n => n === 'Forest').length, 2, 'só os meus 2 Forests');
+  ok(naZona(e, 1, 'cemiterio').includes('Forest'), 'o Forest continua no cemitério dele');
+});
+prova('Tinybones, the Pickpocket', 'com 3 jogadores: só o cemitério de QUEM FOI FERIDO vale, não o do outro oponente', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Tinybones, the Pickpocket'], [0, 'Forest'], [0, 'Forest']] }); e.pend = []; e.por(2, 'Grizzly Bears', { zona: 'cemiterio' });
+  const t = objN(e, 0, 'Tinybones, the Pickpocket'); ate(e, 'atacar'); atacaCom(e, t, { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e);
+  ok(!noCampo(e, 0).includes('Grizzly Bears'), 'o Urso do jogador 2 não pode ser conjurado'); ok(naZona(e, 2, 'cemiterio').includes('Grizzly Bears'));
+});
+prova('Tinybones, the Pickpocket', 'com 3 jogadores: ferindo o jogador 2, o Urso do cemitério dele É conjurado', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Tinybones, the Pickpocket'], [0, 'Swamp'], [0, 'Swamp']] }); e.pend = []; e.por(2, 'Grizzly Bears', { zona: 'cemiterio' });
+  const t = objN(e, 0, 'Tinybones, the Pickpocket'); ate(e, 'atacar'); atacaCom(e, t, { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'conjurado sob meu controle');
+});
