@@ -135,3 +135,10 @@ M.ficaTramada = (e: Estado, ids: number[]) => ids.forEach(id => { const o = e.ob
 // "if you didn't activate a loyalty ability of a planeswalker this turn" (The Chain Veil): pilha.ts anota lealT no jogador
 M.PALAVRA.ativouLealdade = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].lealT === e.turno.n;
 M.PALAVRA.saiuCemiterio = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCemT === e.turno.n;
+// Revolt (Fatal Push: "if a permanent left the battlefield under your control this turn"): M.mover (estado/zonas.ts) guarda o turno
+// em saiuCampoT de quem a controlava (fasear não é sair, 702.26d); saiuCemT: a carta que sai do cemitério do dono (Essence Anchor)
+M.lembrarSaida = (e: Estado, o: Obj, zDe: string, zona: string) => {
+  if (zDe === 'cemiterio' && zona !== 'cemiterio' && e.jogs[o.dono]) e.jogs[o.dono].saiuCemT = e.turno.n;
+  if (zDe === 'campo' && zona !== 'campo' && zona !== 'faseado' && e.jogs[o.ctrl]) e.jogs[o.ctrl].saiuCampoT = e.turno.n;
+};
+M.PALAVRA.revolt = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCampoT === e.turno.n;

@@ -38,3 +38,28 @@ prova('regra 602.1', 'reduzCusto soHab: só com deHabil e palavra-chave conhecid
   ok(M.estReduzOk(s), 'aceita'); ok(!M.estReduzOk({ ...s, soHab: 'voar' }), 'palavra desconhecida não'); ok(!M.estReduzOk({ ...s, deHabil: undefined }), 'sem deHabil não');
   ok(M.ehHabDe(s, { _ninjutsu: true }), 'a de ninjutsu'); ok(!M.ehHabDe(s, { _equipar: true }), 'a de equipar não'); ok(!M.ehHabDe(s, undefined), 'mágica não');
 });
+
+// ---------- família: Revolt — uma permanente sua saiu do campo neste turno (palavra 'revolt'; estado/zonas.ts guarda saiuCampoT) ----------
+// Fatal Push: "Destroy target creature if it has mana value 2 or less. Revolt — Destroy that creature if it has mana value 4 or
+// less instead if a permanent left the battlefield under your control this turn."
+const FP = 'Fatal Push', ZO = 'Zuran Orb';
+const alvoN = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
+const empurra = (sacrifica: boolean, alvo: string) => {
+  const e = cena({ campo: [[0, ZO], [0, 'Swamp'], [0, 'Forest'], [1, alvo]], mao: [[0, FP]] });
+  if (sacrifica) { ativa(e, ZO, 0); resolveTudo(e, pega(e, 'Forest')); ok(naZona(e, 0, 'cemiterio').includes('Forest'), 'sacrifiquei a Floresta'); }
+  conjura(e, FP, alvoN(e, alvo)); return e;
+};
+prova(FP, 'Revolt: sacrifiquei um terreno neste turno (Zuran Orb) → destrói o Hill Giant (VM 4)', () => {
+  const e = empurra(true, HG); ok(!noCampo(e, 1).includes(HG), 'destruído'); ok(naZona(e, 1, 'cemiterio').includes(HG));
+});
+prova(FP, 'controle: com revolt, VM 5 (Serra Angel) fica', () => { ok(noCampo(empurra(true, 'Serra Angel'), 1).includes('Serra Angel'), 'ficou'); });
+prova(FP, 'controle: sem nada meu sair do campo, o Hill Giant fica; o Urso (VM 2) continua morrendo', () => {
+  ok(noCampo(empurra(false, HG), 1).includes(HG), 'ficou'); ok(!noCampo(empurra(false, GB), 1).includes(GB), 'Urso destruído');
+});
+prova('regra 207.2c', 'revolt: só permanente que EU controlava; a saída do turno anterior não conta', () => {
+  const e = cena({ campo: [[0, 'Forest'], [1, GB]] }); M.avancar(e); const ctx = { voce: 0, este: -1 } as any;
+  ok(!M.PALAVRA.revolt(e, ctx), 'nada saiu'); M.mover(e, objN(e, 1, GB).id, 'cemiterio'); ok(!M.PALAVRA.revolt(e, ctx), 'a do oponente não conta');
+  ok(M.PALAVRA.revolt(e, { voce: 1, este: -1 } as any), 'conta para o oponente');
+  M.mover(e, objN(e, 0, 'Forest').id, 'mao'); ok(M.PALAVRA.revolt(e, ctx), 'a minha voltou à mão: conta');
+  e.turno.n += 1; ok(!M.PALAVRA.revolt(e, ctx), 'no turno seguinte não');
+});
