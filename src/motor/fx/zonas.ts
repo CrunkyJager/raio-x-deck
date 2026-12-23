@@ -112,10 +112,10 @@ Object.assign(H, {
       ctx.movidos = movidos(e, ids); if (f.para === 'campo' && ids.includes(ctx.este)) ctx.esteVoltou = e.objs[ctx.este].ts;   // 608.2c: 'este'
     },
   },
-  // "look at target player's hand" (Gitaxian Probe, Peek): só informação; o log da Mesa mostra as cartas a quem olhou
-  olharMao: {
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
-      for (const j of jogsDe(e, f, ctx)) { const J = e.jogs[j]; M.log(e, e.jogs[ctx.voce].nome, 'olha a mão de', J.nome + ':', J.zonas.mao.map(id => e.objs[id].n).join(', ') || '(vazia)'); }
+  // "look at target player's hand" (Gitaxian Probe): só informação no log; aleatorio + qtd 1 = "a card at random from" (Urza's Bauble)
+  olharMao: { campos: ['aleatorio'], ok: f => f.aleatorio === undefined ? f.qtd === undefined : f.aleatorio === true && f.qtd === 1,
+    fx(e: Estado, f: Efeito, ctx: Ctx) {   // ao acaso: o RNG da partida (como o descarte 701.9b)
+      for (const j of jogsDe(e, f, ctx)) { const J = e.jogs[j], l = J.zonas.mao.slice(); if (f.aleatorio) { M.embaralhar(e, l); l.splice(1); } M.log(e, e.jogs[ctx.voce].nome, 'olha', f.aleatorio ? 'ao acaso na mão de' : 'a mão de', J.nome + ':', l.map(id => e.objs[id].n).join(', ') || '(vazia)'); }
     },
   },
   // CR 701.9: quem descarta escolhe; {ate:N|'qualquer'} = "descarte quantas quiser". As descartadas ficam lembradas

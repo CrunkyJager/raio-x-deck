@@ -72,9 +72,10 @@ function tempEstOk(s: Estatica, f: Efeito) {
 const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (f.quem === 'alvoJogador' && f.em === undefined
   && !(f.subst || []).length && (!(f.gat || []).length || (f.emblema === true && f.dura === 'sempre'))   // gat: só emblema (Ob Nixilis Reignited)
   && (f.est || []).every((s: Estatica) => s.afeta === 'voce' || (ehFiltro(s.afeta) && s.afeta.ctrl === 'voce')));   // filtro 'voce': Bigger on the Inside
-// substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp) ou "a próxima mágica anulada" (proximaMagica)
+// substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp), "a próxima mágica anulada" (proximaMagica)
+// ou vaiCemiterio muda.para (Yawgmoth's Will: estado/substzona.ts lê o e.efTemp)
 const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' && M.substOk(s) && Object.keys(s.quem).length === 1
-  : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada') && M.substOk(s)
+  : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada' || (s.ev === 'vaiCemiterio' && !!s.muda && !s.talvez)) && M.substOk(s)
     && (!(s.quem && s.quem.este) || (tipoSubst(s) === 'dano' && f.em === undefined && Object.keys(s.quem).length === 1));
 // anulada: Veil of Summer; quem este: a própria fonte, presa ao objeto (Gideon: "prevent all damage that would be dealt to him this turn")
 // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)

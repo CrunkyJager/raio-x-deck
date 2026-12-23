@@ -990,6 +990,7 @@ export interface RxFx {
     | 'prevenirProximo'
     | 'suspeitar'
     | 'escolherObjeto'
+    | 'escolherJogador'
     | 'fundir'
     | 'tomarIniciativa'
     | 'aventurar'

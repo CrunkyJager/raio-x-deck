@@ -39,7 +39,7 @@ M.gatOk = g => {
   return ok;
 };
 // 'encantado': o jogador que esta Aura encanta ("enchanted player's upkeep", "whenever enchanted player casts": maldições, 303.4a)
-const relJog = (r: string, j: number, ctrl: number, e?: Estado, ctx?: Ctx) => r === 'encantado' ? !!e && !!ctx && j === M.encantadoDe(e, ctx) : r === 'ctrlAnexada' ? !!e && !!ctx && j === M.ctrlDoAnexo(e, ctx) : r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
+const relJog = (r: string, j: number, ctrl: number, e?: Estado, ctx?: Ctx) => r === 'encantado' ? !!e && !!ctx && j === M.encantadoDe(e, ctx) : r === 'ctrlAnexada' ? !!e && !!ctx && j === M.ctrlDoAnexo(e, ctx) : r === 'escolhido' ? !!e && j === M.jogEscolhido(e, ctx) : r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
 const bate = (e: Estado, o: Obj, f: Filtro, ctx: Ctx) => { try { return M.bate(e, o, f, ctx); } catch (_) { return false; } };
 const cond = (e: Estado, se: Cond, ctx: Ctx) => { if (!se) return true; try { return M.condicao(e, se, ctx); } catch (_) { return false; } };
 

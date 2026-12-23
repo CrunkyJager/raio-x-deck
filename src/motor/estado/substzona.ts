@@ -21,6 +21,14 @@ function candidatas(e: Estado, o: Obj, opc: any): Cand[] {
     if (sb.talvez && (!opc.ask || !opc.efeito)) continue;
     r.push({ F, sb, voce: ctx.voce });
   }
+  // efeitoTemporario com "if a card would be put into your graveyard from anywhere this turn, exile it instead" (Yawgmoth's
+  // Will, Forgotten Cellar; 611.2b: vale mesmo sem a fonte): o "você" é quem resolveu o efeito
+  for (const t of M.efTempVivos(e)) for (const sb of t.subst || []) {
+    if (sb.ev !== 'vaiCemiterio' || !M.substOk(sb)) continue;
+    const ctx = { voce: t.ctrl, este: -1 };
+    if (sb.quem && !M.bate(e, o, sb.quem, ctx)) continue;
+    r.push({ F: { id: -1, ts: -1, ctrl: t.ctrl, dono: t.ctrl, n: t.n } as any, sb, voce: t.ctrl });
+  }
   return r;
 }
 const resultado = ({ F, sb, voce }: Cand) => {

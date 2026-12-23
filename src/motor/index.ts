@@ -41,6 +41,7 @@ import './fx/jogo';
 import './fx/aproveitar';
 import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
+import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)
 import './fx/lutar';
 import './fx/turnos';   // próximo ativo: turno extra e turno pulado (500.11)   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/magia-pilha';   // mágica na pilha: dobrar o X (Unbound Flourishing), cópia a mais (Twinning Staff)

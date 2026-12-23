@@ -487,7 +487,8 @@
             "atacante",
             "controladorDoAtual",
             "controladorDoAlvo",
-            "controladorDoEvento"
+            "controladorDoEvento",
+            "escolhido"
           ]
         },
         {
@@ -1645,6 +1646,13 @@
       ],
       "description": "um efeito. Campos comuns: talvez (o jogador pode escolher não fazer), quem (jogador que faz/recebe), em (objeto afetado), qtd, se (condição), aMenosQue (outro jogador paga para impedir)",
       "properties": {
+        "jog": {
+          "enum": [
+            "oponente",
+            "jogador"
+          ],
+          "description": "escolherJogador: \"choose an opponent\" (oponente) ou \"choose a player\" (jogador), sem mirar (115.10a); guardado na fonte, lido por jog 'escolhido' no gatilho (Shinryu)"
+        },
         "op": {
           "enum": [
             "mana",
@@ -1714,6 +1722,7 @@
             "prevenirProximo",
             "suspeitar",
             "escolherObjeto",
+            "escolherJogador",
             "fundir",
             "tomarIniciativa",
             "aventurar",
@@ -1991,9 +2000,10 @@
             "tipo",
             "tipoCarta",
             "nome",
-            "direcao"
+            "direcao",
+            "oponente"
           ],
-          "description": "escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
+          "description": "escolher: o quê; jogador/oponente ao entrar = \"As this enters, choose a player / an opponent\" (o.escolha.jog, lido por quem 'escolhido' e gatilho jog 'escolhido': Stuffy Doll); tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
         },
         "escolhe": {
           "type": "object",
@@ -2347,7 +2357,7 @@
         },
         "aleatorio": {
           "type": "boolean",
-          "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
+          "description": "descartar ao acaso (Gamble) · olharMao com qtd 1: olha uma carta ao acaso da mão (Urza's Bauble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
         },
         "combinar": {
           "type": "boolean",
@@ -2950,7 +2960,8 @@
             "evoke",
             "alternativo",
             "impending",
-            "barganha"
+            "barganha",
+            "fuga"
           ]
         },
         "conjuradaNaPrincipal": {

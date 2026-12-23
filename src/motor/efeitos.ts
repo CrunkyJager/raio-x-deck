@@ -83,7 +83,7 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   entra: s => (!!s.muda && Object.keys(s.muda).length === 1 && (s.muda.virada === true || M.desvioEntraOk(s)) && !!s.quem && s.quem.este)
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
     || (!!s.muda && Object.keys(s.muda).length === 1 && typeof s.muda.virada === 'boolean' && !!s.quem && typeof s.quem === 'object' && !s.quem.este && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k)))
-    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || f.o === 'carta' || f.o === 'nome' || f.o === 'direcao' || f.o === 'jogador' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
+    || (!!s.emVez && s.emVez.every((f: Efeito) => f.op === 'escolher' && (f.o === 'cor' || f.o === 'tipoCriatura' || f.o === 'modo' || f.o === 'carta' || f.o === 'nome' || f.o === 'direcao' || f.o === 'jogador' || f.o === 'oponente' || (f.o === 'tipo' && (f.tipos === undefined || (Array.isArray(f.tipos) && f.tipos.length > 0 && f.tipos.every((t: string) => TIPOS_DE_CARTA.includes(t))))))))
     || M.entraCopiaOk(s) || M.trocaCaixaOk(s)   // entrar como cópia, com as exceções (fx/copia.ts); trocar a caixa de texto (Deadpool)
     || sacEntraOk(s),
   ganhaVida: s => !!s.muda && Object.keys(s.muda).every(k => k === 'soma' || k === 'mult'),
@@ -287,7 +287,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'atacado': return ctx.ev && ctx.ev.def !== undefined && vivos.includes(ctx.ev.def) ? [ctx.ev.def] : [];   // o jogador defensor do ataque (Kozilek, Ulamog: 508.5)
     case 'cadaJogador': return vivos; case 'atacante': return vivos.filter(j => j === e.turno.ativo);   // 506.2 (Coveted Jewel)
     case 'naoEncantado': { const jj = M.encantadoDe(e, ctx); return vivos.filter(j => j !== jj); }   // "each other player" (Curse of Echoes)
-    case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; }   // o jogador que esta Aura encanta (303.4a)
+    case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; } case 'escolhido': return M.jogsEscolhido(e, ctx);   // 303.4a
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
     // "an opponent" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver; umOutroJogador: fora os já escolhidos nesta resolução
     case 'oponente': case 'umJogador': case 'umOutroJogador': { const antes = (ctx.jaEscolhidos ||= []).filter((x: any) => x.f !== f);
