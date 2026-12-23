@@ -40,6 +40,10 @@ M.custoProibido = (e: Estado, k: string) => M.memo ? (M.memo['cp' + k] ??= custo
 const custoProibido0 = (e: Estado, k: string) =>
   e.campo.some(id => (M.dadoDe(e, e.objs[id]).est || []).some((s: Estatica) => s.modo === 'custoProibido' && (s.proibe || []).includes(k)));
 export const candSac = (e: Estado, j: number, c: Custo, fonte: Id, f?: Filtro) => { const l = M.objetosQue(e, { ...(f || c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte }).filter(o => !M.naoSacrificavel(e, o) && (!c.sacrificar.comEste || o.id !== fonte)); return M.custoProibido(e, 'sacrificarCriatura') ? l.filter(o => !M.temTipo(e, o, 'Creature')) : l; };
+// as que ainda dá para sacrificar além das já escolhidas; nomesDiferentes: "Sacrifice three artifact tokens with different names" (Transmutation Font)
+M.sacLivres = (e: Estado, j: number, c: Custo, fonte: Id, ja: number[]) => candSac(e, j, c, fonte)
+  .filter(o => !ja.includes(o.id) && !(c.sacrificar.nomesDiferentes && ja.some(id => e.objs[id].n === o.n)));
+const nomesSac = (e: Estado, j: number, c: Custo, o: Obj | null) => new Set(candSac(e, j, c, o && o.id).map(x => x.n)).size;
 // "Sacrifice a Swamp and a Forest" (Jarad): sacrificar.e = um filtro por permanente; dá para pagar se há uma distinta para cada (busca pequena)
 export const sacE = (e: Estado, j: number, c: Custo, fonte: Id, usados: number[] = [], k = 0): boolean => k >= c.sacrificar.e.length || candSac(e, j, c, fonte, c.sacrificar.e[k]).some((o: Obj) => !usados.includes(o.id) && sacE(e, j, c, fonte, [...usados, o.id], k + 1));
 export const candDev = (e: Estado, j: number, c: Custo, fonte: Id) => M.objetosQue(e, { ...(c.devolver.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: fonte });   // devolver à mão como custo (Master Transmuter)
@@ -68,6 +72,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.porMarcador && (!o || o.zona !== 'campo')) return false;   // canalizar: só da mão (CR 602.2, a habilidade diz a zona)
   if (c.sacrificar && c.sacrificar.e && !sacE(e, j, c, o && o.id)) return false;
   else if (c.sacrificar && c.sacrificar !== 'este' && !c.sacrificar.e && (M.custoProibido(e, 'sacrificarCriatura') || M.indiceCampo(e).est.some((id: number) => M.naoSacrificavel(e, e.objs[id])) ? candSac(e, j, c, o && o.id).length < nSac(c) : !M.temPeloMenos(e, { ...(c.sacrificar.f || {}), ctrl: 'voce', zona: 'campo' }, { voce: j, este: o && o.id }, nSac(c)))) return false; if (!M.podeTirarMarcs(e, j, c, o)) return false;   // pilha/tirar-marcadores.ts
+  if (c.sacrificar && c.sacrificar.nomesDiferentes && nomesSac(e, j, c, o) < nSac(c)) return false;   // um nome por permanente sacrificado
   if (c.descartar && candDesc(e, j, daMao, M.custoSemAlvo(c).descartarF).length < c.descartar) return false;
   if (c.revelar && M.objetosQue(e, { ...(c.revelar.f || {}), dono: 'voce', zona: 'mao' }, { voce: j }).filter(x => x.id !== daMao).length < (c.revelar.qtd || 1)) return false;
   if (c.devolver === 'este' && (!o || o.zona !== 'campo')) return false;
