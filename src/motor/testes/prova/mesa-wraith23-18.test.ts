@@ -38,3 +38,21 @@ test('regra: virarOutros qtd X — o X vai de 0 ao número de desviradas que bat
   ok(comX.includes(SS), 'a Forja usa o campo');
 });
 
+// ── família "This spell can't be copied": a peça já existia (subst copiada com quem.este, Display of Power); faltava escrever no dado ──
+const SD = 'See Double';
+const naPilha = (e: any, o: any, alvos: any[]) => { M.mover(e, o.id, 'pilha'); if (!e.pilha.includes(o.id)) e.pilha.push(o.id); o.pil = { x: 0, alvos, ctrl: 0, opc: {} }; };
+prova(SD, "This spell can't be copied: a cópia do See Double é recusada e a pilha não cresce", () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears']] }); const sd = e.por(0, SD, { zona: 'mao' }), lb = e.por(0, 'Lightning Bolt', { zona: 'mao' });
+  naPilha(e, lb, [[{ jog: 1 }]]); naPilha(e, sd, [[{ o: lb.id, ts: lb.ts }]]);
+  const n = e.pilha.length;
+  igual(M.criarCopia(e, sd, 1, { alvos: sd.pil.alvos, novos: false }), null, 'não copia'); igual(e.pilha.length, n);
+});
+prova(SD, 'controle: o modo 1 copia a mágica alvo (a outra mágica pode ser copiada)', () => {
+  const e = cena({ campo: [[1, 'Grizzly Bears']] }); const lb = e.por(0, 'Lightning Bolt', { zona: 'mao' }); naPilha(e, lb, [[{ jog: 1 }]]);
+  const n = e.pilha.length; ok(!!M.criarCopia(e, lb, 0, { alvos: [[{ jog: 1 }]], novos: false })); igual(e.pilha.length, n + 1);
+});
+test("regra: nenhuma carta deixa \"This spell can't be copied\" no falta (subst copiada cobre) e toda subst copiada é suportada", () => {
+  igual(cartas().filter(d => [d, ...(d.faces || [])].some((f: any) => (f.falta || []).some((t: string) => /can't be copied/.test(t)))).map(d => d.n), []);
+  for (const d of cartas().filter(d => (d.subst || []).some((s: any) => s.ev === 'copiada'))) ok(d.subst.every((s: any) => M.substOk(s)), d.n);
+});
+
