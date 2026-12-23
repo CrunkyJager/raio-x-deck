@@ -18,7 +18,7 @@ Object.assign(H, {
       'umDoGrupo', 'umPorTipo', 'custoJogar', 'pagarVida'],   // pagarVida: "pay life equal to its mana value rather than paying its mana cost" (Nashi)
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
-      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoJogar === undefined || (!!f.dura && !f.gratis)),
+      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || f.qualquerCor === true) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoJogar === undefined || (!!f.dura && !f.gratis)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem === 'controlador' ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
@@ -32,7 +32,7 @@ Object.assign(H, {
       const feitos = ctx.jogo || (ctx.jogo = new Map()), max = typeof f.qtd === 'number' ? f.qtd : f.f ? 1 : Infinity;
       for (;;) {
         const n = feitos.get(f) || 0; if (n >= max) return;
-        const ops: any[] = cand().filter(o => !(f.copia && ctx.copiasFeitas && ctx.copiasFeitas.has(o.id)) && !M.temTipo(e, o, 'Land') && M.podeConjurar(e, j, o, undefined, { agora: true, gratis: !!f.gratis })).map(o => ({ a: 'jogar', id: o.id }));
+        const ops: any[] = cand().filter(o => !(f.copia && ctx.copiasFeitas && ctx.copiasFeitas.has(o.id)) && !M.temTipo(e, o, 'Land') && M.podeConjurar(e, j, o, undefined, { agora: true, gratis: !!f.gratis, qualquerCor: !!f.qualquerCor })).map(o => ({ a: 'jogar', id: o.id }));
         if (!ops.length) return;
         if (f.talvez || ops.length > 1 || f.f) ops.push({ a: 'nenhum' });
         const r = ask(j, 'jogar', ops, { gratis: !!f.gratis });
@@ -47,7 +47,8 @@ Object.assign(H, {
           }
           id = cps.get(r.id);
         }
-        M.PROC.conjurar(e, { j, id, agora: true, gratis: !!f.gratis, resp: [], ...(f.transformada ? { face: 0 } : {}) }, ask); e.proc = P0;   // face de trás
+        M.PROC.conjurar(e, { j, id, agora: true, gratis: !!f.gratis, qualquerCor: f.qualquerCor, resp: [],
+          ...(f.transformada ? { face: 0 } : {}) }, ask); e.proc = P0;   // face de trás
         if (f.copia) { (ctx.copiasFeitas || (ctx.copiasFeitas = new Set())).add(r.id); if (e.objs[id].zona !== 'pilha') M.mover(e, id, 'fora'); }   // desistiu: a cópia some
         feitos.set(f, n + 1); if (f.talvez) ctx.pagou = true; if (f.exilaAoSair && e.objs[id].zona === 'pilha') e.objs[id].exPerm = true;   // Gearhulk
         ask.etapa();                                                // o conjurar mexeu no estado: a próxima pergunta começa do zero
@@ -140,8 +141,7 @@ Object.assign(H, {
           R.i++; if (ask && ask.etapa) ask.etapa();
           if (e.fim) break;
         }
-        R.i = 0; R.k++;
-        if (e.fim) break;
+        R.i = 0; R.k++; if (e.fim) break;
       }
       delete ctx.rep; delete ctx.cadaAtual; delete ctx.cadaObj;
     },
@@ -173,7 +173,7 @@ Object.assign(H, {
       }
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx)), planos: any[] = [];
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce; if (j === undefined) return;
-      for (let k = 0; k < n; k++) planos.push({ ...M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask), pressaSac: !!f.pressaSac });   // pergunta tudo antes
+      for (let k = 0, mais = n > 0 ? M.copiasMais(e, j) : 0; k < n + mais; k++) planos.push({ ...M.alvosDaCopia(e, o, j, !!f.novoAlvo || k >= n, ask), pressaSac: !!f.pressaSac });   // pergunta tudo antes; mais: Twinning Staff
       for (const x of [...planos.map(pl => M.criarCopia(e, o, j, pl)), f.sortear && o]) if (x && f.sortear) M.sortearAlvos(e, x, j);
     },
   },

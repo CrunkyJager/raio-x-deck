@@ -1660,6 +1660,7 @@
             "ficha",
             "copiarPermanente",
             "copiarMagica",
+            "dobrarX",
             "trocarAlvos",
             "duasPilhas",
             "limitarBloqueio",
@@ -3746,6 +3747,7 @@
         "modo": {
           "enum": [
             "continuo",
+            "copiaMais",
             "reduzCusto",
             "aumentaCusto",
             "maoMax",
@@ -4538,6 +4540,7 @@
             "tipos",
             "poderAcimaDeste",
             "tentacoes",
+            "comandanteConjurado",
             "cemiterio",
             "jogadores",
             "excesso",
