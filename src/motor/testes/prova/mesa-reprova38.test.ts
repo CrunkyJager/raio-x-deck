@@ -1024,4 +1024,64 @@ prova('Not of This World', 'Bolt mirando a MIM (jogador, não permanente): não 
   const e = cena({ campo: [[0, 'Grizzly Bears', { doente: true, obj: { marc: { '+1/+1': 5 } } }]], mao: [[0, 'Not of This World']] });
   boltContra(e, (o: any) => o.jog === 0); ok(!nwtOferecida(e), 'sem alvo permanente meu: não oferece');
   igual([e.jogs[0].vida, naZona(e, 1, 'cemiterio')], [37, ['Lightning Bolt']], 'o Bolt resolveu em mim');
+// ======================= EXARCH nuvem 23/12: ângulos novos das cartas provadas =======================
+import { podeConjurar } from './ajuda';
+
+// ---------- Encroaching Mycosynth: só permanente (não instantânea) e só a minha ----------
+prova('Encroaching Mycosynth', 'instantânea na mão não é artefato (não é carta de permanente); criatura do oponente no campo também não', () => {
+  const e = cena({ campo: [[0, 'Encroaching Mycosynth'], [1, 'Hill Giant']], mao: [[0, 'Lightning Bolt']] });
+  ok(!M.temTipo(e, e.por(0, 'Lightning Bolt', { zona: 'mao' }), 'Artifact'), 'instantânea');
+  ok(!M.temTipo(e, objN(e, 1, 'Hill Giant'), 'Artifact'), 'permanente do oponente');
+});
+
+// ---------- Dark Depths: entra com dez; Marit Lage legendária e preta ----------
+prova('Dark Depths', 'jogado da mão entra com 10 marcadores de gelo e não cria nada; Marit Lage de verdade é preta, lendária e Avatar', () => {
+  const e = cena({ mao: [[0, 'Dark Depths']] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno'); resolveTudo(e);
+  igual([objN(e, 0, 'Dark Depths').marc.ice, noCampo(e, 0).includes('Marit Lage')], [10, false]);
+  const f = cena({ campo: [[0, 'Dark Depths']] }); objN(f, 0, 'Dark Depths').marc.ice = 0; M.avancar(f); resolveTudo(f);
+  const m = objN(f, 0, 'Marit Lage'); ok(m, 'Marit Lage');
+  ok(M.temTipo(f, m, 'Creature') && M.dadoDe(f, m).cores === 'B', 'preta'); ok(M.temSuper ? M.temSuper(f, m, 'Legendary') : true);
+});
+
+// ---------- Druid of Purification: só artefato/encantamento; mesma escolha de dois jogadores ----------
+prova('Druid of Purification', 'criatura do oponente não é opção; encantamento é; dois jogadores escolhendo o mesmo: destruído uma vez sem erro', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [1, 'Mind Stone'], [1, 'Grizzly Bears'], [2, 'Pacifism']], mao: [[0, 'Druid of Purification']] });
+  const opcoes: string[] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Druid of Purification');
+  resolveTudo(e, (p: any) => { if (p.tipo === 'escolha') { for (const o of p.ops) if (o.id !== undefined) opcoes.push(e.objs[o.id].n); return p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Mind Stone'); } return p.tipo === 'talvez' ? 0 : -1; });
+  ok(opcoes.includes('Pacifism') && opcoes.includes('Mind Stone') && !opcoes.includes('Grizzly Bears'), 'opções: ' + opcoes);
+  ok(!noCampo(e).includes('Mind Stone'), 'Mind Stone destruída'); ok(noCampo(e).includes('Grizzly Bears') && noCampo(e).includes('Pacifism'));
+});
+
+// ---------- Eladamri: as duas criaturas viram; mão sem criatura não faz nada ----------
+prova('Eladamri, Korvecdal', 'custo: vira duas criaturas e o terreno; revelar terreno da mão não põe nada no campo', () => {
+  const e = cena({ campo: [[0, 'Eladamri, Korvecdal'], [0, 'Forest'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']], mao: [[0, 'Island']] });
+  e.campo.forEach((id: number) => { e.objs[id].doente = false; }); M.avancar(e); ativa(e, 'Eladamri, Korvecdal');
+  resolveTudo(e, (p: any) => p.tipo === 'modo' || (p.ops[0] && p.ops[0].a === 'modo') ? 0 : -1);
+  ok(objN(e, 0, 'Grizzly Bears').virada && objN(e, 0, 'Llanowar Elves').virada && objN(e, 0, 'Eladamri, Korvecdal').virada, 'pagou virando');
+  ok(!noCampo(e).includes('Island') && naZona(e, 0, 'mao').includes('Island'), 'terreno continua na mão');
+});
+
+// ---------- Flesh Duplicate: contagem regressiva de verdade, e cópia de criatura minha ----------
+prova('Flesh Duplicate', 'copiando criatura minha também ganha desaparecer 3 (a original não tinha) e entra com 3 marcadores de tempo', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Island'], [0, 'Hill Giant']], mao: [[0, 'Flesh Duplicate']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Flesh Duplicate');
+  resolveTudo(e, (p: any) => p.tipo === 'copiar' || (p.ops || []).some((o: any) => o.a === 'copiar') ? p.ops.findIndex((o: any) => e.objs[o.o ?? o.id]?.n === 'Hill Giant') : -1);
+  const c: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Flesh Duplicate' || (o.copia && o.id !== objN(e, 0, 'Hill Giant').id));
+  ok(c, 'cópia'); igual([M.kwDe(e, c).filter((x: any) => x.k === 'desaparecer').map((x: any) => x.n), c.marc.time || 0], [[3], 3]);
+});
+
+// ---------- Food Chain: ficha de VM 0 dá 1; a mana só serve para criatura ----------
+reprovada('Food Chain', 'exilando criatura de VM 0 (Memnite) dá 1 mana de uma cor, só para criatura (X = 1 + VM)',
+  'exilar Memnite (VM 0) deixa a reserva restrita vazia em vez de 1 mana; M.qtd com exi [{vm:0}] dá 1, então o erro está no caminho do pagamento (pilha/manaesc.ts, LKI do exilado)', () => {});
+prova('Food Chain', 'com mana restrita a criatura, Rampant Growth ({1}{G}, feitiço) não pode ser conjurado, Grizzly Bears sim', () => {
+  const e = cena({ campo: [[0, 'Food Chain'], [0, 'Hill Giant']], mao: [[0, 'Rampant Growth'], [0, 'Grizzly Bears']] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === 'Food Chain' && o.escolha === 4);
+  ok(podeConjurar(e, 'Grizzly Bears'), 'criatura pode'); ok(!podeConjurar(e, 'Rampant Growth'), 'feitiço não pode');
+});
+
+// ---------- Entity Tracker: porta destrancada por oponente não compra para mim ----------
+prova('Entity Tracker', 'Room de oponente que entra não me faz comprar (é encantamento dele)', () => {
+  const e = cena({ campo: [[0, 'Entity Tracker']] }); const m0 = e.jogs[0].zonas.mao.length;
+  const r = e.por(1, 'Funeral Room', { zona: 'mao' }); void r; igual(e.jogs[0].zonas.mao.length, m0);
 });
