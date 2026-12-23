@@ -465,6 +465,7 @@ prova("Grafdigger's Cage", 'Faithless Looting com flashback no cemitério: sem a
 prova("Grafdigger's Cage", 'criatura que volta do EXÍLIO entra normalmente (só cemitério e grimório são barrados)', () => {
   const e = cena({ campo: [[1, "Grafdigger's Cage"]] }); const g = e.por(0, 'Hill Giant', { zona: 'exilio' });
   ok(M.aplicarEntrada(e, { id: g.id, ctrl: 0 }), 'entra'); igual(e.objs[g.id].zona, 'campo');
+});
 // ======================= EXARCH nuvem 23/12: 2ª rodada de provas (R40) =======================
 // ---------- Halvar, God of Battle ----------
 const halvarMove = (nomeDestino: string) => {
@@ -669,6 +670,8 @@ prova(NSH, 'só UMA das exiladas pode ser jogada: depois de conjurar o Urso, o E
   respE(e, (o: any) => o.a === 'conjurar' && o.id === tops[1]); resolveTudo(e); igual(e.objs[tops[1]].zona, 'campo');
   igual(e.jogs[0].vida, v - 2, 'pagou 2 de vida');
   if (!e.perg) M.avancar(e); ok(!(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && (o.id === tops[0] || o.id === tops[2]))), 'as outras não se conjuram mais');
+});
+
 // ---------- EXARCH nuvem 23/12: Rakdos, Scholar, Quilled Greatwurm (wraith21-29) ----------
 import { podeConjurar } from './ajuda';
 const simT = (p: any) => p.tipo === 'talvez' ? 0 : -1;
@@ -800,6 +803,8 @@ prova(TER, 'zero alvos (até três): nenhum Elefante', () => {
   const e = cena({ campo: [...terrenos(8, 0, 'Forest'), [1, 'Mind Stone']], mao: [[0, TER]] });
   M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TER); resolveTudo(e, ouT(pick(e, []), simT));
   igual(e.campo.filter((id: number) => /Elephant/.test(e.objs[id].n) && e.objs[id].n !== TER).length, 0); ok(noCampo(e, 1).includes('Mind Stone'), 'intacto');
+});
+
 // ================= EXARCH nuvem 23/12: reprova das 15 cartas consertadas (wraith21-31..34) — ângulos novos =================
 const magiasT = (e: any, j: number, ns: string[], t = e.turno.n) => { e.jogs[j].conjH = { t, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; };
 
@@ -1024,8 +1029,9 @@ prova('Not of This World', 'Bolt mirando a MIM (jogador, não permanente): não 
   const e = cena({ campo: [[0, 'Grizzly Bears', { doente: true, obj: { marc: { '+1/+1': 5 } } }]], mao: [[0, 'Not of This World']] });
   boltContra(e, (o: any) => o.jog === 0); ok(!nwtOferecida(e), 'sem alvo permanente meu: não oferece');
   igual([e.jogs[0].vida, naZona(e, 1, 'cemiterio')], [37, ['Lightning Bolt']], 'o Bolt resolveu em mim');
+});
+
 // ======================= EXARCH nuvem 23/12: ângulos novos das cartas provadas =======================
-import { podeConjurar } from './ajuda';
 
 // ---------- Encroaching Mycosynth: só permanente (não instantânea) e só a minha ----------
 prova('Encroaching Mycosynth', 'instantânea na mão não é artefato (não é carta de permanente); criatura do oponente no campo também não', () => {
