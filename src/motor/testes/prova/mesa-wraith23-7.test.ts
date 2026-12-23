@@ -42,3 +42,18 @@ prova(FG, 'Sylvan Caryatid entra com o Urso no topo: o Urso vai para a mão (nã
 prova('regra: resistAcimaPoder', 'controle: Urso 2/2 (resistência igual ao poder) não dispara; a Floresta fica no grimório', () => {
   const { e, t } = greenshell(GB, 'Forest'); igual(e.objs[t.id].zona, 'grimorio'); ok(noCampo(e, 0).includes(GB));
 });
+
+// ── família multiplicaMana com filtro f (614.1a): só a permanente virada que bate em f multiplica ──
+const VS = 'Virtue of Strength';
+const viraMana = (e: any, n: string) => { const o = objN(e, 0, n); M.ativarMana(e, 0, o.id, 0); return e.jogs[0].reserva; };
+prova('Virtue of Strength // Garenbrig Growth', 'terreno básico virado para mana produz o triplo (Floresta: GGG; Wastes, básico incolor: CCC)', () => {
+  const e = cena({ campo: [[0, VS], [0, 'Forest'], [0, 'Wastes']], mao: [[0, GB]] }); igual(viraMana(e, 'Forest').G, 3); igual(viraMana(e, 'Wastes').C, 3);
+});
+prova('Virtue of Strength // Garenbrig Growth', 'controle: terreno não básico (Rogue’s Passage: {C}) e Sol Ring não triplicam', () => {
+  const e = cena({ campo: [[0, VS], [0, "Rogue's Passage"], [0, 'Sol Ring']], mao: [[0, GB]] }); const r = viraMana(e, "Rogue's Passage");
+  igual(Object.values(r).reduce((t: number, v: any) => t + v, 0), 1, 'torre: 1');
+  igual(viraMana(e, 'Sol Ring').C, 3, 'Sol Ring: 2 (+ o 1 da Passage)');
+});
+prova('regra: multiplicaMana sem f (Nyxbloom Ancient)', 'continua multiplicando qualquer permanente virada (Sol Ring: 6)', () => {
+  const e = cena({ campo: [[0, 'Nyxbloom Ancient'], [0, 'Sol Ring']], mao: [[0, GB]] }); igual(viraMana(e, 'Sol Ring').C, 6);
+});
