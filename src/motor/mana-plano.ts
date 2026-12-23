@@ -6,6 +6,8 @@ import { TIPOS, soma, simbolos, temSo } from './mana';
 // efeito a mais numa habilidade de mana que o solver aceita (CR 605.3b: tudo na mesma habilidade, sem pilha): a "dor" dos
 // terrenos (Karplusan Forest, Talisman, Ancient Tomb: "deals 1 damage to you") e o "you gain 2 life" (The Great Henge). No ativarMana, depois da mana.
 const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 'qtd', 'se']);
+// ganhar vida de outro jogador junto da mana (605.3: resolve na hora; Grove of the Burnwillows "Each opponent gains 1 life")
+const QUEM_VIDA = new Set(['cadaOponente', 'cadaJogador']);
 M.ehExtraMana = (f: Efeito) => {
   if (M.ehExtraDaFonte(f)) return M.fxSuportado([f]);   // marcador na fonte, sacrificá-la (mana-custo.ts)
   if (!f || !['dano', 'ganharVida', 'efeitoTemporario', 'gatilhoAtrasado'].includes(f.op)) return false;
@@ -17,7 +19,7 @@ M.ehExtraMana = (f: Efeito) => {
   const chaves = f.op === 'efeitoTemporario' ? ['op', 'quem', 'dura', 'gat'] : null;
   const ok = chaves ? f.dura === 'fimDoTurno' && Array.isArray(f.gat) && Object.keys(f).every(k => chaves.includes(k))
     : Number.isInteger(f.qtd) && Object.keys(f).every(k => EXTRA_OK.has(k));
-  if (r === undefined) EXTRA.set(f, r = f.quem === 'voce' && ok && M.fxSuportado([f]));
+  if (r === undefined) EXTRA.set(f, r = (f.quem === 'voce' || (f.op === 'ganharVida' && QUEM_VIDA.has(f.quem))) && ok && M.fxSuportado([f]));
   return r;
 };
 const temDor = (a: Ativada | undefined) => !!a && (a.fx || []).some((f: Efeito) => f.op === 'dano');

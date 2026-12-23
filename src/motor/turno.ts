@@ -196,15 +196,15 @@ M.PROC.terreno = (e, P, ask) => {
   const j = P.j, o = e.objs[P.id];
   const terra = P.face === undefined ? M.temTipo(e, o, 'Land') : M.faceTerreno(e, o);
   const pj = M.permJogar(e, j, o);
-  if (!(o.zona === 'mao' || (o.zona === 'exilio' && o.aventura === j) || (pj && !pj.soConjurar) || (!pj && M.podeJogarDe(e, j, o, true))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o, true))) || !terra) throw new Error('terreno ilegal');   // exílio da aventura: terreno com aventura (Midgar, 715.4)
+  if (!(o.zona === 'mao' || (o.zona === 'exilio' && o.aventura === j) || (pj && !pj.soConjurar) || M.ehMayhemTerreno(e, j, o) || (!pj && M.podeJogarDe(e, j, o, true))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o, true))) || !terra) throw new Error('terreno ilegal');   // exílio da aventura: terreno com aventura (Midgar, 715.4)
   const plano = M.decidirEntrada(e, P.id, j, P.face === undefined ? {} : { face: P.face }, ask);
-  e.proc = null;
+  e.proc = null; const perm = M.permDoTerreno(e, j, o);
   e.jogs[j].terrenos++; const TJ = e.jogs[j] as any;   // terrJT: contagem turno/terrenosJogados (carimbada no turno)
   TJ.terrJT = { t: e.turno.n, n: TJ.terrJT?.t === e.turno.n ? TJ.terrJT.n + 1 : 1 };
   const de = o.zona;
   e.terrenoJogado = o.id; try { M.aplicarEntrada(e, plano); } finally { delete e.terrenoJogado; }   // naoJogado (gatilhos.ts): "without being played" (305.1)
   M.evento(e, { ev: 'jogaTerreno', id: o.id, j, de });            // CR 305.1: "jogar um terreno" (de: de onde; Shadow of the Goblin)
-  M.agiu(e, j);                                                     // CR 117.3c
+  M.usarPermTerreno(e, perm, o); M.agiu(e, j);                                                     // CR 117.3c
 };
 // etapa de compra com carta de dragar no cemitério: a compra é processo (todas as perguntas antes de mexer)
 M.PROC.compra = (e, P, ask) => M.comprar(e, P.j, P.qtd, { ask, antes: () => { e.proc = null; } });
