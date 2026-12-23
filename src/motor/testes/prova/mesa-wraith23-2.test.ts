@@ -53,3 +53,21 @@ prova(PO, 'II — Zantetsuken: ganha "sempre que causar dano de combate a um jog
 prova('regra: habilidade ganha por modificar dura sempre (611.2, 613.1f)', 'controle: sem o capítulo II o dano de combate só tira vida (o perde-o-jogo vem da habilidade dada)', () => {
   const e = odinAtaca(false); igual([!!e.jogs[1].saiu, e.jogs[1].vida], [false, 35]);
 });
+
+// ── família "gatilho atrasado conta as cartas que o efeito exilou e ainda estão lá" (gatilhoAtrasado com f lembrada: mem.movidos, 603.7 + 400.7) ──
+const DH = "Dragonhawk, Fate's Tempest";
+const dragonhawk = (tira: number) => {
+  const e = cena({ campo: [[0, DH], [0, 'Colossal Dreadmaw']] }); e.perg = null; const d = objN(e, 0, DH);
+  const ctx = { voce: 0, este: d.id, ilegal: {}, lki: {}, alvos: [] } as any;   // um ctx só: a resolução inteira (608.2)
+  for (const f of M.carta(DH).gat[0].fx) M.executar(e, f as any, ctx, resp('naoPagar') as any);
+  const ex = e.jogs[0].zonas.exilio.slice(); igual(ex.length, 2, 'exilou uma por criatura de poder 4+');
+  for (const id of ex.slice(0, tira)) M.mover(e, id, 'cemiterio');
+  for (const id of e.campo) e.objs[id].virada = true;   // sem ataque (o gatilho de ataque exilaria mais)
+  andaAte(e, 'final'); M.avancar(e); resolveTudo(e); return e;
+};
+prova(DH, 'ao entrar exila X (criaturas suas de poder 4+); na sua próxima etapa final, 2 de dano a cada oponente por carta que ainda estiver exilada', () => {
+  igual(40 - dragonhawk(0).jogs[1].vida, 4, '2 exiladas → 4');
+});
+prova('regra: o atrasado só conta as que continuam no exílio (400.7: saiu, é outro objeto)', 'uma das exiladas saiu do exílio antes: só 2 de dano', () => {
+  igual(40 - dragonhawk(1).jogs[1].vida, 2);
+});
