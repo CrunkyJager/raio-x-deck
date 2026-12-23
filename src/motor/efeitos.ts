@@ -50,8 +50,8 @@ const amqOk = (a: Efeito['aMenosQue']) => !!a && typeof a === 'object' && Object
     : a.custo.sacrificar === 'este' ? true                                         // "unless you sacrifice this" (Withercrown dá à encantada)
     : a.custo.sacrificar ? typeof a.custo.sacrificar === 'object' && M.filtroOk(a.custo.sacrificar.f || {}) && Object.keys(a.custo.sacrificar).every(k => k === 'f' || k === 'qtd') && (a.custo.sacrificar.qtd === undefined || Number.isInteger(a.custo.sacrificar.qtd))
     : a.custo.exilarDe ? M.custoSuportado({ exilarDe: a.custo.exilarDe })            // "você pode exilar um card de criatura do seu cemitério" (Masked Vandal)
-    : false)
-  && (a.qtd === undefined || !!a.custo.mana);
+    : a.custo.energia ? (typeof a.custo.energia === 'object' ? qtdOk(a.custo.energia) : Number.isInteger(a.custo.energia) && a.custo.energia > 0)   // {E}
+    : false) && (a.qtd === undefined || !!a.custo.mana);
 // T50: o fx é dado fixo da carta; fora de 'cada'/objeto (que mudam a resposta) a resposta fica guardada por fx e topo
 const FX_SUP = new WeakMap<object, { t?: boolean; n?: boolean }>();
 M.fxSuportado = (fx, op: any = {}) => {

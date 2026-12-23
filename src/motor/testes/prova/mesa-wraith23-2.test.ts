@@ -1,0 +1,39 @@
+// src/motor/testes/prova/mesa-wraith23-2.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
+import { prova, reprovada, cena as cenaBase, M, ok, igual, naZona, noCampo, objN, ate, atacaCom, fecha, andaAte, resolveTudo, ativa, terrenos } from './ajuda';
+let cenaAtual: any = null;
+const cena = (cfg?: any): any => (cenaAtual = cenaBase(cfg));
+const resp = (a: string) => (_j: number, tipo: string, ops: any[]) => (tipo === 'aMenosQuePagar' ? ops.find(o => o.a === a) || ops[0] : ops[0]);
+const ctxDe = (este: any, alvo?: any) => ({ voce: 0, este: este.id, ilegal: {}, lki: { alvos: alvo ? [[{ ...M.lkiDe(cenaAtual, alvo), id: alvo.id }]] : [] }, alvos: alvo ? [[{ o: alvo.id, ts: alvo.ts }]] : [], defAlvos: [{}] }) as any;
+const energia = (e: any, j = 0) => (e.jogs[j].marc || {}).energy || 0;
+
+// ── família "a menos que pague {E}" (aMenosQue custo energia: N ou qtd; CR 107.14 e 118.12) ──
+const VS = 'Volatile Stormdrake';
+const drake = (e: any) => { const d = e.por(0, VS); const v = e.por(1, 'Colossal Dreadmaw'); return { d, v }; };   // vm 6
+const entra = (e: any, d: any, v: any, a: string) => { const c = ctxDe(d, v); for (const f of M.carta(VS).gat[0].fx) M.executar(e, f as any, c, resp(a) as any); };
+prova(VS, 'troca o controle, ganha {E}x4, e sacrifica a criatura tomada a menos que pague {E} = vm dela (pagou: fica com ela)', () => {
+  const e = cena(); e.perg = null; const { d, v } = drake(e); e.jogs[0].marc = { energy: 3 };
+  entra(e, d, v, 'pagar'); igual([v.ctrl, d.ctrl, v.zona, energia(e)], [0, 1, 'campo', 1], 'tinha 3 + 4 = 7, pagou 6');
+});
+prova(VS, 'sem {E} suficiente (ou não pagando) a criatura tomada é sacrificada', () => {
+  for (const [ini, a] of [[0, 'pagar'], [3, 'naoPagar']] as const) {
+    const e = cena(); e.perg = null; const { d, v } = drake(e); e.jogs[0].marc = { energy: ini };
+    entra(e, d, v, a); igual([v.zona, d.ctrl, energia(e)], ['cemiterio', 1, ini + 4], a);
+  }
+});
+prova('Rush of Inspiration', 'compra 2 e descarta uma ao acaso a menos que pague {E}{E}', () => {
+  for (const [en, mao] of [[2, 3], [1, 2]]) {
+    const e = cena({ mao: [[0, 'Forest']] }); e.perg = null; e.jogs[0].marc = { energy: en }; const r = e.por(0, 'Rush of Inspiration', { zona: 'mao' });
+    for (const f of M.carta('Rush of Inspiration').fx) M.executar(e, f as any, ctxDe(r), resp('pagar') as any);
+    igual([naZona(e, 0, 'mao').filter((n: string) => n !== 'Rush of Inspiration').length, energia(e)], [mao, en === 2 ? 0 : 1]);
+  }
+});
+prova('regra: a menos que pague {E} (118.12, 107.14)', 'qtd é contada na hora; pagar tira os marcadores; sem marcadores não há opção de pagar', () => {
+  const e = cena(); e.perg = null; const { d, v } = drake(e); e.jogs[0].marc = { energy: 6 }; v.ctrl = 0;
+  const f = { op: 'sacrificar', em: { alvo: 0 }, aMenosQue: { quem: 'voce', custo: { energia: { conta: { de: { alvo: 0 }, o: 'vm' } } } } };
+  ok(M.fxSuportado([f as any]), 'aceito'); let vistas: any[] = [];
+  M.executar(e, f as any, ctxDe(d, v), ((_j: number, t: string, ops: any[]) => { if (t === 'aMenosQuePagar') vistas = ops.map(o => o.a); return ops.find(o => o.a === 'pagar') || ops[0]; }) as any);
+  igual([vistas, v.zona, energia(e)], [['naoPagar', 'pagar'], 'campo', 0]);
+  M.executar(e, f as any, ctxDe(d, v), ((_j: number, t: string, ops: any[]) => { if (t === 'aMenosQuePagar') vistas = ops.map(o => o.a); return ops.find(o => o.a === 'pagar') || ops[0]; }) as any);
+  igual([vistas, v.zona], [['naoPagar'], 'cemiterio']);
+  ok(noCampo(e, 1).includes(VS) || d.zona === 'campo');
+});

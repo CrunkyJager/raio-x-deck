@@ -11,7 +11,8 @@ export const desviradas = (e: Estado, v: { f?: Filtro }, j: number, ctx: Ctx) =>
  *  custo dano N: "unless that creature's controller has this deal N damage to them" (Dwarven Scorcher): sempre pode;
  *  o dano é desta fonte (proteção, prevenção e vínculo valem: é o op dano de verdade). */
 export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
-  const a = f.aMenosQue, c = typeof a.custo.vida === 'object' ? { ...a.custo, vida: qtdDe(e, a.custo.vida, ctx) } : a.custo;   // X de vida (Tymna)
+  const a = f.aMenosQue, c = typeof a.custo.vida === 'object' ? { ...a.custo, vida: qtdDe(e, a.custo.vida, ctx) } : { ...a.custo };   // X de vida (Tymna)
+  if (typeof c.energia === 'object') c.energia = qtdDe(e, c.energia, ctx);   // {E} = vm daquela criatura (Volatile Stormdrake)
   for (const j of jogsDe(e, { ...f, quem: a.quem }, ctx)) {
     const J = e.jogs[j], ops: any[] = [{ a: 'naoPagar' }], chave = JSON.stringify([f, j, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]);
     if (ctx.pagosImp && ctx.pagosImp.includes(chave)) return true;   // já pagou nesta resolução (o processo rodou de novo depois de uma pergunta)
@@ -23,6 +24,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     }
     else if (c.vida) { if (vidaOk(c.vida)) ops.push({ a: 'pagar' }); }
     else if (c.dano) ops.push({ a: 'pagar' });
+    else if (c.energia !== undefined) { if (((J.marc || {}).energy || 0) >= c.energia) ops.push({ a: 'pagar' }); }   // CR 107.14
     else if (c.sacrificar === 'este') { const o = e.objs[ctx.este]; if (o && o.zona === 'campo' && o.ctrl === j) ops.push({ a: 'pagar' }); }
     else if (c.virarOutros) { if (desviradas(e, c.virarOutros, j, ctx).length >= c.virarOutros.qtd) ops.push({ a: 'pagar' }); }
     else if (c.descartar) { if (J.zonas.mao.length >= c.descartar) ops.push({ a: 'pagar' }); }
@@ -38,6 +40,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     if (!r || r.a !== 'pagar') continue;
     if (mana) { M.pagarComVida(e, j, mana, { x }); if (c.vida) M.perderVida(e, j, c.vida, { pago: true }); }
     else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
+    else if (c.energia !== undefined) { if (c.energia > 0) M.marcadorJogador(e, j, 'energy', c.energia, true); }   // tira os {E}
     else if (c.dano) H.dano.fx(e, { op: 'dano', quem: 'cadaAtual', qtd: c.dano }, { ...ctx, cadaAtual: j }, ask);   // CR 120.3a
     else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
     else if (c.virarOutros) {                                                                        // CR 701.26a: vira as escolhidas (dispara 'vira')
