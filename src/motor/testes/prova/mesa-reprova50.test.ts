@@ -105,3 +105,49 @@ prova('Doc Aurlock, Grizzled Genius', 'limite: com o Doc, 1 Floresta ainda não 
   const e = cena({ campo: [[0, 'Doc Aurlock, Grizzled Genius'], ...terrenos(1, 0, 'Forest')] as [number, string][], mao: [[0, 'Railway Brawler']] }); M.avancar(e);
   ok(!opsDe(e, 'tramar').some((o: any) => e.objs[o.id].n === 'Railway Brawler'), 'não trama');
 });
+
+// ===== reprova56 (EXARCH nuvem 23/12): reprova dos consertos do wraith-faltas23-10/11 =====
+// The Mightstone and Weakstone — "{T}: Add {C}{C}. This mana can't be spent to cast nonartifact spells." Criatura artefato é mágica de artefato.
+prova('The Mightstone and Weakstone', 'paga mágica de criatura artefato (Steel Overseer {2}) com as duas {C}', () => {
+  const e = cena({ campo: [[0, 'The Mightstone and Weakstone']], mao: [[0, 'Steel Overseer']] }); M.avancar(e);
+  conj(e, 'Steel Overseer'); resolveTudo(e); ok(noCampo(e, 0).includes('Steel Overseer'), 'entrou');
+});
+// Abdel Adrian — "Create a 1/1 white Soldier creature token for each permanent exiled this way." Ficha exilada deixa de existir e não volta.
+prova("Abdel Adrian, Gorion's Ward", 'exilo uma ficha e o Urso: duas Soldado; ao Abdel sair só o Urso volta (a ficha deixou de existir)', () => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Plains'), [0, 'Grizzly Bears']], mao: [[0, "Abdel Adrian, Gorion's Ward"]] });
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [2, 2], cores: 'G', tipos: ['Creature'], sub: ['Wolf'] } } as any, { voce: 0, este: -1 } as any, null as any);
+  conj(e, "Abdel Adrian, Gorion's Ward"); resolveTudo(e, (p: any) => { if (p.tipo !== 'escolha') return -1;
+    const k = p.ops.findIndex((o: any) => o.id !== undefined && ['Grizzly Bears', 'Wolf Token'].includes(e.objs[o.id].n)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'nenhum'); });
+  const sol = () => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).sub.includes('Soldier')).length;
+  igual(sol(), 2, 'uma Soldado por exilada'); ok(!noCampo(e, 0).includes('Grizzly Bears'), 'Urso exilado');
+  M.mover(e, objN(e, 0, "Abdel Adrian, Gorion's Ward").id, 'cemiterio'); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso voltou'); igual(e.campo.filter((i: number) => e.objs[i].ficha && M.dadoDe(e, e.objs[i]).sub.includes('Wolf')).length, 0, 'a ficha Lobo não volta');
+});
+// Master of Ceremonies — os dois oponentes escolhem money: cada um e eu criamos um Tesouro (eu fico com dois).
+prova('Master of Ceremonies', '3 jogadores, os dois escolhem money: eu ganho 2 Tesouros, cada oponente 1', () => {
+  const e = cena({ jogs: 3, passo: 'desvirar', campo: [[0, 'Master of Ceremonies']] });
+  andaAte(e, 'principal1', (p: any) => p.tipo === 'voto' ? p.ops.findIndex((o: any) => o.nome === 'money') : -1);
+  const t = (j: number) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === j && M.dadoDe(e, e.objs[i]).sub.includes('Treasure')).length;
+  igual([t(0), t(1), t(2)], [2, 1, 1]);
+});
+// Abyssal Harvester — só criatura posta no cemitério neste turno; carta minha também serve.
+prova('Abyssal Harvester', 'terreno que foi ao cemitério neste turno não é alvo (só criatura)', () => {
+  const e = cena({ campo: [[0, 'Abyssal Harvester', { obj: { doente: false } }], [1, 'Forest']] }); M.mover(e, objN(e, 1, 'Forest').id, 'cemiterio'); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Abyssal Harvester'), 'sem alvo legal');
+});
+prova('Abyssal Harvester', 'criatura minha que morreu neste turno: cópia 3/3 Nightmare, a carta sai do meu cemitério', () => {
+  const e = cena({ campo: [[0, 'Abyssal Harvester', { obj: { doente: false } }], [0, 'Hill Giant']] }); M.mover(e, objN(e, 0, 'Hill Giant').id, 'cemiterio');
+  ativa(e, 'Abyssal Harvester'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  ok(naZona(e, 0, 'exilio').includes('Hill Giant'), 'exilada'); const f = e.campo.filter((i: number) => e.objs[i].ficha && M.dadoDe(e, e.objs[i]).sub.includes('Nightmare'));
+  igual(f.length, 1); igual([M.poder(e, e.objs[f[0]]), M.resistencia(e, e.objs[f[0]])], [3, 3]);
+});
+// Render Silent — "Its controller can't cast spells this turn." Só o controlador da mágica; em 3 jogadores o outro oponente conjura.
+prova('Render Silent', '3 jogadores: anulo a mágica do J1; o J1 não conjura, o J2 e eu sim', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Plains'], ...terrenos(2, 0, 'Island')], mao: [[0, 'Render Silent']] });
+  e.por(1, 'Brainstorm', { zona: 'mao' }); for (let i = 0; i < 4; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) { const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Brainstorm') : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'J1 conjurou'); for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+  conj(e, 'Render Silent'); resolveTudo(e);
+  ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada'); igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, false]);
+});
