@@ -209,8 +209,12 @@ M.pagarComPlano = (e: Estado, j: number, custo: Custo, opc: any = {}) => {
 M.convoca = (e: Estado, j: number, o: Obj) => M.temKw(e, o, 'convocar') || M.kwDaProxima(e, j, o, 'convocar') || e.campo.some(id => {
   const p = e.objs[id];
   return p.ctrl === j && (M.dadoDe(e, p).est || []).some((s: any) => s.modo === 'continuo' && s.afeta && s.afeta.zona === 'pilha'
-    && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona }, { voce: j, este: id }));
+    && (s.kw || []).some((x: { k: string }) => x.k === 'convocar') && deZonaOk(o, s.afeta.conjurada)
+    && M.bate(e, o, { ...s.afeta, ctrl: undefined, zona: o.zona, conjurada: undefined }, { voce: j, este: id }));
 });
+// "Spells you cast from exile have convoke" (Hoarding Broodlord, Party Thrasher): afeta.conjurada = a zona de onde vem; ao pagar
+// (601.2f) a carta pode ainda estar na zona de origem (podeConjurar) ou já na pilha (pil.de / conjDe)
+const deZonaOk = (o: Obj, z: unknown) => typeof z !== 'string' || (o.zona === 'pilha' ? (o.pil && o.pil.de) || o.conjDe : o.zona) === z;
 // "Spend only mana of the chosen color to activate this ability" (Throne of Eldraine): o genérico vira símbolos da cor
 M.daCor = (o: Obj, a: Ativada, c: Custo) => a.soCorEscolhida && c.g ? { ...c, g: 0, p: [...(c.p || []), ...Array(c.g).fill(o.escolha?.cor || 'C')] } : c;
 // "If you tap a permanent for mana, it produces three times as much of that mana instead" (Nyxbloom Ancient; Mana Reflection:
