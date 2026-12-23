@@ -153,7 +153,7 @@ prova('Double Major', 'criatura do oponente na pilha não é alvo legal do Doubl
 prova('World at War', 'conjurada na 2ª principal: um combate extra e uma principal extra depois dela, um par só', () => {
   const e = cena({ campo: [...terrenos(5)], mao: [[0, 'World at War']] }); const vistos: string[] = [], ev0 = M.evento;
   M.avancar(e); M.evento = (x: any, v: any) => { if (v.ev === 'fase') vistos.push(v.passo); return ev0(x, v); };
-  try { andaAte(e, 'principal2'); e.perg = null; M.avancar(e);
+  try { andaAte(e, 'principal2'); (e as any).perg = null; M.avancar(e);
     respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'World at War'); resolveTudo(e); andaAte(e, 'final'); } finally { M.evento = ev0; }
   igual(vistos.filter((p: string) => ['inicioCombate', 'principal2', 'final'].includes(p)).slice(-3), ['inicioCombate', 'principal2', 'final'], 'o fim: combate extra, principal extra, final');
   const c = vistos.filter((p: string) => p === 'inicioCombate').length; igual(c, 2, 'dois combates no turno (o normal e o extra)');
@@ -163,13 +163,13 @@ prova('World at War', 'conjurada na 2ª principal: um combate extra e uma princi
 prova('Planetarium of Wan Shi Tong', 'vidência do oponente não dispara o meu Planetarium (só "you scry")', () => {
   const e = cena({ campo: [[0, 'Planetarium of Wan Shi Tong'], [0, 'Wastes']] }); M.avancar(e); e.por(0, 'Serra Angel', { zona: 'grimorio' });
   M.executar(e, { op: 'videncia', quem: 'voce', qtd: 1 } as any, { voce: 1, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
-  e.perg = null; M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+  (e as any).perg = null; M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
   ok(!noCampo(e, 0).includes('Serra Angel'), 'a Serra não entrou'); ok(naZona(e, 0, 'grimorio').includes('Serra Angel'), 'continua no topo');
 });
 prova('Planetarium of Wan Shi Tong', 'terreno no topo: não é conjurado (terreno não se conjura) e continua no grimório', () => {
   const e = cena({ campo: [[0, 'Planetarium of Wan Shi Tong'], [0, 'Wastes']] }); M.avancar(e); e.por(0, 'Forest', { zona: 'grimorio' });
   M.executar(e, { op: 'videncia', quem: 'voce', qtd: 1 } as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
-  e.perg = null; M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1);
+  (e as any).perg = null; M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1);
   ok(!noCampo(e, 0).includes('Forest'), 'terreno não entrou pelo conjurar'); ok(naZona(e, 0, 'grimorio').includes('Forest'), 'fica no grimório');
 });
 
