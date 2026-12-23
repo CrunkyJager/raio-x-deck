@@ -1287,3 +1287,55 @@ prova('Overloaded Mage-Ring', 'sem mágica minha na pilha não há alvo legal: a
   const e = cena({ campo: [[0, 'Invasion of Vryn', { obj: { face: 0 } }], ...terrenos(2, 0, 'Mountain')] }); M.avancar(e);
   ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Invasion of Vryn'), 'não deveria oferecer');
 });
+
+// ---------- R38 (EXARCH nuvem 23/12): ângulos extras das cartas do wraith21-14/20/21 ----------
+const alvoJogador = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+prova('Ancient Cellarspawn', '3 jogadores: o oponente ESCOLHIDO (o 2) perde a diferença, o outro não', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Ancient Cellarspawn'], [0, 'Swamp']], mao: [[0, 'Plague Stinger']] }); M.avancar(e);
+  ok(conj(e, 'Plague Stinger') !== null, 'conjura'); resolveTudo(e, alvoJogador(2));
+  igual([e.jogs[1].vida, e.jogs[2].vida], [40, 39]);
+});
+prova('Ancient Cellarspawn', 'X na pilha conta no VM: Fireball X=2 pago por inteiro ({2}{R}) não faz ninguém perder vida', () => {
+  const e = cena({ campo: [[0, 'Ancient Cellarspawn'], ...terrenos(3, 0)], mao: [[0, 'Fireball']] }); M.avancar(e);
+  conj(e, 'Fireball'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'x' ? p.ops.findIndex((o: any) => o.n === 2 || o.x === 2 || o.v === 2) : -1);
+  igual(e.jogs[1].vida, 40 - 2, 'só o dano do Fireball (2), sem perda do Cellarspawn');
+});
+prova('Arid Archway', 'sozinho no campo devolve a si mesmo: não é "outro" Deserto, então sem vigiar; entra virado', () => {
+  const e = cena({ mao: [[0, 'Arid Archway']], grimorio: 5 }); M.avancar(e); const vi: string[] = [];
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Arid Archway'));
+  resolveTudo(e, (p: any) => { vi.push(p.tipo); return -1; });
+  ok(naZona(e, 0, 'mao').includes('Arid Archway'), 'voltou à mão'); ok(!vi.some(t => /vigi/i.test(t)), 'sem vigiar: ' + vi);
+});
+reprovada('Armored Skyhunter', 'Aura achada (Rancor) entra anexada a uma criatura MINHA, nunca à do oponente', 'o JSON só anexa f {sub:[Equipment]}: a Aura posta no campo fica SOLTA (Rancor no campo sem hospedeira; Oracle exige anexada a criatura sua, 303.4f)', () => {
+  const e = cena({ campo: [[0, 'Armored Skyhunter'], [0, URSO], [1, 'Hill Giant']] }); e.perg = null!;
+  for (const n of ['Rancor', 'Forest', 'Forest', 'Forest', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Armored Skyhunter')); fecha(e, 'atacar');
+  resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.tipo === 'cavar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Rancor')
+    : p.ops.findIndex((o: any) => (o.o ?? o.id) !== undefined && e.objs[o.o ?? o.id].n === 'Hill Giant'));   // tenta escolher a do oponente, se for oferecida
+  const r = objN(e, 0, 'Rancor'); ok(r, 'Rancor no campo'); const a = M.anexadoA(e, r); ok(a, 'anexada'); igual(a.ctrl, 0, 'a hospedeira é minha');
+});
+prova('Assault Formation', 'o efeito acaba no fim do turno: no turno seguinte a parede volta a não atacar', () => {
+  const e = cena({ campo: [[0, 'Assault Formation'], [0, 'Forest'], [0, 'Wall of Blossoms']] }); e.perg = null!;
+  const w = objN(e, 0, 'Wall of Blossoms'); respE(e, (x: any) => x.a === 'ativar' && x.k === 1); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Wall of Blossoms') : -1);
+  ok(M.podeAtacarObj(e, w, 0), 'neste turno ataca'); const t = e.turno.n;
+  chega(e, 0, 'principal1', t + 1);
+  ok(!M.podeAtacarObj(e, objN(e, 0, 'Wall of Blossoms'), 0), 'no turno seguinte não ataca');
+});
+prova('Aven Interrupter', '3 jogadores: o aumento vale para as mágicas dos DOIS oponentes, do cemitério e do exílio', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Aven Interrupter']] }); e.perg = null!;
+  igual([M.aumentoMag(e, 1, e.por(1, 'Lightning Bolt', { zona: 'cemiterio' })), M.aumentoMag(e, 2, e.por(2, 'Lightning Bolt', { zona: 'exilio' })), M.aumentoMag(e, 2, e.por(2, 'Lightning Bolt', { zona: 'mao' }))], [2, 2, 0]);
+});
+prova('Bruenor Battlehammer', 'Equipamento do OPONENTE preso a criatura minha também conta (+2/+0)', () => {
+  const e = cena({ campo: [[0, 'Bruenor Battlehammer'], [0, URSO], [1, 'Swiftfoot Boots']] }); e.perg = null!;
+  const u = objN(e, 0, URSO); const b = objN(e, 1, 'Swiftfoot Boots'); b.anexo = { id: u.id, ts: u.ts };
+  igual(M.poder(e, u), 2 + 2);
+});
+reprovada('Boommobile', 'a mana restrita conta para o X da habilidade: {X}{2}{R} com 4 manas restritos + 2 terrenos permite X>0 (dano X)', 'M.opsXAtivar só oferece X=0 (dano 0) mesmo com 6 manas disponíveis: o teto de X (maxX) não conta a mana restrita a habilidades (soH)', () => {
+  const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Boommobile']] }); M.avancar(e);
+  conj(e, 'Boommobile'); for (let g = 0; g < 40 && e.pilha.length; g++) { if (!e.perg) M.avancar(e, (x: any) => !x.pilha.length); if (!e.perg) break;
+    M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.v === 'R'), (x: any) => !x.pilha.length); }
+  ok(noCampo(e, 0).includes('Boommobile'), 'entrou'); M.avancar(e);
+  ok(respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Boommobile') !== null, 'ativa');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'x' ? p.ops.findIndex((o: any) => o.n === 1 || o.x === 1 || o.v === 1) : -1);
+  igual(e.jogs[1].vida, 39);
+});
