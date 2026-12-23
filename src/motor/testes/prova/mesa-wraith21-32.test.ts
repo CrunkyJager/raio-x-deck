@@ -13,3 +13,18 @@ prova('Toxrill, the Corrosive', 'regra genérica: a conta "cada objeto" de marca
   ok(M.qtdEstOk({ conta: { de: 'cada', o: 'marcadores', marc: 'slime' }, mult: -1 }), 'conta aceita em estática');
   ok(!M.qtdEstOk({ conta: { de: 'cada', o: 'poder' } }), 'poder do afetado continua fora (laço de camadas)');
 });
+
+// ---------- família 2: a peça já existia, o json não usava (contagem de magias com filtro f; gatilho entra com ouConjurada) ----------
+prova('Urabrask', 'Activate only if you\'ve cast three or more instant and/or sorcery spells this turn: 3 mágicas instantânea/feitiço libera; 3 com uma criatura no meio não', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); const u = objN(e, 0, 'Urabrask'), a = M.carta('Urabrask').atv[0];
+  magiasNoTurno(e, 0, ['Lightning Bolt', 'Divination', 'Grizzly Bears']); ok(!M.atvSeOk(e, a, u), 'só 2 instantâneas/feitiços');
+  magiasNoTurno(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt', 'Grizzly Bears']); ok(M.atvSeOk(e, a, u), '3 instantâneas/feitiços');
+});
+prova('Twilight Diviner', 'Whenever one or more other creatures you control enter, if they entered or were cast from a graveyard, create a token copy: Urso CONJURADO do cemitério (Kotis) gera a cópia; conjurado da mão não', () => {
+  for (const doCem of [true, false]) {
+    const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Kotis, Sibsig Champion'], [0, 'Twilight Diviner']] }); e.pend = [];
+    e.por(0, 'Grizzly Bears', { zona: doCem ? 'cemiterio' : 'mao' }); for (let i = 0; i < 3; i++) e.por(0, 'Island', { zona: 'cemiterio' });
+    M.avancar(e); conj(e, 'Grizzly Bears'); resolveTudo(e);
+    igual(noCampo(e, 0).filter(n => n === 'Grizzly Bears').length, doCem ? 2 : 1, doCem ? 'do cemitério: urso + cópia' : 'da mão: só o urso');
+  }
+});
