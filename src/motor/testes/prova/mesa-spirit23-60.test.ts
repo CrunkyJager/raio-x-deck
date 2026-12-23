@@ -109,7 +109,7 @@ prova(OZ, 'Trample, haste; voar e indestrutível só com seis ou mais de mana na
 prova(OZ, 'firebending 4: ao atacar ganha {R}{R}{R}{R} que fica até o fim do combate', () => {
   const e = cena({ campo: [[0, OZ], [1, GB]] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, OZ)); fecha(e, 'atacar');
   let noBloqueio = -1; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { noBloqueio = e.jogs[0].reserva.R || 0; return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
-  igual(noBloqueio, 4, 'quatro vermelhas na reserva ainda no bloqueio'); igual(e.jogs[0].reserva.R || 0, 0, 'depois do combate some');
+  igual(noBloqueio, 4, 'quatro vermelhas na reserva ainda no bloqueio'); igual(e.jogs[0].reserva.R || 0, 4, 'depois do combate não some: vira vermelha (Ozai, mesa-wraith23-20)');
   igual(e.jogs[1].vida, 33, '7 de combate');
 });
 

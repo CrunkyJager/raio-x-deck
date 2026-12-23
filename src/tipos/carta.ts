@@ -1094,6 +1094,7 @@ export interface RxFx {
     | 'repetirCada'
     | 'jogar'
     | 'faseExtra'
+    | 'dobrarReserva'
     | 'turnoExtra'
     | 'pularTurno'
     | 'ganharJogo'
@@ -1617,6 +1618,10 @@ export interface RxFx {
    */
   trocaCor?: boolean;
   /**
+   * descobrir: para na primeira não-terreno qualquer; só conjura grátis se o valor de mana for até qtd (senão vai para a mão) e as outras exiladas ficam no exílio (Breaching Dragonstorm: 'exile until you exile a nonland card… if that spell's mana value is 8 or less')
+   */
+  ateNaoTerreno?: true;
+  /**
    * descobrir: Tibalt's Trickery — o dono do alvo moi 1 a 3 ao acaso, exila do topo até uma não-terreno com outro nome, pode conjurá-la de graça; as outras vão ao fundo em ordem aleatória
    */
   trapaca?: true;
@@ -2113,13 +2118,13 @@ export interface RxCond {
     quem?: 'oponente';
   };
   /**
-   * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
-   */
-  atacadoPor?: RxFiltro;
-  /**
    * você atacou neste turno com uma criatura que bate no filtro (Neyali: "during any turn you attacked with a token"; ficha/tipo pela foto do ataque)
    */
   atacouCom?: RxFiltro;
+  /**
+   * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
+   */
+  atacadoPor?: RxFiltro;
   /**
    * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map); 'atacado' = o jogador defensor do ataque (Aerial Surveyor)
    */
@@ -2688,6 +2693,14 @@ export interface RxGat {
 
 export interface RxEst {
   /**
+   * comoSemAntimagia: só para as mágicas e habilidades de quem controla a estática ("spells and abilities you control": Detection Tower)
+   */
+  soSuas?: true;
+  /**
+   * comoSemAntimagia: também os oponentes de quem controla podem ser alvo como se não tivessem antimagia (702.11c; Detection Tower)
+   */
+  jogadores?: 'oponentes';
+  /**
    * comoSemAntimagia: o resguardo dos objetos de afeta também não dispara ("Ward abilities of those creatures don't trigger", Nowhere to Run)
    */
   semResguardo?: true;
@@ -2880,6 +2893,10 @@ export interface RxEst {
    * manaFica: a mana que sairia da reserva vira incolor em vez de sumir (Horizon Stone, Kruphix; 106.4)
    */
   incolor?: true;
+  /**
+   * manaFica: a mana que sairia da reserva vira desta cor em vez de sumir (Ozai, the Phoenix King: 'that mana becomes red instead'; 106.4). incolor true é o mesmo com {C}
+   */
+  viraCor?: 'W' | 'U' | 'B' | 'R' | 'G';
   /**
    * continuo: os afetados perdem todas as habilidades (CR 613.1f, camada 6; Poppet Factory). O que foi dado depois (timestamp maior, 613.7) fica
    */

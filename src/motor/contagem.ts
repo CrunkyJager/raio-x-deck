@@ -43,7 +43,8 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       : ['magias', 'vmMagias', 'morreram', 'descartes', 'ataques', 'vidaGanha', 'resolucoesDestaHab', 'oponentesAtacados', 'oponentesAtacadosNoTurno', 'oponentesDanoCombate', 'aoCemiterio', 'energiaPaga', 'terrenosJogados', 'danoForaCombateOponentes', 'doCampoAoCemiterio'].includes(o) && chaves(c, []);   // aoCemiterio: cartas suas que foram da mão/grimório ao cemitério (Welcome the Dead)
     case 'combate': return ['atacantes', 'atacantesEmVoce'].includes(o) && chaves(c, []);
     case 'atacado': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : o === 'vida' && chaves(c, []);   // o jogador defensor (Nightkin Ambusher: rad; Preacher: vida)
-    case 'oponentes': return o === 'quantos' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom Rogue
+    case 'oponentes': if (o === 'vida') return j === 'maior' && chaves(c, ['junta']);   // "no opponent has more life" (Guild Artisan)
+      return o === 'quantos' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom Rogue
     case 'jogadores': return o === 'quantos' ? chaves(c, []) : o === 'marcadores' ? chaves(c, ['marc', 'junta']) && typeof c.marc === 'string' && !!c.marc && c.junta === 'soma' : o === 'cemiterio' ? chaves(c, ['min']) && Number.isInteger(c.min)   // "each graveyard with seven or more cards" (Master of Lake-town)
       : ((o === 'vida' && j === 'maior') || (o === 'grimorio' && j === 'menor')) && chaves(c, ['junta']);   // maior vida (Preacher); menor grimório (Shelldock)
     case 'X': case 'resultado': case 'dado': case 'dadoOutro': return chaves(c, []) && o === undefined;
@@ -71,8 +72,7 @@ function estOk(c: Contagem) {
 /** a conta (já nova) é jogável neste lugar? */
 M.contaOk = (c: Contagem, onde: 'efeito' | 'est' | 'cond' = 'efeito') => {
   if (!nova(c) || !base(c)) return false;
-  if (onde === 'efeito') return true;
-  if (estOk(c)) return true;
+  if (onde === 'efeito') return true; if (estOk(c)) return true;
   return onde === 'cond' && (c.de === 'atacado' || ['sacrificadas', 'exiladasCusto', 'X', 'escolhido'].includes(c.de) || c.de === 'custo' || c.de === 'resultado' || c.de === 'dado' || c.de === 'dadoOutro' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && (c.junta === undefined || c.junta === 'repetidas')) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'dano' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta' || c.o === 'poder')) || c.de === 'combate' || c.de === 'cada' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
 };
 M.contaEstOk = (c: Contagem) => M.contaOk(c, 'est');
@@ -83,8 +83,7 @@ const coresN = (s?: string) => new Set((s || '').replace(/[^WUBRG]/g, '')).size;
 const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
 /** valor cru da conta (sem mult/soma). ctx.lki presente = dentro de um efeito (alvos e 'este' pelo LKI, CR 608.2h) */
 M.contar = (e, c, ctx: any = {}) => {
-  const o = c.o, L = ctx.lki;
-  if (temF(c)) {
+  const o = c.o, L = ctx.lki; if (temF(c)) {
     const os = M.objetosQue(e, c.de.f, ctx); if (c.junta === 'ultimo') return M.contarUltimo(e, o, os);   // Duplicant: estado/pt-base.ts
     if (o === 'quantos') return c.junta ? Math.max(0, ...e.jogs.map((_, j) => os.filter(x => x.ctrl === j).length)) : os.length;   // maiorPorDono
     if (o === 'tipos') return new Set(os.flatMap(x => (M.dadoDe(e, x).tipos || []).filter((t: string) => TIPOS_CARTA.has(t)))).size;   // delirium (CR 700.x: tipos de card)
@@ -161,7 +160,8 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'vida') return D.vida;
       return c.marc === 'poison' ? D.veneno || 0 : (D.marc || {})[c.marc] || 0;
     }
-    case 'oponentes': return M.vivos(e).filter(j => j !== ctx.voce && (o !== 'cemiterio' || e.jogs[j].zonas.cemiterio.length >= c.min)).length;
+    case 'oponentes': if (o === 'vida') return Math.max(-Infinity, ...M.vivos(e).filter(j => j !== ctx.voce).map(j => e.jogs[j].vida));
+      return M.vivos(e).filter(j => j !== ctx.voce && (o !== 'cemiterio' || e.jogs[j].zonas.cemiterio.length >= c.min)).length;
     case 'jogadores': if (o === 'marcadores') return M.vivos(e).reduce((t, jj) => { const J = e.jogs[jj]; return t + (c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0); }, 0);   // "the total number of rad counters among players" (Vault 12)
       return o === 'grimorio' ? Math.min(...M.vivos(e).map(j => e.jogs[j].zonas.grimorio.length)) : o === 'vida' ? Math.max(...M.vivos(e).map(j => e.jogs[j].vida)) : o === 'cemiterio' ? M.vivos(e).filter(j => e.jogs[j].zonas.cemiterio.length >= c.min).length : M.vivos(e).length;
     case 'X': return ctx.x || 0; case 'reveladas': return M.somaReveladas(e, ctx, o);   // custo "revele" (custosalt.ts)
@@ -190,7 +190,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'vezesDoComando') { const S = e.objs[ev.id]; return S ? e.jogs[S.dono].imposto[S.id] || 0 : 0; }   if (o === 'valorX') return ev.ev === 'conjura' ? (ev.x ?? e.objs[ev.id]?.pil?.x) || 0 : 0;   if (o === 'manaGasta') return ev.ev === 'conjura' ? (e.objs[ev.id] || {}).manaGasta || 0 : ev.ev === 'ativa' ? ev.manaGasta || 0 : 0;   // vezesDoComando: Opal Palace (903.8)   // "the amount of mana spent to cast that spell" (Liberator): o pagarMana grava na mágica (paga depois do evento, 601.2h)   // "that many" (Shalai and Hallar)
       if (o === 'poder' && c.junta === 'soma') return (ev.loteP || []).reduce((s: number, n: number) => s + Math.max(0, n), 0);   // "the total power of those creatures" (LKI, 603.10a)
       if (o === 'mao') return JJ ? JJ.zonas.mao.length : 0;   // "if that player has four or more cards in hand" (Fevered Visions)
-      const ob = e.objs[ev.id];
+      const ob = e.objs[ev.ev === 'dano' && ev.id === undefined ? ev.fonte : ev.id];   // dano a jogador: "that creature" é a fonte (Ikra Shidiqi)
       if ((o === 'poder' || o === 'resist') && ev.ptLki && !(ob && ob.zona === 'campo')) return ev.ptLki[o === 'poder' ? 0 : 1];   // P/R ao sair (603.10a)
       if (o === 'poder') return !ob ? 0 : ob.zona === 'campo' || !ev.snap ? M.poder(e, ob) : M.poder(e, ev.snap);   // "that creature's power" (Terror of the Peaks); saiu: a de quando estava no campo (608.2h)
       if (o === 'resist') return ob && ob.zona === 'campo' ? M.resistencia(e, ob) : ev.snap ? M.resistencia(e, ev.snap) : 0;   // Verdant Sun's Avatar

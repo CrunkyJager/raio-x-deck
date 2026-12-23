@@ -59,7 +59,7 @@ M.antimagiaVale = (e: Estado, k: any, F?: Obj) => k.k === 'antimagia' && (!k.de 
   && (!k.f || (!!F && M.bateSeguro(e, F, k.f, { voce: F.ctrl, este: F.id })));
 /** pode ser alvo de quem controla voce, vindo da fonte F (702.18 manto, 702.11 antimagia) */
 M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'manto')
-  || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F)) && !M.ignoraAntimagia(e, o)));   // Nowhere to Run: sem-antimagia.ts
+  || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F)) && !M.ignoraAntimagia(e, o, voce)));   // Nowhere to Run: sem-antimagia.ts
 /** efeito temporário que impede anular a mágica o: o da próxima mágica (proximaMagica, t.mag) ou "spells you control can't be
  *  countered this turn" (subst anulada com quem = filtro da mágica, sem proximaMagica: Veil of Summer; 101.2) */
 // efTemp sem substituição (dar flashback, incitar, regra de permanentes.ts) não tem subst: lê como lista vazia, como o substsDe (efeitos.ts)
