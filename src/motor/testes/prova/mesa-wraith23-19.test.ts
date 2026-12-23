@@ -160,3 +160,24 @@ prova(LN, 'controle: criatura sua que não é Espectro não ganha a proteção',
   const { e, an } = nazgul(); ok(!prot(e, objN(e, 0, GB), an), 'o Urso não tem proteção');
 });
 
+// ── família "you may cast from among them; put the rest on the bottom": a escolhida e não conjurada ficava no exílio. O formato já tinha
+// a peça (mover das lembradas que seguem no exílio, como Beseech the Mirror / Gríma); faltava escrever ──
+const AM = 'Aetherworks Marvel';
+const marvel = (conjura: boolean) => {
+  const e = cena({ campo: [[0, AM], [0, 'Forest'], [0, 'Forest']] }); e.jogs[0].marc = { ...(e.jogs[0].marc || {}), energy: 6 };
+  e.jogs[0].zonas.grimorio.length = 0; e.por(0, 'Ornithopter', { zona: 'grimorio' });
+  for (let i = 0; i < 5; i++) e.por(0, 'Island', { zona: 'grimorio' }); e.por(0, 'Serra Angel', { zona: 'grimorio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === AM);
+  resolveTudo(e, (p: any) => p.tipo === 'cavar' ? p.ops.findIndex((o: any) => o.a === 'cavar') : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === (conjura ? 'jogar' : 'nenhum')) : -1);
+  return e;
+};
+prova(AM, 'Look at the top six; you may cast a spell from among them free; put the rest on the bottom (a não conjurada também vai ao fundo)', () => {
+  const e = marvel(false); const g = naZona(e, 0, 'grimorio');
+  ok(!naZona(e, 0, 'exilio').includes('Serra Angel'), 'não fica no exílio'); ok(g.includes('Serra Angel'), 'voltou ao grimório');
+  igual(g.length, 7, 'as sete no grimório'); igual(e.jogs[0].marc.energy || 0, 0, 'pagou 6 energia');
+  const topo = g[0] === 'Ornithopter' || g[g.length - 1] === 'Ornithopter'; ok(topo, 'a 7ª carta (Ornithopter) ficou no topo');
+});
+prova(AM, 'controle: conjurando, o Anjo vai ao campo de graça', () => {
+  const e = marvel(true); ok(noCampo(e, 0).includes('Serra Angel'), 'no campo'); igual(naZona(e, 0, 'grimorio').length, 6);
+});
+
