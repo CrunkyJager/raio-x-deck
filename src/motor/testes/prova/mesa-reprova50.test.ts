@@ -400,3 +400,83 @@ prova('Shai-Hulud', 'só um artefato seu destruído, ninguém mais: um único te
   M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Shai-Hulud'); resolveTudo(e);
   const v = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.virada && o.n !== 'Forest' && M.temTipo(e, o, 'Land')).length; igual(v, 1);
 });
+
+// ───── EXARCH nuvem 23/12 (reprova59): ângulos extras das cartas consertadas no wraith-faltas23-13..16 ─────
+import { podeConjurar } from './ajuda';
+const conjuraR59 = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+
+// Memory Lapse — "put it on top of its owner's library": mágica do OPONENTE vai ao grimório do oponente, não ao meu.
+prova('Memory Lapse', 'anulo a mágica do oponente: ela vai ao topo do grimório DELE (dono), não ao meu nem ao cemitério', () => {
+  const e = cena({ campo: [[0, 'Plains'], ...terrenos(2, 0, 'Island')], mao: [[0, 'Memory Lapse']] });
+  e.por(1, 'Brainstorm', { zona: 'mao' }); for (let i = 0; i < 4; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) { const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Brainstorm') : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'J1 conjurou'); for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+  conj(e, 'Memory Lapse'); resolveTudo(e);
+  const b = Object.values(e.objs).find((o: any) => o.n === 'Brainstorm') as any; const g1 = e.jogs[1].zonas.grimorio;
+  igual(b.zona, 'grimorio', 'no grimório'); igual(g1[g1.length - 1], b.id, 'no topo do grimório do J1'); ok(!e.jogs[0].zonas.grimorio.includes(b.id), 'não no meu');
+  ok(!naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'não no cemitério do J1');
+});
+
+// One Ring to Rule Them All — "each player mills cards equal to your Ring-bearer's power": com 3 jogadores os três moem; poder 0 não mói.
+const anelR59 = (n: string, jogs: number) => {
+  const e = cena({ jogs, campo: [[0, 'One Ring to Rule Them All'], [0, n]] }); for (let j = 0; j < jogs; j++) for (let i = 0; i < 6; i++) e.por(j, 'Wastes', { zona: 'grimorio' });
+  const o = objN(e, 0, 'One Ring to Rule Them All'); (o.marc as any).lore = 0; M.porHistoria(e, o, 1); M.avancar(e); resolveTudo(e); return e;
+};
+prova('One Ring to Rule Them All', '3 jogadores, Portador 3/3: os três jogadores moem 3 cada (inclusive os dois oponentes)', () => {
+  const e = anelR59('Hill Giant', 3); igual([0, 1, 2].map(j => naZona(e, j, 'cemiterio').length), [3, 3, 3]);
+});
+prova('One Ring to Rule Them All', 'Portador com poder 0 (Wall of Omens 0/4): ninguém mói', () => {
+  const e = anelR59('Wall of Omens', 2); ok(M.ehPortador(e, objN(e, 0, 'Wall of Omens')), 'Portador'); igual([0, 1].map(j => naZona(e, j, 'cemiterio').filter((n: string) => n === 'Wastes').length), [0, 0]);
+});
+
+// Grove of the Burnwillows — {C} não dá vida; {R}/{G} dá a cada oponente; usar o Grove para {R} também.
+prova('Grove of the Burnwillows', 'pagando Lightning Bolt com {R} do Grove: cada oponente (3 jogadores) ganha 1, e o Bolt sai de {R} só', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grove of the Burnwillows']], mao: [[0, 'Lightning Bolt']] }); const v = [0, 1, 2].map(j => e.jogs[j].vida);
+  conjuraR59(e, 'Lightning Bolt', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual([0, 1, 2].map(j => e.jogs[j].vida), [v[0], v[1] - 3 + 1, v[2] + 1], 'J1 −3+1, J2 +1, eu igual');
+});
+
+// Alisaie Leveilleur — "second spell YOU cast each turn": mágica do oponente não conta; no turno seguinte conta de novo desde a primeira.
+prova('Alisaie Leveilleur', 'mágica do oponente no meu turno não conta como a minha primeira: minha 1ª mágica continua cheia', () => {
+  const e = cena({ campo: [[0, 'Alisaie Leveilleur']], mao: [[0, 'Mind Stone']] });
+  e.por(1, 'Brainstorm', { zona: 'mao' }); for (let i = 0; i < 3; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) { const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Brainstorm') : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'J1 conjurou'); resolveTudo(e);
+  e.turno.ativo = 0; (e as any).perg = null; M.avancar(e);
+  ok(!podeConjurar(e, 'Mind Stone'), 'a primeira mágica minha ainda paga {2}');
+});
+prova('Alisaie Leveilleur', 'o desconto é só do controlador: o oponente não ganha desconto na segunda mágica dele', () => {
+  const e = cena({ campo: [[0, 'Alisaie Leveilleur']], mao: [] });
+  e.por(1, 'Ornithopter', { zona: 'mao' }); e.por(1, 'Mind Stone', { zona: 'mao' }); e.por(1, 'Mind Stone', { zona: 'mao' }); e.turno.ativo = 1; M.avancar(e);
+  conjuraR59(e, 'Ornithopter'); if (!e.perg) M.avancar(e);
+  ok(!(e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Mind Stone')), 'J1 não conjura Mind Stone de graça');
+});
+
+// Exalted Flamer of Tzeentch — "your upkeep" / "your graveyard": na manutenção do oponente nada volta; instantânea no cemitério do oponente não é minha.
+prova('Exalted Flamer of Tzeentch', 'na manutenção do OPONENTE o gatilho não dispara: a instantânea fica no cemitério', () => {
+  const e = cena({ campo: [[0, 'Exalted Flamer of Tzeentch']] }); const t = e.por(0, 'Lightning Bolt', { zona: 'mao' }); M.mover(e, t.id, 'cemiterio');
+  andaAte(e, 'manutencao');
+  igual(e.turno.ativo, 1, 'manutenção do 1'); M.avancar(e); resolveTudo(e);
+  ok(naZona(e, 0, 'cemiterio').includes('Lightning Bolt'), 'a Bolt continua no cemitério'); ok(!naZona(e, 0, 'mao').includes('Lightning Bolt'), 'não voltou à mão');
+});
+prova('Exalted Flamer of Tzeentch', 'instantânea só no cemitério do oponente: não volta (nem para a minha mão)', () => {
+  const e = cena({ campo: [[0, 'Exalted Flamer of Tzeentch']] }); const t = e.por(1, 'Lightning Bolt', { zona: 'mao' }); M.mover(e, t.id, 'cemiterio');
+  andaAte(e, 'manutencao'); andaAte(e, 'compra'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 0, 'turno do 0'); M.avancar(e); resolveTudo(e);
+  ok(naZona(e, 1, 'cemiterio').includes('Lightning Bolt'), 'fica no cemitério do J1'); ok(!naZona(e, 0, 'mao').includes('Lightning Bolt'), 'não na minha mão');
+});
+
+// Vorinclex // The Grand Evolution — "up to two": só uma criatura moída entra uma; sem criatura nada entra.
+const vxR59 = (cartas: string[]) => {
+  const e = cena({ campo: [[0, 'Vorinclex'], ...terrenos(8, 0, 'Forest')] });
+  e.por(0, 'Serra Angel', { zona: 'grimorio' }); const meio = cartas.concat(Array(10 - cartas.length).fill('Island')); for (const n of meio) e.por(0, n, { zona: 'grimorio' });
+  ativa(e, 'Vorinclex', 0); resolveTudo(e); return e;
+};
+prova('Vorinclex // The Grand Evolution', 'só uma criatura entre as moídas: entra só ela; as outras moídas ficam no cemitério', () => {
+  const e = vxR59(['Grizzly Bears']); ok(noCampo(e, 0).includes('Grizzly Bears'), 'o Urso entrou'); ok(!noCampo(e, 0).includes('Serra Angel'), 'o Anjo (11ª) não');
+  igual(naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Island').length, 9, 'nove Ilhas moídas');
+});
+prova('Vorinclex // The Grand Evolution', 'nenhuma criatura entre as moídas: nada entra (a 11ª carta, criatura, continua no grimório)', () => {
+  const e = vxR59([]); ok(!noCampo(e, 0).includes('Serra Angel'), 'sem Anjo'); ok(naZona(e, 0, 'grimorio').includes('Serra Angel'), 'no grimório');
+});
