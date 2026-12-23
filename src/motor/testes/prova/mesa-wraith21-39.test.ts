@@ -82,3 +82,23 @@ prova('regra: escolher tipo de terreno básico (205.3i, tipoTerreno)', 'as opç�
   const e = cena({ mao: [[0, MP]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MP);
   respE(e, (o: any) => o.a === 'pagar'); ok(e.perg && e.perg.tipo === 'escolha', 'perguntou'); igual(e.perg.ops.map((o: any) => o.v), ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
 });
+
+// ── família custo que depende do alvo (601.2c antes de 601.2f: equipar com menosPorCor lê as cores da criatura alvo, como o menosPoder) ──
+const DB = 'Dragonfire Blade';
+const opsLamina = (e: any) => { e.perg = null; M.avancar(e); return e.perg ? e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === DB) : []; };
+const forests = (n: number) => Array(n).fill(0).map(() => [0, 'Forest']);
+prova(DB, 'equipar {4} com {1} a menos por cor: o Urso (verde) equipa com 3 terrenos e paga os 3', () => {
+  const e = cena({ campo: [[0, DB], [0, 'Grizzly Bears'], ...forests(3)] }); const ops = opsLamina(e); ok(ops.length > 0, 'equipar oferecido');
+  M.responder(e, e.perg.ops.indexOf(ops[0])); resolveTudo(e);
+  igual([objN(e, 0, DB).anexo?.id === objN(e, 0, 'Grizzly Bears').id, M.poder(e, objN(e, 0, 'Grizzly Bears'))], [true, 4]);
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Forest' && e.objs[id].virada).length, 3, 'pagou {3}');
+});
+prova(DB, 'controle: criatura incolor (Ornithopter) paga {4}; com 3 terrenos não dá', () => {
+  igual(opsLamina(cena({ campo: [[0, DB], [0, 'Ornithopter'], ...forests(3)] })).length, 0, 'sem desconto');
+  ok(opsLamina(cena({ campo: [[0, DB], [0, 'Ornithopter'], ...forests(4)] })).length > 0, 'com 4 dá');
+});
+prova('regra: custo de equipar por cor da alvo (menosPorCor)', 'reducaoAlvo dá 2 para uma alvo de duas cores', () => {
+  const e = cena({ campo: [[0, DB], [0, 'Baleful Strix']] }); const w = objN(e, 0, 'Baleful Strix');
+  const hab = { _equipar: true, _menosCores: true } as any;
+  igual(M.reducaoAlvo(e, 0, [[{ o: w.id }]], hab).g, 2);
+});

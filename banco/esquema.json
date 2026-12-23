@@ -3376,6 +3376,10 @@
         "menosPoder": {
           "const": true,
           "description": "equipar: custa {X} a menos, X = o poder da criatura alvo (Belt of Giant Strength)"
+        },
+        "menosPorCor": {
+          "const": true,
+          "description": "equipar: custa {1} a menos por cor da criatura alvo (Dragonfire Blade; 601.2f lê o alvo já escolhido)"
         }
       }
     },
