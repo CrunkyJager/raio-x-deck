@@ -27,3 +27,36 @@ prova('Bloomvine Regent // Claim Territory', 'controle: conjurado como Dragão, 
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === BR && o.face == null); resolveTudo(e);
   ok(objN(e, 0, BR), 'no campo');
 });
+
+// ── família "entre as cartas moídas": o moer já deixa as cartas moídas lembradas (filtro lembrada), como o Wrenn and Realmbreaker ──
+const ativar = (e: any, n: string, k = 0, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === n && (o.k ?? o.i ?? 0) === k); resolveTudo(e, f); };
+const VX = 'Vorinclex', GB = 'Grizzly Bears', FO = 'Forest';
+const grimorioVx = (e: any) => {   // por() põe no topo: a 11ª carta (Serra Angel) fica embaixo das dez moídas
+  e.por(0, 'Serra Angel', { zona: 'grimorio' });
+  for (let i = 0; i < 6; i++) e.por(0, 'Island', { zona: 'grimorio' });
+  e.por(0, GB, { zona: 'grimorio' }); e.por(0, 'Llanowar Elves', { zona: 'grimorio' }); e.por(0, 'Ornithopter', { zona: 'grimorio' }); e.por(0, 'Island', { zona: 'grimorio' });
+};
+prova('Vorinclex // The Grand Evolution', 'I — Mill ten cards; put up to two creature cards from among the milled cards onto the battlefield', () => {
+  const e = cena({ campo: [[0, VX], ...terrenos(8, 0, FO)] }); grimorioVx(e); const g0 = e.jogs[0].zonas.grimorio.length;
+  ativar(e, VX, 0);
+  const saiu = noCampo(e, 0).filter((n: string) => [GB, 'Llanowar Elves', 'Ornithopter'].includes(n)).length;
+  igual(saiu, 2, 'duas das três criaturas moídas no campo');
+  igual(e.jogs[0].zonas.grimorio.length, g0 - 10, 'moeu dez'); ok(naZona(e, 0, 'grimorio').includes('Serra Angel'), 'a 11ª fica no grimório');
+  ok(!noCampo(e, 0).includes('Serra Angel'), 'a que não foi moída não sai');
+  igual(naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Island').length, 7, 'as Ilhas moídas ficam no cemitério');
+});
+prova('Vorinclex // The Grand Evolution', 'controle: criatura que já estava no cemitério não é "among the milled cards"', () => {
+  const e = cena({ campo: [[0, VX], ...terrenos(8, 0, FO)] }); e.por(0, 'Serra Angel', { zona: 'cemiterio' });
+  for (let i = 0; i < 10; i++) e.por(0, 'Island', { zona: 'grimorio' });
+  ativar(e, VX, 0);
+  ok(!noCampo(e, 0).includes('Serra Angel'), 'o Anjo antigo fica no cemitério'); ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'));
+});
+test('regra: moer deixa as moídas lembradas para o efeito seguinte (f.lembrada)', () => {
+  const e = cena({}); for (let i = 0; i < 3; i++) e.por(0, 'Island', { zona: 'grimorio' }); e.por(0, GB, { zona: 'cemiterio' });
+  e.por(0, 'Llanowar Elves', { zona: 'grimorio' });
+  e.perg = null;
+  const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }, ask: any = (_j: number, _t: string, ops: any[]) => ops[0];
+  M.executar(e, { op: 'moer', quem: 'voce', qtd: 2 }, ctx, ask);
+  M.executar(e, { op: 'mover', f: { tipo: ['Creature'], lembrada: true, dono: 'voce', zona: 'cemiterio' }, qtd: 2, de: 'cemiterio', para: 'mao' }, ctx, ask);
+  igual(naZona(e, 0, 'mao').filter((n: string) => n === 'Llanowar Elves' || n === GB), ['Llanowar Elves'], 'só a moída volta');
+});

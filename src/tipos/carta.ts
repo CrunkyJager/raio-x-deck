@@ -382,7 +382,7 @@ export interface RxFiltro {
    */
   convocou?: boolean;
   /**
-   * objeto lembrado pelo efeito
+   * objeto lembrado pelo efeito anterior da mesma resolução: as cartas moídas (moer), descartadas, compradas e reveladas ou movidas por ele ("from among the milled cards": Vorinclex, Wrenn and Realmbreaker)
    */
   lembrada?: boolean;
   /**
