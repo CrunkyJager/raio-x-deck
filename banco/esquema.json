@@ -3572,6 +3572,9 @@
           "enum": [
             "estado",
             "rolaDado",
+            "videncia",
+            "vigia",
+            "videnciaOuVigia",
             "destranca",
             "destrancaTotal",
             "cicla",

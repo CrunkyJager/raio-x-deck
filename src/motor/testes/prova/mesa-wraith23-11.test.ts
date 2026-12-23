@@ -87,3 +87,38 @@ prova('regra 601.2f', 'aumentaCusto em efeito temporário: aceito com filtro de 
   const e = cena(); M.avancar(e); M.executar(e, ef(s) as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' }));
   igual(custoOp(e, GB), 1, 'o do oponente +1');
 });
+
+// ---------- família: gatilho "sempre que você vidência/vigia" (gat ev videncia / vigia / videnciaOuVigia; fx/zonas.ts dispara com N ≥ 1) ----------
+// Planetarium of Wan Shi Tong: "{1}, {T}: Scry 2. Whenever you scry or surveil, look at the top card of your library. You may cast
+// that card without paying its mana cost. Do this only once each turn."
+const PW = 'Planetarium of Wan Shi Tong', SA = 'Serra Angel', HG = 'Hill Giant';
+const planeta = (topo: string, f = (_p: any) => -1) => {
+  const e = cena({ campo: [[0, PW], [0, 'Wastes']] }); M.avancar(e); e.por(0, topo, { zona: 'grimorio' });
+  M.executar(e, { op: 'videncia', quem: 'voce', qtd: 1 } as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
+  e.perg = null; M.avancar(e); resolveTudo(e, f); return e;
+};
+const sim = (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1;
+prova(PW, 'vidência 1 com Serra Angel no topo: conjuro de graça (Ermos só, nenhuma mana gasta)', () => {
+  const e = planeta(SA, sim); ok(noCampo(e, 0).includes(SA), 'Serra no campo'); ok(!objN(e, 0, 'Wastes').virada, 'não paguei');
+});
+prova(PW, 'uma vez por turno: a segunda vidência no mesmo turno não conjura', () => {
+  const e = planeta(SA, sim); e.por(0, HG, { zona: 'grimorio' });
+  M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 1 } as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
+  e.perg = null; M.avancar(e); resolveTudo(e, sim); ok(noCampo(e, 0).includes(SA), 'a primeira foi'); ok(!noCampo(e, 0).includes(HG) && naZona(e, 0, 'grimorio').includes(HG), 'não conjurou a segunda');
+});
+prova(PW, 'vigiar também dispara; controle: sem o Planetarium, a Serra fica no grimório', () => {
+  const e = cena({ campo: [[0, PW]] }); M.avancar(e); e.por(0, SA, { zona: 'grimorio' });
+  M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 1 } as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
+  e.perg = null; M.avancar(e); resolveTudo(e, sim); ok(noCampo(e, 0).includes(SA), 'vigiar: conjurou');
+  const e2 = cena(); M.avancar(e2); e2.por(0, SA, { zona: 'grimorio' });
+  M.executar(e2, { op: 'videncia', quem: 'voce', qtd: 1 } as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
+  e2.perg = null; M.avancar(e2); resolveTudo(e2, sim); ok(!noCampo(e2, 0).includes(SA), 'sem ele: não');
+});
+prova('regra 701.22b', "vidência/vigiar N ≥ 1 gera o evento (videncia ou vigia); 0 não; gat vigia aceito", () => {
+  const e = cena(); M.avancar(e); const evs: any[] = []; const ev0 = M.evento; M.evento = (x: any, v: any) => { if (v.ev === 'videncia' || v.ev === 'vigia') evs.push(v); return ev0(x, v); };
+  try { const ctx = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any;
+    M.executar(e, { op: 'videncia', quem: 'voce', qtd: 0 } as any, ctx, () => ({ a: 'topo' })); igual(evs.length, 0, 'vidência 0');
+    M.executar(e, { op: 'vigiar', quem: 'voce', qtd: 1 } as any, ctx, () => ({ a: 'topo' })); igual(evs.map(v => v.ev), ['vigia']);
+  } finally { M.evento = ev0; }
+  ok(M.gatOk({ ev: 'vigia', fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] }), 'gat vigia aceito');
+});

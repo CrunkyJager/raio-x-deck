@@ -2348,6 +2348,9 @@ export interface RxGat {
   ev:
     | 'estado'
     | 'rolaDado'
+    | 'videncia'
+    | 'vigia'
+    | 'videnciaOuVigia'
     | 'destranca'
     | 'destrancaTotal'
     | 'cicla'
