@@ -76,3 +76,23 @@ prova('regra 608.2h', 'perderAMenosQue aceita qtd contada; conta uma vez, do con
   M.executar(e, fx, { voce: 0, este: -1 } as any, ((_j: number, _t: string, ops: any[]) => ops.find(o => o.a === 'perder')) as any);
   igual(vida(e, 1), 34, '3 × 2 (só o meu cemitério)');
 });
+
+// ---------- família: "can't be spent to cast nonartifact spells" = paga mágica de artefato E qualquer habilidade (so qualquerHabilidade) ----------
+// The Mightstone and Weakstone: "{T}: Add {C}{C}. This mana can't be spent to cast nonartifact spells." A ficha Powerstone do
+// motor (efeitos.ts) tem o mesmo texto e estava só com {tipo: Artifact}: não pagava habilidade.
+const MW = 'The Mightstone and Weakstone', HA = 'Hedron Archive';
+const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
+prova(MW, 'a mana {C}{C} paga habilidade: ativo o Hedron Archive ({2}, {T}, sacrifique: compre dois)', () => {
+  const e = cena({ campo: [[0, MW], [0, HA]] }); const m0 = mao(e); ativa(e, HA); resolveTudo(e); igual(mao(e), m0 + 2); ok(naZona(e, 0, 'cemiterio').includes(HA));
+});
+prova(MW, 'paga mágica de artefato (Mind Stone); controle: não paga o genérico do Grizzly Bears', () => {
+  const e = cena({ campo: [[0, MW], [0, 'Forest']], mao: [[0, 'Mind Stone'], [0, GB]] }); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'Urso não'); conjura(e, 'Mind Stone'); ok(noCampo(e, 0).includes('Mind Stone'), 'Mind Stone entrou');
+});
+const comPedras = (campo: any[], mao: any[] = []) => { const e = cena({ campo, mao }); M.executar(e, { op: 'ficha', quem: 'voce', qtd: 2, token: { nome: 'Powerstone' } } as any, { voce: 0, este: -1 } as any, null as any); return e; };
+prova('Powerstone', 'ficha Powerstone: duas pagam o {2} do Hedron Archive (habilidade)', () => {
+  const e = comPedras([[0, HA]]); const m0 = mao(e); ativa(e, HA); resolveTudo(e); igual(mao(e), m0 + 2, 'comprou 2');
+});
+prova('Powerstone', 'controle: Floresta + Powerstone não pagam o Urso (mágica não-artefato)', () => {
+  const e = comPedras([[0, 'Forest']], [[0, GB]]); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'Urso não');
+});
