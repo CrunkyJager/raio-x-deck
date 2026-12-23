@@ -80,7 +80,7 @@ prova(RA, 'conjurou no seu turno e perdeu a moeda: Ral causa 1 de dano a você (
 prova(RA, 'ganhou a moeda: pode exilar o Ral e ele volta transformado (Ral, Leyline Prodigy); sem dano', () => {
   const e = cena({ campo: [[0, RA], [0, IS], [0, MT]], mao: [[0, DV]] }); const v = vida(e, 0);
   comMoeda(true, () => conjura(e, DV, sim)); igual(vida(e, 0), v, 'sem dano');
-  const o = objN(e, 0, RA); ok(M.temTipo(e, o, 'Planeswalker') && !M.temTipo(e, o, 'Creature'), 'transformado: planeswalker'); igual(leal(e, o), 2, 'lealdade 2 (nenhuma a mais: falta)');
+  const o = objN(e, 0, RA); ok(M.temTipo(e, o, 'Planeswalker') && !M.temTipo(e, o, 'Creature'), 'transformado: planeswalker'); igual(leal(e, o), 3, 'lealdade 2 + 1 (a instantânea conjurada no turno; consertada no wraith-faltas23-21)');
 });
 prova(RA, 'ganhou a moeda e disse não: o Ral fica como criatura', () => {
   const e = cena({ campo: [[0, RA], [0, IS], [0, MT]], mao: [[0, DV]] });

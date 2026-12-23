@@ -68,3 +68,40 @@ prova(RL, 'controle: pelo custo normal fica no campo e nada volta', () => {
   ok(noCampo(e, 0).includes(RL), 'no campo'); igual(noCampo(e, 0).filter((n: string) => n === GB).length, 0, 'sem Ursos');
 });
 
+// ── Screaming Nemesis: as peças já existiam (alvo exceto 'este'; efeitoTemporario quem alvoJogador, dura sempre, naoGanhaVida) ──
+const SN = 'Screaming Nemesis';
+const grito = (alvo: (p: any, e: any) => number) => {
+  const e = cena({ campo: [[0, SN], [1, 'Hill Giant']] }); e.perg = null;
+  const n = objN(e, 0, SN), g = objN(e, 1, 'Hill Giant'); let ops: any[] = [];
+  M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 2 }, { voce: 1, este: g.id, alvos: [[{ o: n.id, ts: n.ts }]], ilegal: {}, lki: {} }, (_j: number, _t: string, os: any[]) => os[0]);
+  M.avancar(e, (x: any) => !!x.perg);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; ops = p.ops; return alvo(p, e); });
+  return { e, ops };
+};
+prova(SN, 'Whenever it is dealt damage, it deals that much damage to any other target; a player dealt damage this way can\'t gain life for the rest of the game', () => {
+  const { e, ops } = grito((p: any) => p.ops.findIndex((o: any) => o.a === 'alvo' && o.jog === 1));
+  ok(!ops.some((o: any) => o.o !== undefined && e.objs[o.o].n === SN), 'não mira a si mesma');
+  igual(e.jogs[1].vida, 38, '2 de dano no oponente');
+  M.ganharVida(e, 1, 5); igual(e.jogs[1].vida, 38, 'não ganha vida');
+  M.ganharVida(e, 0, 5); igual(e.jogs[0].vida, 45, 'o controlador ganha');
+});
+prova(SN, 'controle: mirando uma criatura, ninguém fica sem ganhar vida', () => {
+  const { e } = grito((p: any, x: any) => p.ops.findIndex((o: any) => o.a === 'alvo' && o.o !== undefined && x.objs[o.o].n === 'Hill Giant'));
+  igual(objN(e, 1, 'Hill Giant').dano, 2, '2 no Gigante'); M.ganharVida(e, 1, 5); igual(e.jogs[1].vida, 45, 'oponente ganha');
+});
+
+// ── Ral: a peça já existia (subst entra com marcadores, conta turno/magias) — faltava na face de trás ──
+const RM = 'Ral, Monsoon Mage', LB = 'Lightning Bolt';
+const ralDepois = (raios: number) => {
+  const e = cena({ campo: [[0, RM], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, LB], [0, LB]] }); e.perg = null;
+  for (let i = 0; i < raios; i++) { if (!e.perg) M.avancar(e); conj(e, LB);
+    resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1); }
+  return e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === RM);
+};
+prova(RM, 'Ral, Leyline Prodigy: Ral enters with an additional loyalty counter on him for each instant and sorcery spell you\'ve cast this turn', () => {
+  const r = ralDepois(1); ok(r && r.face === 0, 'transformou (ganhou a moeda)'); igual(r.marc.loyalty, 3, '2 + 1 mágica');
+});
+prova(RM, 'controle: os dados da face de trás leem as mágicas do turno, não um número fixo', () => {
+  igual(M.carta(RM).faces[0].subst[0].muda.marcadores.loyalty, { conta: { de: 'turno', o: 'magias', f: { tipo: ['Instant', 'Sorcery'] } } });
+  igual(M.carta(RM).faces[0].leal, 2, 'lealdade inicial 2');
+});

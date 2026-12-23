@@ -191,9 +191,9 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "terrenos": 35,
   "total": 100,
   "trocas": [
-    "Akroma's Will → Sunset Strikemaster",
-    "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Gathering Stone",
+    "Akroma's Will → Ral, Monsoon Mage // Ral, Leyline Prodigy",
+    "Flawless Maneuver → Sunset Strikemaster",
+    "Taunt from the Rampart → Dismissive Pyromancer",
   ],
 }
 `;
