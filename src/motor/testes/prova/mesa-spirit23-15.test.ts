@@ -60,3 +60,52 @@ prova(MS, 'Flying; instantâneas e feitiços que conjuro custam {1} a menos (Div
   ok(!podeConjurar(cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Divination'], A] }), 'Divination'), 'controle: sem o Sprite não');
   ok(!podeConjurar(cena({ campo: [[0, MS], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Hill Giant'], A] }), 'Hill Giant'), 'criatura não fica mais barata');
 });
+
+// ── Shoreline Looter ──
+const SL = 'Shoreline Looter';
+const ataca = (e: any, f = (_p: any) => -1) => { const o = objN(e, 0, SL); ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar'); andaAte(e, 'principal2', f); };
+prova(SL, 'não pode ser bloqueada; dano de combate a jogador: compra e descarta (menos de sete no cemitério)', () => {
+  const e = cena({ campo: [[0, SL], [1, GB]], mao: [[0, 'Forest']] }); const m0 = e.jogs[0].zonas.mao.length; let bloq = false;
+  ataca(e, (p: any) => { if (p.tipo === 'bloquear' && p.ops.some((o: any) => o.a === 'bloquear')) bloq = true; return -1; });
+  ok(!bloq, 'o Urso não pode bloquear'); igual(e.jogs[1].vida, 39); igual(e.jogs[0].zonas.mao.length, m0, 'comprou e descartou'); igual(naZona(e, 0, 'cemiterio').length, 1, 'uma descartada');
+});
+prova(SL, 'Threshold: com sete cartas no cemitério compra sem descartar', () => {
+  const e = cena({ campo: [[0, SL]], mao: [[0, 'Forest']] }); for (let i = 0; i < 7; i++) noCemit(e, 0, 'Wastes'); const m0 = e.jogs[0].zonas.mao.length;
+  ataca(e); igual(e.jogs[0].zonas.mao.length, m0 + 1, 'comprou e ficou'); igual(naZona(e, 0, 'cemiterio').length, 7);
+});
+
+// ── Fecund Greenshell ──
+const FG = 'Fecund Greenshell';
+prova(FG, 'Reach; com dez terrenos minhas criaturas ganham +2/+2 (nove não)', () => {
+  const e = cena({ campo: [[0, FG], [0, GB], ...terrenos(10, 0, 'Forest')] }); ok(M.temKw(e, objN(e, 0, FG), 'alcance'), 'alcance');
+  igual(pt(e, objN(e, 0, GB)), [4, 4], 'Urso +2/+2'); igual(pt(e, objN(e, 0, FG)), [6, 8], 'ele também');
+  const n = cena({ campo: [[0, FG], [0, GB], ...terrenos(9, 0, 'Forest')] }); igual(pt(n, objN(n, 0, GB)), [2, 2], 'nove terrenos: não');
+});
+prova(FG, 'entra: olha o topo; terreno pode entrar virado, senão vai para a mão', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Forest'), mao: [[0, FG]] }); const w = noGrim(e, 'Forest');   // topo: Floresta
+  conjura(e, FG, comSim(true)); igual(e.objs[w.id].zona, 'campo', 'a Floresta do topo entrou'); ok(e.objs[w.id].virada, 'virada');
+  const m = cena({ campo: terrenos(5, 0, 'Forest'), mao: [[0, FG]] }); const u = noGrim(m, GB); conjura(m, FG, comSim(true)); igual(m.objs[u.id].zona, 'mao', 'o Urso foi para a mão');
+});
+
+// ── Daze ──
+const DZ = 'Daze';
+prova(DZ, 'custo alternativo: devolvo uma Ilha à mão; anula a mágica a menos que o controlador pague {1} (sem mana: anulada)', () => {
+  const e = cena({ campo: [[0, 'Island', { virada: true }], ...terrenos(2, 0, 'Forest')], mao: [[0, GB], [0, DZ]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB);
+  for (let g = 0; g < 10 && e.perg && e.perg.tipo !== 'acao'; g++) M.responder(e, M.agenteBasico()(e, e.perg));
+  ok(e.pilha.length === 1, 'Urso na pilha'); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === DZ), 'Daze sem mana livre: pelo alternativo');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DZ);
+  resolveTudo(e, (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'pagar') : -1);
+  ok(naZona(e, 0, 'mao').includes('Island'), 'a Ilha voltou à mão'); ok(naZona(e, 0, 'cemiterio').includes(GB), 'o Urso foi anulado');
+});
+prova(DZ, 'controle: sem Ilha e sem mana não conjura', () => {
+  ok(!podeConjurar(cena({ campo: [[0, 'Forest', { virada: true }]], mao: [[0, DZ], A] }), DZ));
+});
+
+// ── Virtue of Strength // Garenbrig Growth ──
+const VS = 'Virtue of Strength', GG = 'Garenbrig Growth';
+prova('Virtue of Strength // Garenbrig Growth', 'Garenbrig Growth ({G}, aventura): volta do cemitério à mão criatura ou terreno; a carta vai ao exílio (a parte da mana tripla fica na falta)', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, VS]] }); noCemit(e, 0, GB); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === VS && o.face === 0);
+  resolveTudo(e, alvoN(e, GB)); ok(naZona(e, 0, 'mao').includes(GB), 'Urso na mão'); ok(naZona(e, 0, 'exilio').includes(VS), 'em aventura no exílio');
+});
