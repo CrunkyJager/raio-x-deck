@@ -86,3 +86,20 @@ prova('regra: filtro transformada (712.8d)', 'bate só no verso de carta de tran
   igual([k, k2, bala].map(o => M.bate(e, o, { transformada: true }, { voce: 0 })), [true, false, false]);
 });
 
+// ── família palavra-chave faseamento (702.26a: sai/volta de fase no começo do desvirar de quem controla) ──
+const TI = "Teferi's Isle";
+const proximoTurno = (e: any) => { andaAte(e, 'compra'); andaAte(e, 'principal1'); };
+prova(TI, 'faseamento: some no seu desvirar, fica fora no turno do oponente e volta no seu desvirar seguinte (turnos alternados)', () => {
+  const e = cena({ campo: [[0, TI], [0, 'Grizzly Bears']] }); const ilha = objN(e, 0, TI); const vis: string[] = [];
+  for (let t = 0; t < 4; t++) { proximoTurno(e); vis.push(e.turno.ativo + ':' + ilha.zona); }
+  igual(vis, ['1:campo', '0:faseado', '1:faseado', '0:campo']);
+  ok(e.campo.some((id: number) => e.objs[id].n === 'Grizzly Bears'), 'o Urso (sem faseamento) nunca saiu');
+});
+prova(TI, 'faseada não dá mana: no turno em que está fora, não é fonte de {U}{U}', () => {
+  const e = cena({ campo: [[0, TI]] }); proximoTurno(e); proximoTurno(e);
+  ok(!M.fontesDeMana(e, 0).some((x: any) => e.objs[x.id]?.n === TI), 'não é fonte');
+});
+prova('regra: controle faseamento de outro jogador (702.26a)', 'a do oponente fase no desvirar DELE, não no seu', () => {
+  const e = cena({ campo: [[1, TI]] }); const ilha = objN(e, 1, TI); proximoTurno(e); igual([e.turno.ativo, ilha.zona], [1, 'faseado']);
+});
+

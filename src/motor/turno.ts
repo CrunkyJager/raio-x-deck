@@ -116,7 +116,7 @@ function acaoDoTurno(e: Estado) {
     case 'atacantes': case 'bloqueadores': case 'dano': M.acaoCombate(e); break;   // combate.js (CR 508–510)
     case 'desvirar':                                                // CR 502.1 (fases antes), 502.2–502.3
       J.terrenos = 0;
-      if (e.faseados && e.faseados.length) M.fasearDentro(e, a);
+      M.fasesDoDesvirar(e, a);                                      // 502.1, 702.26a (fx/fasear.ts)
       M.desvirarPermanentes(e, a);                                  // 502.3 (desvirar.ts: naoDesv, naoDesvira, maxDesvirar)
       M.desvirarNoTurnoDeOutro(e, a);                               // Seedborn Muse, Unwinding Clock, emblema do Teferi (desvirar.ts)
       break;
