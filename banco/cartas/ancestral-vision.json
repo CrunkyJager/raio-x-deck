@@ -1,0 +1,1 @@
+{"v":2,"n":"Ancestral Vision","id":"9728dec9-d482-4c7a-8cdc-44d010dc878d","oracleHash":"fcccd1dc","vm":0,"ci":"U","cores":"U","tipos":["Sorcery"],"kw":[{"k":"suspender","n":4,"custo":{"p":["U"]}}],"alvos":[{"f":"jogador"}],"fx":[{"op":"comprar","quem":{"alvo":0},"qtd":3}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-17.test.ts"}}
