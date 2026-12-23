@@ -55,7 +55,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'tipoMaisComum': case 'escolhido': return chaves(c, []) && (o === undefined || (c.de === 'escolhido' && o === 'maior'));
     case 'sacrificadas': case 'desanexadas': return M.sacContaOk(c, chaves);   // fx/extra.ts
     case 'viradas': case 'reveladas': return (o === 'poder' || (c.de === 'reveladas' && o === 'vm')) && j === 'soma' && chaves(c, ['junta']);
-    case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : o === 'anexos' ? chaves(c, ['f']) && (!c.f || M.filtroOk(c.f)) : ['vida', 'mao', 'grimorio', 'cemiterio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
+    case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : o === 'anexos' || o === 'mesmoNome' ? chaves(c, ['f']) && (!c.f || M.filtroOk(c.f)) : ['vida', 'mao', 'grimorio', 'cemiterio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
   }
   return false;
 }
@@ -65,7 +65,7 @@ function estOk(c: Contagem) {
   if (c.de === 'voce') return ['mao', 'grimorio', 'vida', 'vidaInicial', 'devocao', 'reserva', 'tentacoes', 'marcadores', 'cores', 'turnos'].includes(c.o);   // marcadores: os do jogador (rad, energia…)
   if (c.de === 'turno') return ['magias', 'morreram', 'compras', 'vidaGanha', 'vidaPerdida', 'excesso', 'aoCemiterio', 'cartasAoCemiterio', 'energiaPaga', 'oponentesDanoCombate', 'oponentesAtacadosNoTurno', 'danoForaCombateOponentes', 'doCampoAoCemiterio'].includes(c.o);   // vidaPerdida (30/11): faltava, a condição "lost life this turn" lia null e nunca valia (Knight of the Ebon Legion, Bloodchief/Luminarch Ascension)
   if (c.de === 'este') return c.o === 'marcadores' || c.o === 'manaGasta' || c.o === 'tiposMarcador';   // manaGasta: a gasta para conjurar este (Mockingbird)
-  if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum' || c.o === 'anexos';   // anexos: presos ao afetado (Bruenor)   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
+  if (c.de === 'cada') return c.o === 'ataques' || c.o === 'tipoEmComum' || c.o === 'anexos' || c.o === 'mesmoNome';   // anexos: presos ao afetado (Bruenor)   // tipoEmComum: Coat of Arms   // na estática, 'cada' = o objeto afetado (camadas põem ctx.cadaObj)
   return c.de === 'oponentes' || c.de === 'jogadores';
 }
 /** a conta (já nova) é jogável neste lugar? */
@@ -184,7 +184,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'alvos') { const S = e.objs[ev.id], l = S && S.pil ? (S.pil.alvos || []).flat().filter((a: AlvoEscolhido) => a && a.o !== undefined) : [];
         return new Set(l.filter((a: AlvoEscolhido) => { const x = e.objs[a.o!]; return x && x.ts === a.ts && M.bate(e, x, c.f, ctx); }).map((a: AlvoEscolhido) => a.o)).size; }              // "that much damage"
       const jj = ev.ev === 'dano' ? ev.jog : ev.j ?? ev.ativo, JJ = jj !== undefined ? e.jogs[jj] : undefined;   // o jogador do evento
-      if (o === 'marcadores' && c.marc) return !JJ ? 0 : c.marc === 'poison' ? JJ.veneno || 0 : (JJ.marc || {})[c.marc] || 0;   // "if they don't have any rad counters" (Vexing Radgull, 122.1)
+      if (o === 'marcadores' && c.marc && ev.ev !== 'dano' && (ev.marcLki || e.objs[ev.id])) return ((ev.marcLki || e.objs[ev.id].marc || {}) as any)[c.marc] || 0;   if (o === 'marcadores' && c.marc) return !JJ ? 0 : c.marc === 'poison' ? JJ.veneno || 0 : (JJ.marc || {})[c.marc] || 0;   // o objeto do evento (LKI se saiu: Nine-Lives Familiar); senão o jogador: "if they don't have any rad counters" (Vexing Radgull, 122.1)
       if (o === 'marcadores') return ev.ev === 'marcadorPosto' ? ev.n || 0 : 0;
       if (o === 'vezesDoComando') { const S = e.objs[ev.id]; return S ? e.jogs[S.dono].imposto[S.id] || 0 : 0; }   if (o === 'valorX') return ev.ev === 'conjura' ? (ev.x ?? e.objs[ev.id]?.pil?.x) || 0 : 0;   if (o === 'manaGasta') return ev.ev === 'conjura' ? (e.objs[ev.id] || {}).manaGasta || 0 : ev.ev === 'ativa' ? ev.manaGasta || 0 : 0;   // vezesDoComando: Opal Palace (903.8)   // "the amount of mana spent to cast that spell" (Liberator): o pagarMana grava na mágica (paga depois do evento, 601.2h)   // "that many" (Shalai and Hallar)
       if (o === 'poder' && c.junta === 'soma') return (ev.loteP || []).reduce((s: number, n: number) => s + Math.max(0, n), 0);   // "the total power of those creatures" (LKI, 603.10a)
@@ -210,6 +210,7 @@ M.contar = (e, c, ctx: any = {}) => {
       { const cc = ctx.cadaObj, ob = cc && e.objs[cc.id]; if (!ob || ob.ts !== cc.ts) return 0;
         if (o === 'anexos') return M.anexosDe(e, ob).filter((x: any) => !c.f || M.bate(e, x, c.f, ctx)).length;   // "for each Equipment attached to it" (Bruenor), 301.5
         if (o === 'tipoEmComum') return M.comTipoEmComum(e, ob);   // as outras criaturas que dividem tipo com ela (Coat of Arms)
+        if (o === 'mesmoNome') return M.comMesmoNome(e, ob, c.f, ctx);   // Mirror Box
         if (o === 'ataques') return (e.turno.ataques || []).filter((r: Ref & { entrou?: boolean }) => r.id === ob.id && r.ts === ob.ts && !r.entrou).length;   // "each time it has attacked this turn" (508.1; entrar atacando não é atacar, 508.4)
         return o === 'poder' ? M.poder(e, ob) : o === 'resist' ? M.resistencia(e, ob) : ob.marc[c.marc] || 0; }   // o objeto da vez; poder pode ser negativo (dobrar, 701.10e)
   }

@@ -48,7 +48,7 @@ M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responde
 };
 // "this spell can't be copied" (Display of Power): subst {ev:'copiada', quem:{este, zona:'pilha'}, muda:{impedir}}, como a 'anulada'.
 SUBST.copiada = s => SUBST.anulada(s) && !!s.quem!.este;
-M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }: { alvos: Esc[][]; novos: boolean }) => {
+M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac }: { alvos: Esc[][]; novos: boolean; pressaSac?: boolean }) => {
   if (!o.hab && (M.dadoDe(e, o).subst || []).some((sb: any) => sb.ev === 'copiada' && sb.quem && sb.quem.este && M.substOk(sb))) {
     M.log(e, o.n, 'não pode ser copiada'); return null;                // "this spell can't be copied" (Display of Power)
   }
@@ -57,7 +57,8 @@ M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos }: { alvos: Esc[][]
     doente: false, cmd: false, face: o.face ?? null, copia: true,
     ...(o.ficha ? { ficha: o.ficha } : {}), ...(o.copiaPrep ? { copiaPrep: o.copiaPrep } : {}),
     ...(o.hab ? { hab: { ...o.hab } } : {}),   // CR 707.10: cópia de habilidade ativada/desencadeada (a fonte é a mesma, 707.10a)
-    pil: { ...o.pil, ctrl: j, alvos, opc: o.pil.opc ? { ...o.pil.opc } : o.pil.opc, lki: o.hab ? o.pil.lki : undefined } };
+    pil: { ...o.pil, ctrl: j, alvos, opc: o.pil.opc || pressaSac ? { ...o.pil.opc, ...(pressaSac ? { pressaSac } : {}) } : o.pil.opc,
+      lki: o.hab ? o.pil.lki : undefined } };
   e.pilha.push(id);
   if (novos) M.eventosAlvo(e, alvos, id);                           // "becomes the target" vale para a cópia (ward)
   M.log(e, e.jogs[j].nome, 'copia', o.n, M.descAlvos(e, alvos));

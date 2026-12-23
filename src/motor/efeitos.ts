@@ -172,9 +172,9 @@ M.qtdMarcadorJogador = (e: Estado, j: number, t: string, q: number) => {
   }
   return Math.floor((q + soma) * mult);
 };
-// "entra com marcadores" (614.1c, 614.12): os da própria carta e os dados por outras permanentes (Arwen, Bramblewood)
+// "entra com marcadores" (614.1c, 614.12): os da própria carta (quem {este, conjurada}: "if it was cast") e os de outras permanentes (Arwen, Bramblewood)
 export function entraComMarcadores(e: Estado, o: Obj, x?: number) {
-  const d = M.dadoDe(e, o), lista: any[] = (d.subst || []).filter((s: Subst) => tipoSubst(s) === 'entraMarc' && s.quem && s.quem.este && M.substOk(s)).map((s: Subst) => ({ F: o, s }));
+  const d = M.dadoDe(e, o), lista: any[] = (d.subst || []).filter((s: Subst) => tipoSubst(s) === 'entraMarc' && s.quem && s.quem.este && M.substOk(s) && (s.quem.conjurada === undefined || !!o.conjurada === !!s.quem.conjurada)).map((s: Subst) => ({ F: o, s }));
   for (const r of substsDe(e, 'entraMarc')) if (r.F.id !== o.id && !(r.s.quem && r.s.quem.este)) lista.push(r);
   for (const { F, s } of lista) {
     if (!substQuem(e, F, s, o) || !substSe(e, F, s)) continue;

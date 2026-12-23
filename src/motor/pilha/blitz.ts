@@ -28,9 +28,11 @@ M.custoBlitz = (d: Dado, e?: Estado, o?: Obj): Custo => {
 };
 const COMPRA_AO_MORRER = { ev: 'morre', quem: { este: true }, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] };
 // resolveu e entrou no campo com o blitz pago (702.152a)
-M.entrouBlitz = (e: Estado, ent: Obj) => {
+// semCompra: só pressa e "no começo da etapa final, sacrifique" (cópia de mágica de permanente do Nalfeshnee: copiarMagica pressaSac)
+M.entrouBlitz = (e: Estado, ent: Obj, semCompra = false) => {
   (ent.anim || (ent.anim = [])).push({ ts: ent.ts, kw: [{ k: 'pressa' }], fim: null });
-  ent.ganhos = { ...(ent.ganhos || {}), gatS: [...((ent.ganhos && ent.ganhos.gatS) || []), COMPRA_AO_MORRER] }; e.vCamada = (e.vCamada || 0) + 1;
+  if (!semCompra) ent.ganhos = { ...(ent.ganhos || {}), gatS: [...((ent.ganhos && ent.ganhos.gatS) || []), COMPRA_AO_MORRER] };
+  e.vCamada = (e.vCamada || 0) + 1;
   M.executar(e, { op: 'gatilhoAtrasado', quando: { ev: 'fase', passo: 'final', deQuem: 'cadaJogador', fx: [{ op: 'sacrificar', em: 'este' }] } },
     { voce: ent.ctrl, este: ent.id, alvos: [], ilegal: {}, lki: { este: M.lkiDe(e, ent) } }, null);
 };

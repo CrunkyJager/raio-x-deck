@@ -42,6 +42,10 @@ M.comTipoEmComum = (e: Estado, ob: Obj) => {
   else n = conta();
   return n - (ob.zona === 'campo' && ehCriatura(e, ob) ? 1 : 0);
 };
+// conta {de:'cada', o:'mesmoNome', f?}: as OUTRAS permanentes no campo com o mesmo nome do objeto da vez que batem em f
+// ("for each other creature you control with the same name as that creature": Mirror Box); virada para baixo não tem nome (708.2)
+M.comMesmoNome = (e: Estado, ob: Obj, f: Filtro | undefined, ctx: Ctx) => M.viradaBaixo(ob) ? 0
+  : e.campo.filter(id => { const x = e.objs[id]; return id !== ob.id && x.n === ob.n && !M.viradaBaixo(x) && (!f || M.bate(e, x, f, ctx)); }).length;
 // tipoEmComum: 'este' (a fonte), 'doEvento' (o objeto do evento: ctx.ev), 'comandante' (os seus) ou um filtro (alguma que bate)
 export function tipoEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: Ctx) {
   const t = tiposCriatura(e, o); if (t !== 'todos' && !t.length) return false;

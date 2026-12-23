@@ -476,7 +476,7 @@ M.PROC.gatilhos = (e, P, ask) => {
       if (ops.length > 1 && ordemIndiferente(e, ops.map(o => e.pend[o.i]))) ops = ops.slice(0, 1);   // ordem não muda o resultado: não pergunta
       const op = ask(j, 'ordemGatilho', ops);
       const p = e.pend[op.i], g = M.gatilhoDe(p);
-      const F0 = e.objs[p.fonte], xg = g.ev === 'entra' && F0 && F0.ts === p.ts ? F0.xConj || 0 : p.ev?.xPago || 0;   // 107.3m: o X da mágica; xPago: do custo que disparou (ciclar {X})
+      const F0 = e.objs[p.fonte], xg = g.ev === 'entra' && F0 && F0.ts === p.ts ? F0.xConj || 0 : p.ev?.xPago || p.mem?.x || 0;   // 107.3m: o X da mágica; xPago: do custo que disparou (ciclar {X})
       const ctx = { voce: j, este: p.fonte, ev: p.ev, x: xg };          // ev: "up to X targets" com X do evento (Mothman); x: CR 107.3m
       const dg = { alvos: g.alvos || [], fx: g.fx };
       const modal = g.fx.length === 1 && g.fx[0].op === 'modal';

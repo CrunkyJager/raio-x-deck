@@ -3,8 +3,7 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Perguntar, type Responder } from '../nucleo';
 import type { AlvoEscolhido, PalavraChave } from '../nucleo';
 type Escolhidos = AlvoEscolhido[] | null;   // os alvos de um índice na mágica copiada
-import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, copiaDe } from '../efeitos';
-
+import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, qtdOk, copiaDe } from '../efeitos';
 // escolhe agora um oponente vivo (quem resolve; um só ou sem pergunta: o primeiro) — Faramir, Wishclaw Talisman
 M.escolherOponente = (e: Estado, ctx: Ctx, ask?: Perguntar) => { const ops = M.vivos(e).filter(x => x !== ctx.voce);
   return ops.length < 2 || !ask ? ops[0] : ask(ctx.voce, 'escolha', ops.map(x => ({ a: 'jogador', jog: x })), { o: 'oponente', fonte: (e.objs[ctx.este] || {}).n }).jog; };
@@ -15,7 +14,8 @@ Object.assign(H, {
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b). quem 'controlador': o do evento; 'dono': o de cada; custoJogar: 118.9.
   jogar: {
-    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um', 'umDoGrupo', 'umPorTipo', 'custoJogar'],
+    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um',
+      'umDoGrupo', 'umPorTipo', 'custoJogar', 'pagarVida'],   // pagarVida: "pay life equal to its mana value rather than paying its mana cost" (Nashi)
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoJogar === undefined || (!!f.dura && !f.gratis)),
@@ -25,7 +25,7 @@ Object.assign(H, {
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {   // fx/temporario.ts; Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
         const fim: any = f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : M.fimPermissao(e, f.dura, j);
-        if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo || f.umPorTipo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1, ...(f.umPorTipo ? { porTipo: [] } : {}) } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j: f.quem === 'dono' ? o.dono : j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.custoJogar ? { custo: f.custoJogar } : {}), ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
+        if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo || f.umPorTipo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1, ...(f.umPorTipo ? { porTipo: [] } : {}) } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j: f.quem === 'dono' ? o.dono : j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.custoJogar ? { custo: f.custoJogar } : {}), ...(f.pagarVida ? { pagarVida: true } : {}), ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }
       if (f.talvez) ctx.pagou = false;                              // "if you don't cast it" (Descendants' Path): {se:{pagou:false}} no efeito seguinte
@@ -95,14 +95,14 @@ Object.assign(H, {
   // (nesteTurno: só neste turno; proximoTurno: só depois deste). Leva o que o efeito sabe: a fonte (este), as fichas
   // criadas e o lki; quem controla é quem o criou (603.7d). Disparo e fim: gatilhos.ts (M.evento) e turno.ts.
   gatilhoAtrasado: {
-    campos: ['quando'],
-    ok: f => M.atrasadoOk(f.quando),
+    campos: ['quando', 'x'],   // x: quantia fixada ao criar (608.2h), lida lá como {conta:{de:'X'}} ("with one fewer revival counter")
+    ok: f => M.atrasadoOk(f.quando) && (f.x === undefined || qtdOk(f.x)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
       // "at the beginning of that player's next end step": oponenteEscolhido (Faramir) escolhe agora; donoDoAlvo (The Eternal Wanderer)
       const q = f.quando.deQuem, lk = ctx.lki?.alvos, preso = q === 'oponenteEscolhido' || q === 'donoDoAlvo';
       const jog = !preso ? undefined : q === 'donoDoAlvo' ? lk?.[0]?.[0]?.dono : M.escolherOponente(e, ctx, ask); if (preso && jog === undefined) return;
       (e.atras || (e.atras = [])).push({ g: f.quando, ctrl: ctx.voce, fonte: ctx.este, n: (e.objs[ctx.este] || e.objs[ctx.item] || {}).n, t: e.turno.n,
-        lki: (ctx.lki && ctx.lki.este) || (e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? M.lkiDe(e, e.objs[ctx.este]) : null), mem: M.memAtrasado(e, f.quando, ctx, jog), ts: ++e.ts });
+        lki: (ctx.lki && ctx.lki.este) || (e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? M.lkiDe(e, e.objs[ctx.este]) : null), mem: { ...M.memAtrasado(e, f.quando, ctx, jog), ...(f.x !== undefined ? { x: qtdDe(e, f.x, ctx) } : {}) }, ts: ++e.ts });
     },
   },
   // CR 603.12: gatilho reflexo ("when you do, …"): criado na resolução, dispara na hora; vai à pilha da próxima vez que
@@ -147,7 +147,7 @@ Object.assign(H, {
     },
   },
   copiarMagica: {                                                   // CR 707.10: "copy that spell" (pilha.ts: M.alvosDaCopia/M.criarCopia)
-    campos: ['novoAlvo', 'cadaOutroAlvo', 'miraCriada', 'sortear'],   // sortear: M.sortearAlvos (pilha/copia.ts)
+    campos: ['novoAlvo', 'cadaOutroAlvo', 'miraCriada', 'sortear', 'pressaSac'],   // sortear: M.sortearAlvos (pilha/copia.ts)
     ok: f => (f.quem === undefined || f.quem === 'controladorDoAlvo' || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let o: any = null;
@@ -173,7 +173,7 @@ Object.assign(H, {
       }
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx)), planos: any[] = [];
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce; if (j === undefined) return;
-      for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask));   // pergunta tudo antes de mexer
+      for (let k = 0; k < n; k++) planos.push({ ...M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask), pressaSac: !!f.pressaSac });   // pergunta tudo antes
       for (const x of [...planos.map(pl => M.criarCopia(e, o, j, pl)), f.sortear && o]) if (x && f.sortear) M.sortearAlvos(e, x, j);
     },
   },
