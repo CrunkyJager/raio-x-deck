@@ -1,0 +1,1 @@
+{"v":2,"n":"Didn't Say Please","id":"b90bc464-a95a-42e4-9d9a-4b0882eb57ba","oracleHash":"8a77d9b2","custo":{"g":1,"p":["U","U"]},"vm":3,"ci":"U","cores":"U","tipos":["Instant"],"alvos":[{"f":"magica"}],"fx":[{"op":"anular","em":{"alvo":0}},{"op":"moer","quem":"controladorDoAlvo","qtd":3}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-55.test.ts"}}
