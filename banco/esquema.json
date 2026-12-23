@@ -1412,7 +1412,15 @@
               "$ref": "#/$defs/filtro"
             },
             "qtd": {
-              "type": "integer"
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "const": "X",
+                  "description": "\"Tap X untapped artifacts you control\" (Secluded Starforge): o X é anunciado ao ativar (601.2b via 602.2b); não vale em habilidade de mana"
+                }
+              ]
             },
             "comEste": {
               "const": true,
