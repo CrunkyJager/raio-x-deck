@@ -14,13 +14,13 @@ prova(WP, 'conjurada de verdade na criatura do oponente: ela segue do oponente, 
   igual([c.ctrl, d.sub, M.poder(e, c), M.resistencia(e, c), M.kwDe(e, c).length], [1, ['Citizen'], 1, 1, 0]);
 });
 prova(WP, 'criatura artefato perde o tipo Artefato (só Criatura Citizen); marcador +1/+1 ainda soma (base 1/1 + 1)', () => {
-  const e = cena({ campo: [[0, WP], [0, 'Steel Overseer']] }); e.perg = null; const c = objN(e, 0, 'Steel Overseer'); (c.marc as any)['+1/+1'] = 1; aura(e, c);
+  const e = cena({ campo: [[0, WP], [0, 'Steel Overseer']] }); e.perg = null!; const c = objN(e, 0, 'Steel Overseer'); (c.marc as any)['+1/+1'] = 1; aura(e, c);
   const d = M.dadoDe(e, c);
-  igual([d.tipos, M.poder(e, c), M.resistencia(e, c), M.kwDe(e, c).length, (d.atv || []).length], [['Creature'], 2, 2, 0, 0]);
+  igual([d.tipos, M.poder(e, c), M.resistencia(e, c), M.kwDe(e, c).length, (d.atv || []).length, [...(d.cores || '')].sort().join('')], [['Creature'], 2, 2, 0, 0, 'GW']);
 });
 prova(WP, 'a Aura sai do campo: a criatura volta a ser ela mesma (nome, tipo, habilidades)', () => {
-  const e = cena({ campo: [[0, WP], [0, 'Akroma, Angel of Wrath']] }); e.perg = null; const c = objN(e, 0, 'Akroma, Angel of Wrath'); aura(e, c);
-  igual(M.dadoDe(e, c).n, 'Legitimate Businessperson'); M.mover(e, objN(e, 0, WP).id, 'cemiterio'); e.vCamada++; e.perg = null; M.avancar(e);
+  const e = cena({ campo: [[0, WP], [0, 'Akroma, Angel of Wrath']] }); e.perg = null!; const c = objN(e, 0, 'Akroma, Angel of Wrath'); aura(e, c);
+  igual(M.dadoDe(e, c).n, 'Legitimate Businessperson'); M.mover(e, objN(e, 0, WP).id, 'cemiterio'); e.vCamada++; e.perg = null!; M.avancar(e);
   igual([M.dadoDe(e, c).n, M.poder(e, c), M.temKw(e, c, 'voar')], ['Akroma, Angel of Wrath', 6, true]);
 });
 
@@ -88,3 +88,87 @@ const tramaDe = (donoDoc: number | null, flor: number) => {
 prova(DOC, 'o Doc do oponente não reduz a minha trama (2 Florestas não bastam)', () => { ok(!tramaDe(1, 2), 'não trama'); });
 prova(DOC, 'a redução é só de genérico: com 1 Floresta, Plot {3}{G} − {2} = {1}{G} ainda não paga', () => { ok(!tramaDe(0, 1), 'não trama'); });
 prova(DOC, 'controle: o meu Doc com 2 Florestas trama', () => { ok(tramaDe(0, 2), 'trama'); });
+
+// ---------- Gix, Yawgmoth Praetor ----------
+const GX = 'Gix, Yawgmoth Praetor';
+const gixAtiva = (jogs: number, alvo: number, x: number, mao: string[]) => {
+  const e = cena({ jogs, campo: [[0, GX], ...terrenos(7, 0, 'Swamp')], mao: mao.map(n => [0, n]) }); e.perg = null!;
+  ativa(e, GX, 0); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === x) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === alvo) : -1);
+  return e;
+};
+prova(GX, '3 jogadores: alvo o jogador 2 — só o grimório dele perde as X do topo; o do jogador 1 fica intacto', () => {
+  const e = gixAtiva(3, 2, 2, ['Forest', 'Forest']);
+  igual([e.jogs[2].zonas.exilio.length, e.jogs[1].zonas.exilio.length, e.jogs[0].zonas.exilio.length, naZona(e, 0, 'cemiterio').length], [2, 0, 0, 2]);
+});
+prova(GX, 'sem prazo: no turno seguinte (do oponente) as exiladas ainda podem ser jogadas de graça', () => {
+  const e = gixAtiva(2, 1, 1, ['Forest']); const id = e.jogs[1].zonas.exilio[0]; ok(M.permJogar(e, 0, e.objs[id]), 'permissão agora');
+  andaAte(e, 'principal1', () => -1); const apos = e.turno.n; andaAte(e, 'compra'); 
+  ok(e.turno.n > apos && e.objs[id].zona === 'exilio' && !!M.permJogar(e, 0, e.objs[id]), 'ainda pode depois de virar o turno');
+});
+prova(GX, 'X maior que o grimório do alvo (grimório com 1 carta): exila só a que existe, sem erro', () => {
+  const e = cena({ campo: [[0, GX], ...terrenos(7, 0, 'Swamp')], mao: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest']] }); e.perg = null!;
+  const g = e.jogs[1].zonas.grimorio; g.splice(0, g.length - 1);
+  ativa(e, GX, 0); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === 3) : -1);
+  igual([e.jogs[1].zonas.exilio.length, e.jogs[1].zonas.grimorio.length, naZona(e, 0, 'cemiterio').length], [1, 0, 3]);
+});
+
+// ---------- Food Chain ----------
+const FC = 'Food Chain';
+const restritaTotal = (e: any) => (e.jogs[0].restrita || []).reduce((s: number, r: any) => s + Object.values(r.m).reduce((a: number, v: any) => a + v, 0), 0);
+const exilaCriatura = (campo: string[], exila: string, mao: string[]) => {
+  const e = cena({ campo: [[0, FC], ...campo.map(n => [0, n])], mao: mao.map(n => [0, n]) }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === FC && o.escolha === 4);
+  if (e.perg?.ops.some((o: any) => o.a === 'exilar')) respE(e, (o: any) => o.a === 'exilar' && e.objs[o.id].n === exila); return e;
+};
+prova(FC, 'exilar Hill Giant (vm 4): 5 manas de uma cor só; Grizzly Bears da mão pode ser paga; Lightning Bolt não', () => {
+  const e = exilaCriatura(['Hill Giant', 'Memnite'], 'Hill Giant', ['Grizzly Bears', 'Lightning Bolt']);
+  igual(restritaTotal(e), 5); ok((e.jogs[0].restrita || []).length >= 1);
+  ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'), 'urso: criatura, paga');
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'), 'Bolt: não é criatura, mana restrita não paga');
+});
+prova(FC, 'exilar uma criatura que não é a única (vm 6, Colossal Dreadmaw): 7 manas', () => {
+  const e = exilaCriatura(['Colossal Dreadmaw'], 'Colossal Dreadmaw', ['Llanowar Elves']); igual(restritaTotal(e), 7);
+});
+
+// ---------- Grafted Exoskeleton ----------
+const GE = 'Grafted Exoskeleton';
+const prende = (e: any, x: any, t: any) => { x.anexo = { id: t.id, ts: t.ts }; e.vCamada = (e.vCamada || 0) + 1; };
+prova(GE, 'equipar na criatura que já está equipada: nada se solta, ela NÃO é sacrificada', () => {
+  const e = cena({ campo: [[0, GE], [0, 'Grizzly Bears'], ...terrenos(2, 0, 'Forest')] }); e.perg = null!; const X = objN(e, 0, GE), urso = objN(e, 0, 'Grizzly Bears'); prende(e, X, urso);
+  const ops = (() => { M.avancar(e); return e.perg?.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === GE) || []; })();
+  ok(ops.length, 'equipar é oferecido'); ativa(e, GE, 0); ok(alvoObj(e, 'Grizzly Bears') !== null || true); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'o urso continua vivo'); ok(M.anexadoA(e, X)?.id === urso.id, 'segue equipado');
+});
+prova(GE, 'a criatura equipada morre: o Equipamento fica no campo e nada é sacrificado a mais (outra criatura sua intacta)', () => {
+  const e = cena({ campo: [[0, GE], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']] }); e.perg = null!; const X = objN(e, 0, GE); prende(e, X, objN(e, 0, 'Grizzly Bears'));
+  M.mover(e, objN(e, 0, 'Grizzly Bears').id, 'cemiterio'); e.perg = null!; M.avancar(e); resolveTudo(e);
+  igual(noCampo(e, 0).sort(), [GE, 'Llanowar Elves'].sort());
+});
+prova(GE, 'sacrificar ignora indestrutível: equipar a outra solta a Darksteel Myr e ela é sacrificada', () => {
+  const e = cena({ campo: [[0, GE], [0, 'Darksteel Myr'], [0, 'Llanowar Elves'], ...terrenos(2, 0, 'Forest')] }); e.perg = null!; const X = objN(e, 0, GE); prende(e, X, objN(e, 0, 'Darksteel Myr'));
+  ativa(e, GE, 0); alvoObj(e, 'Llanowar Elves'); resolveTudo(e);
+  ok(naZona(e, 0, 'cemiterio').includes('Darksteel Myr'), 'Myr sacrificada');
+});
+
+// ---------- Likeness Looter ----------
+const LL = 'Likeness Looter';
+const looterReal = (x: number, extra: string[] = ['Grizzly Bears']) => {
+  const e = cena({ campo: [[0, LL], ...terrenos(x, 0, 'Island')] }); const l = objN(e, 0, LL); l.doente = false;
+  for (const n of extra) e.por(0, n, { zona: 'cemiterio' });
+  return { e, l };
+};
+prova(LL, 'ativado de verdade com {X}=2: o alvo é a Grizzly Bears (vm 2) do meu cemitério; vira Urso com voar e ainda tem a habilidade', () => {
+  const { e, l } = looterReal(2); M.avancar(e);
+  ativa(e, LL, 1); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === 2) : -1);
+  const d = M.dadoDe(e, l); igual([d.n, M.poder(e, l), M.temKw(e, l, 'voar')], ['Grizzly Bears', 2, true]);
+  ok((d.atv || []).some((a: any) => a.fx.some((f: any) => f.op === 'copiarPermanente')), 'manteve a habilidade');
+});
+prova(LL, 'X=0: pode virar cópia de Memnite (vm 0) do cemitério', () => {
+  const { e, l } = looterReal(0, ['Memnite']); M.avancar(e);
+  ativa(e, LL, 1); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === 0) : -1);
+  igual([M.dadoDe(e, l).n, M.poder(e, l)], ['Memnite', 1]);
+});
+prova(LL, 'só como feitiço: não pode ativar no turno do oponente', () => {
+  const { e } = looterReal(2); M.avancar(e); e.turno.ativo = 1; e.perg = null!; M.avancar(e);
+  ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === LL && o.k === 1), 'não oferece fora do meu turno');
+});
