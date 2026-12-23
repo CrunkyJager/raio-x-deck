@@ -1,5 +1,6 @@
 // src/motor/testes/prova/mesa-wraith23-9.test.ts — WRAITHSEER nuvem 23/12: famílias de "falta" consertadas pela causa. Esperado: Oracle.
 import { prova, cena as cenaBase, M, ok, igual, ativa, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, ate } from './ajuda';
+import { limiteCopias } from '../../../analise/banco';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const GB = 'Grizzly Bears', OR = 'Ornithopter';
 const A: any = [0, OR];
@@ -39,5 +40,17 @@ prova(GS, 'controle: se não quiser, fica no topo; a que foi para a mão não pe
 prova('regra 701.20', 'cavar restoOu: só com resto e zona válida', () => {
   const s = { op: 'cavar', olha: 1, pega: 1, para: 'mao', resto: 'grimorio', restoOu: 'cemiterio' } as any;
   ok(M.fxSuportado([s]), 'aceita'); ok(!M.fxSuportado([{ ...s, resto: undefined }]), 'sem resto não'); ok(!M.fxSuportado([{ ...s, restoOu: 'lua' }]), 'zona inválida não');
+});
+
+// ---------- família: limite de cópias da carta no formato (campo `copias` do banco; análise limiteCopias) ----------
+// Nazgûl: "A deck can have up to nine cards named Nazgûl." (antes: regex no Oracle, e o "up to nine" virava sem limite)
+const NZ = 'Nazgûl';
+prova(NZ, 'o deck pode ter até nove Nazgûl: o limite vem do banco (copias 9)', () => {
+  igual(limiteCopias({ name: NZ, t: 'Creature — Wraith Knight', o: '' } as any), 9, 'nove'); igual(M.carta(NZ).copias, 9, 'no banco');
+});
+prova(NZ, 'controle: carta comum do banco só 1; básico sem limite; fora do banco o Oracle de reserva', () => {
+  igual(limiteCopias({ name: GB, t: 'Creature — Bear', o: '' } as any), 1, 'Urso 1'); igual(limiteCopias({ name: 'Forest', t: 'Basic Land — Forest', o: '' } as any), Infinity, 'básico');
+  igual(limiteCopias({ name: 'Carta Inventada', t: 'Creature', o: 'A deck can have up to seven cards named Carta Inventada.' } as any), 7, 'reserva: sete');
+  igual(limiteCopias({ name: 'Carta Inventada', t: 'Creature', o: 'A deck can have any number of cards named Carta Inventada.' } as any), Infinity, 'reserva: qualquer');
 });
 

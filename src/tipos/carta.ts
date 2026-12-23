@@ -1193,6 +1193,10 @@ export interface RxFx {
   pegaAoAcaso?: boolean;
   resto?: RxZona;
   /**
+   * cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona ("If you don't put the card into your hand, you may put it into your graveyard": Gathering Stone)
+   */
+  restoOu?: RxZona;
+  /**
    * buscar com divisão (Cultivate: 1 no campo virado, 1 na mão); também no cavar (Expressive Iteration: 1 na mão, 1 no fundo, 1 no exílio jogável)
    */
   destinos?: {

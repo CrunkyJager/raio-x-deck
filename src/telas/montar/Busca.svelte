@@ -13,7 +13,7 @@
   const linhas = r.lista.map(x => {
     const c = C(x.n), q = d.cartas[x.n] || 0;
     const ps = r.modoCmd ? [] : [...mt.papeis(x.n)].filter(k => k !== 'body' && k !== 'enabler').slice(0, 2).map(k => (ROLES.find(o => o.k === k) || <{ n?: string }>{}).n).filter(Boolean);
-    return { n: x.n, c, q, ps, bloq: !r.modoCmd && q && !mt.multiOk(c) };
+    return { n: x.n, c, q, ps, bloq: !r.modoCmd && q && !mt.multiOk(c, q) };
   });
 </script>
 

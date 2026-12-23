@@ -1,7 +1,8 @@
 // src/analise/cartas.ts — T61: base de cartas: nome → carta, leitura da lista, temas e funções. Saiu do analise.ts sem mudar o código.
 import type { Carta, Dic } from './tipos';
 import { bancoRaiox, papelIA, carregarIndice, nomesDoBanco } from '../dados/porta';
-import { perfilBanco, ehMetamorfo } from './banco';
+import { perfilBanco, ehMetamorfo, limiteCopias } from './banco';
+export { limiteCopias };
 import { est } from './estado';
 
 // ---------- base de cartas ----------

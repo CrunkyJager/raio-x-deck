@@ -1,7 +1,7 @@
 // src/analise/analisa.ts — analisar(): a lista colada vira a análise (funções, temas, curva, bracket, problemas).
 // T61 parte 2: a função de 133 linhas virou uma etapa por função, na mesma ordem (os campos da análise entram na mesma ordem de antes).
 import type { Carta, Analise, Dic, Ref, Problema } from './tipos';
-import { C, ANY_NUMBER, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ, tribosDe, ehDaTribo } from './cartas';
+import { C, limiteCopias, parseList, canBeCommander, guessCommanders, THEMES, themesOf, subtypes, ROLES, rolesOf, fmtD, isLand, isMdfcLand, fmt, isTutor, COLORNAME, COLORADJ, tribosDe, ehDaTribo } from './cartas';
 import { planoDe, TERR_EDH, terrenosFormula, valorPlano } from './efeitos';
 import { perfilBanco, cmdAnima, montagemPermite, montagemSemMaximo } from './banco';
 import { comandanteBanco, filtros } from './planos-banco';
@@ -45,7 +45,7 @@ const limitarTerrenos = (n: number) => Math.max(30, Math.min(42, Math.round(n)))
 
 /** regras do Commander: repetidas, fora da cor, banidas; e quem da lista pode ser comandante */
 function lerRegras(analise: Analise, nomesColados: string[], copias: Dic<number>) {
-  analise.dupes = Object.entries(copias).filter(([n, q]) => q > 1 && !/Basic Land/.test(C(n)!.t) && !ANY_NUMBER.test(C(n)!.o)).map(([n, q]) => [n, q]);
+  analise.dupes = Object.entries(copias).filter(([n, q]) => q > limiteCopias(C(n)!)).map(([n, q]) => [n, q]);   // banco `copias` (Nazgûl: até 9)
   // T78: Rulebreaker (banco `montagem`) deixa entrar carta fora da identidade (The Unluckiest Planeswalker: Auras e básicos)
   const nomesCmd = analise.cmds.map(c => c.name), extra = new Set<string>();
   const permite = (c: Carta) => !est.semBanco && montagemPermite(nomesCmd, c.name, /Basic Land/.test(c.t), isLand(c), c.ci, analise.ident, extra);

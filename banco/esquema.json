@@ -1991,6 +1991,10 @@
         "resto": {
           "$ref": "#/$defs/zona"
         },
+        "restoOu": {
+          "$ref": "#/$defs/zona",
+          "description": "cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona (\"If you don't put the card into your hand, you may put it into your graveyard\": Gathering Stone)"
+        },
         "destinos": {
           "type": "array",
           "items": {
