@@ -109,3 +109,17 @@ test('regra: nenhuma carta deixa Foretell no falta, e toda kw prever tem custo',
   igual(todas.filter(d => (d.kw || []).some((k: any) => k.k === 'prever' && !k.custo)).map(d => d.n), []);
   ok(todas.find(d => d.n === 'Saw It Coming').kw.some((k: any) => k.k === 'prever'), 'Saw It Coming também');
 });
+
+// ── família "Doctor's companion" (702.124m): regra de montar deck, como parceiro/antecedente — palavra só de deck (M.KW_SO_DECK) ──
+const K9 = 'K-9, Mark I';
+prova(K9, "Doctor's companion: a palavra está no dado e é só de montagem (na partida não muda nada: segue 1/1)", () => {
+  const e = cena({ campo: [[0, K9]] }); const k = objN(e, 0, K9);
+  ok((M.dadoDe(e, k).kw || []).some((x: any) => x.k === 'companheiroDoutor'), 'kw companheiroDoutor');
+  ok(M.KW_SO_DECK.has('companheiroDoutor'), 'só de deck');
+  igual([M.poder(e, k), M.resistencia(e, k)], [1, 1]);
+});
+test("regra: toda palavra de montar comandante duplo (parceiro, parceiroCom, escolhaAntecedente, companheiroDoutor) está no esquema e em KW_SO_DECK", () => {
+  const esq = fs.readFileSync('banco/esquema.json', 'utf8');
+  for (const k of ['parceiro', 'parceiroCom', 'escolhaAntecedente', 'companheiroDoutor']) { ok(M.KW_SO_DECK.has(k), k); ok(esq.includes(`"${k}"`), 'esquema ' + k); }
+  igual(cartas().filter(d => (d.falta || []).some((t: string) => /^Doctor's companion/.test(t))).map(d => d.n), []);
+});

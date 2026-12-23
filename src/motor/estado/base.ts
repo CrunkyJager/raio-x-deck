@@ -21,7 +21,7 @@ M.carta = n => {
 // <nome>, 702.124c): na partida não mudam nada. O carregamento do deck aceita os dois comandantes.
 // Escolha um Antecedente (702.124k): o comandante e o antecedente (Background lendário) começam os dois no comando
 // (702.124b) e cada um tem o próprio imposto (903.8, 702.124d: j.imposto por id) — o novoJogo já faz isso.
-M.KW_SO_DECK = new Set(['parceiro', 'parceiroCom', 'escolhaAntecedente']);
+M.KW_SO_DECK = new Set(['parceiro', 'parceiroCom', 'escolhaAntecedente', 'companheiroDoutor']);   // companheiroDoutor: "Doctor's companion" (702.124m)
 // virada para baixo no campo ou na pilha (CR 708.2a): criatura 2/2 sem nome, texto, subtipo nem custo; a de disfarce/ocultar
 // tem resguardo {2} (702.168a, 701.58a). o.viradaComo: 'metamorfose' | 'disfarce' | 'manifestar' | 'ocultar'.
 const VIRADA = { n: '', tipos: ['Creature'], pt: [2, 2], custo: {}, vm: 0, cores: '', ci: '' };

@@ -2202,6 +2202,7 @@ export interface RxKw {
     | 'parceiro'
     | 'parceiroCom'
     | 'escolhaAntecedente'
+    | 'companheiroDoutor'
     | 'mentor'
     | 'destronar'
     | 'proeza'
