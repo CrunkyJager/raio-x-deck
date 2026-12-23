@@ -3001,7 +3001,7 @@ export interface RxEst {
  */
 export interface RxSubst {
   /**
-   *  copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
+   *  viradaParaCima (quem.este, muda.marcadores): "As this creature is turned face up, put N counters on it" (708.8; Hooded Hydra) · copiada (quem.este, muda.impedir): esta mágica não pode ser copiada (Display of Power; M.criarCopia recusa) · ganhaVida: só o GANHO de vida (jog + muda soma/mult: Angel of Vitality, Bilbo, The Wind Crystal); vidaMuda pega ganho e perda · moer: "would mill" (jog + muda.soma: mói N a mais — The Water Crystal) · explorar: quem (a criatura que exploraria) + muda.mult: explora N vezes (Topography Tracker) · proliferar: jog voce + muda.mult: prolifera N vezes (Tekuthal) · turnoExtra: jog + muda.impedir: o jogador pula o turno extra (Trouble in Pairs) · perdeVida: a PERDA de vida, inclusive a que vem de dano (120.3a); pagar vida não muda (jog + se + muda soma/mult: Bloodletter of Aclazotz)
    */
   ev:
     | 'entra'
@@ -3019,7 +3019,8 @@ export interface RxSubst {
     | 'moer'
     | 'explorar'
     | 'proliferar'
-    | 'turnoExtra';
+    | 'turnoExtra'
+    | 'viradaParaCima';
   quem?: RxFiltro;
   muda?: {
     virada?: boolean;

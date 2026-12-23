@@ -208,6 +208,7 @@ M.virarParaCima = (e: Estado, j: number, id: number) => {
 M.porParaCima = (e: Estado, o: Obj) => {
   if (!o || !o.faceBaixo) return;
   o.faceBaixo = false; o.viradaComo = null; o.olham = null;
+  M.marcarAoDesvirar(e, o);   // "as this is turned face up" (708.8): estado/virada-cima.ts
   e.vCamada = (e.vCamada || 0) + 1; M.idxSujo && M.idxSujo(e);
   M.log(e, e.jogs[o.ctrl].nome, 'desvira', o.n, '(estava virada para baixo)');
   M.evento(e, { ev: 'viradaParaCima', id: o.id, ts: o.ts, j: o.ctrl });

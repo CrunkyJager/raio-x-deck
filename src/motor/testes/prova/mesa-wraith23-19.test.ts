@@ -47,3 +47,27 @@ prova(BK, 'controle: na segunda fase principal (depois do dano de combate) não 
   ok(!bkEm('principal2'), 'não pode depois do dano'); ok(bkEm('principal1'), 'antes pode');
 });
 
+// ── família "as this is turned face up" (708.8): não havia substituição ao desvirar; agora subst ev viradaParaCima com muda.marcadores ──
+const HH = 'Hooded Hydra';
+const hidraVirada = () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Forest')], mao: [[0, HH]] }); e.pend = []; M.avancar(e);
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && o.baixo === 'metamorfose'), (x: any) => x.pilha.length > 0);
+  M.avancar(e, (x: any) => !x.pilha.length);
+  return { e, h: objN(e, 0, HH) };
+};
+test('regra: subst viradaParaCima só vale para a própria, com marcadores', () => {
+  ok(M.substOk({ ev: 'viradaParaCima', quem: { este: true }, muda: { marcadores: { '+1/+1': 5 } } }), 'aceita');
+  ok(!M.substOk({ ev: 'viradaParaCima', quem: { tipo: ['Creature'] }, muda: { marcadores: { '+1/+1': 5 } } }), 'outra: recusa');
+});
+prova(HH, 'As this creature is turned face up, put five +1/+1 counters on it (desvirada pela metamorfose fica 5/5)', () => {
+  const { e, h } = hidraVirada(); ok(h && h.faceBaixo, 'entrou virada'); igual(M.poder(e, h), 2, '2/2 virada');
+  ok(M.podeVirarParaCima(e, 0, h), 'pode desvirar por {3}{G}{G}'); M.virarParaCima(e, 0, h.id);
+  ok(!h.faceBaixo, 'para cima'); igual((h.marc as any)['+1/+1'], 5, 'cinco marcadores'); igual([M.poder(e, h), M.resistencia(e, h)], [5, 5]);
+  ok(e.campo.includes(h.id), 'continua no campo (não morre 0/0)');
+});
+prova(HH, 'controle: conjurada para cima com X=2 entra com dois marcadores (não cinco)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Forest')], mao: [[0, HH]] }); if (!e.perg) M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === HH && !o.baixo); resolveTudo(e, (p: any) => p.tipo === 'x' || p.tipo === 'valorX' ? p.ops.findIndex((o: any) => o.v === 2 || o.x === 2) : -1);
+  const h = objN(e, 0, HH); ok(h, 'no campo'); ok(((h.marc as any)['+1/+1'] || 0) <= 2, 'no máximo X marcadores');
+});
+
