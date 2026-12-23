@@ -84,3 +84,32 @@ prova(SQ, 'controle: só do MEU cemitério (o Urso do oponente não é alvo); 3/
   ok(!noCampo(e, 0).includes(GB) && !noCampo(e, 1).includes(GB), 'ficou no cemitério'); igual(pt(e, objN(e, 0, SQ)), [3, 4]);
 });
 
+// ── Visions of Beyond ──
+const VB = 'Visions of Beyond';
+for (const [nome, meu, dele, compra] of [['nenhum cemitério com 20: compra 1', 0, 0, 1], ['meu cemitério com 20: compra 3', 20, 0, 3], ['cemitério do oponente com 20: compra 3', 0, 20, 3], ['10 + 10 (nenhum com 20): compra 1', 10, 10, 1], ['os dois com 20: compra 3 (não 5)', 20, 20, 3]] as const) {
+  prova(VB, nome, () => {
+    const e = cena({ campo: [[0, IS]], mao: [[0, VB]] }); cemiterio(e, 0, meu); cemiterio(e, 1, dele); const m0 = mao(e);
+    joga(e, VB); igual(mao(e), m0 - 1 + compra);
+  });
+}
+
+// ── Jeweled Amulet ──
+const JA = 'Jeweled Amulet';
+prova(JA, '{1}, {T}: põe um marcador de carga; só sem marcador de carga (desvirado à mão, não ativa de novo)', () => {
+  const e = cena({ campo: [[0, JA], ...terrenos(2, 0, 'Wastes')] }); M.avancar(e); ativa(e, JA, 0); resolveTudo(e);
+  const o = objN(e, 0, JA); igual((o.marc as any).charge, 1, 'um marcador'); ok(o.virada, 'virou');
+  o.virada = false; e.perg = null!; M.avancar(e); ok(!e.perg.ops.some((x: any) => x.a === 'ativar' && x.id === o.id && !x.mana), 'com marcador não ativa');
+});
+
+// ── Prismatic Omen ──
+const PO = 'Prismatic Omen';
+prova(PO, 'meus terrenos têm todos os tipos básicos (Floresta paga Opt e Lightning Bolt)', () => {
+  const e = cena({ campo: [[0, PO], [0, 'Forest']] }); const f = objN(e, 0, 'Forest');
+  for (const t of ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']) ok((M.dadoDe(e, f).sub || []).includes(t), t);
+  ok(podeConjurar(cena({ campo: [[0, PO], [0, 'Forest']], mao: [[0, 'Opt']] }), 'Opt'), 'azul'); ok(podeConjurar(cena({ campo: [[0, PO], [0, 'Forest']], mao: [[0, LB]] }), LB), 'vermelho');
+});
+prova(PO, 'controle: os terrenos do oponente não mudam; sem o Omen a Floresta não paga Opt', () => {
+  const e = cena({ campo: [[0, PO], [1, 'Forest']] }); ok(!(M.dadoDe(e, objN(e, 1, 'Forest')).sub || []).includes('Island'));
+  ok(!podeConjurar(cena({ campo: [[0, 'Forest']], mao: [[0, 'Opt']] }), 'Opt'));
+});
+
