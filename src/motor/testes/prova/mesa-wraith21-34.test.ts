@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-34.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, ativa, ate, atacaCom, fecha, andaAte, resolveTudo, naZona, terrenos, respE } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, ativa, ate, atacaCom, fecha, andaAte, resolveTudo, naZona, terrenos } from './ajuda';
 const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
 
 // ── família "a vida que AQUELE jogador perdeu neste turno" (contagem turno/vidaPerdida com quem 'doEvento') ──
@@ -119,3 +119,13 @@ prova(MS, '"you may": deixando como está, o dano segue para J2', () => {
 prova('regra: reescolher o atacado (mudarAtacado)', 'não pode atacar o próprio controlador: você não está entre as opções', () => {
   const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears']] }); ok(!M.alvosAtaque(e, 0).some((x: any) => x.jog === 0));
 });
+
+// ── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md) ──
+reprovada("Tarrian's Journal", 'Tomb of Aclazotz: a criatura conjurada do cemitério assim entra com marcador de finalidade e é Vampiro',
+  'falta prender a permissão à mágica conjurada por ela (o podeJogar do efeito temporário não marca a mágica; "conjurada do cemitério" pegaria as de outras fontes)', () => {});
+reprovada('Tevesh Szat, Doom of Fools', '−10: ganha o controle de todos os comandantes e põe no campo os da zona de comando; +1 compra mais uma se era comandante',
+  'falta "comandantes de todos os jogadores" (o filtro comandante lê só os seus) e pôr no campo da zona de comando de outro jogador sob seu controle', () => {});
+reprovada('Sorin Markov', '−7: você controla o jogador alvo durante o próximo turno dele',
+  'o motor não tem controle de turno (CR 720): quem responde as perguntas do jogador é sempre ele mesmo', () => {});
+reprovada('Karn, Living Legacy', '−7: emblema "virar um artefato desvirado seu: 1 de dano em qualquer alvo"',
+  'emblema só tem estática e gatilho; habilidade ativada de emblema (114.4) precisa entrar nas opções de prioridade sem objeto-fonte (mesma família de Ob Nixilis of the Black Oath)', () => {});
