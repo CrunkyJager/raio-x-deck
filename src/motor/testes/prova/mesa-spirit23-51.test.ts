@@ -52,7 +52,8 @@ prova(IF, 'Flashback {7}{R}: conjurada do cemitério, joga as exiladas sem pagar
 const NS = 'Necromantic Selection';
 prova(NS, 'Destroy all creatures (as minhas e as dele); Exile Necromantic Selection', () => {
   const e = cena({ campo: [[0, GB], [1, HG], ...terrenos(7, 0, 'Swamp')], mao: [[0, NS]] }); joga(e, NS);
-  ok(naZona(e, 0, 'cemiterio').includes(GB), 'Urso destruído'); ok(naZona(e, 1, 'cemiterio').includes(HG), 'Gigante destruído');
+  const cem = [...naZona(e, 0, 'cemiterio'), ...naZona(e, 1, 'cemiterio')], volta = noCampo(e, 0).filter((n: string) => n === GB || n === HG);   // wraith23-19: uma das destruídas volta sob meu controle
+  igual(volta.length, 1, 'uma destruída volta'); ok(cem.includes(volta[0] === GB ? HG : GB), 'a outra fica no cemitério'); ok(!noCampo(e, 1).includes(HG), 'nada fica com ele');
   ok(naZona(e, 0, 'exilio').includes(NS), 'exilada'); ok(!naZona(e, 0, 'cemiterio').includes(NS), 'não vai ao cemitério');
 });
 

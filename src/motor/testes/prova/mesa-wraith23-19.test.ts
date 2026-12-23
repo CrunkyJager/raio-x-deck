@@ -95,3 +95,27 @@ prova('Bumi, Unleashed', 'controle: combate extra sem restrição deixa todas at
   const e = comExtra(); ok(M.podeAtacarObj(e, objN(e, 0, GB), 0), 'Urso ataca');
 });
 
+// ── família "a creature card put into a graveyard this way": o destruir já deixa as destruídas em movidos (f.lembrada); faltava só escrever ──
+const NS = 'Necromantic Selection';
+test('regra: depois de destruir, mover com f.lembrada só acha as destruídas por este efeito', () => {
+  const e = cena({ campo: [[1, 'Serra Angel']] }); e.por(1, GB, { zona: 'cemiterio' }); e.perg = null;
+  const ctx: any = ctxDe(), ask: any = (_j: number, _t: string, ops: any[]) => ops[0];
+  M.executar(e, { op: 'destruir', em: { todos: { tipo: ['Creature'], zona: 'campo' } } }, ctx, ask);
+  M.executar(e, { op: 'mover', f: { tipo: ['Creature'], lembrada: true, dono: 'qualquer', zona: 'cemiterio' }, qtd: 2, de: 'cemiterio', para: 'campo', sobControle: 'voce' }, ctx, ask);
+  igual(noCampo(e, 0), ['Serra Angel'], 'só o Anjo destruído volta, sob meu controle'); ok(naZona(e, 1, 'cemiterio').includes(GB), 'o Urso antigo fica');
+});
+prova(NS, 'Destroy all creatures, then return a creature card put into a graveyard this way under your control; black Zombie; exile Necromantic Selection', () => {
+  const e = cena({ campo: [...terrenos(7, 0, 'Swamp'), [0, GB], [1, 'Serra Angel']], mao: [[0, NS]] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === NS);
+  resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.n === 'Serra Angel'));
+  const an = objN(e, 0, 'Serra Angel'); ok(an, 'Anjo do oponente volta sob meu controle');
+  const d = M.dadoDe(e, an); ok((d.cores || '').includes('B') && (d.cores || '').includes('W'), 'preto além de branco'); ok((d.sub || []).includes('Zombie') && (d.sub || []).includes('Angel'), 'Zumbi além de Anjo');
+  ok(!noCampo(e).includes(GB), 'Urso destruído'); ok(!noCampo(e).includes('Llanowar Elves'), 'a do cemitério de antes não volta');
+  ok(naZona(e, 0, 'exilio').includes(NS), 'exilada');
+});
+prova(NS, 'controle: sem criaturas destruídas, nada volta (a criatura que já estava no cemitério fica)', () => {
+  const e = cena({ campo: [...terrenos(7, 0, 'Swamp')], mao: [[0, NS]] }); e.por(1, 'Llanowar Elves', { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === NS); resolveTudo(e);
+  igual(noCampo(e).filter((n: string) => n !== 'Swamp'), [], 'nada volta'); ok(naZona(e, 0, 'exilio').includes(NS));
+});
+
