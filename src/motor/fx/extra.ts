@@ -83,8 +83,12 @@ M.cadaPaga = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any
 /** contagem lembradas com f: "if you discarded a nonland card" (conspirar, Ledger Shredder): das lembradas, as que batem */
 M.lembradasQue = (e: Estado, ctx: Ctx, f: any) =>
   (ctx.lembrados || []).filter((id: number) => e.objs[id] && M.bate(e, e.objs[id], { ...f, zona: e.objs[id].zona }, ctx)).length;
+/** junta controladores: quantos jogadores distintos controlavam as do efeito anterior ("for each player who controlled a permanent
+ *  destroyed this way", Shai-Hulud): das movidas, o controlador de quando estavam no campo (LKI, m.antes); sem movidas, das lembradas */
+M.controladoresLembrados = (e: Estado, ctx: Ctx) => new Set((ctx.movidos ? ctx.movidos.map((m: any) => (m.antes || e.objs[m.id] || {}).ctrl)
+  : (ctx.lembrados || []).map((id: number) => e.objs[id] && e.objs[id].ctrl)).filter((x: any) => x !== undefined)).size;
 M.lembradasOk = (o: string, j: string, c: any) =>
-  (o === 'quantos' && (!j || j === 'maiorPorDono') || (o === 'vm' && (!j || j === 'soma'))
+  (o === 'quantos' && (!j || j === 'maiorPorDono' || j === 'controladores') || (o === 'vm' && (!j || j === 'soma'))
   || (o === 'tipos' && j === 'diferentes' && !c.f)) && (!c.f || M.filtroOk(c.f));   // tipos: de carta, entre as lembradas (Kefka)
 
 // ---- compra: est maxCompras {afeta 'cadaOponente', qtd} — "Each opponent can't draw more than one card each turn" (Narset, Parter of Veils) ----

@@ -25,7 +25,7 @@ M.traduzQtd = traduzQtd; M.NOMES_VELHOS = NOMES_VELHOS; M.PROPS_VELHOS = PROPS_V
 const temF = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de && Object.keys(c.de).length === 1;
 const temAlvo = (c: Contagem) => !!c.de && typeof c.de === 'object' && Number.isInteger(c.de.alvo) && Object.keys(c.de).length === 1;
 const chaves = (c: Contagem, ks: string[]) => Object.keys(c).every(k => ['de', 'o', ...ks].includes(k));
-const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined, 'maiorPorDono'], poder: ['soma', 'maior', 'ultimo'], resist: ['soma', 'maior', 'ultimo'], vm: ['soma', 'maior', 'repetidas'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'], marcadores: ['soma'] };
+const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined, 'maiorPorDono', 'controladores'], poder: ['soma', 'maior', 'ultimo'], resist: ['soma', 'maior', 'ultimo'], vm: ['soma', 'maior', 'repetidas'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'], marcadores: ['soma'] };
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : o === 'marcadores' ? chaves(c, ['junta', 'marc']) && typeof c.marc === 'string' && !!c.marc : chaves(c, ['junta']));
@@ -167,7 +167,7 @@ M.contar = (e, c, ctx: any = {}) => {
     case 'X': return ctx.x || 0; case 'reveladas': return M.somaReveladas(e, ctx, o);   // custo "revele" (custosalt.ts)
     case 'custo': return ctx.tirados || 0; case 'resultado': case 'dado': return ctx[c.de] || 0; case 'escolhido': return M.escolhidoN(ctx, o, e);
     case 'lembradas': {
-      // "lose life equal to that card's mana value" (Caustic Bronco): as do efeito anterior (descartadas, ou as que ele moveu)
+      if (c.junta === 'controladores') return M.controladoresLembrados(e, ctx);   // as do efeito anterior (Caustic Bronco); jogadores distintos: Shai-Hulud
       if (o === 'tipos') return new Set((ctx.lembrados || []).flatMap((id: number) => M.dadoDe(e, e.objs[id]).tipos || [])).size;   // Kefka
       if (o === 'vm') return (ctx.lembrados || (ctx.movidos || []).map((m: Ref) => m.id))
         .reduce((t: number, id: number) => t + ((e.objs[id] && M.dadoDe(e, e.objs[id]).vm) || 0), 0);

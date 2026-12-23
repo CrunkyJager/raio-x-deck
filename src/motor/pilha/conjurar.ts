@@ -5,7 +5,7 @@ import { custoFisicoOk, manaMax, plano, vidaPhy } from './custos'; import { agua
 import { minAlvo } from './escolher';
 import { ALVO_CONC, alvoAtivo, custoOpc, estAltManaOk, fisAlt, opcoesConj } from './opcoes';
 import { altsAd, gastar, pagarMana } from './pagar';
-import { flashDe, fugaDe, permissoes, porFlash, porFuga } from './permissoes';
+import { flashDe, fugaDe, perturbarDe, permissoes, porFlash, porFuga, porPerturbar } from './permissoes';
 const kwsDe = (e: Estado, o: Obj): PalavraChave[] => M.dadoDe(e, o).kw || [];   // as palavras-chave impressas do dado atual
 type Teste = (e: Estado, j: number, o: Obj, face?: number) => boolean;
 
@@ -72,7 +72,7 @@ export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0
   if (p && p.custo && !opts.gratis) return p.custo; if (!opts.qualquerCor && !(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // Tinybones
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
-const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
+const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : !opts.gratis && porPerturbar(e, j, o, o.face) ? perturbarDe(M.carta(o.n))!.custo : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
 // a permissão (est podeJogar) que deixa jogar o daqui; limite 1 = "once during each of your turns" (Kess): a fonte guarda o turno do uso
 export const permDe = (e: Estado, j: number, o: Obj, terreno = false) => o.zona === 'cemiterio' || (o.zona === 'grimorio' && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }: { s: Estatica; ctx: Ctx }) => {   // do exílio e do cemitério: de qualquer dono, o filtro afeta.dono decide (Valgavoth; "from any graveyard", Urabrask)
   if (s.de !== o.zona || (terreno && s.soConjurar)) return false;   // soConjurar: "you may cast" não joga terreno (305.9)
@@ -100,7 +100,7 @@ M.facesParaConjurar = (e: Estado, j: number, o: Obj) => {
     case 'modal': case 'presagio': return [undefined, 0];   // presságio (Omen): a criatura ou a mágica, como a modal
     case 'aventura': return o.zona === 'exilio' ? [undefined] : [undefined, 0];
     case 'split': return temAftermath(c) ? (o.zona === 'cemiterio' ? ['esq', 0] : ['esq']) : o.zona === 'mao' && temFusao(c) ? ['esq', 0, 'fundida'] : ['esq', 0];
-    default: return [undefined];
+    default: return c && c.forma === 'duplaFace' && o.zona === 'cemiterio' && perturbarDe(c) ? [0] : [undefined];   // perturbar: transformada (702.146a)
   }
 };
 // carta exilada pela própria aventura: o dono pode conjurá-la enquanto ela ficar lá (716.3d)
@@ -264,13 +264,13 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   const d = M.dadoDe(e, o);
   if (o.dono !== j && !agora && !M.permJogar(e, j, o) && !((o.zona === 'exilio' || o.zona === 'cemiterio') && permDe(e, j, o))) return false;
   if (!opts.gratis && !M.vidaPagavel(e, j, (permVida(e, j, o) ? d.vm || 0 : 0) + (M.vidaFlash(e, j, o, {}).vida || 0))) return false;   // 119.4
-  if (M.temTipo(e, o, 'Land') || (!d.custo && !opts.gratis && !(M.permJogar(e, j, o) || {}).custo)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
+  if (M.temTipo(e, o, 'Land') || (!d.custo && !porPerturbar(e, j, o, face) && !opts.gratis && !(M.permJogar(e, j, o) || {}).custo)) return false;   // sem custo de mana: só "sem pagar" (suspender 702.62a, cascata)          // terreno não é conjurado (CR 305.9); sem custo = só alternativo (T19)
   if (porTrama(e, j, o) && !M.velFeitico(e, j) && !agora) return false;   // 702.170d: tramada, só como feitiço
   if (!louc && !milag && !agora && !M.velFeitico(e, j) && (!(M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o) || M.lampejoMira(e, j, o)) || M.soFeitico(e, j))) return false;   // velocidade (antes das contas caras; T49 p4)
   if (M.naoConjura(e, j, o)) return false;
   if (d.conjurarSo && !conjurarSoOk(e, j, d.conjurarSo, o)) return false;   // "cast this spell only during …" (307.5, Illusionist's Gambit)
   if (face === 0 && !o.ficha && temAftermath(M.carta(o.n)) && o.zona !== 'cemiterio') return false;   // 702.127a
-  if (!(louc || agora || porAftermath(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
+  if (!(louc || agora || porAftermath(e, j, o, face) || porPerturbar(e, j, o, face) || porFlash(e, j, o) || porFuga(e, j, o) || o.zona === 'mao' || (o.zona === 'comando' && o.cmd) || M.podeJogarDe(e, j, o) || (daAventura(e, j, o) && face == null) || porPreparo(e, j, o) || porTrama(e, j, o) || porPrevisao(e, j, o))) return false;   // mão, comando, permissão (podeJogar), aventura ou loucura
   if (auraNaoConjura(e, j, o, d)) return false;   // Aura mira ao conjurar: anexar = T18; encantar jogador (303.4a) já
   if (d.fx && !M.fxSuportado(d.fx)) return false;
   if (!M.ehPermanente(e, o) && !(d.fx && d.fx.length)) return false;   // mágica sem efeito lido: não conjura à toa

@@ -121,7 +121,7 @@ prova(VX, 'III — creatures you control gain "{1}: fights target creature you d
   ativar(e, SA, 0, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1);
   ok(!noCampo(e, 1).includes(GB), 'o Anjo lutou com o Urso do oponente'); ok(noCampo(e, 0).includes(SA), 'o Anjo fica');
 });
-// o capítulo I ("Mill ten cards. Put up to two creature cards from among the milled cards onto the battlefield") está em falta
+// o capítulo I ("Mill ten cards. Put up to two creature cards from among the milled cards…"): mesa-wraith23-16.test.ts
 
 // ── Mech Hangar ──
 const MH = 'Mech Hangar';

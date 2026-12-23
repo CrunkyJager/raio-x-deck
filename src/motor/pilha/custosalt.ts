@@ -64,7 +64,9 @@ M.somaReveladas = (e: Estado, ctx: any, o: string) => (ctx.rev || []).reduce((t:
 M.custoAdDe = (e: Estado, j: number, o: Obj, d: any) => {
   const p = o.zona !== 'mao' && !M.permJogar(e, j, o) && !porFlash(e, j, o) ? permDe(e, j, o) : null;
   const fb = porFlash(e, j, o) ? (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'flashback') : null;
-  const { vida: _v, ...fp } = (fb && fb.pagar) || {};   // "Flashback—Sacrifice three creatures" (Dread Return): o resto do pagar é custo a mais
+  // "Flashback—Sacrifice three creatures" (Dread Return): o resto do pagar é custo a mais; jump-start: descartar uma carta (702.133a)
+  const salto = !fb && porFlash(e, j, o) && M.saltoDe(M.dadoDe(e, o)) ? { descartar: 1 } : {};
+  const { vida: _v, ...fp } = (fb && fb.pagar) || salto;
   const extra = (p && p.s.custoAd) || (Object.keys(fp).length ? fp : null);
   if (!extra) return d.custoAd;
   return d.custoAd && !d.custoAd.ou ? { ...extra, ...d.custoAd } : d.custoAd || extra;
