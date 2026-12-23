@@ -2745,8 +2745,8 @@
           "description": "dano: o permanente que levou este dano e fosse morrer neste turno é exilado (Spikefield Hazard: \"If a permanent dealt damage this way would die this turn, exile it instead\")"
         },
         "excedente": {
-          "const": "controlador",
-          "description": "dano: com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10)"
+          "enum": ["controlador", "resultado"],
+          "description": "dano: controlador = com atropelar na fonte, o que passa do letal vai para o controlador da criatura (Ram Through, 120.10); resultado = o resultado (conta de: resultado) passa a ser o dano EXCEDENTE causado assim, não o total (Hell to Pay: \"Treasure tokens equal to the amount of excess damage dealt to that creature this way\")"
         },
         "rodar": {
           "const": true,

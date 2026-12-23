@@ -41,7 +41,7 @@ function lutarPar(e: Estado, A: Obj, B: Obj): number {
     !q || (M.protegeDe(e, em, M.dadoDe(e, de), de) && !M.danoNaoPrevenivel(e, false, de)) ? 0 : M.substDano(e, q, { fonte: de, o: em });
   const va = quanto(A, B, pa), vb = quanto(B, A, pb);
   const letal = fa.kw.some(k => k.k === 'toqueMortifero') ? (B.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, B) - B.dano);
-  const xa = va > 0 && danoEm(e, B, va, fa), xb = vb > 0 && danoEm(e, A, vb, fb);
+  const xa = va > 0 && danoEm(e, B, va, fa) > 0, xb = vb > 0 && danoEm(e, A, vb, fb) > 0;
   M.log(e, A.n, 'luta com', B.n, `(${va} e ${vb})`);
   if (va > 0 && fa.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, A.ctrl, va);
   if (vb > 0 && fb.kw.some(k => k.k === 'vinculoVida')) M.ganharVida(e, B.ctrl, vb);

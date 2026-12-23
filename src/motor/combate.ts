@@ -392,7 +392,7 @@ function aplicarGolpes(e: Estado, golpes: Golpe[]) {
     } else {
       const o = e.objs[g.alvo.o];
       if (M.protegeDe(e, o, fd, g.fonte) && !M.danoNaoPrevenivel(e, true, g.fonte)) continue;   // 702.16e
-      g.exc = M.danoEm(e, o, g.q, { ...fd, kw: M.kwDe(e, g.fonte), o: g.fonte });   // toque mortífero dado por camada conta; o evento logo abaixo (510.3a)
+      g.exc = M.danoEm(e, o, g.q, { ...fd, kw: M.kwDe(e, g.fonte), o: g.fonte }) > 0;   // toque mortífero dado por camada conta; o evento logo abaixo (510.3a)
     }
     if (g.alvo.jog !== undefined && g.q > 0) { const J = e.jogs[g.alvo.jog]; J.danoCombateEm = e.turno.n; (J.feridoPorNome || (J.feridoPorNome = {}))[g.fonte.n] = true; }   // "dealt combat damage this game by a creature named X" (Gollum); danoCombateEm: se semDanoCombate (Marchesa)
     M.evento(e, { ev: 'dano', fonte: g.fonte.id, fctrl: g.fonte.ctrl, combate: true, q: g.q, jog: g.alvo.jog, o: g.alvo.o, exc: !!g.exc });
