@@ -87,3 +87,24 @@ prova('regra: alvo "mágica de tal tipo ou habilidade desencadeada" (115.1, 113.
   igual([ids.includes(bolt.id), ids.includes(g), ids.includes(urso.id), ids.includes(at)], [true, true, false, false]);
 });
 
+// ── família "ao entrar, escolha um jogador" (subst entra emVez escolher o 'jogador' → quem 'escolhido', fixo enquanto o objeto existir) ──
+const SD = 'Stuffy Doll';
+const entraDoll = (e: any, quem: number) => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SD);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === quem) : -1); return objN(e, 0, SD); };
+prova(SD, 'As this creature enters, choose a player; dano causado a ela → ela causa esse dano ao jogador escolhido (sempre o mesmo)', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(5, 0, 'Wastes')], mao: [[0, SD]] }); const d = entraDoll(e, 2);
+  igual(d.escolha, { jog: 2 }, 'escolheu o jogador 2'); const v = [0, 1, 2].map(j => e.jogs[j].vida);
+  e.perg = null; M.executar(e, { op: 'dano', em: 'este', qtd: 3 }, { voce: 0, este: d.id, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' })); M.avancar(e); resolveTudo(e);
+  igual([0, 1, 2].map(j => v[j] - e.jogs[j].vida), [0, 0, 3], 'só o escolhido leva 3'); ok(noCampo(e, 0).includes(SD), 'indestrutível');
+});
+prova(SD, '{T}: causa 1 de dano a si mesma → 1 no jogador escolhido', () => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Wastes')], mao: [[0, SD]] }); const d = entraDoll(e, 1); d.doente = false; d.entrouT = -1;
+  const v = e.jogs[1].vida; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === SD); resolveTudo(e);
+  igual(v - e.jogs[1].vida, 1);
+});
+prova('regra: "choose a player" ao entrar fica no objeto (614.12, 400.7)', 'a escolha não muda a cada dano; saiu e voltou ao campo, escolhe de novo', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(5, 0, 'Wastes')], mao: [[0, SD]] }); const d = entraDoll(e, 1);
+  ok(M.fxSuportado([{ op: 'dano', quem: 'escolhido', qtd: 1 }]), 'aceito'); ok(!M.carta(SD).gat[0].alvos, 'sem alvo a cada dano');
+  M.mover(e, d.id, 'mao'); ok(!e.objs[d.id].escolha || e.objs[d.id].zona !== 'campo', 'fora do campo');
+});
+

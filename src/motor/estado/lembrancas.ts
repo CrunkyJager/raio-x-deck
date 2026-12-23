@@ -44,9 +44,14 @@ M.objDaVez = (e: Estado, ctx: Ctx) => { const c = ctx.cadaObj, o = c && e.objs[c
 // controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
+  if (quem === 'escolhido') {   // o jogador escolhido ao entrar (Stuffy Doll)
+    const F = e.objs[ctx.este!] || ctx.lki.este, j = F?.escolha?.jog; return j !== undefined && vivos.includes(j) ? [j] : []; }
   const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.objDaVez(e, ctx)?.ctrl;
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
+// agente na escolha "choose a player" ao entrar (Stuffy Doll): o oponente com menos vida (nunca você)
+M.oponenteFraco = (e: Estado, p: any) => p.ops.reduce((b: number, op: any, i: number) =>
+  op.v !== p.j && (p.ops[b].v === p.j || e.jogs[op.v].vida < e.jogs[p.ops[b].v].vida) ? i : b, 0);
 M.ctrlDoEvento = (e: Estado, ctx: Ctx) => {
   if (ctx.ev?.ev === 'dano') return ctx.ev.fctrl ?? e.objs[ctx.ev.fonte]?.ctrl;   // "that source's controller" (Phyrexian Obliterator)
   const ev = ctx.ev, o = ev && ev.id !== undefined ? e.objs[ev.id] : null;
