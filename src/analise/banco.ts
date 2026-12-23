@@ -76,7 +76,7 @@ export interface Marcas {
 }
 /** simétrico que DÁ algo a todos (group hug); o resto (descartar, sacrificar, dano…) tira de todos */
 export const SIMETRICO_BOM = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar']);
-const TRAVAS = new Set(['naoPodeConjurar', 'aumentaCusto', 'ataqueCusta', 'bloqueioCusta', 'naoPodeAtivar', 'naoPodeAtacar', 'maxAtacantes', 'naoGanhaVida', 'naoDispara', 'custoProibido', 'oponentesNaoProcuram', 'maoMax', 'maxDesvirar', 'maxCompras']);
+const TRAVAS = new Set(['naoPodeConjurar', 'naoPodeEntrar', 'aumentaCusto', 'ataqueCusta', 'bloqueioCusta', 'naoPodeAtivar', 'naoPodeAtacar', 'maxAtacantes', 'naoGanhaVida', 'naoDispara', 'custoProibido', 'oponentesNaoProcuram', 'maoMax', 'maxDesvirar', 'maxCompras']);
 const SIMETRICOS = new Set(['comprar', 'mana', 'ficha', 'ganharVida', 'buscar', 'jogar', 'descartar', 'sacrificar', 'perderVida', 'dano', 'destruir', 'exilar', 'moer', 'marcador', 'mover']);
 /** em quem a restrição pega: 'eu' (só você/esta carta), 'oponentes', 'todos' */
 function alvoTrava(s: any): '' | 'eu' | 'oponentes' | 'todos' {

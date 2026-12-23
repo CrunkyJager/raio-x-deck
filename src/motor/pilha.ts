@@ -162,7 +162,7 @@ const PROC = {
     if (o.pil) o.pil.manaGasta = M.vmDe(pl.custo || custo) + ((c => c && c.x ? Math.max(0, c.x * x - (c.redX || 0)) : 0)(pl.custo || custo));   // "the amount of mana spent to cast that spell" (Mana Sculpt; 601.2h); pl.custo: o improvisar abate do X (redX)
     o.manaGasta ??= Math.max(0, M.vmDe(custo) + Math.max(0, x * (custo.x || 0) - (custo.redX || 0)) - firVida);   // "if no mana was spent to cast it" (Boromir, Warden; 601.2h)
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
-    if (alt && alt.F) { if (alt.vida) M.perderVida(e, j, alt.vida, { pago: true }); if (alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts }; }   // 119.4: vida paga; "uma vez por turno"
+    if (alt && alt.vida) M.perderVida(e, j, alt.vida, { pago: true }); if (alt && alt.F && alt.s.limite) alt.F.altUso = { t: e.turno.n, ts: alt.F.ts };   // 119.4: vida paga; "uma vez por turno"
     if (cad) pagarFisico(e, j, o, cad, fis);
     if (fisA) pagarFisico(e, j, o, fisAlt(d, opc), fisA);
     for (const id of exFuga) M.mover(e, id, 'exilio');

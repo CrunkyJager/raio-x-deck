@@ -662,6 +662,10 @@
           "$ref": "#/$defs/filtro",
           "description": "presa (Aura/Equipamento) a um objeto que bate no filtro (\"each Aura you control that's attached to a creature\": Sage's Reverie)"
         },
+        "alheia": {
+          "type": "boolean",
+          "description": "true = quem controla (na pilha: quem conjura) não é o dono (\"a spell they don't own\": Gonti, Night Minister; \"creature you control but don't own\"); false = é o dono"
+        },
         "topo": {
           "type": "boolean",
           "description": "carta do topo do grimório"
@@ -3695,6 +3699,7 @@
             "terraExtra",
             "custoAlternativo",
             "naoPodeConjurar",
+            "naoPodeEntrar",
             "deveAtacar",
             "incitado",
             "atacaComDefensor",

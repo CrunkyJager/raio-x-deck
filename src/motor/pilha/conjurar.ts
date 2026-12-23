@@ -10,6 +10,8 @@ const kwsDe = (e: Estado, o: Obj): PalavraChave[] => M.dadoDe(e, o).kw || [];   
 type Teste = (e: Estado, j: number, o: Obj, face?: number) => boolean;
 
 // o alternativo dado pelas permanentes de j que vale para o (com o F e a estática, para marcar o limite)
+const altVida = (e: Estado, o: Obj, s: any) =>
+  !s.pagar || s.pagar.vida === undefined ? 0 : Number.isInteger(s.pagar.vida) ? s.pagar.vida : M.dadoDe(e, o).vm || 0;
 const altDados = (e: Estado, j: number, o: Obj, semVida = false) => {
   const r: any[] = [];
   for (const id of e.campo) {
@@ -18,19 +20,18 @@ const altDados = (e: Estado, j: number, o: Obj, semVida = false) => {
       if (s.modo !== 'custoAlternativo' || s.afeta === 'este' || !M.estAltOk(s)) continue;
       const cx = { voce: j, este: F.id }; try { if (!M.bate(e, o, s.afeta, cx) || (s.se && !M.condicao(e, s.se, cx))) continue; } catch (_) { continue; }
       if (s.limite && F.altUso && F.altUso.t === e.turno.n && F.altUso.ts === F.ts) continue;
-      const vida = s.pagar && s.pagar.vida !== undefined ? (Number.isInteger(s.pagar.vida) ? s.pagar.vida : M.dadoDe(e, o).vm || 0) : 0;
-      if (vida && (semVida || e.jogs[j].vida < vida)) continue;   // 119.4: só paga quem tem essa vida
+      const vida = altVida(e, o, s); if (vida && (semVida || e.jogs[j].vida < vida)) continue;   // 119.4: só paga quem tem essa vida
       r.push({ custo: s.gratis ? {} : s.pagar.mana || {}, vida, F, s });
     }
   }
   // emblema / efeito temporário seu (114.4): "You may cast spells from your hand without paying their mana costs" (Tamiyo −7)
   for (const t of (e.efTemp || []).filter(x => x.ctrl === j)) {
     for (const s of t.est || []) {
-      if (s.modo !== 'custoAlternativo' || !s.gratis || s.limite || !M.estAltOk(s) || typeof s.afeta !== 'object') continue;
+      if (s.modo !== 'custoAlternativo' || !(s.gratis || s.pagar) || s.limite || !M.estAltOk(s) || typeof s.afeta !== 'object') continue;
       try { if (!M.bate(e, o, s.afeta, { voce: j, este: -1 }) || (s.se && !M.condicao(e, s.se, { voce: j, este: -1 }))) continue; } catch (_) { continue; }
-      r.push({ custo: {}, vida: 0, F: null, s });
-    }
-  }
+      const vida = s.gratis ? 0 : altVida(e, o, s); if (vida && (semVida || e.jogs[j].vida < vida)) continue;   // Gwenom: vida pela VM
+      r.push({ custo: {}, vida, F: null, s });
+    } }
   return r;
 };
 // "Dinosaur spells you cast have prowl {2}{R}" (Hunting Velociraptor): est darRondar {afeta: filtro da mágica, custo} de permanente sua
@@ -237,8 +238,7 @@ M.altManaConj = (e: Estado, j: number, o: Obj, face?: number) => {
   try { const imp = M.dadoDe(e, o).custo || {}; return M.vmDe(custoBase(e, j, o, {}) || imp) < M.vmDe(custoBase(e, j, o, { normal: true }) || imp); } finally { o.face = antes; }   // sem alternativo: o impresso
 };
 M.podeConjurar = (e, j, o, face?, opts?) => {
-  const antes = o.face;
-  o.face = face ?? null;
+  const antes = o.face; o.face = face ?? null;
   try { return podeConjurarFace(e, j, o, face, opts || {}); } finally { o.face = antes; }
 };
 // loucura (702.35): da carta ou dada por um permanente do dono (est darLoucura {afeta}: Falkenrath Gorger, custo = o custo de mana dela)
