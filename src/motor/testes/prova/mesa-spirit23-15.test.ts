@@ -1,0 +1,62 @@
+// src/motor/testes/prova/mesa-spirit23-15.test.ts — SPIRITSEER nuvem 23/12: cartas novas do EDHREC (Metamorphosis Fanatic … Oswald Fiddlebender). Esperado: Oracle.
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, ativa, ate, atacaCom, fecha, podeConjurar } from './ajuda';
+const cena = (cfg?: any): any => cenaBase(cfg);
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+const noCemit = (e: any, j: number, n: string) => e.por(j, n, { zona: 'cemiterio' });
+const noGrim = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'grimorio' });
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const comSim = (v: boolean) => (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => (o.a === 'sim') === v) : -1;
+const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && (j === undefined || e.objs[o.o].ctrl === j)) : -1;
+const pegaCarta = (e: any, ...ns: string[]) => (p: any) => ['escolherCarta', 'buscar'].includes(p.tipo) ? p.ops.findIndex((o: any) => o.id !== undefined && ns.includes(e.objs[o.id]?.n)) : -1;
+const listaCartas = (e: any, l: string[]) => (p: any) => { if (['escolherCarta', 'buscar'].includes(p.tipo)) l.push(...p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id]?.n)); return -1; };
+const GB = 'Grizzly Bears', A: any = [0, 'Ornithopter'];
+
+// ── Metamorphosis Fanatic ──
+const MF = 'Metamorphosis Fanatic';
+prova(MF, 'Lifelink; entra: devolve do meu cemitério ao campo até uma criatura, com um marcador de vínculo com a vida', () => {
+  const e = cena({ campo: terrenos(6, 0, 'Swamp'), mao: [[0, MF]] }); noCemit(e, 0, GB);
+  conjura(e, MF, alvoN(e, GB)); const f = objN(e, 0, MF); ok(f, 'entrou'); ok(M.temKw(e, f, 'vinculoVida'), 'vínculo com a vida');
+  const u = objN(e, 0, GB); ok(u, 'o Urso voltou ao campo'); igual((u.marc as any).lifelink, 1, 'marcador de lifelink'); ok(M.temKw(e, u, 'vinculoVida'), 'o Urso ganhou vínculo com a vida');
+});
+prova(MF, '"up to one": com o cemitério vazio entra sem erro e nada volta', () => {
+  const e = cena({ campo: terrenos(6, 0, 'Swamp'), mao: [[0, MF]] }); conjura(e, MF); igual(noCampo(e, 0).filter((n: string) => n !== 'Swamp'), [MF]);
+});
+prova(MF, 'Miracle {1}{B}: primeira carta comprada no turno, conjura por dois Pântanos', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Swamp'), mao: [A], passo: 'manutencao' }); noGrim(e, MF);
+  andaAte(e, 'principal1', comSim(true)); ok(noCampo(e, 0).includes(MF), 'entrou pelo milagre: ' + noCampo(e, 0));
+});
+
+// ── Hell to Pay ──
+const HP = 'Hell to Pay';
+prova(HP, 'X de dano na criatura alvo (X=3 mata o Urso 2/2; o Tesouro do excedente fica na falta)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Mountain'), [1, GB]], mao: [[0, HP]] });
+  conjura(e, HP, ou((p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.x === 3 || o.v === 3) : -1, alvoN(e, GB, 1)));
+  ok(naZona(e, 1, 'cemiterio').includes(GB), 'o Urso morreu'); ok(naZona(e, 0, 'cemiterio').includes(HP));
+});
+prova(HP, 'controle: X=1 não mata o Urso (fica com 1 de dano)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Mountain'), [1, GB]], mao: [[0, HP]] });
+  conjura(e, HP, ou((p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.x === 1 || o.v === 1) : -1, alvoN(e, GB, 1)));
+  const u = objN(e, 1, GB); ok(u, 'vivo'); igual(u.dano, 1);
+});
+
+// ── Sylvan Anthem ──
+const SY = 'Sylvan Anthem';
+prova(SY, 'Green creatures you control get +1/+1 (a do oponente e a não verde não)', () => {
+  const e = cena({ campo: [[0, SY], [0, GB], [0, 'Hill Giant'], [1, GB]] });
+  igual(pt(e, objN(e, 0, GB)), [3, 3], 'meu Urso'); igual(pt(e, objN(e, 0, 'Hill Giant')), [3, 3], 'Hill Giant é vermelho'); igual(pt(e, objN(e, 1, GB)), [2, 2], 'Urso do oponente');
+});
+prova(SY, 'criatura verde minha entra: vidência 1 (a não verde não)', () => {
+  let v = 0; const vid = (p: any) => { if (p.tipo === 'videncia') { v++; return p.ops.findIndex((o: any) => o.a === 'fundo'); } return -1; };
+  const e = cena({ campo: [[0, SY], ...terrenos(4, 0, 'Forest')], mao: [[0, GB]] }); conjura(e, GB, vid); igual(v, 1, 'Urso verde');
+  const m = cena({ campo: [[0, SY], ...terrenos(4, 0, 'Mountain')], mao: [[0, 'Hill Giant']] }); v = 0; conjura(m, 'Hill Giant', vid); igual(v, 0, 'Hill Giant não');
+});
+
+// ── Mocking Sprite ──
+const MS = 'Mocking Sprite';
+prova(MS, 'Flying; instantâneas e feitiços que conjuro custam {1} a menos (Divination com duas Ilhas; criatura não)', () => {
+  const e = cena({ campo: [[0, MS], ...terrenos(2, 0, 'Island')], mao: [[0, 'Divination'], A] }); ok(M.temKw(e, objN(e, 0, MS), 'voar'), 'voar');
+  ok(podeConjurar(e, 'Divination'), '{2}{U} sai por {1}{U}');
+  ok(!podeConjurar(cena({ campo: terrenos(2, 0, 'Island'), mao: [[0, 'Divination'], A] }), 'Divination'), 'controle: sem o Sprite não');
+  ok(!podeConjurar(cena({ campo: [[0, MS], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Hill Giant'], A] }), 'Hill Giant'), 'criatura não fica mais barata');
+});
