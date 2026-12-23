@@ -356,11 +356,14 @@ M.contaEntrando = (e: Estado, o: Obj, v: any, cx: Ctx): number => {
 // ---- perder vida (119.7): devolve a vida perdida de fato, o "life lost this way" (Gray Merchant, Kokusho, Exsanguinate) ----
 M.perderVidaFx = (e: Estado, js: number[], q: number): number => js.reduce((s, j) => s + (M.vidaFixa(e, j) ? 0 : M.perderVida(e, j, q) || 0), 0);
 
-// ---- tipo fora do campo (Arcane Adaptation, Maskwood Nexus): a estática contínua com afeta zona 'qualquer' muda também a
-// mágica na pilha e a carta fora do campo (sub e metamorfo; 611.3a). Gancho em estado/dados.ts (M.dadoDe); lista por e.ts ----
+// ---- tipo fora do campo (Arcane Adaptation, Maskwood Nexus): a estática contínua com afeta zona 'qualquer' (ou lista de zonas
+// sem o campo) muda também a mágica na pilha e a carta fora do campo (sub, metamorfo, tipo a mais e cores; 611.3a): Encroaching
+// Mycosynth (vira artefato), Mycosynth Lattice (incolor). Gancho em estado/dados.ts (M.dadoDe); lista por e.ts ----
 let FORA: { e: Estado | null; ts: number; l: [Obj, any][] } = { e: null, ts: -1, l: [] }, dentroFora = false;
 const MUDOU = new WeakMap<Obj, { k: string; d0: any; d: any }>();
-const ehFora = (s: any) => s.modo === 'continuo' && !s.se && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'qualquer' && (s.sub || s.kw);
+const zonaFora = (z: any) => z === 'qualquer' || (Array.isArray(z) && z.length > 0 && !z.includes('campo'));
+const ehFora = (s: any) => s.modo === 'continuo' && !s.se && s.afeta && typeof s.afeta === 'object' && zonaFora(s.afeta.zona)
+  && (s.sub || s.kw || s.tipo || typeof s.cores === 'string');
 M.foraDoCampo = (e: Estado, o: Obj, d: any) => {
   if (dentroFora || o.hab) return d; d = M.proprioFora(d);
   if (FORA.e !== e || FORA.ts !== e.ts) {
@@ -376,6 +379,8 @@ M.foraDoCampo = (e: Estado, o: Obj, d: any) => {
       if (!M.bate(e, o, s.afeta, { voce: F.ctrl, este: F.id })) continue;
       const sub = (s.sub || []).map((x: string) => x === 'escolhido' ? F.escolha && F.escolha.tipo : x).filter(Boolean);
       r = { ...r, ...(sub.length ? { sub: [...new Set([...(r.sub || []), ...sub])] } : {}), ...(s.kw ? { kw: [...(r.kw || []), ...s.kw] } : {}) };
+      if (s.tipo) r = { ...r, tipos: [...new Set([...(r.tipos || []), ...s.tipo])] };   // "in addition to their other types" (205.1b)
+      if (typeof s.cores === 'string') r = { ...r, cores: s.cores };                   // 105.2c: '' = incolor (Mycosynth Lattice)
     }
   } finally { dentroFora = false; }
   MUDOU.set(o, { k, d0: d, d: r }); return r;

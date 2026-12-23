@@ -65,3 +65,28 @@ prova('regra: reduzCusto seAlvo (custa a menos conforme o alvo escolhido)', 'con
   const e = comUrso(0, 7); ok(oferecida(e)); igual(responder(e), 7, 'pagou 7');
   igual(naZona(e, 1, 'cemiterio'), ['Lightning Bolt']); ok(e.campo.includes(objN(e, 0, 'Grizzly Bears').id), 'anulou: urso vivo');
 });
+
+// ── família "tipo e cor também fora do campo" (continuo com afeta zona lista sem o campo: tipo a mais e cores, 611.3a) ──
+const EM = 'Encroaching Mycosynth', ML = 'Mycosynth Lattice';
+const artefato = (e: any, o: any) => M.temTipo(e, o, 'Artifact');
+prova(EM, 'criatura na mão, no cemitério e mágica de criatura na pilha são artefato; terreno na mão não', () => {
+  const e = cena({ campo: [[0, EM], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Forest']], cemiterio: [[0, 'Hill Giant']] });
+  const mao = (n: string) => e.por(0, n, { zona: 'mao' });
+  ok(artefato(e, mao('Grizzly Bears')), 'na mão'); ok(!artefato(e, mao('Forest')), 'terreno não');
+  ok(artefato(e, e.por(0, 'Hill Giant', { zona: 'cemiterio' })), 'no cemitério');
+  M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Llanowar Elves'), (x: any) => x.pilha.length > 0);
+  const p = e.pilha.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Llanowar Elves'); ok(p, 'na pilha'); ok(artefato(e, p), 'mágica na pilha é artefato');
+});
+prova(EM, 'controle: a carta do oponente fora do campo não vira artefato; no campo, a sua não-terreno vira', () => {
+  const e = cena({ campo: [[0, EM], [0, 'Grizzly Bears'], [0, 'Forest']], mao: [[1, 'Hill Giant']] });
+  ok(!artefato(e, e.por(1, 'Hill Giant', { zona: 'mao' })), 'do oponente'); ok(artefato(e, objN(e, 0, 'Grizzly Bears')), 'no campo');
+  ok(!artefato(e, objN(e, 0, 'Forest')), 'terreno no campo não');
+});
+prova(ML, 'cartas fora do campo de qualquer jogador são incolores', () => {
+  const e = cena({ campo: [[0, ML]], mao: [[0, 'Grizzly Bears'], [1, 'Lightning Bolt']] });
+  igual([M.dadoDe(e, e.por(0, 'Grizzly Bears', { zona: 'mao' })).cores, M.dadoDe(e, e.por(1, 'Lightning Bolt', { zona: 'mao' })).cores], ['', '']);
+});
+prova('regra: controle tipo/cor fora do campo', 'sem Mycosynth/Lattice, o urso na mão é verde e não é artefato', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); const u = e.por(0, 'Grizzly Bears', { zona: 'mao' });
+  ok(!artefato(e, u)); igual(M.dadoDe(e, u).cores, 'G');
+});
