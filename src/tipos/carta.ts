@@ -1091,6 +1091,7 @@ export interface RxFx {
      * só modos que esta fonte ainda não escolheu neste turno (Monument to Endurance)
      */
     naoRepeteNoTurno?: boolean;
+    naoRepete?: boolean;
     /**
      * custo a mais de cada modo escolhido, na ordem dos modos (Tiered: Cloud's Limit Break; Spree) — CR 601.2f
      */

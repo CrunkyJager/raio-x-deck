@@ -1956,6 +1956,10 @@
               "type": "boolean",
               "description": "só modos que esta fonte ainda não escolheu neste turno (Monument to Endurance)"
             },
+            "naoRepete": {
+              "type": "boolean",
+              "description": "só modos que esta permanente ainda não escolheu desde que entrou (Silent Hallcreeper: \"choose one that hasn't been chosen\"); sem modo livre, nada"
+            },
             "custoModos": {
               "type": "array",
               "items": {
