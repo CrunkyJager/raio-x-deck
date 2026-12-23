@@ -281,11 +281,10 @@ Object.assign(H, {
       ctx.movidos = movidos(e, plano.map(p => p.id)); pegos = plano.length;
       if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts, t: e.turno.n }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
-      if (f.resto) {                                                // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa)
+      if (f.resto) {   // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa); restoOu: "you may put it into your graveyard" (Gathering Stone)
         const r = f.resto === 'grimorio' && !f.fundo ? ordR.slice().reverse() : ordR;   // ordR: perguntada antes de mexer
         if (f.aleatorio) M.embaralhar(e, r);                        // "in a random order" (Thassa's Oracle)
-        for (const id of r) { const z = f.restoOu && ask!(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar', para: f.restoOu, id }).a === 'sim' ? f.restoOu : f.resto, x = M.mover(e, id, z, { topo: !f.fundo });   // restoOu: "you may put it into your graveyard" (Gathering Stone)
-        if (f.restoMarc && x && x.zona === 'exilio') M.porMarcadores(e, x, f.restoMarc, 1); }
+        for (const id of r) { const z = f.restoOu && ask!(ctx.voce, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'cavar', para: f.restoOu, id }).a === 'sim' ? f.restoOu : f.resto, x = M.mover(e, id, z, { topo: !f.fundo });  if (f.restoMarc && x && x.zona === 'exilio') M.porMarcadores(e, x, f.restoMarc, 1); }
       }
       for (const p of plano) if (p.para === 'grimorio') { const g = e.jogs[p.j].zonas.grimorio, k = g.indexOf(p.id); if (k >= 0) { g.splice(k, 1); g.push(p.id); } }   // destino grimório = fica no topo (fim da lista), depois do resto ir ao fundo
       ctx.resultado = f.contaResto ? resto.filter(id => e.objs[id].zona === 'cemiterio').length : pegos;   // Dihada −3: um Tesouro por carta no cemitério

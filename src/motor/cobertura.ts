@@ -9,7 +9,7 @@ import { M } from './index';
 
 const BASE_CARTA = new Set(['v', 'n', 'id', 'oracleHash', 'vm', 'ci', 'cores', 'tipos', 'rev', 'custo', 'sub', 'pt',
   'super', 'fx', 'alvos', 'gat', 'atv', 'kw', 'est', 'subst', 'falta', 'faces', 'forma', 'custoAd', 'leal', 'def', 'niveis',
-  'montagem', 'copias']);   // montagem: regra de montar o deck (Rulebreaker do Unluckiest), lida pela análise, não pelo jogo; copias: até N com o nome (Nazgûl), idem
+  'montagem', 'copias']);   // montagem: regra de montar o deck (Rulebreaker do Unluckiest), lida pela análise; copias (Nazgûl) idem
 
 /** os nomes entre aspas no código do motor (o texto de src/motor, sem testes/) */
 export const citadoDe = (codigo: string): Set<string> => new Set([...codigo.matchAll(/'([a-zA-Z][a-zA-Z-]*)'/g)].map(m => m[1]));

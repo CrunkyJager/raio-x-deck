@@ -35,11 +35,10 @@ M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any
 M.continuarProc = (e: Estado, k: number) => { e.proc.resp.push(k); rodarProc(e); };
 // ---------- leitura ----------
 // T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
-M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia do kwTira); "without flying or islandwalk" (Stormtide)
+M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia do kwTira; Stormtide)
   const dois = k.indexOf(':'); if (dois > 0) return M.temKw(e, o, k.slice(0, dois)) && M.kwDe(e, o).some(x => !!x.tipo && M.kwTirada(k, x));
   if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === k) && !M.kwCamadaPode(e, k)) return false;
-  return M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
-};
+  return M.kwDe(e, o).some(x => x.k === k); };   // com as palavras-chave dadas pelas camadas (estado.ts)
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
 const lampejoOk = (e: Estado, j: number, o: Obj, s: Estatica, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
@@ -297,11 +296,11 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
   if (o.hab) { const k = e.pilha.indexOf(o.id); if (k >= 0) e.pilha.splice(k, 1); delete e.objs[o.id]; return; }
   if (resolveu && M.ehPermanente(e, o)) {
     const plano = M.decidirEntrada(e, o.id, o.pil.ctrl, o.pil.opc && o.pil.opc.converter ? { face: 0 } : {}, ask);   // pergunta antes de mexer; convertida entra transformada (702.162b)
-    const conj = o.pil.opc, kwE = o.pil.kwEntra, me = o.pil.marcEntra || null, x = o.pil.x || 0, fuga = o.pil.fuga, deZ = o.pil.de, c0 = o.pil.conc, susp = o.pil.susp;
+    const conj = o.pil.opc, me = o.pil.marcEntra || null, x = o.pil.x || 0, fuga = o.pil.fuga, deZ = o.pil.de, c0 = o.pil.conc, susp = o.pil.susp;
     const baixo = o.faceBaixo ? o.viradaComo || 'metamorfose' : null;   // 708.4: a mágica virada entra virada
     const conc = c0 && M.alvoLegal(e, ALVO_CONC, c0, { voce: o.pil.ctrl, este: o.id }) ? c0 : null;   // 702.103e: alvo ilegal → resolve como criatura
     if (c0 && !conc) M.log(e, o.n, 'alvo da concessão ilegal: entra como criatura (702.103e)');
-    const encJ = o.pil.encJog;
+    const encJ = o.pil.encJog, kwE = o.pil.kwEntra;   // kwEntra: modificar aoEntrar (Hall of the Bandit Lord)
     if (encJ !== undefined && !M.vivos(e).includes(encJ)) { o.pil = null; M.mover(e, o.id, 'cemiterio'); M.log(e, o.n, 'alvo ilegal: não resolve (608.2b)'); return; }   // o jogador saiu do jogo
     const anexo = M.auraAoResolver(e, o); if (anexo === false) return;   // Aura: entra presa ao alvo (608.3a) ou não resolve (608.3b)
     o.pil = null;
