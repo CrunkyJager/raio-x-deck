@@ -1,0 +1,1 @@
+{"v":2,"n":"Mass Hysteria","id":"4500131b-7417-4f30-a1b0-97d51b2e6458","oracleHash":"808b47a5","custo":{"p":["R"]},"vm":1,"ci":"R","cores":"R","tipos":["Enchantment"],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-18.test.ts"},"est":[{"modo":"continuo","afeta":{"tipo":["Creature"],"zona":"campo"},"kw":[{"k":"pressa"}]}]}
