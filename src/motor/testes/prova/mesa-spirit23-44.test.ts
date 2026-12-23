@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-spirit23-44.test.ts — SPIRITSEER nuvem 23/12: cartas novas do EDHREC (Rite of the Raging Storm … Speaker of the Heavens).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
-import { prova, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, conj, mais1 } from './ajuda';
+import { prova, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, conj, mais1, ativa, opsDe } from './ajuda';
 const GB = 'Grizzly Bears', IS = 'Island';
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
@@ -105,4 +105,104 @@ prova(TS, '+1/+1 na criatura alvo; vínculo com a vida e indestrutível até o f
 prova(TS, 'indestrutível: Murder não destrói', () => {
   const e = cena({ campo: [[0, GB], ...terrenos(2, 0, 'Plains'), ...terrenos(3, 0, 'Swamp')], mao: [[0, TS], [0, 'Murder']] }); joga(e, TS, alvoN(e, GB));
   joga(e, 'Murder', alvoN(e, GB)); ok(noCampo(e, 0).includes(GB), 'fica');
+});
+
+// ── Blossoming Tortoise ──
+const BT = 'Blossoming Tortoise';
+const terrasCampo = (e: any, n: string) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.n === n && o.ctrl === 0);
+prova(BT, 'ao entrar: moo três e devolvo um terreno do cemitério ao campo virado', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Forest'), mao: [[0, BT]] }); e.por(0, 'Plains', { zona: 'cemiterio' });
+  const c0 = naZona(e, 0, 'cemiterio').length; const g0 = e.jogs[0].zonas.grimorio.length; joga(e, BT);
+  igual(e.jogs[0].zonas.grimorio.length, g0 - 3, 'moeu três');
+  const pl = terrasCampo(e, 'Plains'); igual(pl.length, 1, 'a Planície voltou'); ok(pl[0].virada, 'virada');
+  igual(naZona(e, 0, 'cemiterio').length, c0 + 3 - 1, 'três moídas, um terreno saiu');
+});
+prova(BT, 'ao atacar: de novo moo três e devolvo um terreno', () => {
+  const e = cena({ campo: [[0, BT]] }); e.por(0, 'Plains', { zona: 'cemiterio' }); const g0 = e.jogs[0].zonas.grimorio.length;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, BT)); fecha(e, 'atacar'); resolveTudo(e);
+  igual(e.jogs[0].zonas.grimorio.length, g0 - 3); ok(terrasCampo(e, 'Plains').length === 1 && terrasCampo(e, 'Plains')[0].virada, 'Planície no campo, virada');
+});
+prova(BT, 'habilidades ativadas dos meus terrenos custam {1} a menos (Treetop Village {1}{G} → {G}; Mutavault {1} → 0)', () => {
+  const e = cena({ campo: [[0, BT], [0, 'Treetop Village'], [0, 'Mutavault'], [1, 'Mutavault']] });
+  const tv = objN(e, 0, 'Treetop Village'), mv = objN(e, 0, 'Mutavault'), dele = objN(e, 1, 'Mutavault');
+  const custo = (o: any) => { const c = M.custoAtv(e, o, M.dadoDe(e, o).atv![1]); return [c.g || 0, (c.p || []).join('')]; };
+  igual(custo(tv), [0, 'G'], 'Treetop'); igual(custo(mv), [0, ''], 'Mutavault'); igual(custo(dele), [1, ''], 'controle: o terreno dele não');
+  ativa(e, 'Mutavault', 0); resolveTudo(e); ok(M.temTipo(e, objN(e, 0, 'Mutavault'), 'Creature'), 'Mutavault virou criatura sem mana');
+});
+prova(BT, 'meus terrenos-criatura ganham +1/+1 (Dryad Arbor 2/2; Urso e terreno dele não)', () => {
+  const e = cena({ campo: [[0, BT], [0, 'Dryad Arbor'], [0, GB], [1, 'Dryad Arbor']] });
+  igual(pt(e, objN(e, 0, 'Dryad Arbor')), [2, 2]); igual(pt(e, objN(e, 0, GB)), [2, 2]); igual(pt(e, objN(e, 1, 'Dryad Arbor')), [1, 1]); igual(pt(e, objN(e, 0, BT)), [3, 3]);
+});
+
+// ── Obyra, Dreaming Duelist ──
+const OB = 'Obyra, Dreaming Duelist';
+prova(OB, 'lampejo e voar, 2/2', () => {
+  const e = cena({ campo: [[0, OB]] }); const o = objN(e, 0, OB); ok(M.temKw(e, o, 'lampejo') && M.temKw(e, o, 'voar')); igual(pt(e, o), [2, 2]);
+});
+prova(OB, 'outra Fada minha entra: cada oponente perde 1 (3 jogadores)', () => {
+  const e = cena({ jogs: 3, campo: [[0, OB], [0, IS]], mao: [[0, 'Faerie Seer']] }); joga(e, 'Faerie Seer');
+  igual([vida(e, 0), vida(e, 1), vida(e, 2)], [40, 39, 39]);
+});
+prova(OB, 'controle: Urso meu não dispara; a própria Obyra entrando também não', () => {
+  const e = cena({ campo: [[0, OB], ...terrenos(2, 0, 'Forest')], mao: [[0, GB]] }); joga(e, GB); igual(vida(e, 1), 40);
+  const f = cena({ campo: [IS, 'Swamp'].map(t => [0, t]), mao: [[0, OB]] }); joga(f, OB); igual(vida(f, 1), 40);
+});
+
+// ── Lembas ──
+const LE = 'Lembas';
+prova(LE, 'ao entrar: vidência 1, depois compra uma', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Plains'), mao: [[0, LE]] }); const m0 = mao(e); let viu = false;
+  joga(e, LE, (p: any) => { if (/vid|scry/i.test(p.tipo)) viu = true; return -1; }); igual(mao(e), m0 - 1 + 1, 'comprou uma'); ok(viu, 'vidência perguntada');
+});
+prova(LE, '{2},{T}, sacrificar: ganho 3; indo do campo ao cemitério, o dono a embaralha no grimório', () => {
+  const e = cena({ campo: [[0, LE], ...terrenos(2, 0, 'Plains')] }); const g0 = e.jogs[0].zonas.grimorio.length;
+  ativa(e, LE); resolveTudo(e); igual(vida(e, 0), 43); ok(!naZona(e, 0, 'cemiterio').includes(LE), 'não fica no cemitério');
+  ok(naZona(e, 0, 'grimorio').includes(LE), 'no grimório'); igual(e.jogs[0].zonas.grimorio.length, g0 + 1);
+});
+prova(LE, 'destruída por Naturalize do oponente: volta ao grimório do dono', () => {
+  const e = cena({ campo: [[0, LE], ...terrenos(2, 1, 'Forest')] }); e.por(1, 'Naturalize', { zona: 'mao' }); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; e.perg && e.perg.j !== 1 && g < 6; g++) respE(e, (o: any) => o.a === 'passar');
+  conj(e, 'Naturalize'); resolveTudo(e, alvoN(e, LE)); ok(naZona(e, 0, 'grimorio').includes(LE)); ok(!naZona(e, 0, 'cemiterio').includes(LE));
+});
+
+// ── Aang, Swift Savior // Aang and La, Ocean's Fury ──
+const AA = 'Aang, Swift Savior', AL = "Aang and La, Ocean's Fury";
+prova(AA, 'lampejo, voar; ao entrar airbend outra criatura: o Urso dele é exilado e ele pode conjurá-lo por {2}', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Plains'), [0, IS], [1, GB]], mao: [[0, AA]] }); joga(e, AA, alvoN(e, GB));
+  const a = objN(e, 0, AA); ok(M.temKw(e, a, 'lampejo') && M.temKw(e, a, 'voar')); igual(pt(e, a), [2, 3]);
+  ok(naZona(e, 1, 'exilio').includes(GB), 'exilado');
+  e.por(1, 'Plains'); e.por(1, 'Plains'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); M.avancar(e); conj(e, GB); resolveTudo(e);
+  ok(noCampo(e, 1).includes(GB), 'ele conjurou por {2}');
+});
+prova(AA, 'airbend uma mágica: lampejo na resposta ao Hill Giant dele; vai para o exílio, não para o campo', () => {
+  const e = cena({ campo: [...terrenos(2, 0, IS), [0, 'Plains']] }); e.por(0, AA, { zona: 'mao' }); eleConjura(e, 'Hill Giant', 'Mountain', 4);
+  conj(e, AA); resolveTudo(e, alvoPilha(e, 'Hill Giant'));
+  ok(noCampo(e, 0).includes(AA)); ok(naZona(e, 1, 'exilio').includes('Hill Giant'), 'exilado da pilha'); ok(!noCampo(e, 1).includes('Hill Giant'));
+});
+prova(AA, 'Waterbend {8}: transforma em Aang and La 5/5 com alcance e atropelar', () => {
+  const e = cena({ campo: [[0, AA], ...terrenos(8, 0, IS)] }); ativa(e, AA); resolveTudo(e);
+  const a = e.objs[e.campo.find((i: number) => e.objs[i].ctrl === 0 && M.temTipo(e, e.objs[i], 'Creature'))!];
+  igual(M.dadoDe(e, a).n, AL); igual(pt(e, a), [5, 5]); ok(M.temKw(e, a, 'alcance') && M.temKw(e, a, 'atropelar')); ok(!M.temKw(e, a, 'voar'));
+});
+prova(AA, 'Aang and La ataca: +1/+1 em cada criatura virada minha (ela atacando e o Urso virado; o Urso desvirado e o dele não)', () => {
+  const e = cena({ campo: [[0, AA], ...terrenos(8, 0, IS), [0, GB], [0, 'Hill Giant'], [1, 'Giant Spider']] }); ativa(e, AA); resolveTudo(e);
+  objN(e, 0, GB).virada = true; const a = e.objs[e.campo.find((i: number) => M.dadoDe(e, e.objs[i]).n === AL)!];
+  ate(e, 'atacar'); atacaCom(e, a); fecha(e, 'atacar'); resolveTudo(e);
+  igual([mais1(a), mais1(objN(e, 0, GB)), mais1(objN(e, 0, 'Hill Giant')), mais1(objN(e, 1, 'Giant Spider'))], [1, 1, 0, 0]);
+});
+
+// ── Speaker of the Heavens ──
+const SH = 'Speaker of the Heavens';
+const temAtv = (e: any) => { if (!e.perg) M.avancar(e); return opsDe(e, 'ativar').some((o: any) => e.objs[o.id].n === SH); };
+prova(SH, 'vigilância e vínculo com a vida, 1/1', () => {
+  const e = cena({ campo: [[0, SH]] }); const o = objN(e, 0, SH); ok(M.temKw(e, o, 'vigilancia') && M.temKw(e, o, 'vinculoVida')); igual(pt(e, o), [1, 1]);
+});
+prova(SH, '{T}: Anjo 4/4 branco que voa, só com vida >= inicial + 7 (47 sim, 46 não)', () => {
+  const e = cena({ campo: [[0, SH]] }); e.jogs[0].vida = 46; ok(!temAtv(e), '46: não');
+  const f = cena({ campo: [[0, SH]] }); f.jogs[0].vida = 47; ok(temAtv(f), '47: sim'); ativa(f, SH); resolveTudo(f);
+  const an = fichas(f, 0, 'Angel'); igual(an.length, 1); igual(pt(f, an[0]), [4, 4]); ok(M.temKw(f, an[0], 'voar')); ok(M.coresEntre(f, [an[0]]).includes('W'));
+});
+prova(SH, 'só como feitiço: com a pilha ocupada não ativa', () => {
+  const e = cena({ campo: [[0, SH], [0, IS]], mao: [[0, 'Opt']] }); e.jogs[0].vida = 50; eleConjura(e, 'Hill Giant', 'Mountain', 4);
+  ok(!opsDe(e, 'ativar').some((o: any) => e.objs[o.id].n === SH), 'turno dele / pilha: não');
 });
