@@ -46,7 +46,10 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'darRetrace': case 'darFuga': return f.em === undefined && ehFiltro(s.afeta) && so('exilar', 'custo', 'se')
       && (s.modo === 'darRetrace' ? s.exilar === undefined : Number.isInteger(s.exilar));
     // emblema da Tamiyo: lido no altDados (pilha.ts)
-    case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && s.gratis === true && !s.limite && M.estAltOk(s);
+    // pagar vida pela VM no lugar da mana, neste turno (Gwenom, Remorseless; o Bolas's Citadel é a permanente): pilha/conjurar.ts
+    case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && !s.limite && M.estAltOk(s)
+      && (s.gratis === true || (!!s.pagar && Object.keys(s.pagar).every(k => k === 'vida')));
+    case 'podeOlhar': return f.em === undefined && ehFiltro(s.afeta) && s.afeta.topo === true && so();   // M.olhaTopo (pilha/permissoes.ts)
     case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
       : (s.afeta === 'cadaOponente' || s.afeta === 'cadaJogador') && so('f') && (!s.f || M.filtroOk(s.f));
     // "spells that player casts cost {2} less until your next turn" (Will Kenrith −2): mana-reducao.ts

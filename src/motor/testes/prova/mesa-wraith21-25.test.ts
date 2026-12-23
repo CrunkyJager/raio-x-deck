@@ -82,3 +82,17 @@ prova('regra: filtro alheia (dono ≠ controlador; na pilha, quem conjura)', 'pe
   igual([M.bate(e, meu, { alheia: true }, { voce: 0 }), M.bate(e, dele, { alheia: true }, { voce: 0 }), M.bate(e, meu, { alheia: false }, { voce: 0 })], [false, true, true]);
 });
 
+// ── família "efeito temporário com custo alternativo que paga vida e olhar o topo" (o do Bolas's Citadel, até o fim do turno) ──
+const GW = 'Gwenom, Remorseless';
+const gwenom = (ataca: boolean) => {
+  const e = cena({ campo: [[0, GW]] }); const g = e.jogs[0].zonas.grimorio, topo = g[g.length - 1]; e.objs[topo].n = 'Hill Giant';
+  ate(e, 'atacar'); if (ataca) atacaCom(e, objN(e, 0, GW)); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); return { e, topo };
+};
+prova(GW, 'ao atacar: até o fim do turno olha o topo e joga cartas do topo; a mágica assim paga vida = VM no lugar da mana', () => {
+  const sem = gwenom(false); ok(!M.olhaTopo(sem.e, 0) && !M.podeConjurar(sem.e, 0, sem.e.objs[sem.topo]), 'controle: sem atacar, nada');
+  const { e, topo } = gwenom(true); ok(M.olhaTopo(e, 0), 'olha o topo'); ok(M.podeConjurar(e, 0, e.objs[topo]), 'sem terrenos, conjura do topo pagando vida');
+  const vida = e.jogs[0].vida; if (!e.perg) M.avancar(e); M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'conjurar' && o.id === topo)); resolveTudo(e);
+  igual([e.objs[topo].zona, vida - e.jogs[0].vida], ['campo', 4], 'Hill Giant (VM 4) entrou por 4 de vida');
+});
+
