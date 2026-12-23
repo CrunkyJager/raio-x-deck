@@ -1014,6 +1014,14 @@ export interface RxFx {
     | 'exilarAtePegar'
     | 'preparar';
   /**
+   * repetirTalvez com enquanto: além da condição, pergunta se repete ("if you roll 15 or higher… you may roll again", Delina, Wild Mage)
+   */
+  perguntaTambem?: boolean;
+  /**
+   * repetirTalvez: no fim, criadas = as fichas criadas em todas as voltas ("exile those tokens", Delina, Wild Mage)
+   */
+  juntaCriadas?: boolean;
+  /**
    * repetirTalvez: repete sem perguntar enquanto a condição valer depois de cada passo ("If you do, … repeat this process": Cultivator Colossus)
    */
   enquanto?: RxCond;
@@ -1235,6 +1243,10 @@ export interface RxFx {
    * semDanoCombate: também o dano de combate que seria causado A ela (Maze of Ith, 615)
    */
   recebido?: boolean;
+  /**
+   * op anular com para 'exilio': exilada com N marcadores de tempo; se não tem suspender, ganha ("exile it with three time counters on it… it gains suspend", Delay; 702.62)
+   */
+  suspender?: number;
   /**
    * anular: se anulou uma habilidade cuja fonte está no campo e bate f, a fonte perde todas as habilidades enquanto esta permanente estiver no campo (Tishana's Tidebinder; CR 613.1f)
    */
@@ -2213,7 +2225,7 @@ export interface RxGat {
    */
   cadaBloqueada?: boolean;
   /**
-   * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)
+   * dano/danoUmaVez: o dano foi num jogador; naoBloqueada: a criatura atacava um jogador; atacantesDeclarados: alguma das que batem em quem atacou um jogador ("attack a player", Dollmaker's Shop; 506.2) · 'encantado' (só no dano): o jogador que esta Aura encanta (Curse of Hospitality)
    */
   aJogador?: boolean | 'encantado';
   /**
@@ -2296,6 +2308,10 @@ export interface RxGat {
    * zona de origem do objeto que mudou de zona
    */
   de?: RxZona;
+  /**
+   * entra: não vale para terreno jogado (305.1); "enters ... without being played" (Deep Gnome Terramancer)
+   */
+  naoJogado?: boolean;
   /**
    * entra: não vale para o que um efeito desta permanente pôs no campo ("if it wasn't put onto the battlefield with this ability": Kodama of the East Tree)
    */
@@ -2469,7 +2485,7 @@ export interface RxEst {
    */
   camada?: string;
   /**
-   * zona de origem (reduzCusto/podeJogar); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})
+   * zona de origem (reduzCusto/aumentaCusto/podeJogar; com afeta filtro: só a mágica conjurada dessa zona, "spells you cast from exile" — uma estática por zona: Doc Aurlock, Aven Interrupter); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})
    */
   de?: RxZona | RxFiltro;
   /**

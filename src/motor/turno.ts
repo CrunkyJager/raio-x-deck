@@ -201,7 +201,7 @@ M.PROC.terreno = (e, P, ask) => {
   e.proc = null;
   e.jogs[j].terrenos++;
   const de = o.zona;
-  M.aplicarEntrada(e, plano);
+  e.terrenoJogado = o.id; try { M.aplicarEntrada(e, plano); } finally { delete e.terrenoJogado; }   // naoJogado (gatilhos.ts): "without being played" (305.1)
   M.evento(e, { ev: 'jogaTerreno', id: o.id, j, de });            // CR 305.1: "jogar um terreno" (de: de onde; Shadow of the Goblin)
   M.agiu(e, j);                                                     // CR 117.3c
 };

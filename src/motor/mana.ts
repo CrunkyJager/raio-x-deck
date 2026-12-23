@@ -341,7 +341,7 @@ const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 
   'primeiraNoTurno']);   // primeiraNoTurno: pilha/mira.ts   // soEquipar: só equipar (702.6a; War-Whip)
 M.estReduzOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
   && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
-  && (s.de === undefined || s.de === 'mao' || s.de === 'cemiterio')   // cemiterio: só conjurada do cemitério (flashback de Visions of Glory)
+  && (s.de === undefined || ['mao', 'cemiterio', 'exilio'].includes(s.de))   // de: só conjurada de lá (Visions of Glory; Doc Aurlock)
   && (s.custo === undefined ? s.qtd !== undefined && M.qtdEstOk(s.qtd)
     : s.qtd === undefined && Object.keys(s.custo).every(k => k === 'p') && Array.isArray(s.custo.p))
   && (!s.se || M.seOk(s.se)) && (s.soEquipar === undefined || (s.soEquipar === true && s.deHabil === true))
@@ -363,7 +363,7 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada)
       if (F.zona !== 'campo' && !(s.se && (s.se.esteEm || []).includes(F.zona))) continue;   // a estática com filtro só vale do campo (ou de onde o esteEm diz)
       const { zona, ctrl, ...f } = s.afeta;
       if (ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === F.ctrl)) continue;
-      if (deHabil ? zona && zona !== 'qualquer' && o.zona !== zona : zona && zona !== 'pilha') continue;
+      if (deHabil ? zona && zona !== 'qualquer' && o.zona !== zona : (zona && zona !== 'pilha') || (s.de && o.zona !== s.de)) continue;   // de: conjurada de lá
       if (!M.bate(e, o, f, ctx) || (s.primeiraNoTurno && M.jaAtivou(e, j, f, ctx))) continue;
     }
     if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }

@@ -132,7 +132,7 @@ M.tramar = (e: Estado, j: number, id: number) => {
 // suspender (702.62): ação especial (116.2f) quando você poderia começar a conjurar a carta da mão (velocidade dela, 702.62a):
 // pague o custo de suspender e exile-a com N marcadores de tempo. Ela fica "suspensa" (702.62b) enquanto estiver no exílio
 // com marcador de tempo; os dois gatilhos (tirar na manutenção, conjurar ao tirar o último) estão em M.suspensoEvento.
-M.suspenderDe = (e: Estado, o: Obj) => kwsDe(e, o).find(x => x.k === 'suspender' && x.custo && Number.isInteger(x.n) && x.n > 0) || null;
+M.suspenderDe = (e: Estado, o: Obj) => kwsDe(e, o).find(x => x.k === 'suspender' && x.custo && Number.isInteger(x.n) && x.n > 0) || M.suspGanho(o);
 M.podeSuspender = (e: Estado, j: number, o: Obj) => {
   const k = o.zona === 'mao' && o.dono === j && M.suspenderDe(e, o); if (!k || M.naoConjura(e, j, o)) return false;
   const inst = M.temTipo(e, o, 'Instant') || M.temKw(e, o, 'lampejo') || M.lampejoDado(e, j, o);
