@@ -1,0 +1,103 @@
+// src/motor/testes/prova/mesa-spirit-deck23-5.test.ts — SPIRITSEER nuvem 23/12: cartas novas dos decks Gorbag of Minas Morgul e Okaun/Zndrsplt (moedas).
+// O esperado vem do texto Oracle (Scryfall), não do banco/cartas. O grimório da cena é só Wastes. Parte em `falta` não se testa.
+import { prova, cena, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
+const kw = (e: any, o: any, k: string) => M.temKw(e, o, k);
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+// moedas: sequência de resultados (true = ganha/cara); a última se repete
+const comMoedas = <T,>(seq: boolean[], fn: () => T): T => { const A = M.aleat; let i = 0;
+  try { M.aleat = () => (seq[Math.min(i++, seq.length - 1)] ? 0.9 : 0.1); return fn(); } finally { M.aleat = A; } };
+const comMoeda = <T,>(cara: boolean, fn: () => T): T => comMoedas([cara], fn);
+const IS = 'Island', MT = 'Mountain', GB = 'Grizzly Bears';
+const ataca = (e: any, n: string, f = (_p: any) => -1) => { const o = objN(e, 0, n); o.doente = false; o.entrouT = -1; ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar'); resolveTudo(e, f); return o; };
+
+// ── Krark's Thumb ({2} artefato lendário) ──
+const KT = "Krark's Thumb";
+prova(KT, 'Legendary Artifact: com {2} entra no campo como artefato lendário (a troca da moeda fica em falta)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, MT)], mao: [[0, KT]] }); conjura(e, KT);
+  const o = objN(e, 0, KT); ok(o, 'no campo'); const d = M.dadoDe(e, o); ok(d.tipos.includes('Artifact') && d.super.includes('Legendary'));
+});
+
+// ── Mogg Assassin ({2}{R} Goblin Assassin 2/1) ──
+const MA = 'Mogg Assassin';
+prova(MA, 'Creature — Goblin Assassin 2/1 por {2}{R} (a habilidade {T} com alvo escolhido pelo oponente fica em falta)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, MT)], mao: [[0, MA]] }); conjura(e, MA); igual(pt(e, objN(e, 0, MA)), [2, 1]);
+});
+
+// ── Mutalith Vortex Beast ({4}{U}{R} 6/6, atropelar) ──
+const MV = 'Mutalith Vortex Beast';
+const vortex = (seq: boolean[]) => {
+  const e = cena({ jogs: 3, campo: [...terrenos(4, 0, MT), ...terrenos(2, 0, IS)], mao: [[0, MV]] }); const v = [vida(e, 1), vida(e, 2)];
+  comMoedas(seq, () => conjura(e, MV)); return [mao(e), v[0] - vida(e, 1), v[1] - vida(e, 2), noCampo(e, 0).includes(MV)];
+};
+prova(MV, 'Trample: 6/6 com atropelar', () => { const e = cena({ campo: [[0, MV]] }); const o = objN(e, 0, MV); igual(pt(e, o), [6, 6]); ok(kw(e, o, 'atropelar')); });
+prova(MV, 'ao entrar, uma moeda por oponente (2): ganhou as duas → compra 2, ninguém leva dano', () => { igual(vortex([true]), [2, 0, 0, true]); });
+prova(MV, 'perdeu as duas → 3 de dano em cada oponente, não compra', () => { igual(vortex([false]), [0, 3, 3, true]); });
+prova(MV, 'ganhou a 1ª e perdeu a 2ª → compra 1 e só o oponente da moeda perdida leva 3', () => { igual(vortex([true, false]), [1, 0, 3, true]); });
+
+// ── Stitch in Time ({1}{U}{R} feitiço) ──
+const ST = 'Stitch in Time';
+const stitch = (cara: boolean) => comMoeda(cara, () => {
+  const e = cena({ campo: [[0, MT], ...terrenos(2, 0, IS)], mao: [[0, ST]] }); conjura(e, ST);
+  return [(e.turnosExtra || []).filter((j: number) => j === 0).length, naZona(e, 0, 'cemiterio').includes(ST)];
+});
+prova(ST, 'ganhou a moeda: um turno extra depois deste', () => { igual(stitch(true), [1, true]); });
+prova(ST, 'perdeu a moeda: nada de turno extra', () => { igual(stitch(false), [0, true]); });
+
+// ── Tavern Scoundrel ({1}{R} Human Rogue 1/3) ──
+const TS = 'Tavern Scoundrel';
+const pegaUrso = (e: any) => (p: any) => p.ops ? p.ops.findIndex((o: any) => (o.o !== undefined && e.objs[o.o]?.n === GB) || (o.id !== undefined && p.tipo !== 'acao' && e.objs[o.id]?.n === GB)) : -1;
+prova(TS, '{1}, {T}, Sacrifice another permanent: Flip a coin — paga com a Montanha, vira e sacrifica o Urso (o gatilho dos Tesouros fica em falta)', () => {
+  comMoeda(true, () => {
+    const e = cena({ campo: [[0, TS], [0, MT], [0, GB]] }); const t = objN(e, 0, TS); igual(pt(e, t), [1, 3]); t.doente = false; t.entrouT = -1;
+    M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === TS); resolveTudo(e, pegaUrso(e));
+    ok(naZona(e, 0, 'cemiterio').includes(GB), 'Urso sacrificado'); ok(objN(e, 0, TS).virada, 'virou'); ok(noCampo(e, 0).includes(TS), 'ele mesmo fica');
+    ok(M.fxSuportado(M.dadoDe(e, objN(e, 0, TS)).atv[0].fx), 'a moeda é efeito que o motor faz');
+  });
+});
+prova(TS, 'controle: sozinho (sem outra permanente) não ativa', () => {
+  const e = cena({ campo: [[0, TS]] }); const t = objN(e, 0, TS); t.doente = false; t.entrouT = -1; M.avancar(e);
+  ok(!e.perg || !e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === TS), 'sem {1} nem o que sacrificar');
+});
+
+// ── Two-Headed Giant ({2}{R}{R} Giant Warrior 4/4) ──
+const TH = 'Two-Headed Giant';
+const gigante = (seq: boolean[]) => {
+  const e = cena({ campo: [[0, TH]] }); const o = comMoedas(seq, () => ataca(e, TH)); return [kw(e, o, 'golpeDuplo'), kw(e, o, 'ameaca')];
+};
+prova(TH, 'ataca e as duas moedas dão cara: golpe duplo até o fim do turno', () => { igual(gigante([true, true]), [true, false]); });
+prova(TH, 'as duas dão coroa: ameaça até o fim do turno', () => { igual(gigante([false, false]), [false, true]); });
+prova(TH, 'uma cara e uma coroa: nada', () => { igual(gigante([true, false]), [false, false]); });
+prova(TH, 'golpe duplo: o 4/4 causa 8 sem bloqueio', () => {
+  comMoeda(true, () => { const e = cena({ campo: [[0, TH]] }); const v = vida(e, 1); ataca(e, TH);
+    for (let g = 0; g < 200 && e.turno.passo !== 'principal2' && !e.fim; g++) { M.avancar(e); if (e.perg) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto') >= 0 ? e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto') : 0); }
+    igual(v - vida(e, 1), 8); });
+});
+
+// ── Yusri, Fortune's Flame ({1}{U}{R} Efreet 2/3, voar) ──
+const YU = "Yusri, Fortune's Flame";
+const numero = (n: number) => (p: any) => p.ops && p.ops.some((o: any) => o.v === n) && p.ops.length > 1 && p.ops.every((o: any) => typeof o.v === 'number') ? p.ops.findIndex((o: any) => o.v === n) : -1;
+const yusri = (n: number, cara: boolean) => comMoeda(cara, () => {
+  const e = cena({ campo: [[0, YU]] }); const m0 = mao(e), v0 = vida(e, 0); ataca(e, YU, numero(n)); return { e, compra: mao(e) - m0, dano: v0 - vida(e, 0) };
+});
+prova(YU, 'Flying: 2/3 voador', () => { const e = cena({ campo: [[0, YU]] }); const o = objN(e, 0, YU); igual(pt(e, o), [2, 3]); ok(kw(e, o, 'voar')); });
+prova(YU, 'ataca, escolhe 3, ganha as 3 → compra 3, sem dano', () => { const r = yusri(3, true); igual([r.compra, r.dano], [3, 0]); });
+prova(YU, 'escolhe 3, perde as 3 → não compra e leva 2 por moeda perdida (6)', () => { const r = yusri(3, false); igual([r.compra, r.dano], [0, 6]); });
+prova(YU, 'escolhe 2: ganha uma e perde outra → compra 1, leva 2', () => {
+  const e = cena({ campo: [[0, YU]] }); const m0 = mao(e), v0 = vida(e, 0); comMoedas([true, false], () => ataca(e, YU, numero(2))); const r = [mao(e) - m0, v0 - vida(e, 0)];
+  igual(r, [1, 2]);
+});
+prova(YU, 'ganhou as cinco: neste turno conjura da mão sem pagar (Hill Giant sem terreno); com quatro, não', () => {
+  const tem = (n: number) => comMoeda(true, () => { const e = cena({ campo: [[0, YU]], mao: [[0, 'Hill Giant']] }); ataca(e, YU, numero(n));
+    andaAte(e, 'principal2'); return podeConjurar(e, 'Hill Giant'); });
+  ok(tem(5), 'com 5 ganhas: conjura grátis'); ok(!tem(4), 'controle: com 4 não');
+});
+
+// ── Zndrsplt, Eye of Wisdom ({4}{U} Homunculus 1/4) ──
+const ZN = 'Zndrsplt, Eye of Wisdom';
+prova(ZN, 'Legendary Creature 1/4 com parceiro com Okaun (as moedas até perder e a compra por moeda ganha ficam em falta)', () => {
+  const e = cena({ campo: [...terrenos(5, 0, IS)], mao: [[0, ZN]] }); conjura(e, ZN); const o = objN(e, 0, ZN); igual(pt(e, o), [1, 4]);
+  ok(M.dadoDe(e, o).kw.some((k: any) => k.k === 'parceiroCom' && k.de === 'Okaun, Eye of Chaos'));
+});
