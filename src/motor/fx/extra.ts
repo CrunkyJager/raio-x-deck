@@ -147,6 +147,7 @@ M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
   if (f.transformada !== undefined && (o.face != null && !o.ficha && M.carta(o.n)?.forma === 'duplaFace') !== !!f.transformada) return true;
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
   if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
+  if (f.aoCemiterioNoTurno !== undefined && (o.zona === 'cemiterio' && o.cemT === e.turno.n) !== !!f.aoCemiterioNoTurno) return true;   // lembrancas.ts
   if (f.exiladaNoTurno !== undefined && (o.zona === 'exilio' && o.exPor?.t === e.turno.n) !== !!f.exiladaNoTurno) return true;   // Maralen (exPor.t)
   if (f.vmPar !== undefined && ((M.dadoDe(e, o).vm || 0) % 2 === 0) !== !!f.vmPar) return true;   // Void Winnower (0 é par)
   if (f.suspeita !== undefined && M.tempNoObj(e, o, 'suspeita') !== !!f.suspeita) return true;   // 701.60 (Nelly Borca)

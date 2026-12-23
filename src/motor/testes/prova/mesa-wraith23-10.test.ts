@@ -171,3 +171,30 @@ prova('regra 101.4', 'votar quem cadaOponente: cada oponente escolhe (em ordem d
   M.executar(e, f, { voce: 0, este: -1 } as any, ((j: number, _t: string, ops: any[]) => { viu.push(j); return ops[j === 1 ? 0 : 1]; }) as any);
   igual(viu, [1, 2], 'J1 depois J2'); igual(m().map((v, j) => v - m0[j]), [1, 1, 0], 'J1 comprou (a); eu comprei pelo J2 (b)');
 });
+
+// ---------- família: "card … that was put there this turn" no cemitério (filtro aoCemiterioNoTurno; lembrancas.ts grava cemT) ----------
+// Abyssal Harvester: "{T}: Exile target creature card from a graveyard that was put there this turn. Create a token that's a copy of
+// it, except it's a Nightmare in addition to its other types. Then exile all other Nightmare tokens you control."
+// (o exílio das outras Nightmare vem antes de criar a cópia: mesmo resultado, a nova não é "other")
+const AH = 'Abyssal Harvester';
+const pesadelos = (e: any) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).sub.includes('Nightmare')).map((i: number) => e.objs[i]);
+const colhe = (e: any, n: string) => { ativa(e, AH); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1); };
+prova(AH, 'o Hill Giant do oponente morreu neste turno: exilo e ganho uma cópia 3/3 que também é Nightmare', () => {
+  const e = cena({ campo: [[0, AH, { obj: { doente: false } }], [1, HG0]] }); M.mover(e, objN(e, 1, HG0).id, 'cemiterio');
+  colhe(e, HG0); ok(naZona(e, 1, 'exilio').includes(HG0), 'exilado'); const p = pesadelos(e); igual(p.length, 1);
+  const d = M.dadoDe(e, p[0]); igual(d.n, HG0); ok(d.sub.includes('Giant') && d.sub.includes('Nightmare'), 'Giant e Nightmare'); igual([M.poder(e, p[0]), M.resistencia(e, p[0])], [3, 3]);
+});
+prova(AH, 'a nova cópia exila as outras fichas Nightmare minhas (a de antes sai, a nova fica)', () => {
+  const e = cena({ campo: [[0, AH, { obj: { doente: false } }], [1, HG0], [1, GB]] }); M.mover(e, objN(e, 1, HG0).id, 'cemiterio'); colhe(e, HG0);
+  e.objs[objN(e, 0, AH).id].virada = false; M.mover(e, objN(e, 1, GB).id, 'cemiterio'); e.perg = null; colhe(e, GB);
+  const p = pesadelos(e); igual(p.map((o: any) => M.dadoDe(e, o).n), [GB], 'só o Urso');
+});
+prova(AH, 'controle: carta que já estava no cemitério antes deste turno não é alvo (não ativa)', () => {
+  const e = cena({ campo: [[0, AH, { obj: { doente: false } }]] }); const g = e.por(1, HG0, { zona: 'cemiterio' }); e.objs[g.id ?? g].cemT = e.turno.n - 1; M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === AH), 'sem alvo legal');
+});
+prova('regra 400.7', 'aoCemiterioNoTurno: vale no turno em que chegou; sai e volta = de novo; no turno seguinte não', () => {
+  const e = cena({ campo: [[1, GB]] }); M.avancar(e); const f: any = { tipo: ['Creature'], zona: 'cemiterio', aoCemiterioNoTurno: true }; ok(M.filtroOk(f));
+  const ctx: any = { voce: 0, este: -1 }; const o = M.mover(e, objN(e, 1, GB).id, 'cemiterio'); ok(M.bate(e, o, f, ctx), 'morreu agora');
+  e.turno.n += 1; ok(!M.bate(e, o, f, ctx), 'turno seguinte não'); ok(M.bate(e, o, { ...f, aoCemiterioNoTurno: false }, ctx), 'false: a antiga');
+});
