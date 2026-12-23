@@ -328,10 +328,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
   }
   if (M.exilaParadigma(e, o, ctrl, !!resolveu)) return;   // 702.192a (fx/paradigma.ts)
   if (cifra) { cifrar(e, o, cifra); return; } if (M.voltaRecompra(e, o, resolveu && recompra)) return;   // 702.99a; recompra 702.27a (fx/extra.ts)
-  if (resolveu && o.face === 0 && M.formaDe(e, o) === 'aventura') {               // 716.3d: a Aventura vai para o exílio
-    M.mover(e, o.id, 'exilio'); o.aventura = ctrl;                                // e quem conjurou pode conjurar a criatura de lá
-    return;
-  }
+  if (resolveu && o.face === 0 && M.destinoDaFace(e, o, ctrl)) return;          // Aventura → exílio (716.3d); presságio → grimório (pilha/conjurar.ts)
   M.mover(e, o.id, 'cemiterio');
 }
 M.tirarDaPilha = tirarDaPilha;
@@ -351,7 +348,7 @@ function naoAnulavel(e: Estado, o: Obj) {
   if (o.hab) return null; if (o.pil && o.pil.semAnular) return { n: o.pil.semAnular, id: -1 };   // paga com a mana da Cavern of Souls (mana-plano.ts)
   const fontes = [o, ...M.indiceCampo(e).sb.map((i: number) => e.objs[i])];
   for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
-    if (sb.ev !== 'anulada' || !M.substOk(sb)) continue;
+    if (sb.ev !== 'anulada' || !M.substOk(sb) || !M.anulaPorOk(e, sb, F.ctrl)) continue;
     if (sb.quem && sb.quem.este ? F.id !== o.id : F.zona !== 'campo' || (sb.quem && !M.bate(e, o, sb.quem, { voce: F.ctrl, este: F.id }))) continue;
     if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, { voce: F.ctrl ?? F.dono, este: F.id }); } catch (_) { ok = false; } if (!ok) continue; }
     return F;

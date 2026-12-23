@@ -28,9 +28,9 @@ const BASE: Record<string, [number, number]> = {
   'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
   'mana.ts': [388, 19],   // 10/12: o plano de mana (filtros, dor) foi para mana-plano.ts
   'masmorras.ts': [327, 24],   // 21/12: +1 (energia perdida conta como paga)
-  'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
+  'pilha.ts': [377, 64],   // 23/12: Aventura/presságio foram para pilha/conjurar.ts (destinoDaFace) · 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
-  'pilha/conjurar.ts': [305, 17],   // 23/12 (WRAITHSEER): tramar foi para pilha/tramar.ts
+  'pilha/conjurar.ts': [311, 17],   // 23/12 (WRAITHSEER): tramar foi para pilha/tramar.ts; +5 destinoDaFace (Aventura/presságio saíram do pilha.ts)
   'pilha/custos.ts': [170, 24],   // 21/12: +3 (custo de energia X: Aether Refinery)   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
   'pilha/escolher.ts': [84, 11],   // 16/12: dividir foi para pilha/dividir.ts; os modos para pilha/modos.ts
   'pilha/opcoes.ts': [79, 17],

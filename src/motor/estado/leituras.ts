@@ -63,8 +63,13 @@ M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'ma
 /** efeito temporário que impede anular a mágica o: o da próxima mágica (proximaMagica, t.mag) ou "spells you control can't be
  *  countered this turn" (subst anulada com quem = filtro da mágica, sem proximaMagica: Veil of Summer; 101.2) */
 // efTemp sem substituição (dar flashback, incitar, regra de permanentes.ts) não tem subst: lê como lista vazia, como o substsDe (efeitos.ts)
-M.efTempInanulavel = (e: Estado, t: any, o: Obj) => t.mag ? t.mag.id === o.id && t.mag.ts === o.ts && (t.subst || []).some((sb: any) => sb.ev === 'anulada')
-  : !t.proxMag && (t.subst || []).some((sb: any) => sb.ev === 'anulada' && M.bate(e, o, { ...sb.quem, zona: 'pilha' }, { voce: t.ctrl }));
+M.efTempInanulavel = (e: Estado, t: any, o: Obj) => (t.subst || []).some((sb: any) => sb.ev === 'anulada' && M.anulaPorOk(e, sb, t.ctrl)
+  && (t.mag ? t.mag.id === o.id && t.mag.ts === o.ts : !t.proxMag && M.bate(e, o, { ...sb.quem, zona: 'pilha' }, { voce: t.ctrl })));
+/** subst anulada com por (quem anula): "can't be countered by blue or black spells" (Autumn's Veil). Quem anula é a fonte do efeito
+ *  que está resolvendo (e.fxFonte, efeitos.ts): a mágica na pilha; habilidade (fonte no campo) ou regra (resguardo, sem fonte) não bate */
+M.anulaPorOk = (e: Estado, sb: any, voce: number) => { if (!sb.por) return true;
+  const A = e.fxFonte !== undefined ? e.objs[e.fxFonte] : null;
+  return !!A && A.zona === 'pilha' && !A.hab && M.bate(e, A, { ...sb.por, zona: 'pilha' }, { voce }); };
 /** "Each opponent can cast spells only any time they could cast a sorcery" (Teferi, Time Raveler): est soComoFeitico afeta cadaOponente */
 M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
   return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });

@@ -97,13 +97,19 @@ M.facesParaConjurar = (e: Estado, j: number, o: Obj) => {
   if (o.copiaPrep) return [0];                                      // a cópia preparada é só a mágica
   const c = o.ficha ? null : M.carta(o.n);
   switch (c && c.faces && c.forma) {
-    case 'modal': return [undefined, 0];
+    case 'modal': case 'presagio': return [undefined, 0];   // presságio (Omen): a criatura ou a mágica, como a modal
     case 'aventura': return o.zona === 'exilio' ? [undefined] : [undefined, 0];
     case 'split': return temAftermath(c) ? (o.zona === 'cemiterio' ? ['esq', 0] : ['esq']) : o.zona === 'mao' && temFusao(c) ? ['esq', 0, 'fundida'] : ['esq', 0];
     default: return [undefined];
   }
 };
 // carta exilada pela própria aventura: o dono pode conjurá-la enquanto ela ficar lá (716.3d)
+// a face mágica resolvida: a Aventura vai ao exílio e quem conjurou pode conjurar a criatura de lá (716.3d);
+// o presságio (Omen) é embaralhado no grimório do dono ("Then shuffle this card into its owner's library"); anulada, cemitério
+M.destinoDaFace = (e: Estado, o: Obj, ctrl: number) => { const f = M.formaDe(e, o);
+  if (f === 'aventura') { M.mover(e, o.id, 'exilio'); o.aventura = ctrl; return true; }
+  if (f === 'presagio') { M.mover(e, o.id, 'grimorio'); M.embaralhar(e, M.listaDe(e, o)); M.log(e, o.n, 'é embaralhada no grimório (presságio)'); return true; }
+  return false; };
 export const daAventura = (e: Estado, j: number, o: Obj) => o.zona === 'exilio' && o.aventura === j;
 // prever (702.143): no seu turno, pague {2} e exile da mão (ação especial, 116.2h); num turno seguinte, conjure do exílio pelo custo de prever
 M.previsaoDe = (e: Estado, o: Obj) => { const k = kwsDe(e, o).find(x => x.k === 'prever' && x.custo); return k ? k.custo : null; };

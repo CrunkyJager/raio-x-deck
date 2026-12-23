@@ -154,7 +154,7 @@ function proximoPasso(e: Estado) {
   const pula = M.depoisDoPasso(e, T.passo);                         // 508.8 sem atacantes → fim do combate; 510.4 2ª etapa
   let i = pula ? PASSOS.indexOf(pula) : PASSOS.indexOf(T.passo) + 1;
   T.feito = false; T.prio = null;
-  // fases extras (CR 500.8): a fase atual acabou → a próxima da fila; a fila vazia volta ao passo normal guardado
+  if (T.passo === 'principal2' && !T.volta && T.depoisP2) { (T.extras ||= []).push(...T.depoisP2); T.depoisP2 = null; }   // depoisP2: fx/jogo.ts
   if (faseDe(T.passo) !== faseDe(PASSOS[i]) && (T.extras && T.extras.length || T.volta)) {
     if (T.extras && T.extras.length) { if (!T.volta) T.volta = PASSOS[i] || 'fimTurno'; i = PASSOS.indexOf(({ combate: 'inicioCombate', inicial: 'desvirar' } as Record<string, string>)[T.extras.shift()!] || 'principal2'); }
     else { i = T.volta === 'fimTurno' ? PASSOS.length : PASSOS.indexOf(T.volta); T.volta = null; }
@@ -167,7 +167,7 @@ function proximoPasso(e: Estado) {
   }
   // próximo turno: próximo jogador na ordem que ainda está no jogo (CR 800.4k)
   const p = M.proximoAtivo(e);   // turno extra (500.7), pulado (500.11) e quem saiu (800.4k): fx/turnos.ts
-  T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; e.jogs[p].turnoAnt = e.jogs[p].turnoN; e.jogs[p].turnoN = T.n; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lutas = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.volta = null; T.combates = 0; T.extraUlt = null;
+  T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; e.jogs[p].turnoAnt = e.jogs[p].turnoN; e.jogs[p].turnoN = T.n; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lutas = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.depoisP2 = null; T.volta = null; T.combates = 0; T.extraUlt = null;
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== p0(p, T.ativo));   // "até o seu próximo turno"
   M.fimAtrasados(e);                                                // 603.7: "neste turno" que não disparou acaba
   M.fimProxTurno(e, p);   // "até o seu próximo turno" (611.2b): efeitos temporários e animar (fx/temporario.ts)

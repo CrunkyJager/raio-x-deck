@@ -59,9 +59,9 @@ export interface Carta {
    */
   faces?: RxFace[];
   /**
-   * fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio
+   * presagio: faces[0] é a mágica Omen (sub Omen): conjurada da mão como a Aventura, mas ao resolver a carta é embaralhada no grimório do dono (anulada vai ao cemitério); fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio
    */
-  forma?: 'normal' | 'duplaFace' | 'aventura' | 'split' | 'modal' | 'flip' | 'fundir' | 'preparar';
+  forma?: 'normal' | 'duplaFace' | 'aventura' | 'split' | 'modal' | 'flip' | 'fundir' | 'preparar' | 'presagio';
   /**
    * regra de montagem da própria carta: o deck pode ter até N cópias com este nome ("A deck can have up to nine cards named Nazgûl") ou qualquer número ('qualquer': Relentless Rats); a análise lê, o motor não usa
    */
@@ -1334,7 +1334,7 @@ export interface RxFx {
   gat?: RxGat[];
   emblema?: boolean;
   /**
-   * efeitoTemporario: vale só para a próxima mágica que você conjurar (Mistrise Village: subst anulada)
+   * efeitoTemporario: vale só para a próxima mágica que você conjurar (Mistrise Village: subst anulada); a próxima DO TIPO vem do filtro do est (afeta/f) ou do quem da subst anulada ({zona:pilha, tipo:[Instant,Sorcery]}: Overmaster) — mágica de outro tipo não gasta o efeito
    */
   proximaMagica?: boolean;
   /**
@@ -1365,6 +1365,10 @@ export interface RxFx {
    * marcador com f: para cada cor (W, U, B, R, G), um objeto de f daquela cor recebe o marcador; resultado = quantos objetos distintos receberam (Call the Spirit Dragons)
    */
   cadaCor?: true;
+  /**
+   * faseExtra: a fase extra vem depois da 2ª fase principal normal do turno, não depois da fase atual ("After the second main phase this turn, there's an additional combat phase followed by an additional main phase", World at War)
+   */
+  depoisDe?: 'principal2';
   /**
    * faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun; manutencao = uma etapa de manutenção extra logo depois desta etapa, 500.8: Paradox Haze)
    */
@@ -1714,7 +1718,7 @@ export interface RxFx {
    */
   atv?: RxAtv[];
   /**
-   * copiarPermanente (707.9b): a cópia não é lendária (Spark Double)
+   * copiarPermanente e copiarMagica (707.9b/707.10): a cópia não é lendária (Spark Double; Double Major: a cópia da mágica de criatura lendária entra como ficha não lendária)
    */
   naoLendaria?: boolean;
   /**
@@ -3031,7 +3035,7 @@ export interface RxSubst {
   jog?: RxJogador;
   combate?: boolean;
   /**
-   * fonte do evento
+   * fonte do evento; na anulada, quem anula: a mágica na pilha que bate o filtro ("can't be countered by blue or black spells", Autumn's Veil: por {cor:[U,B]}); habilidade e regra não batem
    */
   por?: RxFiltro;
   se?: RxCond;

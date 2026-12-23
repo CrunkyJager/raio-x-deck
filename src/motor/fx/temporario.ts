@@ -81,7 +81,9 @@ const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (QUEM
   && (f.est || []).every((s: Estatica) => s.afeta === 'voce' || (ehFiltro(s.afeta) && s.afeta.ctrl === 'voce')));   // filtro 'voce': Bigger on the Inside
 // substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp), "a próxima mágica anulada" (proximaMagica)
 // ou vaiCemiterio muda.para (Yawgmoth's Will: estado/substzona.ts lê o e.efTemp)
-const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' && M.substOk(s) && Object.keys(s.quem).length === 1
+const QUEM_PROX = new Set(['zona', 'tipo', 'sub', 'nao', 'cor']);   // "the next instant or sorcery spell" (Overmaster): o filtro da próxima mágica
+const substOkT = (f: Efeito, s: Subst) => f.proximaMagica
+  ? s.ev === 'anulada' && M.substOk(s) && s.quem.zona === 'pilha' && Object.keys(s.quem).every(k => QUEM_PROX.has(k))
   : (tipoSubst(s) === 'dano' || tipoSubst(s) === 'ficha' || s.ev === 'anulada' || (s.ev === 'vaiCemiterio' && !!s.muda && !s.talvez)) && M.substOk(s)
     && (!(s.quem && s.quem.este) || (tipoSubst(s) === 'dano' && f.em === undefined && Object.keys(s.quem).length === 1));
 // anulada: Veil of Summer; quem este: a própria fonte, presa ao objeto (Gideon: "prevent all damage that would be dealt to him this turn")
