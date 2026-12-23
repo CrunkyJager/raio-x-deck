@@ -87,3 +87,27 @@ prova('regra 510.2', 'danoCombateCom: o subtipo de quem feriu um jogador neste t
   (e.jogs[1] as any).danoCombT.t = e.turno.n - 1; ok(!M.danoCombateCom(e, c, ctx), 'de outro turno não');
   ok(M.danoCombateComOk(c) && !M.danoCombateComOk({ sub: [] }) && !M.danoCombateComOk({ sub: ['Zombie'], ctrl: 'oponente' }), 'validação');
 });
+
+// ---------- família: "that creature's controller" no gatilho de dano (quem 'controladorDoFerido'; ev.octrl em fx/dano-turno.ts) ----------
+// Repercussion: "Whenever a creature is dealt damage, this enchantment deals that much damage to that creature's controller."
+const RP = 'Repercussion';
+const raio = (alvo: [number, string] | null) => {
+  const e = cena({ campo: [[0, RP], [0, 'Mountain'], ...(alvo ? [alvo] : [])], mao: [[0, LB]] });
+  conjura(e, LB, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => alvo ? o.o !== undefined && e.objs[o.o].n === alvo[1] : o.j === 1 || o.jog === 1) : -1);
+  return e;
+};
+prova(RP, 'Lightning Bolt no Hill Giant do oponente: ele morre e o oponente leva 3', () => {
+  const e = raio([1, HG]); ok(naZona(e, 1, 'cemiterio').includes(HG), 'morreu'); igual(vida(e, 1), 37, 'o controlador levou 3'); igual(vida(e, 0), 40);
+});
+prova(RP, 'a criatura é minha: quem leva o dano sou eu (Urso 2/2 leva 3: "that much" = 3)', () => {
+  const e = raio([0, GB]); igual(vida(e, 0), 37); igual(vida(e, 1), 40);
+});
+prova(RP, 'controle: o Raio no jogador não é dano em criatura: só os 3 do Raio', () => {
+  const e = cena({ campo: [[0, RP], [0, 'Mountain']], mao: [[0, LB]] }); conjura(e, LB, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === undefined) : -1);
+  igual(vida(e, 1) + vida(e, 0), 77, 'só 3 no total');
+});
+prova('regra 603.10a', 'controladorDoFerido: o controlador de quando levou o dano (ev.octrl), mesmo se saiu do campo', () => {
+  const e = cena({ campo: [[1, GB]] }); M.avancar(e); const o = objN(e, 1, GB);
+  igual(M.jogDaVez(e, 'controladorDoFerido', { voce: 0, este: -1, ev: { ev: 'dano', o: o.id, octrl: 1, q: 2 } } as any, [0, 1]), [1]);
+  igual(M.jogDaVez(e, 'controladorDoFerido', { voce: 0, este: -1, ev: { ev: 'dano', jog: 1, q: 2 } } as any, [0, 1]), [], 'dano em jogador: ninguém');
+});

@@ -49,12 +49,14 @@ M.ctrlDaVez = (e: Estado, ctx: Ctx) => {
 M.jogDoEvento = (ctx: Ctx) => ctx.ev ? ctx.ev.j ?? ctx.ev.ativo : undefined;
 // alvo jogador com exceto: 'doEvento' (não quem fez o evento) ou 'encantado' (não o que esta Aura encanta: Curse of Surveillance)
 M.jogExcluido = (e: Estado, a: any, jog: number, ctx: Ctx) => !!a.exceto && jog === (a.exceto === 'doEvento' ? M.jogDoEvento(ctx) : M.encantadoDe(e, ctx));
+// controladorDoFerido: quem controlava o permanente que levou o dano (Repercussion; ev.octrl, fx/dano-turno.ts)
 // controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
   if (quem === 'escolhido') {   // o jogador escolhido ao entrar (Stuffy Doll)
     const F = e.objs[ctx.este!] || ctx.lki.este, j = F?.escolha?.jog; return j !== undefined && vivos.includes(j) ? [j] : []; }
-  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.ctrlDaVez(e, ctx);
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx)
+    : quem === 'controladorDoFerido' ? ctx.ev?.octrl : M.ctrlDaVez(e, ctx);
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
 // agente na escolha "choose a player" ao entrar (Stuffy Doll): o oponente com menos vida (nunca você)

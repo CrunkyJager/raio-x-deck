@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte', 'juntaForcas']);
-const QUEM_OK = new Set(['encantado', 'escolhido', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
+const QUEM_OK = new Set(['controladorDoFerido', 'encantado', 'escolhido', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -280,7 +280,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
   if (f.em && typeof f.em.alvo === 'number' && !f.quem) { const js = jogsAlvo(e, f.em.alvo, ctx); if (js.length) return js; }
   if (quemAlvo(f.quem)) return jogsAlvo(e, f.quem.alvo, ctx);
   switch (f.quem) {
-    case undefined: case 'voce': return vivos.includes(ctx.voce) ? [ctx.voce] : [];
+    case undefined: case 'voce': return vivos.includes(ctx.voce) ? [ctx.voce] : []; case 'controladorDoFerido': return M.jogDaVez(e, f.quem, ctx, vivos);
     case 'cadaOponente': return vivos.filter(j => j !== ctx.voce);
     case 'cadaOutroOponente': { const d = ctx.ev && (ctx.ev.jog ?? ctx.ev.j); return vivos.filter(j => j !== ctx.voce && j !== d); }   // "each other opponent": menos o do evento (jog: o que levou o dano, Kediss; j: o que conjurou, Zenith Chronicler)
     case 'atacadosPorEste': { const F = e.objs[ctx.este]; return F ? vivos.filter(j => (e.turno.ataques || []).some((r: Ref & { jog?: number }) => r.id === F.id && r.ts === F.ts && r.jog === j)) : []; }   // "each player this creature attacked this turn" (Angel of Destiny; o jogador, não o planeswalker dele)

@@ -19,6 +19,8 @@ M.evento = (e: Estado, ev: any, ...r: any[]) => {
   const G = ev && ev.ev === 'dano' && ev.jog !== undefined && ev.q > 0 && ev.fonte >= 0 ? e.objs[ev.fonte] : null;
   const P: any = marcando && ev && ev.ev === 'dano' && ev.o !== undefined && ev.q > 0 ? e.objs[ev.o] : null;
   if (P) P.exilaSeMorrer = { t: e.turno.n, ts: P.ts };
+  // quem controlava a ferida (controladorDoFerido, LKI 603.10a: Repercussion)
+  if (ev && ev.ev === 'dano' && ev.o !== undefined && ev.octrl === undefined && e.objs[ev.o]) ev.octrl = e.objs[ev.o].ctrl;
   if (G) {   // jc: só os de combate ("dealt combat damage by this creature this turn", Steel Hellkite)
     const H = feriu(e, G) ? (G as any).feriuJog : { js: [], jc: [] };
     (G as any).feriuJog = { t: e.turno.n, ts: G.ts, js: [...H.js, ev.jog], jc: [...(H.jc || []), ...(ev.combate ? [ev.jog] : [])] };
