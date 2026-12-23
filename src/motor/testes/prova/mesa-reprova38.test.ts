@@ -1146,7 +1146,7 @@ prova('Mount Doom', 'artefato lendário do OPONENTE não serve de custo (sacrifi
   igual(opsDoom(campoDoom([[1, 'The One Ring']])).length, 0);
 });
 prova('Mount Doom', '"activate only as a sorcery": na vez do oponente não é oferecida', () => {
-  const e = campoDoom([[0, 'The One Ring']]); e.turno.ativo = 1; e.perg = null; M.avancar(e);
+  const e = campoDoom([[0, 'The One Ring']]); e.turno.ativo = 1; e.perg = null!; M.avancar(e);
   ok(!(e.perg?.ops || []).some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Mount Doom' && o.k === 2), 'não deveria oferecer');
 });
 prova('Mount Doom', 'só criaturas são destruídas: terrenos e outros permanentes ficam; escolho até duas, inclusive a do oponente', () => {
@@ -1179,7 +1179,7 @@ prova('Magosi, the Waterveil', '3 jogadores: {U},{T} pula só o meu próximo tur
 
 // Jace, Reality Sculptor: "until your next turn" acaba quando o meu turno começa
 prova('Jace, Reality Sculptor', '−3: no meu próximo turno o efeito acaba (ataque seguinte não leva −5/−0)', () => {
-  const e = cena({ jogs: 3, campo: [[0, 'Jace, Reality Sculptor'], [1, 'Hill Giant']] }); e.perg = null; objN(e, 0, 'Jace, Reality Sculptor').marc.loyalty = 5;
+  const e = cena({ jogs: 3, campo: [[0, 'Jace, Reality Sculptor'], [1, 'Hill Giant']] }); e.perg = null!; objN(e, 0, 'Jace, Reality Sculptor').marc.loyalty = 5;
   ativa(e, 'Jace, Reality Sculptor', 1); resolveTudo(e);
   chega(e, 0, 'principal1'); e.turno.ativo = 1; const g = objN(e, 1, 'Hill Giant');
   ate(e, 'atacar'); atacaCom(e, g, { jog: 0 }); fecha(e, 'atacar'); resolveTudo(e);
