@@ -8,7 +8,7 @@ const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o:
 const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
-const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null; M.avancar(e); };
+const leal = (e: any, n: string, v: number) => { const o = objN(e, 0, n); o.marc.loyalty = v; o.lealTurno = 0; e.perg = null!; M.avancar(e); };
 
 // ---------- Chandra Nalaar / Chandra, Pyrogenius: "that player's" com 3 jogadores ----------
 prova('Chandra Nalaar', '−8 em jogador (3 jogadores): 10 nele e nas criaturas dele; as do outro oponente e as minhas ficam', () => {
@@ -63,7 +63,7 @@ prova('Mu Yanling, Sky Dancer', '−8: Island que entra DEPOIS do emblema també
   const e = cena({ campo: [[0, 'Mu Yanling, Sky Dancer']], mao: [[0, 'Island']] }); for (let k = 0; k < 3; k++) e.por(0, 'Forest', { zona: 'grimorio' });
   leal(e, 'Mu Yanling, Sky Dancer', 8); ativa(e, 'Mu Yanling, Sky Dancer', 2); resolveTudo(e);
   M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'terreno'); ok(k >= 0, 'joga a Island: ' + JSON.stringify(e.perg.ops).slice(0, 200)); M.responder(e, k);
-  const m = naZona(e, 0, 'mao').length; e.perg = null; M.avancar(e); ok(objN(e, 0, 'Island'), 'Island no campo'); ativa(e, 'Island', 0); resolveTudo(e);
+  const m = naZona(e, 0, 'mao').length; e.perg = null!; M.avancar(e); ok(objN(e, 0, 'Island'), 'Island no campo'); ativa(e, 'Island', 0); resolveTudo(e);
   igual(naZona(e, 0, 'mao').length, m + 1, 'comprou');
 });
 
@@ -75,7 +75,7 @@ prova('Shore Leave Planet', '{4}{U}: não mira criatura do oponente; copiando um
   ok(!vistos.some(v => v.includes('Serra')) || !vistos.includes('Serra Angel'), 'não oferece o do oponente: ' + JSON.stringify(vistos));
   ok(e.pilha.length === 0, 'resolveu; pilha ' + e.pilha.length + ' perg ' + (e.perg ? e.perg.tipo : 'nenhuma'));
   const planeta = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.ctrl === 0 && o.n !== 'Thalia, Guardian of Thraben' && M.temTipo(e, o, 'Creature'));
-  ok(planeta, 'o terreno virou criatura'); ok(!M.dadoDe(e, planeta).super?.includes('Legendary'), 'não lendária');
+  ok(planeta, 'o terreno virou criatura'); ok(!M.dadoDe(e, planeta!).super?.includes('Legendary'), 'não lendária');
 });
 
 const passaTurnos = (e: any, n: number, alvoTurno?: number) => { const t = e.turno.n; let g = 0;
@@ -90,7 +90,7 @@ reprovada('Dragonfire Blade', 'equipar custa {1} a menos por cor da criatura alv
 // ---------- Chronatog Totem: o +3/+3 acaba no fim do turno ----------
 prova('Chronatog Totem', '{0}: o +3/+3 acaba no fim do turno (no turno seguinte do oponente volta a 1/2)', () => {
   const e = cena({ campo: [['Chronatog Totem'].length ? [0, 'Chronatog Totem'] : [], [0, 'Island'], [0, 'Island']] }); const t = objN(e, 0, 'Chronatog Totem'); M.avancar(e);
-  respE(e, (o: any) => o.a === 'ativar' && o.id === t.id && o.k === 1); resolveTudo(e); e.perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && o.id === t.id && o.k === 1); resolveTudo(e); e.perg = null!; M.avancar(e);
   respE(e, (o: any) => o.a === 'ativar' && o.id === t.id && o.k === 2); resolveTudo(e); igual(M.poder(e, t), 4);
   passaTurnos(e, 1, 1); igual([M.poder(e, t), M.resistencia(e, t)], [0 + M.poder(e, t), M.resistencia(e, t)]);
   ok(M.poder(e, t) <= 1 || !M.temTipo(e, t, 'Creature'), 'o bônus e a animação acabaram: poder ' + M.poder(e, t));
@@ -109,7 +109,7 @@ prova('Boommobile', 'a mana restrita some ao fim da fase (não sobra para o comb
 
 // ---------- Stranglehold com 3 jogadores ----------
 prova('Stranglehold', '3 jogadores: o turno extra do oponente 2 também é pulado', () => {
-  const e = cena({ jogs: 3, campo: [[0, 'Stranglehold']] }); e.perg = null; (e as any).turnosExtra = [2];
+  const e = cena({ jogs: 3, campo: [[0, 'Stranglehold']] }); e.perg = null!; (e as any).turnosExtra = [2];
   const r: number[] = []; let ult = e.turno.n; for (let g = 0; g < 3000 && r.length < 3 && !e.fim; g++) { if (e.turno.n !== ult) { ult = e.turno.n; r.push(e.turno.ativo); }
     if (!e.perg) M.avancar(e); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => ['passar', 'pronto', 'nenhum', 'nao'].includes(o.a)))); }
   igual(r, [1, 2, 0], 'sem turno extra do 2');
@@ -134,21 +134,21 @@ reprovada('Volatile Stormdrake', 'a habilidade do Pyromancer não mira o Stormdr
 
 // ---------- Aven Interrupter: 3 jogadores ----------
 prova('Aven Interrupter', 'com 3 jogadores: o aumento vale para os dois oponentes (do cemitério) e não para mim', () => {
-  const e = cena({ jogs: 3, campo: [[0, 'Aven Interrupter']] }); e.perg = null;
+  const e = cena({ jogs: 3, campo: [[0, 'Aven Interrupter']] }); e.perg = null!;
   const a = e.por(1, 'Lightning Bolt', { zona: 'cemiterio' }), b = e.por(2, 'Lightning Bolt', { zona: 'exilio' }), c = e.por(0, 'Lightning Bolt', { zona: 'exilio' });
   igual([M.aumentoMag(e, 1, a), M.aumentoMag(e, 2, b), M.aumentoMag(e, 0, c)], [2, 2, 0]);
 });
 
 // ---------- Assault Formation: o efeito acaba no fim do turno ----------
 prova('Assault Formation', '{G}: a parede ataca neste turno; no meu turno seguinte volta a não poder', () => {
-  const e = cena({ campo: [[0, 'Assault Formation'], [0, 'Forest'], [0, 'Wall of Blossoms']] }); e.perg = null; const w = objN(e, 0, 'Wall of Blossoms');
+  const e = cena({ campo: [[0, 'Assault Formation'], [0, 'Forest'], [0, 'Wall of Blossoms']] }); e.perg = null!; const w = objN(e, 0, 'Wall of Blossoms');
   respE(e, (x: any) => x.a === 'ativar' && x.k === 1); resolveTudo(e, alvoN(e, 'Wall of Blossoms')); ok(M.podeAtacarObj(e, w, 0), 'ataca agora');
   passaTurnos(e, 2, 0); ok(!M.podeAtacarObj(e, objN(e, 0, 'Wall of Blossoms'), 0), 'no turno seguinte não');
 });
 
 // ---------- Armored Skyhunter: "may attach" — pode recusar ----------
 prova('Armored Skyhunter', 'recusando anexar: o Equipamento fica no campo solto', () => {
-  const e = cena({ campo: [[0, 'Armored Skyhunter'], [0, URSO]] }); e.perg = null; e.por(0, 'Bonesplitter', { zona: 'grimorio' }); for (let k = 0; k < 5; k++) e.por(0, 'Forest', { zona: 'grimorio' });
+  const e = cena({ campo: [[0, 'Armored Skyhunter'], [0, URSO]] }); e.perg = null!; e.por(0, 'Bonesplitter', { zona: 'grimorio' }); for (let k = 0; k < 5; k++) e.por(0, 'Forest', { zona: 'grimorio' });
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Armored Skyhunter')); fecha(e, 'atacar'); 
   resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : p.tipo === 'cavar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Bonesplitter') : -1);
   const b = objN(e, 0, 'Bonesplitter'); ok(b, 'no campo'); ok(!M.anexadoA(e, b), 'solto');
@@ -173,8 +173,8 @@ prova('Invasion of Ravnica', 'exila artefato incolor do oponente; o terreno do o
 prova('Grand Master of Flowers', '+1: o Urso do oponente não ataca nem bloqueia; um primeiro Urso meu não é afetado', () => {
   const e = cena({ campo: [[0, 'Grand Master of Flowers'], [0, URSO], [1, URSO]] }); leal(e, 'Grand Master of Flowers', 3);
   const alvo = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.ctrl === 1 && o.n === URSO);
-  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Grand Master of Flowers' && o.k === 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === alvo.id) : -1);
-  ok(!M.podeBloquear(e, alvo, 1), 'não bloqueia'); ok(M.podeBloquear(e, objN(e, 0, URSO), 0), 'controle: o meu Urso bloqueia'); ok(!M.podeAtacarObj(e, alvo, 1), 'não ataca');
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Grand Master of Flowers' && o.k === 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === alvo!.id) : -1);
+  ok(!M.podeBloquear(e, alvo!, 1), 'não bloqueia'); ok(M.podeBloquear(e, objN(e, 0, URSO), 0), 'controle: o meu Urso bloqueia'); ok(!M.podeAtacarObj(e, alvo!, 1), 'não ataca');
 });
 
 // ---------- Chandra, the Firebrand / Ether: só instantânea ou feitiço dispara; criatura conjurada antes não gasta o gatilho ----------
