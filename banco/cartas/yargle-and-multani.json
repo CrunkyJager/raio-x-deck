@@ -1,0 +1,1 @@
+{"v":2,"n":"Yargle and Multani","id":"980e1721-3717-4425-95a4-938dbf2ac661","oracleHash":"da39a3ee","custo":{"g":3,"p":["B","B","G"]},"vm":6,"ci":"BG","cores":"BG","tipos":["Creature"],"super":["Legendary"],"sub":["Frog","Spirit","Elemental"],"pt":[18,6],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-32.test.ts"}}

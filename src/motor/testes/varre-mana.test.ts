@@ -40,6 +40,7 @@ const SEM_CENA: Record<string, string> = {
   'Power Depot': 'a cor é só para mágica ou habilidade de artefato (cena com artefato abaixo)',
   'Phyrexian Altar': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
   'Phyrexian Tower': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
+  'Solar Transformer': 'a cor custa {E}: sem energia na cena só {C}; com energia é escolha de quem joga (ação manaEsc), fora do plano automático (prova em mesa-spirit23-32)',
 };
 const ehFonte = (d: any) => (d.tipos || []).some((t: string) => ['Artifact', 'Land', 'Enchantment'].includes(t)) && !(d.tipos || []).includes('Creature');
 const cores = (atv: any[]) => { const q = new Set<string>(); for (const a of atv) for (const x of a.fx || []) if (x.op === 'mana') { const p = x.prod; if (Array.isArray(p)) p.forEach((c: string) => q.add(c)); else if (p === 'qualquer') 'WUBRG'.split('').forEach(c => q.add(c)); } return [...q].filter(c => REF[c]); };
