@@ -123,3 +123,23 @@ prova('regra 701.54', 'filtro portador: só o Portador do Anel bate', () => {
   ok(M.bate(e, objN(e, 0, p), { portador: true }, { voce: 0 }), 'o Portador bate'); ok(!M.bate(e, objN(e, 0, q), { portador: true }, { voce: 0 }), 'a outra não');
   ok(M.filtroOk({ portador: true }), 'filtro aceito');
 });
+
+// ---------- família: habilidade ativada que não pode ser copiada (atv naoCopiavel, pilha/copia.ts criarCopia) ----------
+// Gogo, Master of Mimicry: "{X}{X}, {T}: Copy target activated or triggered ability you control X times ... This ability can't be copied."
+const GG = 'Gogo, Master of Mimicry', PP = 'Prodigal Pyromancer';
+const gogoNaPilha = () => {
+  const e = cena({ campo: [[0, GG, { obj: { doente: false } }], [0, PP, { obj: { doente: false } }], ...terrenos(2, 0, 'Wastes'), [1, 'Plains']] });
+  M.avancar(e); ativa(e, PP); for (let k = 0; e.perg && e.perg.tipo === 'alvo' && k < 4; k++) M.responder(e, e.perg.ops.findIndex((o: any) => o.jog === 1), (x: any) => !!x.perg && x.perg.tipo === 'acao');
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === GG);
+  ok(e.pilha.length === 2, 'as duas habilidades na pilha');
+  const hab = (n: string) => e.pilha.map((id: number) => e.objs[id]).find((o: any) => o.hab && o.n === n);
+  return { e, g: hab(GG), p: hab(PP) };
+};
+prova(GG, 'a habilidade do Gogo não pode ser copiada', () => {
+  const { e, g } = gogoNaPilha(); ok(g, 'a do Gogo na pilha'); const n = e.pilha.length;
+  igual(M.criarCopia(e, g, 0, { alvos: g.pil.alvos, novos: false }), null, 'nenhuma cópia'); igual(e.pilha.length, n, 'pilha igual');
+});
+prova(GG, 'controle: a habilidade do Pyromancer continua copiável', () => {
+  const { e, p } = gogoNaPilha(); ok(p, 'a do Pyromancer na pilha'); const n = e.pilha.length;
+  ok(M.criarCopia(e, p, 0, { alvos: p.pil.alvos, novos: false }), 'copiou'); igual(e.pilha.length, n + 1, 'uma a mais');
+});

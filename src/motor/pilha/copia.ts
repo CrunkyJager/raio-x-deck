@@ -53,6 +53,7 @@ M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac, naoLend
   if (!o.hab && (M.dadoDe(e, o).subst || []).some((sb: any) => sb.ev === 'copiada' && sb.quem && sb.quem.este && M.substOk(sb))) {
     M.log(e, o.n, 'não pode ser copiada'); return null;                // "this spell can't be copied" (Display of Power)
   }
+  if (o.hab && o.hab.naoCopia) { M.log(e, o.n, 'esta habilidade não pode ser copiada'); return null; }   // Gogo: atv naoCopiavel
   const id = e.prox++;
   e.objs[id] = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha', ts: ++e.ts, virada: false, dano: 0, marc: {} as any,
     doente: false, cmd: false, face: o.face ?? null, copia: true,

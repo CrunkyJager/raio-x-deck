@@ -2002,8 +2002,8 @@
           "$ref": "#/$defs/zona"
         },
         "restoOu": {
-          "$ref": "#/$defs/zona",
-          "description": "cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona (\"If you don't put the card into your hand, you may put it into your graveyard\": Gathering Stone)"
+          "oneOf": [{ "$ref": "#/$defs/zona" }, { "const": "fundo" }],
+          "description": "cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona (\"If you don't put the card into your hand, you may put it into your graveyard\": Gathering Stone; \"fundo\" com resto grimorio = pôr no fundo do grimório: Lurking Predators)"
         },
         "destinos": {
           "type": "array",
@@ -3549,6 +3549,10 @@
           ],
           "description": "umaSo = Exhaust (702.177a): uma vez só enquanto for o mesmo objeto (Rocketeer Boostbuggy) | vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)"
         },
+        "naoCopiavel": {
+          "const": true,
+          "description": "habilidade ativada: \"This ability can't be copied\" — nenhuma cópia dela é criada (Gogo, Master of Mimicry; pilha/copia.ts)"
+        },
         "deMana": {
           "type": "boolean",
           "description": "habilidade de mana: não usa a pilha (CR 605)"
@@ -4336,6 +4340,11 @@
           "type": "boolean",
           "description": "naoPodeAtivar: \"unless they're mana abilities\" — as habilidades de mana continuam ativando (Pithing Needle)"
         },
+        "kwConj": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "podeJogar: a mágica conjurada por esta permissão ganha estas palavras-chave até o fim do turno, na permanente em que virar (\"If you cast a creature spell this way, it gains haste until end of turn\", Thundermane Dragon)"
+        },
         "soConjurar": {
           "const": true,
           "description": "podeJogar: só conjurar (\"you may cast … spells from\"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)"
@@ -4345,11 +4354,6 @@
     "subst": {
       "type": "object",
       "required": [
-        "kwConj": {
-          "type": "array",
-          "items": { "type": "object" },
-          "description": "podeJogar: a mágica conjurada por esta permissão ganha estas palavras-chave até o fim do turno, na permanente em que virar (\"If you cast a creature spell this way, it gains haste until end of turn\", Thundermane Dragon)"
-        },
         "ev"
       ],
       "additionalProperties": false,
@@ -4399,6 +4403,11 @@
               },
               "description": "entra com estes marcadores a mais: {tipo: qtd}"
             },
+            "sub": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "ev entra: entra também com estes subtipos, além dos seus (\"and as a Mutant in addition to its other types\", Master Biomancer)"
+            },
             "para": {
               "$ref": "#/$defs/zona"
             },
@@ -4408,11 +4417,6 @@
             },
             "prevenir": {
               "type": "boolean"
-            "sub": {
-              "type": "array",
-              "items": { "type": "string" },
-              "description": "ev entra: entra também com estes subtipos, além dos seus (\"and as a Mutant in addition to its other types\", Master Biomancer)"
-            },
             },
             "impedir": {
               "type": "boolean",
