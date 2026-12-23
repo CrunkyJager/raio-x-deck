@@ -82,3 +82,31 @@ prova('regra 702.187a', 'mayhem sem custo só vale para terreno; mágica com may
   M.descartar(e, 0, [t.id, d.id]); ok(M.ehMayhemTerreno(e, 0, e.objs[t.id]), 'terreno'); ok(!M.ehMayhemTerreno(e, 0, e.objs[d.id]), 'criatura não'); igual(M.mayhemDe(e, 0, e.objs[t.id]), null, 'sem custo de mágica');
   ok(!M.ehMayhemTerreno(e, 1, e.objs[t.id]), 'só para quem descartou');
 });
+
+// ---------- família: a carta jogada pela permissão ganha algo (est podeJogar aoJogar, pilha/ao-jogar.ts) ----------
+// Serra Paragon: "...play a land or cast a permanent spell with mana value 3 or less from your graveyard. If you do, it gains
+// 'When this permanent is put into a graveyard from the battlefield, exile it and you gain 2 life.'"
+const SP = 'Serra Paragon';
+const destruir = (e: any, id: number) => M.executar(e, { op: 'destruir', em: 'este' }, { voce: 0, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, () => 0) || (M.avancar(e), resolveTudo(e));
+const doCem = (e: any, id: number, a: string) => { M.avancar(e); respE(e, (o: any) => o.a === a && o.id === id); resolveTudo(e); };
+prova(SP, 'o Urso conjurado do cemitério ganha: ao morrer vai para o exílio e você ganha 2', () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(2, 0, 'Forest')] }); const u = e.por(0, GB, { zona: 'cemiterio' }); doCem(e, u.id, 'conjurar');
+  const o = objN(e, 0, GB); ok(o, 'Urso no campo'); const v = e.jogs[0].vida; destruir(e, o.id);
+  igual(e.objs[u.id].zona, 'exilio', 'Urso exilado'); igual(e.jogs[0].vida, v + 2, '+2 de vida');
+});
+prova(SP, 'a Floresta jogada do cemitério também ganha; e gasta o "once during each of your turns"', () => {
+  const e = cena({ campo: [[0, SP]] }); const f = e.por(0, 'Forest', { zona: 'cemiterio' }); const u = e.por(0, 'Ornithopter', { zona: 'cemiterio' }); doCem(e, f.id, 'terreno');
+  ok(!(e.perg?.ops || []).some((o: any) => o.a === 'conjurar' && o.id === u.id), 'já usou no turno: o Ornitóptero não');
+  const o = objN(e, 0, 'Forest'); const v = e.jogs[0].vida; destruir(e, o.id); igual(e.objs[f.id].zona, 'exilio', 'Floresta exilada'); igual(e.jogs[0].vida, v + 2, '+2');
+});
+prova(SP, 'controle: o Urso conjurado da mão não ganha nada (morre e fica no cemitério)', () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(2, 0, 'Forest')], mao: [[0, GB]] }); const u = e.por(0, GB, { zona: 'mao' }); doCem(e, u.id, 'conjurar');
+  const v = e.jogs[0].vida; destruir(e, objN(e, 0, GB).id); igual(e.objs[u.id].zona, 'cemiterio', 'no cemitério'); igual(e.jogs[0].vida, v, 'sem vida');
+});
+prova('regra 601.2', 'aoJogar com se: o filtro olha a carta jogada (não criatura não ganha)', () => {
+  const e = cena({ campo: [[0, GB]] }); const o = objN(e, 0, GB);
+  M.aplicarAoJogar(e, { s: { aoJogar: [{ op: 'modificar', em: 'doEvento', kw: [{ k: 'pressa' }], dura: 'fimDoTurno', se: { tipo: ['Artifact'] } }] }, ctx: { voce: 0, este: o.id } }, o);
+  ok(!M.temKw(e, o, 'pressa'), 'Urso não é artefato');
+  M.aplicarAoJogar(e, { s: { aoJogar: [{ op: 'modificar', em: 'doEvento', kw: [{ k: 'pressa' }], dura: 'fimDoTurno', se: { tipo: ['Creature'] } }] }, ctx: { voce: 0, este: o.id } }, o);
+  ok(M.temKw(e, o, 'pressa'), 'criatura ganha');
+});

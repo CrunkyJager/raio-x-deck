@@ -4109,6 +4109,10 @@
           "$ref": "#/$defs/custoAtv",
           "description": "podeJogar: custo adicional ao conjurar daquela zona (Exploration Broodship: sacrificar um terreno, 601.2b)"
         },
+        "aoJogar": {
+          "type": "array",
+          "description": "podeJogar: efeitos ao usar a permissão, com doEvento = a carta jogada (a mágica na pilha ou o terreno no campo); cada efeito pode ter se (filtro na carta: 'If you cast a creature spell this way'). Serra Paragon"
+        },
         "pagarVida": {
           "const": true,
           "description": "podeJogar de 'exilio': a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Valgavoth, Terror Eater; 118.9, 119.4)"
