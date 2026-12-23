@@ -84,3 +84,17 @@ prova(WT, 'controle: com o grimório vazio não dá para pagar o custo', () => {
   const e = cena({ campo: [[0, WT]], mao: [A], grimorio: 0 }); e.jogs[0].zonas.grimorio.length = 0; M.avancar(e);
   ok(!e.perg || !e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === WT), 'não oferece');
 });
+
+// ---------- família: substituição de compra por cavar (subst compra emVez, peça que já existia: Notion Thief, Laboratory Maniac) ----------
+// Underrealm Lich: "If you would draw a card, instead look at the top three cards of your library, then put one into your hand and the rest into your graveyard."
+const UL = 'Underrealm Lich';
+prova(UL, 'em vez de comprar: olha 3, uma na mão e duas no cemitério', () => {
+  const e = cena({ campo: [[0, UL]], mao: [A] }); const m0 = naZona(e, 0, 'mao').length, c0 = naZona(e, 0, 'cemiterio').length, g0 = e.jogs[0].zonas.grimorio.length;
+  M.executar(e, { op: 'comprar', quem: 'voce', qtd: 1 } as any, { voce: 0, este: objN(e, 0, UL).id, alvos: [], ilegal: {} } as any, (_j: any, _t: any, ops: any[]) => ops[0]);
+  resolveTudo(e); igual(naZona(e, 0, 'mao').length, m0 + 1, 'uma na mão'); igual(naZona(e, 0, 'cemiterio').length, c0 + 2, 'duas no cemitério'); igual(e.jogs[0].zonas.grimorio.length, g0 - 3, 'três saíram');
+});
+prova(UL, 'controle: sem o Lich, comprar é comprar uma', () => {
+  const e = cena({ campo: [[0, GB]], mao: [A] }); const c0 = naZona(e, 0, 'cemiterio').length, g0 = e.jogs[0].zonas.grimorio.length;
+  M.executar(e, { op: 'comprar', quem: 'voce', qtd: 1 } as any, { voce: 0, este: objN(e, 0, GB).id, alvos: [], ilegal: {} } as any, (_j: any, _t: any, ops: any[]) => ops[0]);
+  igual(naZona(e, 0, 'cemiterio').length, c0, 'nada no cemitério'); igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'uma saiu');
+});

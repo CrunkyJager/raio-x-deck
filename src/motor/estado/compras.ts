@@ -34,14 +34,14 @@ const contarCompras = (e: Estado, j: number, qtd: number) => {
 // "if you would draw a card [while your library is empty], you win the game instead" (Laboratory Maniac, 614.1a): a 1ª
 // substituição com emVez que vale (jog e condição vistos por quem a controla) troca esta compra pelos efeitos dela
 // naoPrimeira: fora a 1ª da etapa de compra dele (Notion Thief); a mesma substituição não vale de novo na compra que ela criou (614.5)
-const EM_CURSO = new Set<number>();
-const compraEmVez = (e: Estado, j: number, prim: boolean) => indice(e).sb.some(id => {
+const EM_CURSO = new Set<number>(), PRIMEIRA = (_j: number, _t: string, ops: any[]) => ops[0];   // sem ask (etapa de compra): a 1ª opção
+const compraEmVez = (e: Estado, j: number, prim: boolean, ask?: any) => indice(e).sb.some(id => {
   if (EM_CURSO.has(id)) return false;
   const F = e.objs[id], c = { voce: F.ctrl, este: F.id, alvos: [], ilegal: {}, lki: {} };
   const deQuem = (x: Subst) => x.jog === 'voce' ? j === F.ctrl : x.jog === 'oponente' ? j !== F.ctrl : true;
   const s = (M.dadoDe(e, F).subst || []).find((x: Subst) => x.ev === 'compra' && x.emVez && deQuem(x) && !(x.naoPrimeira && prim) && M.condicao(e, x.se, c));
   if (!s) return false;
-  EM_CURSO.add(id); try { for (const f of s.emVez) M.executar(e, f, c, null); } finally { EM_CURSO.delete(id); }
+  EM_CURSO.add(id); try { for (const f of s.emVez) M.executar(e, f, c, ask || PRIMEIRA); } finally { EM_CURSO.delete(id); }
   return true;
 });
 // dragar (CR 702.52a): "se você fosse comprar uma carta, pode moer N cartas e devolver esta carta do cemitério à mão";
@@ -95,7 +95,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
       continue;
     }
     if (M.compraBarrada(e, j)) continue;                            // "can't draw more than one card each turn" (Narset, fx/extra.ts)
-    if (e.turno.passo !== 'mulligan' && compraEmVez(e, j, usou && i === 0)) continue;
+    if (e.turno.passo !== 'mulligan' && compraEmVez(e, j, usou && i === 0, opc.ask)) continue;
     if (!g.length) { J.comprouVazio = true; continue; }
     const id = g[g.length - 1];
     M.mover(e, id, 'mao'); feitas.push(id); e.objs[id].compT = { t: e.turno.n, ts: e.objs[id].ts };   // comprada neste turno (Sylvan Library)

@@ -11,7 +11,7 @@ Object.assign(H, {
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) { const q = qtdDe(e, f.qtd, ctx), js = jogsDe(e, f, ctx);
       const n = ateOk(f.qtd) ? js.map(j => ask!(j, 'x', Array.from({ length: q + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { op: 'comprar' }).v) : js.map(() => q);
       const pl = js.map((j, i) => n[i] > 0 ? M.planoCompra(e, j, n[i], ask) : null);   // dragar (702.52a): pergunta a todos antes de comprar
-      const feitas: number[] = js.flatMap((j, i) => n[i] > 0 ? M.comprar(e, j, n[i], { plano: pl[i], revelar: f.revelar }) : []); if (f.revelar) ctx.lembrados = feitas; ctx.resultado = feitas.length;   // "for each card drawn this way" (Communal Brewing)
+      const feitas: number[] = js.flatMap((j, i) => n[i] > 0 ? M.comprar(e, j, n[i], { plano: pl[i], revelar: f.revelar, ask }) : []); if (f.revelar) ctx.lembrados = feitas; ctx.resultado = feitas.length;   // "for each card drawn this way" (Communal Brewing)
     },
   },
   // persistir (CR 702.79a): a carta que morreu (mesmo objeto no cemitério: ev.tsCem) volta ao campo do dono com um -1/-1
