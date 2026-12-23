@@ -1,0 +1,1 @@
+{"v":2,"n":"Fell","id":"8f968470-ce00-43a3-95f5-2e3fe987be19","oracleHash":"85abb46e","custo":{"g":1,"p":["B"]},"vm":2,"ci":"B","cores":"B","tipos":["Sorcery"],"alvos":[{"f":{"tipo":["Creature"],"zona":"campo"}}],"fx":[{"op":"destruir","em":{"alvo":0}}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-19.test.ts"}}
