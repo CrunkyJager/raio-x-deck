@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.349.0 — 23/12/2026 · 55 cartas provadas a mais e 60 novas no banco
+- Cartas provadas em jogo (conferidas pelo Oracle): 4081 → 4136 de 5259 no banco (79%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
+- 60 cartas novas entre as mais jogadas do EDHREC (ex.: Andúril, Flame of the West, Bedrock Tortoise, Blood Pact, Burning Inquiry).
+- 25 cartas com falta consertadas (ex.: Lurking Predators, Memory Lapse, Master Biomancer, One Ring to Rule Them All, Shai-Hulud); já estão sendo provadas de novo em jogo.
+- Conserto no jogador automático: escolher um número numa faixa que não começa em 0 (Talion, 1 a 10) não trava mais a partida.
+- Cartas com falta: 134 → 123 (27 delas já estão no conserto).
+
 ## v0.348.0 — 23/12/2026 · 111 cartas provadas a mais e 129 novas no banco
 - Cartas provadas em jogo (conferidas pelo Oracle): 3970 → 4081 de 5199 no banco (78%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
 - 129 cartas novas entre as mais jogadas do EDHREC (ex.: Forgotten Creation, Charming Scoundrel, Eidolon of Countless Battles, cartas de Duna).
