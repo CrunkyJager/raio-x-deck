@@ -244,7 +244,7 @@ export type RxQtd =
     };
 
 /**
- * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o jogador: Stuffy Doll); numMaior/numNaoMenor = depois do numeroSecreto, os jogadores que escolheram o maior número / os que não escolheram o menor (Wheel of Misfortune)
+ * quem (sem alvo): voce = controlador da carta; controladorDoFerido = no ev dano, quem controlava o permanente que levou o dano ("that creature's controller", Repercussion); naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o jogador: Stuffy Doll); numMaior/numNaoMenor = depois do numeroSecreto, os jogadores que escolheram o maior número / os que não escolheram o menor (Wheel of Misfortune)
  */
 export type RxJogador =
   | (
@@ -271,6 +271,7 @@ export type RxJogador =
       | 'controladorDoAtual'
       | 'controladorDoAlvo'
       | 'controladorDoEvento'
+      | 'controladorDoFerido'
       | 'numMaior'
       | 'numNaoMenor'
     )
@@ -1792,6 +1793,10 @@ export interface RxFx {
    */
   senao?: 'mao';
   /**
+   * manifestar: manifest dread (701.62a): olha as duas do topo, manifesta uma e põe a outra no cemitério; a manifestada é o em 'criadas' seguinte ("then put three +1/+1 counters on that creature", Moldering Gym // Weight Room)
+   */
+  pavor?: true;
+  /**
    * dano: o permanente que levou este dano e fosse morrer neste turno é exilado (Spikefield Hazard: "If a permanent dealt damage this way would die this turn, exile it instead")
    */
   seMorrerExila?: true;
@@ -1872,6 +1877,10 @@ export interface RxFx {
    * prevenirDeFonte: previne TODO o dano que a fonte escolhida causaria neste turno, a qualquer jogador ou permanente (Prahv, Spires of Order); sem ele, só a próxima vez e só a você
    */
   todo?: true;
+  /**
+   * escolher o 'nome': as opções são os nomes das cartas não terreno dos oponentes ("your opponents can't cast spells with the chosen name", Failure // Comply); sem isso, os do seu grimório
+   */
+  nomesDe?: 'oponentes';
   /**
    * escolher o 'cor': 'C' (incolor) também é opção ("protection from colorless or from the color of your choice": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor
    */
@@ -2016,7 +2025,7 @@ export interface RxCond {
     nao?: boolean;
   };
   /**
-   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor); ativouLealdade (você ativou habilidade de lealdade neste turno: The Chain Veil)
+   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor); ativouLealdade (você ativou habilidade de lealdade neste turno: The Chain Veil); revolt (Revolt: uma permanente sua saiu do campo neste turno: Fatal Push)
    */
   palavra?: string;
   /**
@@ -2031,6 +2040,13 @@ export interface RxCond {
    * true: você tem um Portador do Anel (o Anel te tentou); 'este': esta é o seu Portador (Frodo)
    */
   portadorDoAnel?: boolean | 'este';
+  /**
+   * um jogador levou dano de combate neste turno de uma criatura com um destes subtipos ("if a player was dealt combat damage by a Zombie this turn", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava
+   */
+  danoCombateCom?: {
+    sub: string[];
+    ctrl?: 'voce';
+  };
   /**
    * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
    */
@@ -2892,6 +2908,10 @@ export interface RxEst {
    * reduzCusto: só o custo da ação especial (116.2), não de mágica: "plotting cards from your hand costs {2} less" (Doc Aurlock, tramar), "unlock costs you pay cost {1} less" (Inquisitive Glimmer, destrancar)
    */
   acao?: 'tramar' | 'destrancar';
+  /**
+   * reduzCusto deHabil: só as habilidades dessa palavra-chave ("ninjutsu abilities you activate cost {1} less to activate", Silver-Fur Master; equipar = soEquipar)
+   */
+  soHab?: 'equipar' | 'ninjutsu';
   /**
    * reduzCusto deHabil aoMirar: só as habilidades de equipar ("equip abilities you activate that target enchanted creature cost {3} less", Strong Back)
    */
