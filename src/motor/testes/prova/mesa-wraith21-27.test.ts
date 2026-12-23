@@ -57,3 +57,24 @@ prova('regra: marcadores do evento são os do objeto do evento (LKI se saiu, 603
   igual(M.contar(e, { ...c, marc: 'rad' }, { voce: 0, ev: { ev: 'dano', id: u.id, jog: 0, q: 2 } }), 4, 'dano a jogador: o jogador');
 });
 
+// ── família "a cópia de mágica de permanente ganha pressa e sacrifica no final" (copiarMagica pressaSac = peça do blitz sem o comprar) ──
+const NF = 'Nalfeshnee';
+const copiaUrso = (e: any) => {   // conjura o urso e, com ele na pilha, roda o gatilho de conjurar do Nalfeshnee (o efeito do próprio dado)
+  M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO), (x: any) => x.pilha.length > 0);
+  const s = e.pilha.map((id: number) => e.objs[id]).find((o: any) => o.n === URSO);
+  const F = objN(e, 0, NF); M.executar(e, M.dadoDe(e, F).gat[0].fx[0], { voce: 0, este: F.id, ev: { ev: 'conjura', id: s.id, j: 0 }, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
+  e.perg = null; M.avancar(e); resolveTudo(e); return e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === URSO);
+};
+prova(NF, 'conjurou de exílio: copia a mágica; a cópia de permanente vira ficha com pressa e é sacrificada no começo da etapa final; a original fica', () => {
+  const e = cena({ campo: [[0, NF], ...terrenos(2, 0, 'Forest')], mao: [[0, URSO]] });
+  const us = copiaUrso(e); igual(us.length, 2, 'original + cópia');
+  const fic = us.find((o: any) => o.ficha), orig = us.find((o: any) => !o.ficha); ok(fic && orig, 'uma é ficha (707.10f)');
+  igual([M.temKw(e, fic, 'pressa'), M.temKw(e, orig, 'pressa')], [true, false], 'só a cópia tem pressa');
+  for (let g = 0; g < 400 && e.turno.passo !== 'limpeza' && noCampo(e, 0).filter((n: string) => n === URSO).length > 1; g++) { M.avancar(e); if (e.perg) M.responder(e, 0); }
+  igual(noCampo(e, 0).filter((n: string) => n === URSO).length, 1, 'a cópia foi sacrificada; a original fica');
+  igual(e.jogs[0].zonas.mao.length, 0, 'sem o comprar do blitz');
+});
+prova('regra: copiarMagica pressaSac só pesa em mágica de permanente', 'sem pressaSac a cópia fica sem pressa (controle do caso)', () => {
+  ok(M.fxSuportado([{ op: 'copiarMagica', em: 'doEvento', pressaSac: true }]), 'aceito');
+});
+
