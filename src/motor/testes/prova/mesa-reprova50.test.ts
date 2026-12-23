@@ -628,3 +628,128 @@ prova('Lunarch Veteran // Luminous Phantom', 'de frente (Lunarch Veteran): criat
   const e = cena({ campo: [[0, 'Lunarch Veteran']] }); M.avancar(e); const v = e.jogs[0].vida;
   M.mover(e, e.por(1, 'Grizzly Bears', { zona: 'mao' }).id, 'campo'); M.avancar(e); resolveTudo(e); igual(e.jogs[0].vida, v, 'do oponente: nada');
 });
+
+// ═══ Reprova das consertadas da rodada wraith23-17/19 (EXARCH nuvem 23/12) ═══
+// Transmutation Font — "{3}, {T}, Sacrifice three artifact tokens with different names: Search your library for an artifact card, put it onto the battlefield, then shuffle. Activate only as a sorcery."
+const TFX = 'Transmutation Font';
+const fichaDe = (e: any, j: number, n: string) => { e.perg = null; M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { nome: n } } as any, { voce: j, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' })); };
+const ativsFont = (e: any) => { if (!e.perg) M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === TFX); };
+prova(TFX, 'fichas de artefato com nomes diferentes, mas uma delas é carta (não ficha) ou ficha de criatura: não paga o custo', () => {
+  const e = cena({ campo: [[0, TFX], [0, 'Sol Ring'], ...terrenos(3, 0, 'Wastes')] }); fichaDe(e, 0, 'Blood'); fichaDe(e, 0, 'Clue');
+  e.por(0, 'Island', { zona: 'grimorio' }); igual(ativsFont(e).length, 1, 'duas fichas + Sol Ring (carta): só a de {T}');
+  const f = cena({ campo: [[0, TFX], ...terrenos(3, 0, 'Wastes')] }); fichaDe(f, 0, 'Blood'); fichaDe(f, 0, 'Clue'); fichaDe(f, 0, 'Soldier');
+  igual(ativsFont(f).length, 1, 'Soldier não é artefato');
+});
+prova(TFX, 'fichas de artefato do OPONENTE não contam como custo (só as minhas)', () => {
+  const e = cena({ campo: [[0, TFX], ...terrenos(3, 0, 'Wastes')] }); fichaDe(e, 0, 'Blood'); fichaDe(e, 0, 'Clue'); fichaDe(e, 1, 'Food');
+  igual(ativsFont(e).length, 1, 'duas minhas + uma do oponente: não paga');
+});
+prova(TFX, 'quatro fichas de nomes diferentes: sacrifica exatamente três e sobra uma; sem artefato no grimório, só embaralha', () => {
+  const e = cena({ campo: [[0, TFX], ...terrenos(3, 0, 'Wastes')] }); for (const n of ['Blood', 'Clue', 'Food', 'Treasure']) fichaDe(e, 0, n);
+  e.por(0, 'Island', { zona: 'grimorio' }); const k = ativsFont(e); igual(k.length, 2, 'oferecida');
+  ativa(e, TFX, 1); resolveTudo(e, (p: any) => p.tipo === 'escolha' || p.tipo === 'sacrificar' ? 0 : -1);
+  igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha).length, 1, 'sobrou uma ficha');
+});
+prova(TFX, 'só como feitiço: com algo na pilha a de sacrificar não é oferecida', () => {
+  const e = cena({ campo: [[0, TFX], ...terrenos(3, 0, 'Wastes')], mao: [[0, 'Ornithopter']] }); for (const n of ['Blood', 'Clue', 'Food']) fichaDe(e, 0, n);
+  e.por(0, 'Sol Ring', { zona: 'grimorio' }); igual(ativsFont(e).length, 2, 'pilha vazia: as duas');
+  conj(e, 'Ornithopter'); ok(e.pilha.length > 0, 'Ornithopter na pilha'); igual(ativsFont(e).length <= 1, true, 'só a de {T} com a pilha cheia');
+});
+
+// Reckless Endeavor — "Roll two d12 and choose one result. ~ deals damage equal to that result to each creature. Create a number of Treasure tokens equal to the other result." (3 jogadores)
+const RE = 'Reckless Endeavor';
+prova(RE, '3 jogadores: o dano pega as criaturas dos dois oponentes e as minhas; os Tesouros são só meus', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Serra Angel'], [1, 'Hill Giant'], [2, 'Grizzly Bears'], ...terrenos(7, 0, 'Mountain')], mao: [[0, RE]] }); let vals: number[] = [];
+  if (!e.perg) M.avancar(e); conj(e, RE);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'escolha' || !p.ops.every((o: any) => o.a === 'escolha' && typeof o.v === 'number')) return -1;
+    vals = p.ops.map((o: any) => o.v); return p.ops.findIndex((o: any) => o.v === Math.max(...vals)); });
+  const maior = Math.max(...vals), menor = Math.min(...vals);
+  const tes = (j: number) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.n === 'Treasure' && o.ctrl === j).length;
+  igual([tes(0), tes(1), tes(2)], [menor, 0, 0], 'Tesouros só do conjurador');
+  igual([noCampo(e, 0).includes('Serra Angel'), noCampo(e, 1).includes('Hill Giant'), noCampo(e, 2).includes('Grizzly Bears')], [maior < 4, maior < 3, maior < 2], 'dano = o resultado escolhido (maior)');
+});
+
+// Squall, SeeD Mercenary — "Whenever a creature you control attacks alone, it gains double strike until end of turn."
+const SQX = 'Squall, SeeD Mercenary', HGX = 'Hill Giant';
+const atacaX = (e: any, quem: any[]) => { ate(e, 'atacar'); for (const o of quem) atacaCom(e, o); fecha(e, 'atacar'); resolveTudo(e); };
+prova(SQX, 'a própria Squall atacando sozinha ganha golpe duplo; e o golpe duplo acaba no fim do turno', () => {
+  const e = cena({ campo: [[0, SQX]] }); const s = objN(e, 0, SQX); s.doente = false;
+  atacaX(e, [s]); ok(M.temKw(e, s, 'golpeDuplo'), 'Squall sozinha: golpe duplo');
+  andaAte(e, 'principal1', () => -1); const n = e.turno.n; andaAte(e, 'principal1'); ok(e.turno.n > n || !M.temKw(e, s, 'golpeDuplo'), 'turno novo');
+  ok(!M.temKw(e, objN(e, 0, SQX), 'golpeDuplo'), 'no turno seguinte já não tem');
+});
+prova(SQX, '3 jogadores: criatura atacando sozinha o J2 também ganha golpe duplo (sozinha = só ela ataca, em qualquer jogador)', () => {
+  const e = cena({ jogs: 3, campo: [[0, SQX], [0, HGX]] }); const h = objN(e, 0, HGX); h.doente = false;
+  ate(e, 'atacar'); atacaCom(e, h, { jog: 2 }); fecha(e, 'atacar'); resolveTudo(e); ok(M.temKw(e, h, 'golpeDuplo'), 'golpe duplo');
+});
+
+// Maester Seymour — "Monstrosity X, where X is the number of counters among creatures you control."
+const MSX = 'Maester Seymour', GBX = 'Grizzly Bears';
+prova(MSX, 'marcadores no próprio Seymour contam; marcadores em artefato (não criatura) não contam', () => {
+  const e = cena({ campo: [[0, MSX], [0, 'Sol Ring'], ...terrenos(10, 0, 'Forest')] }); (objN(e, 0, MSX).marc as any) = { shield: 2 }; (objN(e, 0, 'Sol Ring').marc as any) = { charge: 5 };
+  M.avancar(e); ativa(e, MSX); resolveTudo(e); igual(((objN(e, 0, MSX).marc as any) || {})['+1/+1'] || 0, 2, 'X = 2 (só criaturas; o artefato não conta)');
+});
+
+// Lux Artillery — "At the beginning of your end step, if there are thirty or more counters among artifacts and creatures you control, Lux Artillery deals 10 damage to each opponent."
+const LXX = 'Lux Artillery';
+prova(LXX, '3 jogadores: com 30 marcadores meus, os DOIS oponentes levam 10', () => {
+  const e = cena({ jogs: 3, campo: [[0, LXX], [0, GBX, { virada: true }]] }); (objN(e, 0, GBX).marc as any) = { '+1/+1': 30 };
+  andaAte(e, 'final'); M.avancar(e); resolveTudo(e); igual([e.jogs[1].vida, e.jogs[2].vida], [30, 30]);
+});
+prova(LXX, 'marcadores nas criaturas do OPONENTE não contam (20 meus + 20 dele: nada)', () => {
+  const e = cena({ campo: [[0, LXX], [0, GBX, { virada: true }], [1, GBX]] }); (objN(e, 0, GBX).marc as any) = { '+1/+1': 20 }; (objN(e, 1, GBX).marc as any) = { '+1/+1': 20 };
+  andaAte(e, 'final'); M.avancar(e); resolveTudo(e); igual(e.jogs[1].vida, 40, 'sem dano');
+});
+prova(LXX, 'marcador em terreno ou em artefato conta, em terreno não-artefato não (30 num terreno: nada)', () => {
+  const e = cena({ campo: [[0, LXX], [0, 'Forest']] }); (objN(e, 0, 'Forest').marc as any) = { charge: 30 };
+  andaAte(e, 'final'); M.avancar(e); resolveTudo(e); igual(e.jogs[1].vida, 40, 'terreno não é artefato nem criatura');
+});
+
+// Daybreak Coronet — "Enchant creature with another Aura attached to it"
+const DCX = 'Daybreak Coronet';
+prova(DCX, 'a Aura de OUTRO jogador na criatura do oponente também habilita o alvo (Oracle não restringe o controlador)', () => {
+  const e = cena({ campo: [[1, GBX], ...terrenos(2, 0, 'Plains')], mao: [[0, DCX]] }); const b = objN(e, 1, GBX);
+  e.por(1, 'Ethereal Armor', { obj: { anexo: { id: b.id, ts: b.ts } } }); e.vCamada = (e.vCamada || 0) + 1;
+  M.avancar(e); conj(e, DCX); resolveTudo(e); ok(noCampo(e, 0).includes(DCX), 'Coronet no campo, presa no Urso do oponente');
+  igual(M.poder(e, objN(e, 1, GBX)) > 2, true, 'bônus aplicado');
+});
+prova(DCX, 'duas Coronets na mesma criatura: cada uma é "another" da outra; saindo uma, a outra cai', () => {
+  const e = cena({ campo: [[0, GBX]] }); const b = objN(e, 0, GBX);
+  e.por(0, DCX, { obj: { anexo: { id: b.id, ts: b.ts } } }); e.por(0, DCX, { obj: { anexo: { id: b.id, ts: b.ts } } }); e.vCamada = (e.vCamada || 0) + 1; M.avancar(e);
+  igual(noCampo(e, 0).filter((n: string) => n === DCX).length, 2, 'as duas ficam');
+  M.mover(e, e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === DCX)!.id, 'cemiterio'); e.vCamada = (e.vCamada || 0) + 1; (e as any).perg = null; M.avancar(e);
+  igual(noCampo(e, 0).filter((n: string) => n === DCX).length, 0, 'a que sobrou perde o "another" e cai');
+});
+
+// Radagast of Rhosgobel — a primeira mágica de CRIATURA que VOCÊ conjura em cada turno
+const RGX = 'Radagast of Rhosgobel';
+const naMaoX = (e: any, n: string) => e.jogs[0].zonas.mao.map((i: number) => e.objs[i]).find((o: any) => o.n === n);
+const conjH = (e: any, j: number, ns: string[]) => { e.jogs[j].conjH = { t: e.turno.n, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; e.jogs[j].conjT = { t: e.turno.n, n: ns.length }; };
+prova(RGX, 'criatura conjurada pelo OPONENTE não gasta a minha primeira; mágica minha que não é criatura também não', () => {
+  const e = cena({ campo: [[0, RGX]], mao: [[0, GBX]] }); conjH(e, 1, [GBX]); ok(M.lampejoDado(e, 0, naMaoX(e, GBX)), 'conjura do oponente: ainda tenho');
+  conjH(e, 0, ['Divination']); ok(M.lampejoDado(e, 0, naMaoX(e, GBX)), 'minha mágica sem ser criatura: ainda tenho');
+});
+prova(RGX, 'desconto de {2}: Hill Giant ({3}{R}→ com 2 terrenos) só cabe na primeira criatura do turno', () => {
+  const e = cena({ campo: [[0, RGX], ...terrenos(2, 0, 'Mountain')], mao: [[0, 'Hill Giant'], [0, 'Hill Giant']] }); M.avancar(e);
+  ok(podeConjurar(e, 'Hill Giant'), 'com 2 terrenos paga o Gigante ({2}{R} menos {2})'); conj(e, 'Hill Giant'); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Hill Giant'), 'Gigante no campo');
+  const e2 = cena({ campo: [[0, RGX], ...terrenos(1, 0, 'Mountain')], mao: [[0, 'Hill Giant']] }); conjH(e2, 0, [GBX]); (e2 as any).perg = null;
+  ok(!podeConjurar(e2, 'Hill Giant'), 'depois de outra criatura no turno: sem desconto, 1 terreno não basta');
+});
+
+// Neyali, Suns' Vanguard — "Whenever one or more tokens you control attack a player, exile the top card of your library. During any turn you attacked with a token, you may play that card."
+const NYX = "Neyali, Suns' Vanguard", LBX = 'Lightning Bolt';
+const fichaUrsoX = { obj: { ficha: { n: GBX, pt: [2, 2], tipos: ['Creature'], sub: ['Bear'], cores: 'G' } } };
+const exil = (e: any, n: string) => e.jogs[0].zonas.exilio.map((i: number) => e.objs[i]).find((o: any) => o.n === n);
+prova(NYX, 'atacante que NÃO é ficha (Hill Giant) não dispara: nada é exilado do grimório', () => {
+  const e = cena({ campo: [[0, NYX], [0, HGX]] }); e.por(0, LBX, { zona: 'grimorio' }); const h = objN(e, 0, HGX); h.doente = false;
+  atacaX(e, [h]); ok(!exil(e, LBX), 'nada exilado'); ok(e.jogs[0].zonas.grimorio.some((i: number) => e.objs[i].n === LBX), 'continua no topo');
+});
+prova(NYX, 'a carta exilada só vale para MIM: o oponente não pode jogá-la, mesmo atacando eu com ficha', () => {
+  const e = cena({ campo: [[0, NYX], [0, GBX, fichaUrsoX], ...terrenos(1, 0, 'Mountain')] }); e.por(0, LBX, { zona: 'grimorio' });
+  atacaX(e, [objN(e, 0, GBX)]); const r = exil(e, LBX); ok(r, 'exilada'); ok(M.permJogar(e, 0, r), 'eu posso'); ok(!M.permJogar(e, 1, r), 'o oponente não');
+});
+prova(NYX, '3 jogadores: ficha atacando um jogador exila uma só carta (um gatilho por ataque, não por defensor)', () => {
+  const e = cena({ jogs: 3, campo: [[0, NYX], [0, GBX, fichaUrsoX]] }); e.por(0, LBX, { zona: 'grimorio' }); e.por(0, 'Shock', { zona: 'grimorio' });
+  atacaX(e, [objN(e, 0, GBX)]); igual(e.jogs[0].zonas.exilio.length, 1, 'uma carta exilada');
+});
