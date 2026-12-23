@@ -27,3 +27,25 @@ prova('regra: convocar dado só à mágica conjurada de uma zona (702.51a, 601.2
   g.pil = { de: 'mao' }; ok(!M.convoca(e, 0, g), 'veio da mão');
 });
 
+// ── família "proibição de entrar no campo vindo de uma zona" (estática naoPodeEntrar com f, no funil M.aplicarEntrada) ──
+const GC = "Grafdigger's Cage";
+const reanima = (cage: boolean) => {
+  const e = cena({ campo: [...terrenos(1, 0, 'Swamp'), ...(cage ? [[1, GC]] : [])], mao: [[0, 'Reanimate'], [0, 'Hill Giant']] });
+  const gi = e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === 'Hill Giant')!; M.mover(e, gi, 'cemiterio');
+  conjura(e, 'Reanimate'); return { e, gi: e.objs[gi] };
+};
+prova(GC, 'cartas de criatura em cemitérios e grimórios não podem entrar no campo (controle: sem a Cage, o Reanimate traz)', () => {
+  const sem = reanima(false); igual(sem.gi.zona, 'campo', 'controle');
+  const com = reanima(true); igual(com.gi.zona, 'cemiterio', 'fica no cemitério');
+});
+prova(GC, 'do grimório também e mágicas não podem ser conjuradas de cemitério/grimório; não-criatura entra', () => {
+  const e = cena({ campo: [[1, GC], [0, 'Hill Giant']], mao: [[0, 'Sol Ring'], [0, 'Shock']] });
+  const [sr, sh] = e.jogs[0].zonas.mao; M.mover(e, sh, 'cemiterio'); const top = e.jogs[0].zonas.grimorio[e.jogs[0].zonas.grimorio.length - 1];
+  e.objs[top].n = 'Hill Giant'; ok(!M.aplicarEntrada(e, { id: top, ctrl: 0 }) && e.objs[top].zona === 'grimorio', 'criatura do grimório fica');
+  M.mover(e, sr, 'cemiterio'); ok(M.aplicarEntrada(e, { id: sr, ctrl: 0 }), 'artefato entra'); ok(M.naoConjura(e, 0, e.objs[sh]), 'Shock no cemitério não');
+});
+prova('regra: proibição de entrar no campo (101.2) só pega a carta que casa com o filtro, na zona dele', 'a mesma criatura da mão entra', () => {
+  const e = cena({ campo: [[1, GC]], mao: [[0, 'Hill Giant']] }); const gi = e.jogs[0].zonas.mao[0];
+  ok(M.aplicarEntrada(e, { id: gi, ctrl: 0 }), 'da mão entra'); igual(e.objs[gi].zona, 'campo');
+});
+

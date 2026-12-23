@@ -2296,6 +2296,7 @@ export interface RxEst {
     | 'terraExtra'
     | 'custoAlternativo'
     | 'naoPodeConjurar'
+    | 'naoPodeEntrar'
     | 'deveAtacar'
     | 'incitado'
     | 'suspeita'

@@ -131,12 +131,17 @@ function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   }
   return false;
 }
+// "Creature cards in graveyards and libraries can't enter the battlefield" (Grafdigger's Cage): estática naoPodeEntrar com f (o filtro
+// da carta, com a zona de onde viria); a carta fica onde está (a ação de pôr no campo não acontece, 614 não se aplica: é proibição 101.2)
+const naoPodeEntrar = (e: Estado, o: Obj) => !!o && o.zona !== 'campo' && e.campo.some(id => { const F = e.objs[id];
+  return (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'naoPodeEntrar' && s.f && M.bate(e, o, s.f, { voce: F.ctrl, este: F.id })); });
 M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
   cloneFim = false, sacEntra = null, desvio = null, descarta = null, sacrifica = null, tumulto = null,
   conjurada = false, conc = null, anexo = null, baixo = null, protetor = undefined, troca = null }: any) => {
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
   if (sacrifica !== null) M.mover(e, sacrifica, 'cemiterio', { sac: true });   // Lake of the Dead (701.21)
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
+  if (naoPodeEntrar(e, e.objs[id])) { M.log(e, e.objs[id].n, 'não pode entrar no campo: fica em', e.objs[id].zona); return null; }   // Grafdigger's Cage
   if (pagaVida) M.perderVida(e, ctrl, pagaVida, { pago: true });
   const sacs = sacEntra ? sacEntra.ids.filter((sid: number) => e.objs[sid] && e.objs[sid].zona === 'campo') : [];
   for (const sid of sacs) M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
