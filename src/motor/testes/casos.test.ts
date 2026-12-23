@@ -6165,8 +6165,8 @@ caso('602.2b', "Halo Fountain: custo 'desvire N criaturas viradas suas' (desvira
 
 caso('702.118b', "espreitar (Gollum 1/1): criatura de poder maior não bloqueia; de poder igual, bloqueia", () => {
   const e = cena({ campo: [[0, 'Gollum, Obsessed Stalker'], [1, 'Llanowar Elves'], [1, 'Grizzly Bears']] });
-  const g = objN(e, 0, 'Gollum, Obsessed Stalker'), por = M.dadoDe(e, g).est[0].por, c = { voce: 0, este: g.id };
-  ok(!M.bate(e, objN(e, 1, 'Llanowar Elves'), por, c) && M.bate(e, objN(e, 1, 'Grizzly Bears'), por, c), 'elfo 1 bloqueia; urso 2 não');
+  const g = objN(e, 0, 'Gollum, Obsessed Stalker'); ok(M.temKw(e, g, 'furtividade'), 'palavra-chave furtividade');
+  ok(M.bloqueiaEste(e, objN(e, 1, 'Llanowar Elves'), g) && !M.bloqueiaEste(e, objN(e, 1, 'Grizzly Bears'), g), 'elfo 1 bloqueia; urso 2 não');
 });
 
 caso('509.1b', "Hei Bai: a ficha Espírito não bloqueia nem é bloqueada por não-Espírito; Espírito com Espírito, pode", () => {
