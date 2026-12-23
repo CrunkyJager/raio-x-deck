@@ -121,3 +121,26 @@ prova('regra 701.9b', 'mover aleatorio: sorteia entre as que batem, sem pergunta
     noCemit(e, 'Lightning Bolt'); noCemit(e, 'Murder'); manutencaoDe0(e); for (const n of ['Lightning Bolt', 'Murder']) if (!naZona(e, 0, 'cemiterio').includes(n)) vistos.add(n); }
   ok(M.fxSuportado(M.carta(EF).gat[1].fx), 'suportado'); ok(vistos.size >= 1, 'sorteou');
 });
+
+// ---------- família: sacrifício opcional com teto que copia a mágica (casualty = custoAd sacrificar X com xMax, pilha/sacrificarX.ts) ----------
+// Cut Your Losses: "Casualty 2 (As you cast this spell, you may sacrifice a creature with power 2 or greater. When you do, copy this
+// spell and you may choose a new target for the copy.) Target player mills half their library, rounded down."
+const CL = "Cut Your Losses";
+const perdas = (com: string, sac: boolean) => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Island'), [0, com]], mao: [[0, CL]] }); const g0 = e.jogs[1].zonas.grimorio.length;
+  conjura(e, CL, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === (sac ? 1 : 0)) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  return { e, g0, g1: e.jogs[1].zonas.grimorio.length };
+};
+prova(CL, 'sacrificando o Urso (poder 2): a cópia moe metade e a original metade do resto', () => {
+  const { e, g0, g1 } = perdas(GB, true); const meio = g0 - Math.floor(g0 / 2);
+  igual(g1, meio - Math.floor(meio / 2), 'moeu duas vezes'); ok(naZona(e, 0, 'cemiterio').includes(GB), 'Urso sacrificado');
+});
+prova(CL, 'controle: sem sacrificar moe uma vez; Ornithopter (poder 0) não serve de casualty', () => {
+  const a = perdas(GB, false); igual(a.g1, a.g0 - Math.floor(a.g0 / 2), 'uma vez'); ok(objN(a.e, 0, GB), 'Urso vivo');
+  const b = perdas(OR, true); igual(b.g1, b.g0 - Math.floor(b.g0 / 2), 'uma vez'); ok(objN(b.e, 0, OR), 'Ornithopter não sacrificado');
+});
+prova('regra 702.153a', 'sacrificar X com xMax: o anúncio vai de 0 até o teto, mesmo com mais criaturas que batem', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Island'), [0, GB], [0, GB], [0, GB]], mao: [[0, CL]] }); let ops: number[] = [];
+  conjura(e, CL, (p: any) => { if (p.tipo === 'x') { ops = p.ops.map((o: any) => o.v); return p.ops.findIndex((o: any) => o.v === 1); } return p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1; });
+  igual(ops.sort(), [0, 1], 'só 0 ou 1'); igual(naZona(e, 0, 'cemiterio').filter(n => n === GB).length, 1, 'uma sacrificada');
+});

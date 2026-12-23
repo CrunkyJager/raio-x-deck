@@ -1437,6 +1437,10 @@
                   "type": "integer",
                   "description": "qtd 'X': o menor X (\"X can't be 0\" = 1)"
                 },
+                "xMax": {
+                  "type": "integer",
+                  "description": "qtd 'X' no custoAd: o maior X (casualty N = sacrificar até 1 criatura de poder N+, 702.153a: Cut Your Losses)"
+                },
                 "e": {
                   "type": "array",
                   "items": {
