@@ -3981,6 +3981,14 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "soSuas": {
+          "const": true,
+          "description": "comoSemAntimagia: só para as mágicas e habilidades de quem controla a estática (\"spells and abilities you control\": Detection Tower)"
+        },
+        "jogadores": {
+          "enum": ["oponentes"],
+          "description": "comoSemAntimagia: também os oponentes de quem controla podem ser alvo como se não tivessem antimagia (702.11c; Detection Tower)"
+        },
         "semResguardo": {
           "const": true,
           "description": "comoSemAntimagia: o resguardo dos objetos de afeta também não dispara (\"Ward abilities of those creatures don't trigger\", Nowhere to Run)"

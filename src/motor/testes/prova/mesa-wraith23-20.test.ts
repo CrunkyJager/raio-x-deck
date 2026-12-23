@@ -61,3 +61,49 @@ prova(IK, 'controle: atacando com a própria Ikra (3/7), ganha 7', () => {
   andaAte(e, 'principal2'); resolveTudo(e);
   igual(e.jogs[0].vida, v0 + 7);
 });
+
+// ── família "a maior vida entre os OPONENTES" ("no opponent has more life"): só havia {de jogadores, o vida, junta maior} (você incluído) ──
+const GA = 'Guild Artisan';
+const comArtesa = (vidas: number[]) => {
+  const e = cena({ jogs: 3, campo: [[0, GA]] }); const k = e.por(0, 'Grizzly Bears'); k.cmd = true; e.perg = null;
+  vidas.forEach((v, j) => { e.jogs[j].vida = v; }); return [e, k];
+};
+const tesouros = (e: any) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === 0 && o.n === 'Treasure').length;
+const atacaJog = (e: any, o: any, alvo = 1) => { o.doente = false; o.entrouT = -1; ate(e, 'atacar'); atacaCom(e, o, { jog: alvo }); fecha(e, 'atacar'); andaAte(e, 'principal2'); };
+test('regra: {de oponentes, o vida, junta maior} é a maior vida entre os oponentes (você fora)', () => {
+  ok(M.contaOk({ de: 'oponentes', o: 'vida', junta: 'maior' }), 'válida'); ok(!M.contaOk({ de: 'oponentes', o: 'vida' }), 'sem junta: não');
+  const e = cena({ jogs: 3 }); e.jogs[0].vida = 50; e.jogs[1].vida = 20; e.jogs[2].vida = 31;
+  igual(M.contar(e, { de: 'oponentes', o: 'vida', junta: 'maior' }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }), 31);
+  igual(M.contar(e, { de: 'jogadores', o: 'vida', junta: 'maior' }, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} }), 50, 'jogadores segue com você');
+});
+prova(GA, 'if no opponent has more life than that player: você com mais vida que todos não atrapalha (dois Tesouros)', () => {
+  const [e, k] = comArtesa([60, 30, 25]); atacaJog(e, k, 1); igual(tesouros(e), 2);
+});
+prova(GA, 'controle: outro oponente tem mais vida que o atacado → nada', () => {
+  const [e, k] = comArtesa([60, 20, 35]); atacaJog(e, k, 1); igual(tesouros(e), 0);
+});
+
+// ── família "como se não tivesse antimagia" com prazo, em jogador e só para as suas (702.11b/c): comoSemAntimagia só era estática
+//    de permanente, só objeto e para todos; agora também em efeitoTemporario, com jogadores 'oponentes' e soSuas ──
+const DT = 'Detection Tower', BOLT = 'Lightning Bolt', BOGLE = 'Slippery Bogle', CBAR = 'Crystal Barricade';
+const torreAtiva = (e: any) => M.executar(e, M.carta(DT).atv[1].fx[0], { voce: 0, este: objN(e, 0, DT).id, alvos: [], ilegal: {}, lki: {} } as any);
+const alvosDoRaio = (e: any, j = 0) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === BOLT);
+  return !e.perg || e.perg.tipo !== 'alvo' ? [] : e.perg.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : o.jog !== undefined ? 'j' + o.jog : ''); };
+test('regra: comoSemAntimagia temporária — jogadores oponentes e soSuas só para quem controla', () => {
+  const e = cena({ campo: [[0, DT], [1, BOGLE], [1, CBAR]] });
+  ok(!M.ignoraAntimagiaJog(e, 1, 0), 'antes: nada'); torreAtiva(e);
+  ok(M.ignoraAntimagiaJog(e, 1, 0), 'o oponente, para mim'); ok(!M.ignoraAntimagiaJog(e, 0, 1), 'eu não sou oponente de mim mesmo');
+  ok(M.alcancavel(e, objN(e, 1, BOGLE), 0), 'a criatura dele, para mim');
+  igual(M.ignoraAntimagia(e, objN(e, 1, BOGLE), 1), false, 'soSuas: para outro jogador não vale');
+});
+prova(DT, '{1}, {T}: until end of turn, your opponents and creatures your opponents control with hexproof can be the targets of your spells', () => {
+  const e = cena({ campo: [[0, DT], [0, 'Mountain'], [1, BOGLE], [1, CBAR]], mao: [[0, BOLT]] });
+  ok(!alvosDoRaio(cena({ campo: [[0, DT], [0, 'Mountain'], [1, BOGLE], [1, CBAR]], mao: [[0, BOLT]] })).includes(BOGLE), 'sem ativar: o Bogle não é alvo');
+  torreAtiva(e); const al = alvosDoRaio(e);
+  ok(al.includes(BOGLE), 'o Bogle vira alvo'); ok(al.includes('j1'), 'o oponente com antimagia vira alvo');
+});
+prova(DT, 'controle: sem o efeito temporário a antimagia volta; e a habilidade de mana segue dando {C}', () => {
+  const e = cena({ campo: [[0, DT], [1, BOGLE]] }); torreAtiva(e); ok(M.alcancavel(e, objN(e, 1, BOGLE), 0));
+  e.efTemp = []; ok(!M.alcancavel(e, objN(e, 1, BOGLE), 0), 'sem o efeito: antimagia volta');
+  igual(M.carta(DT).atv[0].fx[0].prod, ['C']);
+});

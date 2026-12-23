@@ -2689,6 +2689,14 @@ export interface RxGat {
 
 export interface RxEst {
   /**
+   * comoSemAntimagia: só para as mágicas e habilidades de quem controla a estática ("spells and abilities you control": Detection Tower)
+   */
+  soSuas?: true;
+  /**
+   * comoSemAntimagia: também os oponentes de quem controla podem ser alvo como se não tivessem antimagia (702.11c; Detection Tower)
+   */
+  jogadores?: 'oponentes';
+  /**
    * comoSemAntimagia: o resguardo dos objetos de afeta também não dispara ("Ward abilities of those creatures don't trigger", Nowhere to Run)
    */
   semResguardo?: true;
