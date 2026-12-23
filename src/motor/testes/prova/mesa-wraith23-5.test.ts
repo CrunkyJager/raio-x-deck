@@ -76,3 +76,55 @@ prova(SE, 'controle: o Ajani que não foi alvo fica com a lealdade que tinha (4)
   igual(mais1(objN(e, 0, 'Grizzly Bears')), 1, 'Urso +1/+1'); igual(objN(e, 0, 'Ajani Goldmane').marc.loyalty, 4, 'Ajani igual');
 });
 
+// ---------- família: efeito que só começa no próximo turno do jogador alvo (dura proximoTurnoDele: guardado no jogador e ligado
+// no começo do turno dele, fx/temporario.ts M.fimProxTurno; "attacks [fonte] if able" = est deveAtacarFonte, combate.ts) ----------
+// Gideon Jura: "+2: During target opponent's next turn, creatures that player controls attack Gideon Jura if able."
+// Rowan Kenrith: "+2: During target player's next turn, each creature that player controls attacks if able."
+// leva o jogo até a declaração de atacantes do jogador 1 e devolve a pergunta (ou null se ele não for perguntado)
+const ateAtaqueDo1 = (e: any) => {
+  for (let g = 0; g < 400 && !e.fim; g++) {
+    const C = e.turno.combate; if (e.turno.ativo === 1 && C && C.atk && C.atk.length) return { ops: [], atk: C.atk };   // declarou sozinho (opção única)
+    if (!e.perg) { M.avancar(e); continue; }
+    if (e.perg.tipo === 'atacar' && e.perg.j === 1) return e.perg;
+    if (e.perg.tipo === 'atacar') { const k = e.perg.ops.findIndex((o: any) => o.a === 'pronto'); M.responder(e, k >= 0 ? k : 0); continue; }
+    if (e.turno.n > 4) return null; M.responder(e, 0);
+  }
+  return null;
+};
+const comPw = (pw: string, usa: boolean) => {
+  const e = cena({ campo: [[0, pw], [1, 'Grizzly Bears']], mao: [[0, 'Forest']] });
+  objN(e, 0, pw).marc.loyalty = 6; M.avancar(e);
+  if (usa) { ativa(e, pw, 0); alvoJog(e, 1); resolveTudo(e); }
+  objN(e, 1, 'Grizzly Bears').doente = false; return e;
+};
+// sem bloqueio, o Urso (2/2) do oponente bate no Gideon: lealdade 8 → 6 e a vida do jogador fica
+const turnoDo1 = (e: any) => { for (let g = 0; g < 400 && !e.fim && !(e.turno.ativo === 0 && e.turno.n > 2); g++) {
+  if (!e.perg) { M.avancar(e); continue; } const k = e.perg.ops.findIndex((o: any) => o.a === 'pronto'); M.responder(e, k >= 0 ? k : 0); } };
+prova('Gideon Jura', '+2: no próximo turno do oponente alvo, as criaturas dele têm de atacar o Gideon', () => {
+  const e = comPw('Gideon Jura', true); igual(objN(e, 0, 'Gideon Jura').marc.loyalty, 8, '6 + 2');
+  ok(!(e.efTemp || []).some((t: any) => t.est.some((s: any) => s.modo === 'deveAtacarFonte')), 'no meu turno ainda não vale');
+  const v0 = e.jogs[0].vida; turnoDo1(e);
+  igual(objN(e, 0, 'Gideon Jura').marc.loyalty, 6, 'o Urso atacou o Gideon'); igual(e.jogs[0].vida, v0, 'e não o jogador');
+  ok(!(e.efTemp || []).some((t: any) => t.est.some((s: any) => s.modo === 'deveAtacarFonte')), 'acabou no fim do turno dele');
+});
+prova('Gideon Jura', 'controle: sem o +2, o Urso do oponente pode não atacar ou atacar o jogador', () => {
+  const p = ateAtaqueDo1(comPw('Gideon Jura', false)); ok(p, 'chegou no ataque');
+  ok(p.ops.some((o: any) => o.a === 'pronto'), 'pode não atacar'); ok(p.ops.some((o: any) => o.a === 'atacar' && o.jog === 0), 'pode atacar o jogador');
+});
+prova('Rowan Kenrith', '+2: no próximo turno do jogador alvo, cada criatura dele ataca se puder (qualquer alvo)', () => {
+  const e = comPw('Rowan Kenrith', true); const p = ateAtaqueDo1(e); ok(p, 'chegou no ataque do oponente');
+  ok(!p.ops.some((o: any) => o.a === 'pronto'), 'tem de atacar'); ok(p.ops.some((o: any) => o.a === 'atacar' && o.jog === 0), 'pode atacar o jogador');
+});
+prova('Rowan Kenrith', 'controle: sem o +2, o oponente pode não atacar', () => {
+  const p = ateAtaqueDo1(comPw('Rowan Kenrith', false)); ok(p && p.ops.some((o: any) => o.a === 'pronto'), 'pode não atacar');
+});
+prova('regra 611.2b', 'dura proximoTurnoDele: guardado no jogador, liga no começo do turno dele e acaba no fim desse turno', () => {
+  const e = cena({ campo: [[0, 'Rowan Kenrith']] }); const t0 = (e.efTemp || []).length;
+  const f = { op: 'efeitoTemporario', quem: 'alvoJogador', dura: 'proximoTurnoDele', est: [{ modo: 'deveAtacar', afeta: { tipo: ['Creature'], ctrl: 'voce' } }] } as any;
+  ok(M.fxSuportado([f]), 'formato'); ok(!M.fxSuportado([{ ...f, quem: undefined }]), 'sem jogador alvo não');
+  M.fimProxTurno(e, 0); igual((e.efTemp || []).length, t0, 'nada guardado, nada liga');
+  (e.jogs[1] as any).efAdiado = [{ ctrl: 1, est: f.est, subst: [], gat: [], n: 'x', este: null, ids: null, fim: 'turno', ts: 1 }];
+  M.fimProxTurno(e, 0); igual((e.efTemp || []).length, t0, 'turno de outro jogador: não liga');
+  M.fimProxTurno(e, 1); igual((e.efTemp || []).length, t0 + 1, 'turno dele: liga'); igual((e.efTemp as any).at(-1).fim, 'turno', 'acaba no fim do turno');
+  igual((e.jogs[1] as any).efAdiado.length, 0, 'saiu da espera');
+});

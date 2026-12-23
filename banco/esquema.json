@@ -1656,9 +1656,10 @@
         "enquantoMarcador",
         "ateOutra",
         "sempre",
-        "fimProximoTurnoSeu"
+        "fimProximoTurnoSeu",
+        "proximoTurnoDele"
       ],
-      "description": "ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito (\"until you exile another card with this artifact\", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo (\"for as long as that creature has a shadow counter on it\", Minas Morgul)"
+      "description": "proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele (\"during target player's next turn\", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito (\"until you exile another card with this artifact\", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo (\"for as long as that creature has a shadow counter on it\", Minas Morgul)"
     },
     "fxs": {
       "type": "array",
@@ -3869,6 +3870,7 @@
             "deveAtacar",
             "incitado",
             "atacaComDefensor",
+            "deveAtacarFonte",
             "suspeita",
             "naoPodeAtacar",
             "naoPodeBloquear",

@@ -25,7 +25,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
       && (s.se === undefined || (f.emblema === true && M.seOk(s.se)));
     case 'protecaoJogador': return voceOuTodos(s) && so('kw', 'de') && protOk(s);
     case 'naoPodeSerBloqueada': case 'naoPodeBloquear': case 'deveAtacar': case 'incitado': case 'deveSerBloqueada':
-    case 'naoPodeAtivar': case 'atacaComDefensor': return objOk && so();
+    case 'naoPodeAtivar': case 'atacaComDefensor': case 'deveAtacarFonte': return objOk && so();   // deveAtacarFonte: combate.ts
     case 'lealdadeInstantanea': return s.afeta === 'voce' && so();   // emblema (Teferi, Temporal Archmage): M.lealInstantanea
     case 'manaFica': return s.afeta === 'voce' && so('cores') && !!s.cores && f.dura === 'fimDoTurno';   // M.manaQueFica (The Last Agni Kai)
     case 'desviraNoTurnoDeOutro': return f.emblema === true && ehFiltro(s.afeta) && so();               // emblema do Teferi −7: desvirar.ts
@@ -104,8 +104,13 @@ M.permTemp = (e: Estado, j: number) => (e.efTemp || []).filter(t => t.ctrl === j
 M.fugaTemp = (e: Estado, j: number) => (e.efTemp || []).filter(t => t.ctrl === j).map(t => ({ est: t.est || [], ctx: { voce: j, este: -1, temp: t } as Ctx }));
 
 // "até o seu próximo turno" acaba no começo do turno de j (611.2b): o e.efTemp e o o.anim do animar (Nissa, Karn)
+// "during target player's next turn" (dura proximoTurnoDele; Gideon Jura, Rowan Kenrith +2): o efeito fica guardado no jogador
+// (J.efAdiado) e só entra no e.efTemp no começo do próximo turno dele, com fim 'turno' (acaba na limpeza desse turno, 514.2).
+// Quem lê o e.efTemp não muda: antes de começar, o efeito simplesmente não está lá.
 M.fimProxTurno = (e: Estado, j: number) => {
   if (e.efTemp && e.efTemp.length) e.efTemp = e.efTemp.filter(t => t.fim !== j);
+  const J = e.jogs[j] as any;
+  if (J && J.efAdiado && J.efAdiado.length) { (e.efTemp || (e.efTemp = [])).push(...J.efAdiado); J.efAdiado = []; }
   for (const id of e.campo) {
     const o = e.objs[id]; if (!o.anim || !o.anim.some((a: any) => a.fim === j)) continue;
     o.anim = o.anim.filter((a: any) => a.fim !== j); e.vCamada = (e.vCamada || 0) + 1;
@@ -124,6 +129,14 @@ const enqVale = (e: Estado, t: any) => !t.enq || (!!e.objs[t.enq.id] && e.objs[t
 // ("as long as you control a Gideon planeswalker", Gideon of the Trials)
 M.estTempDoJog = (e: Estado, t: EfTemp, s: Estatica, j: number) => (s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador')
   && (!s.se || M.condicao(e, s.se, { voce: t.ctrl, este: -1 }));
+// a fonte (planeswalker) que o atacante tem de atacar se puder ("each creature that player controls attacks Gideon if able"):
+// est deveAtacarFonte, lida em combate.ts; a fonte tem de seguir no campo (o mesmo objeto)
+M.atkFonte = (e: Estado, o: Obj) => {
+  const r = M.tempDe(e, 'deveAtacarFonte').find(({ s, t }: any) => {
+    const F = t.este && e.objs[t.este.id]; return !!F && F.ts === t.este.ts && F.zona === 'campo' && M.tempAfeta(e, o, s, t);
+  });
+  return r ? r.t.este.id : undefined;
+};
 M.efTempVivos = (e: Estado) => { const l = e.efTemp || []; return l.some(t => t.enq) ? l.filter(t => enqVale(e, t)) : l; };
 
 Object.assign(H, {
@@ -131,7 +144,8 @@ Object.assign(H, {
   efeitoTemporario: {
     campos: ['dura', 'est', 'subst', 'emblema', 'gat', 'proximaMagica'],
     qtd: (q: unknown) => q === undefined,
-    ok: (f: Efeito) => quemOk(f) && ['fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'sempre'].includes(f.dura)
+    ok: (f: Efeito) => quemOk(f) && ['fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'sempre', 'proximoTurnoDele'].includes(f.dura)
+      && (f.dura !== 'proximoTurnoDele' || (f.quem === 'alvoJogador' && !f.emblema && !f.proximaMagica))
       && (f.em === undefined || f.em === 'este' || f.em === 'anterior' || (f.em && typeof f.em.alvo === 'number'))
       && ((f.est || []).length + (f.subst || []).length + (f.gat || []).length) > 0
       && (f.est || []).every((s: Estatica) => tempEstOk(s, f)) && (f.subst || []).every((s: Subst) => substOkT(f, s))
@@ -167,7 +181,10 @@ Object.assign(H, {
       const herda = { _mem: { alvos: ctx.alvos, ilegal: ctx.ilegal, lkiAlvos: ctx.lki && ctx.lki.alvos } };   // herdaAlvos: os de quem criou (Jaya −2)
       const gat = (f.gat || []).map((g: Gatilho) => ({ ...g, ...(g.herdaAlvos ? herda : {}),
         ...(g.jogAlvo === undefined ? {} : { _jog: jogsDe(e, { quem: { alvo: g.jogAlvo } }, ctx)[0] ?? -1 }) }));
-      (e.efTemp || (e.efTemp = [])).push({ ctrl, est, subst, gat, n, ...(f.emblema ? { emb: true } : {}), este, ids, ...prox, fim, ts: ++e.ts });
+      const novo = { ctrl, est, subst, gat, n, ...(f.emblema ? { emb: true } : {}), este, ids, ...prox, fim, ts: ++e.ts };
+      const J = e.jogs[ctrl] as any;   // proximoTurnoDele: espera no jogador; M.fimProxTurno liga
+      if (f.dura === 'proximoTurnoDele') { (J.efAdiado || (J.efAdiado = [])).push({ ...novo, fim: 'turno' }); return; }
+      (e.efTemp || (e.efTemp = [])).push(novo);
     },
   },
 });
