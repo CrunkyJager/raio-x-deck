@@ -1,0 +1,1 @@
+{"v":2,"n":"Winter Moon","id":"b922f057-1c91-43eb-b74a-8a933b1be2d2","oracleHash":"d6c8ffa0","custo":{"g":2},"vm":2,"ci":"","cores":"","tipos":["Artifact"],"est":[{"modo":"maxDesvirar","afeta":"cadaJogador","f":{"tipo":["Land"],"nao":["Basic"]},"qtd":1}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-19.test.ts"}}
