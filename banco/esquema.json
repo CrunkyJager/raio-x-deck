@@ -1211,9 +1211,10 @@
         "exceto": {
           "enum": [
             "equipada",
-            "encantado"
+            "encantado",
+            "doEvento"
           ],
-          "description": "\"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
+          "description": "'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento (\"choose another target player\": The Lord of Pain) · \"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
         },
         "umAlvo": {
           "enum": [
@@ -3021,7 +3022,7 @@
         },
         "palavra": {
           "type": "string",
-          "description": "condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor)"
+          "description": "condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor); ativouLealdade (você ativou habilidade de lealdade neste turno: The Chain Veil)"
         },
         "monarca": {
           "type": "boolean",

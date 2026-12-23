@@ -72,7 +72,7 @@ M.alvoSuportado = (a: Alvo) => {
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
   if (a.diferenteDe !== undefined && ![a.diferenteDe].flat().every(Number.isInteger)) return false;   // lista: Shadrix
-  if (a.exceto !== undefined && a.exceto !== 'equipada' && !(a.exceto === 'encantado' && (a.f === 'jogador' || a.f === 'oponente'))) return false;   // encantado: "target players other than that player" (Curse of Surveillance)   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
+  if (a.exceto !== undefined && a.exceto !== 'equipada' && !((a.exceto === 'encantado' || a.exceto === 'doEvento') && (a.f === 'jogador' || a.f === 'oponente'))) return false;   // doEvento: "another target player" (não o jogador do evento: The Lord of Pain)   // encantado: "target players other than that player" (Curse of Surveillance)   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
   if (a.vmTotal !== undefined && typeof a.vmTotal !== 'number' && a.vmTotal !== 'X') return false;   // vmTotal: número ou X
   // Blade Beam; Unlicensed Hearse
   if ((a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) || (a.mesmoJogador !== undefined && a.mesmoJogador !== true)) return false;
@@ -212,7 +212,7 @@ const PROC = {
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : porEn ? { ...c, energia: x } : c, fis);
     M.pagarDesan(e, desan); M.pagarTirarMarcs(e, tirM); if (ninja) (h.pil as any).ninja = ninja;
     if (a._ciclar) M.evento(e, { ev: 'cicla', id: o.id, j, xPago: x });   // CR 702.29: "quando você ciclar"; xPago: o X do ciclar (Shark Typhoon)
-    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
+    if (a.lealdade !== undefined) { o.marc.loyalty = (o.marc.loyalty || 0) + M.custoLeal(a, x); o.lealN = o.lealTurno === e.turno.n ? (o.lealN || 1) + 1 : 1; o.lealTurno = e.turno.n; e.jogs[j].lealT = e.turno.n; }   // CR 606.4 · porta-ok: custo de lealdade (606.4; Doubling Season não dobra custo)
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     if (a.limite === 'vangloriar') { const u = (o.vang = o.vang || {})[P.k]; o.vang[P.k] = { t: e.turno.n, n: u && u.t === e.turno.n ? u.n + 1 : 1 }; }
     M.log(e, e.jogs[j].nome, 'ativa', o.n, descAlvos(e, alvos)); const kA = j + ':' + o.n, A = e.turno.atvs ||= {}; A[kA] = (A[kA] || 0) + 1;

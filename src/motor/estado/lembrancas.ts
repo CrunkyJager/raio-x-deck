@@ -41,12 +41,20 @@ M.moverTodosMarc = (e: Estado, de: Obj, para: Obj) => {
 // repetirCada de objetos: o objeto da vez (fonte 'cadaAtual') e o controlador dele (quem 'controladorDoAtual'):
 // "each creature deals 1 damage to its controller" (Rakdos Charm)
 M.objDaVez = (e: Estado, ctx: Ctx) => { const c = ctx.cadaObj, o = c && e.objs[c.id]; return o && o.ts === c.ts ? o : null; };
+// o controlador do objeto da vez; fora do campo, o de quando a lista saiu (LKI: Terastodon, Winds of Abandon)
+M.ctrlDaVez = (e: Estado, ctx: Ctx) => {
+  const o = M.objDaVez(e, ctx); return o && o.zona !== 'campo' && ctx.cadaObj.ctrl !== undefined ? ctx.cadaObj.ctrl : o?.ctrl;
+};
+// "another target player" (alvo exceto 'doEvento', The Lord of Pain): o jogador do evento (quem conjurou)
+M.jogDoEvento = (ctx: Ctx) => ctx.ev ? ctx.ev.j ?? ctx.ev.ativo : undefined;
+// alvo jogador com exceto: 'doEvento' (não quem fez o evento) ou 'encantado' (não o que esta Aura encanta: Curse of Surveillance)
+M.jogExcluido = (e: Estado, a: any, jog: number, ctx: Ctx) => !!a.exceto && jog === (a.exceto === 'doEvento' ? M.jogDoEvento(ctx) : M.encantadoDe(e, ctx));
 // controladorDoEvento: quem controla o objeto do evento ("that player" do atacante não bloqueado: Coveted Jewel; LKI se saiu)
 M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   if (quem.startsWith('num')) return M.jogsDoNumero(ctx, quem, vivos);   // numMaior/numNaoMenor: fx/numero.ts
   if (quem === 'escolhido') {   // o jogador escolhido ao entrar (Stuffy Doll)
     const F = e.objs[ctx.este!] || ctx.lki.este, j = F?.escolha?.jog; return j !== undefined && vivos.includes(j) ? [j] : []; }
-  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.objDaVez(e, ctx)?.ctrl;
+  const j = quem === 'cadaAtual' ? ctx.cadaAtual : quem === 'controladorDoEvento' ? M.ctrlDoEvento(e, ctx) : M.ctrlDaVez(e, ctx);
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
 // agente na escolha "choose a player" ao entrar (Stuffy Doll): o oponente com menos vida (nunca você)
@@ -124,4 +132,6 @@ M.jogsEscolhiveis = (e: Estado, f: Efeito, vivos: number[], voce: number, antes:
 // "it becomes plotted" por efeito (702.170; Jace Reawakened, Aven Interrupter): fx exilar/mover com tramar. Lido em pilha/conjurar.ts porTrama
 M.ficaTramada = (e: Estado, ids: number[]) => ids.forEach(id => { const o = e.objs[id]; if (o.zona === 'exilio') o.tramado = e.turno.n; });
 // "only if a card left your graveyard this turn" (Essence Anchor): estado/zonas.ts M.mover guarda o turno em saiuCemT do dono
+// "if you didn't activate a loyalty ability of a planeswalker this turn" (The Chain Veil): pilha.ts anota lealT no jogador
+M.PALAVRA.ativouLealdade = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].lealT === e.turno.n;
 M.PALAVRA.saiuCemiterio = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCemT === e.turno.n;

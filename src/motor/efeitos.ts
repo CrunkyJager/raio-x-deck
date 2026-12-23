@@ -109,7 +109,7 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
     || (Object.keys(s.muda).length === 2 && s.muda.prevenir === true && !!s.muda.fichaPorDano && typeof s.muda.fichaPorDano === 'object'))
     && Object.keys(s).every(k => ['ev', 'quem', 'jog', 'por', 'combate', 'muda', 'se', 'depois'].includes(k)) && (!s.por || M.filtroOk(s.por)) && (!s.jog || s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'doEvento' || s.jog === 'encantado')   // encantado: Curse of Bloodletting
     && (s.depois === undefined || (s.muda.prevenir === true && Array.isArray(s.depois)
-      && s.depois.every((f: Efeito) => f.op === 'marcador') && M.fxSuportado(s.depois))),
+      && M.depoisOk(s.depois))),
 };
 // "As this enters, you may sacrifice any number of Foods. It enters with three +1/+1 counters for each" (Feasting
 // Hobbit, 614.1c): emVez [sacrificar {f, qtd ate qualquer}, marcador {em este, qtd {conta resultado, mult}}]
