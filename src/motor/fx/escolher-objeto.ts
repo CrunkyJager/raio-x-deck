@@ -1,5 +1,6 @@
 // src/motor/fx/escolher-objeto.ts — "choose a [permanent]" sem mirar (115.10a): escolherObjeto. Saiu de fx/extra.ts (teto de linhas,
-// WRAITHSEER nuvem 23/12). em 'anterior' + qtd {ate}: escolhe até N entre os objetos do efeito anterior ("tapped this way").
+// WRAITHSEER nuvem 23/12). em 'anterior' + qtd {ate}: escolhe até N entre os objetos do efeito anterior ("tapped this way");
+// f + qtd {ate}: até N (ou "any number") das que batem, sem mirar; o seguinte usa em 'anterior' (Abdel Adrian).
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Perguntar } from '../nucleo';
 import { H, objsDe, qtdDe, escolherN, ateOk } from '../efeitos';
 
@@ -12,13 +13,17 @@ Object.assign(H, {
     // em 'anterior' + qtd {ate}: "choose up to N of the creatures tapped this way" (Suppression Ray): escolhe até N entre as do efeito anterior
     campos: ['f', 'acumula'], qtd: (q: any) => q === undefined || ateOk(q),
     ok: (f: Efeito) => (f.em === 'anterior' ? f.f === undefined && f.qtd !== undefined && !f.acumula && !f.quem
-      : f.em === undefined && f.qtd === undefined && M.filtroOk(f.f))
+      : f.em === undefined && (f.qtd === undefined || (!f.acumula && !f.quem)) && M.filtroOk(f.f))
       && (f.acumula === undefined || f.acumula === true) && [undefined, 'cadaAtual'].includes(f.quem) && (f.quem === undefined || f.acumula),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar) {
       if (f.em === 'anterior') {
         const l = objsDe(e, f, ctx).filter(o => o.zona === 'campo'), n = Math.min(l.length, qtdDe(e, f.qtd, ctx));
         const ids = ask ? escolherN(ask, ctx.voce, 'escolha', l.map(o => o.id), n) : l.slice(0, n).map(o => o.id);   // pagou N: escolhe N
         ctx.movidos = ids.map((id: number) => ({ id, ts: e.objs[id].ts })); return; }
+      if (f.qtd !== undefined) {   // f + qtd {ate}: "exile any number of other nonland permanents you control" (Abdel Adrian): até N, pode nenhuma
+        const l = M.objetosQue(e, f.f, ctx), n = Math.min(l.length, qtdDe(e, f.qtd, ctx));
+        const ids = ask && n ? escolherN(ask, ctx.voce, 'escolha', l.map((o: Obj) => o.id), n, { podeMenos: true }) : [];
+        ctx.movidos = ids.map((id: number) => ({ id, ts: e.objs[id].ts })); M.log(e, e.jogs[ctx.voce].nome, 'escolhe', ids.length); return; }
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce, F = e.objs[ctx.este];
       if (f.acumula && !ctx.juntou) { ctx.movidos = []; ctx.juntou = true; }   // a 1ª escolha do lote zera o 'anterior'
       // a IA (1ª opção): o melhor que não é seu; dos seus, o pior (Riches: o oponente entrega uma das dele)

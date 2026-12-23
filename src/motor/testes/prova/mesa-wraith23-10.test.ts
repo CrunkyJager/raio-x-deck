@@ -118,3 +118,30 @@ prova('regra 702.122a', 'tripular 3 com uma ficha Piloto (tripulaComMais 2) sozi
   M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], cores: '', tipos: ['Creature'], sub: ['Pilot'], est: [{ modo: 'tripulaComMais', afeta: 'este', qtd: 2 }] } } as any, { voce: 0, este: -1 } as any, null as any);
   const v = objN(e, 0, RB); ok(!M.temTipo(e, v, 'Creature'), 'ainda não'); ativa(e, RB); resolveTudo(e); ok(M.temTipo(e, v, 'Creature'), 'tripulado pelo Piloto');
 });
+
+// ---------- família: "exile any number of [filtro] you control" sem mirar (escolherObjeto f + qtd {ate}, fx/escolher-objeto.ts) ----------
+// Abdel Adrian: "When Abdel Adrian enters, exile any number of other nonland permanents you control until Abdel Adrian leaves the
+// battlefield. Create a 1/1 white Soldier creature token for each permanent exiled this way."
+const AB = "Abdel Adrian, Gorion's Ward";
+const soldados = (e: any) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 0 && M.dadoDe(e, e.objs[i]).sub.includes('Soldier'));
+const abdel = (quero: string[]) => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Plains'), [0, GB], [0, 'Sol Ring'], [1, HG0]], mao: [[0, AB]] }); let viu: string[] = [];
+  conjura(e, AB, (p: any) => { if (p.tipo !== 'escolha') return -1; viu = p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n);
+    const k = p.ops.findIndex((o: any) => o.id !== undefined && quero.includes(e.objs[o.id].n)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'nenhum'); });
+  return { e, viu };
+};
+const HG0 = 'Hill Giant';
+prova(AB, 'exilo o Urso e o Sol Ring: duas fichas Soldado 1/1 brancas; quando Abdel sai, os dois voltam', () => {
+  const { e, viu } = abdel([GB, 'Sol Ring']); ok(!viu.includes('Plains') && !viu.includes(AB) && !viu.includes(HG0), 'só outras não-terreno minhas: ' + viu);
+  ok(naZona(e, 0, 'exilio').includes(GB) && naZona(e, 0, 'exilio').includes('Sol Ring'), 'exilados'); igual(soldados(e).length, 2);
+  const s = e.objs[soldados(e)[0]]; igual([M.poder(e, s), M.resistencia(e, s)], [1, 1]); igual(M.dadoDe(e, s).cores, 'W');
+  M.mover(e, objN(e, 0, AB).id, 'cemiterio'); resolveTudo(e); ok(noCampo(e, 0).includes(GB) && noCampo(e, 0).includes('Sol Ring'), 'voltaram: ' + noCampo(e, 0));
+});
+prova(AB, 'controle: "any number" pode ser nenhum: nada exilado, nenhuma ficha', () => {
+  const { e } = abdel([]); ok(noCampo(e, 0).includes(GB), 'Urso ficou'); igual(soldados(e).length, 0);
+});
+prova('regra 115.10a', 'escolherObjeto f + qtd ate: valida; sem ask escolhe nenhuma', () => {
+  const f: any = { op: 'escolherObjeto', f: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, qtd: { ate: 'qualquer' } };
+  ok(M.fxSuportado([f]), 'aceita'); ok(!M.fxSuportado([{ ...f, qtd: 2 }]), 'qtd fixa não (só ate)'); ok(!M.fxSuportado([{ ...f, acumula: true }]), 'com acumula não');
+  const e = cena({ campo: [[0, GB]] }); const ctx: any = { voce: 0, este: -1 }; M.executar(e, f, ctx, null as any); igual(ctx.movidos, []);
+});
