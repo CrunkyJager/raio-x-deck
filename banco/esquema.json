@@ -2845,6 +2845,10 @@
           "const": true,
           "description": "prevenirDeFonte: previne TODO o dano que a fonte escolhida causaria neste turno, a qualquer jogador ou permanente (Prahv, Spires of Order); sem ele, só a próxima vez e só a você"
         },
+        "nomesDe": {
+          "const": "oponentes",
+          "description": "escolher o 'nome': as opções são os nomes das cartas não terreno dos oponentes (\"your opponents can't cast spells with the chosen name\", Failure // Comply); sem isso, os do seu grimório"
+        },
         "incolor": {
           "const": true,
           "description": "escolher o 'cor': 'C' (incolor) também é opção (\"protection from colorless or from the color of your choice\": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor"

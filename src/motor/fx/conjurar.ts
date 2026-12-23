@@ -292,11 +292,11 @@ Object.assign(H, {
     },
   },
   escolher: {   // "choose a creature type / a color / a number" na resolução: vale para os efeitos seguintes (ctx.escolha)
-    campos: ['o', 'tipos', 'xAte', 'incolor'],   // xAte: 0 a N, do maior ao 0 (Galvanic Discharge); incolor: 'C' também é opção (Giver of Runes)
+    campos: ['o', 'tipos', 'xAte', 'incolor', 'nomesDe'],   // xAte: 0 a N, do maior ao 0 (Galvanic Discharge); incolor: 'C' também é opção (Giver of Runes)
     qtd: q => q === undefined,
     ok: f => (f.incolor === undefined || (f.incolor === true && f.o === 'cor' && f.quem !== 'cadaAtual')) && (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || f.o === 'nome' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : f.o === 'nome' ? M.nomesDoGrimorio(e, ctx.voce) : null;   // Season of Gathering
+      let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : f.o === 'nome' ? (f.nomesDe === 'oponentes' ? M.nomesDosOponentes : M.nomesDoGrimorio)(e, ctx.voce) : null;   // Season of Gathering
       if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...(f.incolor ? 'CWUBRG' : 'WUBRG')].map(v => ({ a: 'cor', v })) : f.xAte !== undefined ? [...Array(Math.max(0, qtdDe(e, f.xAte, ctx)) + 1).keys()].reverse().map(v => ({ a: 'escolha', v })) : M.faixaNumero(e, f, ctx);
       else if (!ops) {                                               // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();

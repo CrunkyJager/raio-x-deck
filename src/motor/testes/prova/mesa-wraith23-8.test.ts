@@ -154,3 +154,29 @@ prova(RG, 'quem escolhe é o oponente: a IA dele entrega a pior (o Urso), não a
   const { e } = riquezas(); igual(deQuem(e, GB), [0], 'o Urso veio'); igual(deQuem(e, HG), [1], 'o Gigante ficou');
 });
 prova(RG, 'controle: a minha criatura não entra na escolha e segue minha', () => { const { e } = riquezas(); igual(deQuem(e, OR), [0]); });
+
+// ---------- família: nome escolhido por mágica, sem permanente que o guarde (efeitoTemporario grava o nome: M.fixarNome, nomear.ts) ----------
+// Failure // Comply: Comply (aftermath {W}): "Choose a card name. Until your next turn, your opponents can't cast spells with the chosen name."
+const FC = 'Failure';
+const cumpre = (nome: string) => {
+  const e = cena({ campo: [[0, 'Plains'], [0, FC, { zona: 'cemiterio' }]], mao: [[1, LB], [1, HG], [0, LB]] }); M.avancar(e);
+  let ofertas: string[] = [];
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === FC && o.face !== 'esq');
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'escolha' || p.ctx?.o !== 'nome') return -1; ofertas = p.ops.map((o: any) => o.v); return p.ops.findIndex((o: any) => o.v === nome); });
+  const da = (j: number, n: string) => e.objs[e.jogs[j].zonas.mao.find((id: number) => e.objs[id].n === n)!];
+  return { e, ofertas, da };
+};
+prova('Failure // Comply', 'Comply: nomeio Lightning Bolt; o oponente não pode conjurá-lo, o Hill Giant sim; Comply vai ao exílio', () => {
+  const { e, ofertas, da } = cumpre(LB); ok(ofertas.includes(LB) && ofertas.includes(HG), 'oferece os nomes dos oponentes: ' + JSON.stringify(ofertas));
+  ok(M.naoConjura(e, 1, da(1, LB)), 'o Raio dele não'); ok(!M.naoConjura(e, 1, da(1, HG)), 'o Gigante pode');
+  ok(!M.naoConjura(e, 0, da(0, LB)), 'eu posso (só os oponentes)'); ok(naZona(e, 0, 'exilio').includes(FC), 'aftermath: exilada');
+});
+prova('Failure // Comply', 'controle: o nome fica gravado no efeito (outro "escolhido" depois não muda) e acaba no meu próximo turno', () => {
+  const { e, da } = cumpre(HG); ok(M.naoConjura(e, 1, da(1, HG)), 'o Gigante não'); ok(!M.naoConjura(e, 1, da(1, LB)), 'o Raio pode');
+  for (let g = 0; g < 400 && !(e.turno.ativo === 0 && e.turno.n > 1 && e.turno.passo === 'principal1'); g++) { if (!e.perg) M.avancar(e); else M.responder(e, e.perg.tipo === 'acao' ? Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar')) : M.agenteBasico()(e, e.perg)); }
+  igual(e.turno.ativo, 0); const hg = da(1, HG); ok(hg, 'segue na mão dele (sem terrenos)'); ok(!M.naoConjura(e, 1, hg), 'no meu próximo turno acabou');
+});
+prova('regra 611.2', 'fixarNome: troca o nome escolhido pelo do ctx; filtro sem "escolhido" fica igual', () => {
+  const s = { modo: 'naoPodeConjurar', afeta: 'cadaOponente', f: { nome: 'escolhido' } };
+  igual(M.fixarNome({ objs: {} } as any, s, { escolha: { nome: LB }, este: -1 }).f.nome, LB); const t = { modo: 'naoPodeConjurar', afeta: 'cadaOponente' }; ok(M.fixarNome({ objs: {} } as any, t, {}) === t);
+});
