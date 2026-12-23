@@ -109,3 +109,23 @@ prova('Virtue of Strength // Garenbrig Growth', 'Garenbrig Growth ({G}, aventura
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === VS && o.face === 0);
   resolveTudo(e, alvoN(e, GB)); ok(naZona(e, 0, 'mao').includes(GB), 'Urso na mão'); ok(naZona(e, 0, 'exilio').includes(VS), 'em aventura no exílio');
 });
+
+// ── Magewright's Stone ──
+const MW = "Magewright's Stone";
+prova(MW, '{1},{T}: desvira criatura alvo (Prodigal Pyromancer virado volta a poder atirar)', () => {
+  const e = cena({ campo: [[0, MW], [0, 'Wastes'], [0, 'Prodigal Pyromancer', { virada: true }]] }); M.avancar(e);
+  ativa(e, MW); resolveTudo(e, alvoN(e, 'Prodigal Pyromancer')); ok(!objN(e, 0, 'Prodigal Pyromancer').virada, 'desvirado'); ok(objN(e, 0, MW).virada, 'a pedra virou');
+});
+
+// ── Oswald Fiddlebender ──
+const OF = 'Oswald Fiddlebender';
+prova(OF, '{W},{T}, sacrificar um artefato: busca artefato de valor de mana igual a 1 + o sacrificado e põe no campo (Ornithopter 0 → Sol Ring 1; Mind Stone 2 não)', () => {
+  const e = cena({ campo: [[0, OF], [0, 'Plains'], [0, 'Ornithopter']] }); noGrim(e, 'Sol Ring'); noGrim(e, 'Mind Stone'); const l: string[] = []; M.avancar(e);
+  ativa(e, OF); resolveTudo(e, ou(listaCartas(e, l), pegaCarta(e, 'Sol Ring')));
+  ok(l.includes('Sol Ring') && !l.includes('Mind Stone'), 'só valor 1: ' + l); ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring entrou');
+  ok(naZona(e, 0, 'cemiterio').includes('Ornithopter'), 'Ornithopter sacrificado'); ok(objN(e, 0, OF).virada, 'Oswald virou');
+});
+prova(OF, 'Activate only as a sorcery: no turno do oponente não ativa', () => {
+  const e = cena({ campo: [[0, OF], [0, 'Plains'], [0, 'Ornithopter']] }); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); M.avancar(e);
+  ok(!e.perg || !e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id]?.n === OF), 'sem ativar no turno do oponente');
+});
