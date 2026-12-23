@@ -1,0 +1,1 @@
+{"v":2,"n":"Mist-Cloaked Herald","id":"74255add-2894-4c31-81c1-d38873fa325f","oracleHash":"30291fe1","custo":{"p":["U"]},"vm":1,"ci":"U","cores":"U","tipos":["Creature"],"sub":["Merfolk","Warrior"],"pt":[1,1],"est":[{"modo":"naoPodeSerBloqueada","afeta":"este"}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-8.test.ts"}}
