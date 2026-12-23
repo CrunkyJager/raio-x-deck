@@ -23,3 +23,33 @@ prova('Skirge Familiar', 'Discard a card: Add {B} — descarta uma carta da mão
 prova('Skirge Familiar', 'controle: mão vazia, não há o que descartar — sem a opção', () => {
   const e = cena({ campo: [[0, SF]] }); M.avancar(e); igual(descMana(e).length, 0);
 });
+
+// ---------- família: "a menos que pague" com mana contada (fx anular + aMenosQue.qtd: conta junta 'maior') ----------
+// Repulsive Mutation: "Put X +1/+1 counters on target creature you control. Then counter up to one target spell unless its
+// controller pays mana equal to the greatest power among creatures you control." O formato já tinha: custo {mana:{x:1}} + qtd.
+const RM = 'Repulsive Mutation', CROW = 'Storm Crow', BEARS = 'Grizzly Bears';
+const mutacao = (x: number, paga: boolean) => {
+  const e = cena({ campo: [[0, BEARS], ...terrenos(x, 0, 'Wastes'), [0, 'Forest'], [0, 'Island']], mao: [[0, RM]] });
+  e.por(1, CROW, { zona: 'mao' }); for (let i = 0; i < 5; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === CROW) : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (s: any) => s.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'oponente conjurou o Storm Crow (sobram {3})');
+  for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'));
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === RM && (o.x === undefined || o.x === x));
+  resolveTudo(e, (p: any) => {
+    if (p.tipo === 'x') return p.ops.findIndex((o: any) => o.x === x || o.v === x);
+    if (p.tipo === 'alvo') return p.ops.findIndex((o: any) => o.o !== undefined && [BEARS, CROW].includes(e.objs[o.o].n));
+    if (p.tipo === 'aMenosQuePagar') return p.ops.findIndex((o: any) => o.a === (paga ? 'pagar' : 'naoPagar'));
+    return -1;
+  });
+  return e;
+};
+prova('Repulsive Mutation', 'X=2: Urso 4/4; o oponente tem {3} e não paga 4 (maior poder) — Storm Crow anulado', () => {
+  const e = mutacao(2, true);
+  igual(mais1(objN(e, 0, BEARS)), 2, 'dois +1/+1'); ok(!noCampo(e, 1).includes(CROW), 'não entrou'); ok(naZona(e, 1, 'cemiterio').includes(CROW), 'anulado');
+});
+prova('Repulsive Mutation', 'controle: X=1, Urso 3/3: com {3} o oponente paga e o Storm Crow entra', () => {
+  const e = mutacao(1, true); igual(mais1(objN(e, 0, BEARS)), 1); ok(noCampo(e, 1).includes(CROW), 'pagou 3 e entrou');
+});
