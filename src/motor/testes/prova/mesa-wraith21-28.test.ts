@@ -59,7 +59,7 @@ prova('regra: controle Hill Giant original', 'o Hill Giant de verdade virar alvo
   M.evento(e, { ev: 'alvoDe', id: g.id, por: g.id, j: 0 }); M.avancar(e); resolveTudo(e); ok(e.campo.includes(g.id));
 });
 
-// ── família "spells you cast from exile have convoke" (M.afetaAoConjurar: a carta sendo conjurada conta como conjurada da zona onde está, 601.2a) ──
+// ── família "spells you cast from exile have convoke" (deZonaOk: a mágica conta como conjurada da zona de onde veio, 601.2a) ──
 const PT = 'Party Thrasher', HB = 'Hoarding Broodlord';
 prova(PT, 'mágica não criatura conjurada do exílio tem convoke; da mão não; criatura do exílio não', () => {
   const e = cena({ campo: [[0, PT], [0, 'Grizzly Bears']] });
