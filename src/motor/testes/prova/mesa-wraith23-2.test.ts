@@ -71,3 +71,24 @@ prova(DH, 'ao entrar exila X (criaturas suas de poder 4+); na sua próxima etapa
 prova('regra: o atrasado só conta as que continuam no exílio (400.7: saiu, é outro objeto)', 'uma das exiladas saiu do exílio antes: só 2 de dano', () => {
   igual(40 - dragonhawk(1).jogs[1].vida, 2);
 });
+
+// ── família "vira cópia de carta no cemitério" (copiarPermanente com fonte {alvo} no cemitério + kw + mantemHabil 'esta': já existia; a falta estava desatualizada) ──
+const LL = 'Likeness Looter';
+const looter = () => {
+  const e = cena({ campo: [[0, LL]] }); e.perg = null; const l = objN(e, 0, LL);
+  const u = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }), w = e.por(0, 'Colossal Dreadmaw', { zona: 'cemiterio' }), o = e.por(1, 'Hill Giant', { zona: 'cemiterio' });
+  return { e, l, u, w, o };
+};
+prova(LL, '{X}: vira cópia da carta de criatura alvo do SEU cemitério com vm X, com voar e esta habilidade (só como feitiço)', () => {
+  const { e, l, u } = looter(); const atv = M.carta(LL).atv[1];
+  igual(atv.vel, 'feitico');
+  M.executar(e, atv.fx[0] as any, { voce: 0, este: l.id, x: 2, ilegal: {}, lki: {}, alvos: [[{ o: u.id, ts: u.ts }]] } as any, resp('pagar') as any);
+  const d = M.dadoDe(e, l);
+  igual([d.n, M.poder(e, l), M.resistencia(e, l), M.temKw(e, l, 'voar')], ['Grizzly Bears', 2, 2, true], 'é um Urso com voar');
+  ok((d.atv || []).some((a: any) => a.fx.some((f: any) => f.op === 'copiarPermanente')), 'manteve a habilidade de cópia');
+  ok(!(d.atv || []).some((a: any) => a.fx.some((f: any) => f.op === 'comprar')), 'perdeu o saqueio (não é "esta habilidade")');
+});
+prova('regra: alvo da cópia no cemitério com vm X (115.1, 707.2)', 'com X = 2 só o Urso do seu cemitério é alvo; nem o de vm 6 nem a carta do oponente', () => {
+  const { e, u } = looter(); const f = M.carta(LL).atv[1].alvos[0].f;
+  igual(M.objetosQue(e, f, { voce: 0, x: 2 } as any).map((o: any) => o.id), [u.id]);
+});
