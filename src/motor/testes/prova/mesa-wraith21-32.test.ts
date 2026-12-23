@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-32.test.ts — WRAITHSEER nuvem 21/12 (ramo wraith-faltas21-32): 8 cartas com "falta", consertadas pela CAUSA (família).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, cena, M, ok, igual, objN, conj, resolveTudo, noCampo, ate, atacaCom, fecha } from './ajuda';
+import { prova, cena, M, ok, igual, objN, conj, resolveTudo, noCampo, ate, atacaCom, fecha, ativa } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const magiasNoTurno = (e: any, j: number, ns: string[]) => { e.jogs[j].conjH = { t: e.turno.n, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; };
 
@@ -58,3 +58,15 @@ for (const comStaff of [true, false])
     const v1 = e.jogs[1].vida; M.avancar(e); conj(e, 'Exsanguinate'); resolveTudo(e, xis(1));
     igual(v1 - e.jogs[1].vida, comStaff ? 3 : 2);
   });
+
+// ---------- família 5: contar quantas vezes você conjurou seu comandante da zona de comando (conta {de:'voce', o:'comandanteConjurado'}) ----------
+for (const vezes of [2, 0])
+  prova('Thunderclap Drake', '{2}{U}, sacrifique: a próxima instantânea/feitiço do turno é copiada uma vez por conjuração do comandante da zona de comando (' + vezes + '): Divination compra ' + 2 * (vezes + 1), () => {
+    const e = cena({ campo: [[0, 'Thunderclap Drake'], ...Array(6).fill([0, 'Island'])], mao: [[0, 'Divination']] }); e.pend = [];
+    e.jogs[0].imposto = vezes ? { 999: vezes } : {};   // CR 903.8: o registro do imposto do comandante
+    igual(M.qtd(e, { conta: { de: 'voce', o: 'comandanteConjurado' } }, { voce: 0 }), vezes, 'a conta');
+    ativa(e, 'Thunderclap Drake'); resolveTudo(e); ok(!noCampo(e, 0).includes('Thunderclap Drake'), 'sacrificado');
+    const m0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, 'Divination'); resolveTudo(e);
+    igual(e.jogs[0].zonas.mao.length - m0 + 1, 2 * (vezes + 1), 'cartas compradas');
+  });
+
