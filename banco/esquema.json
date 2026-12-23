@@ -3518,6 +3518,10 @@
           "type": "boolean",
           "description": "o dano é a um jogador ou planeswalker (Neheb)"
         },
+        "herdaAlvos": {
+          "const": true,
+          "description": "gatilho de efeitoTemporario sem alvos próprios: os {alvo:N} do fx são os da habilidade que criou o efeito, escolhidos ao resolver ela (603.7c, como o atrasado): \"Choose target creature an opponent controls. Whenever you attack this turn, Jaya deals damage … to that creature\" (Jaya, Fiery Negotiator −2)"
+        },
         "jogAlvo": {
           "type": "integer",
           "minimum": 0,

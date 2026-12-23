@@ -97,3 +97,18 @@ prova('regra: buscar decide voce', 'controle: buscar comum (Demonic Tutor) é es
   const e = cena({ mao: [[0, 'Demonic Tutor']], campo: [[0, 'Swamp'], [0, 'Swamp']] }); e.por(1, 'Hill Giant', { zona: 'grimorio' });
   M.avancar(e); conj(e, 'Demonic Tutor'); resolveTudo(e); ok(!naZona(e, 0, 'mao').includes('Hill Giant'));
 });
+
+// ── família "gatilho temporário que usa o alvo da habilidade que o criou" (efeitoTemporario gat com fx {alvo:N}: herda o alvo, como o atrasado — 603.7c) ──
+const jayaMenos2 = (ataca: number) => {
+  const e = cena({ campo: [[0, JY], [0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [1, 'Craterhoof Behemoth'], [1, 'Hill Giant']] });
+  const o = objN(e, 0, JY), alvo = objN(e, 1, 'Craterhoof Behemoth'); M.avancar(e);
+  const k = e.perg.ops.findIndex((x: any) => x.a === 'ativar' && x.id === o.id && x.k === 2); ok(k >= 0, 'ativa −2'); M.responder(e, k);
+  alvoObj(e, 'Craterhoof Behemoth'); resolveTudo(e);
+  if (ataca) { ate(e, 'atacar'); for (const n of ['Grizzly Bears', 'Llanowar Elves'].slice(0, ataca)) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); resolveTudo(e, semBloqueio); }
+  return { e, alvo, giant: objN(e, 1, 'Hill Giant') };
+};
+prova(JY, '−2: atacando com duas criaturas, Jaya causa 2 de dano à criatura escolhida (e só a ela)', () => {
+  const { alvo, giant } = jayaMenos2(2); igual([alvo.dano, giant.dano], [2, 0]);
+});
+prova(JY, '−2: atacando com uma, 1 de dano', () => { igual(jayaMenos2(1).alvo.dano, 1); });
+prova('regra: gatilho temporário com alvo herdado', 'controle: sem atacar, nenhum dano', () => { igual(jayaMenos2(0).alvo.dano, 0); });

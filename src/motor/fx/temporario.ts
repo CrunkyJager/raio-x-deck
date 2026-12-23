@@ -72,6 +72,9 @@ const substOkT = (f: Efeito, s: Subst) => f.proximaMagica ? s.ev === 'anulada' &
     && (!(s.quem && s.quem.este) || (tipoSubst(s) === 'dano' && f.em === undefined && Object.keys(s.quem).length === 1));
 // anulada: Veil of Summer; quem este: a própria fonte, presa ao objeto (Gideon: "prevent all damage that would be dealt to him this turn")
 // "the next spell of the chosen type … as though it had flash" (Progenitor's Icon)
+// herdaAlvos (603.7c): o gatilho temporário usa os alvos de quem o criou; sem ele, {alvo:N} só com o alvo N declarado no gatilho
+M.alvosGatOk = (g: Gatilho) => g.herdaAlvos === true ? !(g.alvos || []).length
+  : g.herdaAlvos === undefined && M.alvosUsados(g.fx).every((i: number) => (g.alvos || [])[i]);
 const proxOk = (f: Efeito) => !f.proximaMagica || (f.em === undefined && !(f.gat || []).length && f.dura === 'fimDoTurno'
   && (!(f.est || []).length || (!(f.subst || []).length && f.est.every((s: Estatica) => s.modo === 'conjurarComLampejo'
     || (s.modo === 'continuo' && ehFiltro(s.afeta) && s.afeta.zona === 'pilha')))));   // "the next instant or sorcery … has storm" (Storm, Force of Nature)
@@ -148,8 +151,9 @@ Object.assign(H, {
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)
         : f.dura === 'fimProximoTurnoSeu' ? M.fimDe(e, ctx.voce) : ctx.voce;
       const prox = f.proximaMagica ? { proxMag: true, mag: null } : {};
-      const gat = (f.gat || []).map((g: Gatilho) => g.jogAlvo === undefined ? g
-        : { ...g, _jog: jogsDe(e, { quem: { alvo: g.jogAlvo } }, ctx)[0] ?? -1 });
+      const herda = { _mem: { alvos: ctx.alvos, ilegal: ctx.ilegal, lkiAlvos: ctx.lki && ctx.lki.alvos } };   // herdaAlvos: os de quem criou (Jaya −2)
+      const gat = (f.gat || []).map((g: Gatilho) => ({ ...g, ...(g.herdaAlvos ? herda : {}),
+        ...(g.jogAlvo === undefined ? {} : { _jog: jogsDe(e, { quem: { alvo: g.jogAlvo } }, ctx)[0] ?? -1 }) }));
       (e.efTemp || (e.efTemp = [])).push({ ctrl, est, subst, gat, n, ...(f.emblema ? { emb: true } : {}), este, ids, ...prox, fim, ts: ++e.ts });
     },
   },
