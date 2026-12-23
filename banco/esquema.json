@@ -1909,6 +1909,10 @@
             "$ref": "#/$defs/subst"
           }
         },
+        "x": {
+          "$ref": "#/$defs/qtd",
+          "description": "gatilhoAtrasado: quantia fixada ao criar o atrasado (608.2h), lida nos efeitos dele como {conta:{de:'X'}} (Nine-Lives Familiar: \"with one fewer revival counter\" = marcadores do evento menos 1)"
+        },
         "quando": {
           "$ref": "#/$defs/gat",
           "description": "gatilhoAtrasado; reflexo (CR 603.12): o gatilho \"quando você fizer isso\" (ev reflexo, com alvos/fx), que vai à pilha logo depois"

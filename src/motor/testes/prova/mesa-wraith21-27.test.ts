@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-27.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, noCampo, ativa, resolveTudo, objN, terrenos } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, noCampo, ativa, resolveTudo, objN, terrenos, respE } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const pr = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 
@@ -31,3 +31,29 @@ prova('regra: comHabMana (605.1a)', 'habilidade de mana é a ativada que produz 
   const e = cena({ campo: [[0, 'Sol Ring'], [0, MB], [0, 'Llanowar Elves']] });
   igual(M.objetosQue(e, { comHabMana: true, zona: 'campo' }, { voce: 0 }).map((o: any) => o.n).sort(), ['Llanowar Elves', 'Sol Ring']);
 });
+
+// ── família "quantia fixada ao criar o gatilho atrasado" (gatilhoAtrasado x, lida como {conta:{de:'X'}}; 608.2h) ──
+const NL = 'Nine-Lives Familiar';
+const rev = (e: any) => (objN(e, 0, NL)?.marc as any)?.revival;
+prova(NL, 'conjurado entra com 8 marcadores de renascimento; morre com marcador: volta na próxima etapa final com UM A MENOS', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp')], mao: [[0, NL]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === NL); resolveTudo(e); igual(rev(e), 8, 'entra com 8');
+  M.executar(e, { op: 'destruir', em: { todos: { nome: NL, zona: 'campo' } } }, { voce: 1, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' })); resolveTudo(e); ok(!noCampo(e, 0).includes(NL), 'morreu');
+  for (let g = 0; g < 400 && !noCampo(e, 0).includes(NL); g++) { M.avancar(e); if (e.perg) M.responder(e, 0); }
+  igual([noCampo(e, 0).includes(NL), rev(e)], [true, 7], 'voltou com 7');
+});
+prova('regra: gatilhoAtrasado x é fixado ao criar (608.2h)', 'o valor sai do contexto de quem o criou, não do evento da etapa final', () => {
+  ok(M.fxSuportado([{ op: 'gatilhoAtrasado', x: { conta: { de: 'evento', o: 'marcadores', marc: 'revival' }, soma: -1 }, quando: { ev: 'fase', passo: 'final', deQuem: 'cadaJogador', fx: [{ op: 'ganharVida', quem: 'voce', qtd: { conta: { de: 'X' } } }] } }]), 'aceito');
+  const e = cena({ campo: [[0, URSO]] }); e.perg = null; const v0 = e.jogs[0].vida;
+  M.executar(e, { op: 'gatilhoAtrasado', x: 3, quando: { ev: 'fase', passo: 'final', deQuem: 'cadaJogador', fx: [{ op: 'ganharVida', quem: 'voce', qtd: { conta: { de: 'X' } } }] } }, { voce: 0, este: objN(e, 0, URSO).id, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
+  for (let g = 0; g < 400 && e.jogs[0].vida === v0; g++) { M.avancar(e); if (e.perg) M.responder(e, 0); }
+  igual(e.jogs[0].vida, v0 + 3);
+});
+prova('regra: marcadores do evento são os do objeto do evento (LKI se saiu, 603.10a)', 'morreu com 2: lê 2 (não os do jogador); evento de dano a jogador segue lendo o jogador (Vexing Radgull)', () => {
+  const e = cena({ campo: [[0, URSO]] }); const u = objN(e, 0, URSO); (u.marc as any)['+1/+1'] = 1; (e.jogs[0] as any).marc = { rad: 4 };
+  const c = { de: 'evento', o: 'marcadores', marc: 'revival' };
+  igual(M.contar(e, c, { voce: 0, ev: { ev: 'zona', id: u.id, de: 'campo', para: 'cemiterio', marcLki: { revival: 2 } } }), 2, 'LKI');
+  igual(M.contar(e, { ...c, marc: '+1/+1' }, { voce: 0, ev: { ev: 'ataca', id: u.id, j: 0 } }), 1, 'no campo: o de agora (Ordeal of Nylea)');
+  igual(M.contar(e, { ...c, marc: 'rad' }, { voce: 0, ev: { ev: 'dano', id: u.id, jog: 0, q: 2 } }), 4, 'dano a jogador: o jogador');
+});
+

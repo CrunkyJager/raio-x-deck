@@ -3,8 +3,7 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Perguntar, type Responder } from '../nucleo';
 import type { AlvoEscolhido, PalavraChave } from '../nucleo';
 type Escolhidos = AlvoEscolhido[] | null;   // os alvos de um índice na mágica copiada
-import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, copiaDe } from '../efeitos';
-
+import { H, dentroCada, dentroObj, comCada, comObj, objsDeQualquer, movidos, objsDe, jogsDe, qtdDe, qtdOk, copiaDe } from '../efeitos';
 // escolhe agora um oponente vivo (quem resolve; um só ou sem pergunta: o primeiro) — Faramir, Wishclaw Talisman
 M.escolherOponente = (e: Estado, ctx: Ctx, ask?: Perguntar) => { const ops = M.vivos(e).filter(x => x !== ctx.voce);
   return ops.length < 2 || !ask ? ops[0] : ask(ctx.voce, 'escolha', ops.map(x => ({ a: 'jogador', jog: x })), { o: 'oponente', fonte: (e.objs[ctx.este] || {}).n }).jog; };
@@ -95,14 +94,14 @@ Object.assign(H, {
   // (nesteTurno: só neste turno; proximoTurno: só depois deste). Leva o que o efeito sabe: a fonte (este), as fichas
   // criadas e o lki; quem controla é quem o criou (603.7d). Disparo e fim: gatilhos.ts (M.evento) e turno.ts.
   gatilhoAtrasado: {
-    campos: ['quando'],
-    ok: f => M.atrasadoOk(f.quando),
+    campos: ['quando', 'x'],   // x: quantia fixada ao criar (608.2h), lida lá como {conta:{de:'X'}} ("with one fewer revival counter")
+    ok: f => M.atrasadoOk(f.quando) && (f.x === undefined || qtdOk(f.x)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?) {
       // "at the beginning of that player's next end step": oponenteEscolhido (Faramir) escolhe agora; donoDoAlvo (The Eternal Wanderer)
       const q = f.quando.deQuem, lk = ctx.lki?.alvos, preso = q === 'oponenteEscolhido' || q === 'donoDoAlvo';
       const jog = !preso ? undefined : q === 'donoDoAlvo' ? lk?.[0]?.[0]?.dono : M.escolherOponente(e, ctx, ask); if (preso && jog === undefined) return;
       (e.atras || (e.atras = [])).push({ g: f.quando, ctrl: ctx.voce, fonte: ctx.este, n: (e.objs[ctx.este] || e.objs[ctx.item] || {}).n, t: e.turno.n,
-        lki: (ctx.lki && ctx.lki.este) || (e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? M.lkiDe(e, e.objs[ctx.este]) : null), mem: M.memAtrasado(e, f.quando, ctx, jog), ts: ++e.ts });
+        lki: (ctx.lki && ctx.lki.este) || (e.objs[ctx.este] && e.objs[ctx.este].zona === 'campo' ? M.lkiDe(e, e.objs[ctx.este]) : null), mem: { ...M.memAtrasado(e, f.quando, ctx, jog), ...(f.x !== undefined ? { x: qtdDe(e, f.x, ctx) } : {}) }, ts: ++e.ts });
     },
   },
   // CR 603.12: gatilho reflexo ("when you do, …"): criado na resolução, dispara na hora; vai à pilha da próxima vez que
