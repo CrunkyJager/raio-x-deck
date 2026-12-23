@@ -46,7 +46,9 @@ function porBate(e: Estado, F: FonteSubst, por: Filtro, fonte: Obj) {
   return !Object.keys(resto).length || M.bate(e, fonte, resto, { voce: F.ctrl, este: F.id });
 }
 // depois da prevenção (615.5): efeitos sem escolha e sem dano novo (Vigor, Bloatfly Swarm: marcador; The Mindskinner: moer)
-const DEPOIS_OK = new Set(['marcador', 'moer', 'perderVida', 'ganharVida', 'comprar', 'ficha']);
+// reflexo: "when damage is prevented this way, [fonte] deals that much damage to any other target" (Phyrexian Vindicator, 603.2):
+// o gatilho vai à pilha com alvo próprio e leva o dano prevenido em {conta:{de:'resultado'}} (memReflexo)
+const DEPOIS_OK = new Set(['marcador', 'moer', 'perderVida', 'ganharVida', 'comprar', 'ficha', 'reflexo']);
 M.depoisOk = (fxs: any[]) => fxs.every((f: any) => f && DEPOIS_OK.has(f.op)) && M.fxSuportado(fxs);
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;

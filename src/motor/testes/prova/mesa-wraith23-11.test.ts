@@ -33,3 +33,32 @@ prova('regra 611.2a', "efeitoTemporario quem 'controladorDoAlvo': vale para o co
   const e2 = cena(); M.avancar(e2); M.executar(e2, ef, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, () => ({ a: 'nao' })); ok(!M.naoConjura(e2, 0) && !M.naoConjura(e2, 1), 'ninguém');
   igual(noCampo(e, 1), ['Grizzly Bears']);
 });
+
+// ---------- família: gatilho depois da prevenção, com alvo ("when damage is prevented this way, … deals that much damage to any other target") ----------
+// subst.depois aceita 'reflexo' (vai à pilha, alvo próprio; {conta:{de:'resultado'}} = o dano prevenido) e alvo exceto 'este'
+// Phyrexian Vindicator: "If damage would be dealt to this creature, prevent that damage. When damage is prevented this way,
+// this creature deals that much damage to any other target."
+const PV = 'Phyrexian Vindicator';
+const fereVindicator = (q: number, f: (e: any) => (p: any) => number) => {
+  const e = cena({ campo: [[0, PV], [1, 'Gray Ogre']] }); M.avancar(e); const v = objN(e, 0, PV), G = objN(e, 1, 'Gray Ogre');
+  M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: q } as any, { voce: 1, este: G.id, alvos: [[{ o: v.id, ts: v.ts }]], defAlvos: [{}], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' }));
+  igual(v.dano || 0, 0, 'prevenido'); const ops: any[] = [], vida0 = e.jogs[1].vida; e.perg = null; M.avancar(e);
+  resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') { ops.push(...p.ops); return f(e)(p); } return -1; }); return { e, ops, v, vida0 };
+};
+prova(PV, '7 de dano prevenido → ela causa 7 ao oponente alvo', () => {
+  const { e, vida0 } = fereVindicator(7, () => (p: any) => p.ops.findIndex((o: any) => o.jog === 1));
+  igual(e.jogs[1].vida, vida0 - 7, 'vida do oponente');
+  ok(noCampo(e, 0).includes(PV), 'vive');
+});
+prova(PV, '3 prevenido → 3 no Gray Ogre (2/2) que morre; ela não é alvo possível', () => {
+  const { e, ops, v } = fereVindicator(3, (x: any) => (p: any) => p.ops.findIndex((o: any) => o.o !== undefined && x.objs[o.o].n === 'Gray Ogre'));
+  ok(!noCampo(e, 1).includes('Gray Ogre'), 'Ogre morreu'); ok(!ops.some((o: any) => o.o === v.id), '"any other target": ela não');
+});
+prova(PV, 'controle: sem dano, nenhum gatilho', () => {
+  const e = cena({ campo: [[0, PV], [1, 'Gray Ogre']] }); M.avancar(e); ok(!(e.pend || []).length && !e.pilha.length);
+});
+prova('regra 615.5', "subst.depois aceita reflexo (dano novo vai à pilha); alvo exceto 'este' não mira a fonte", () => {
+  const r = { op: 'reflexo', quando: { ev: 'reflexo', alvos: [{ f: 'qualquerAlvo', exceto: 'este' }], fx: [{ op: 'dano', em: { alvo: 0 }, qtd: { conta: { de: 'resultado' } } }] } };
+  ok(M.depoisOk([r]), 'reflexo aceito'); ok(!M.depoisOk([{ op: 'dano', em: { alvo: 0 }, qtd: 1 }]), 'dano direto (sem pilha) não');
+  igual(M.memReflexo({ resultado: 4 } as any), { resultado: 4 });
+});

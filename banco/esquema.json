@@ -1243,9 +1243,10 @@
           "enum": [
             "equipada",
             "encantado",
-            "doEvento"
+            "doEvento",
+            "este"
           ],
-          "description": "'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento (\"choose another target player\": The Lord of Pain) · \"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
+          "description": "'este': não a própria fonte (\"any other target\": Phyrexian Vindicator) · 'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento (\"choose another target player\": The Lord of Pain) · \"any other target\" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta (\"target players other than that player\": Curse of Surveillance)"
         },
         "umAlvo": {
           "enum": [
