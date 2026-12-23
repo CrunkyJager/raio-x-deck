@@ -1,6 +1,7 @@
 // src/motor/index.ts — motor do Raio-X (T14+, ex-motor2/). Ordem importa: cada módulo usa o que os anteriores penduraram em M.
 import './estado';
 import './contagem';
+import './estado/entra-sub';   // subst entra muda.sub (Master Biomancer)
 import './qtd-diferenca';   // soma e menos da quantidade ("equal to the difference")
 import './contagem-vm';
 import './historia';   // storied: história duradoura (Óin)   // junta 'repetidas' (Vault 21)

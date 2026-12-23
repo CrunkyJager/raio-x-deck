@@ -68,3 +68,18 @@ prova(TD, 'a criatura conjurada do topo do grimório entra com ímpeto', () => {
 prova(TD, 'controle: a mesma criatura conjurada da mão não ganha ímpeto', () => {
   const e = dragao(true); ok(noCampo(e, 0).includes(CD), 'entrou'); ok(!M.temKw(e, objN(e, 0, CD), 'pressa'), 'sem ímpeto');
 });
+
+// ---------- família: a substituição de entrada dá subtipo a mais (subst entra muda.sub, efeitos.ts entraComMarcadores) ----------
+// Master Biomancer: "Each other creature you control enters with a number of additional +1/+1 counters on it equal to Master Biomancer's power and as a Mutant in addition to its other types."
+const MB = 'Master Biomancer';
+const bio = (j: number) => { const e = cena({ campo: [[0, MB], ...terrenos(2, j, 'Forest')], mao: [[j, GB]] }); if (j === 1) e.turno.ativo = 1; conjura(e, GB); return { e, u: objN(e, j, GB) }; };
+prova(MB, 'a outra criatura entra Mutante além de Urso, com +1/+1 igual ao poder do Biomante', () => {
+  const { e, u } = bio(0); const sub = M.dadoDe(e, u).sub || []; ok(sub.includes('Mutant'), 'Mutante'); ok(sub.includes('Bear'), 'continua Urso'); igual(u.marc['+1/+1'], 2, 'dois marcadores');
+});
+prova(MB, 'controle: o próprio Biomante não vira Mutante; criatura do oponente também não', () => {
+  const { e } = bio(1); ok(!(M.dadoDe(e, objN(e, 0, MB)).sub || []).includes('Mutant'), 'o Biomante não'); ok(!(M.dadoDe(e, objN(e, 1, GB)).sub || []).includes('Mutant'), 'a do oponente não');
+});
+prova('regra 614.1c', 'subst entra muda.sub: lista de subtipos; sozinha ou com marcadores', () => {
+  const s = (muda: any) => M.substOk({ ev: 'entra', quem: { tipo: ['Creature'], outro: true, ctrl: 'voce' }, muda } as any);
+  ok(s({ sub: ['Zombie'] }), 'só sub'); ok(s({ sub: ['Mutant'], marcadores: { '+1/+1': 1 } }), 'com marcadores'); ok(!s({ sub: [] }), 'vazia não'); ok(!s({ sub: 'Mutant' }), 'texto solto não');
+});

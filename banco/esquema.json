@@ -4403,6 +4403,11 @@
             },
             "prevenir": {
               "type": "boolean"
+            "sub": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "ev entra: entra também com estes subtipos, além dos seus (\"and as a Mutant in addition to its other types\", Master Biomancer)"
+            },
             },
             "impedir": {
               "type": "boolean",
