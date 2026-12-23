@@ -96,3 +96,25 @@ prova('Powerstone', 'ficha Powerstone: duas pagam o {2} do Hedron Archive (habil
 prova('Powerstone', 'controle: Floresta + Powerstone não pagam o Urso (mágica não-artefato)', () => {
   const e = comPedras([[0, 'Forest']], [[0, GB]]); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'Urso não');
 });
+
+// ---------- família: ficha Piloto sem a habilidade entre aspas (tripulaComMais/selaComMais; as outras 8 Piloto do banco já tinham) ----------
+// Defend the Rider: "Create a 1/1 colorless Pilot creature token with "This token saddles Mounts and crews Vehicles as though its
+// power were 2 greater."" (modo 2)
+const DR = 'Defend the Rider';
+const piloto = () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, DR]] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DR);
+  resolveTudo(e, (p: any) => p.tipo === 'modo' ? p.ops.findIndex((x: any) => x.m === 1) : -1);
+  const id = e.campo.find((i: number) => e.objs[i].ficha); ok(id !== undefined, 'ficha criada'); return { e, o: e.objs[id] };
+};
+prova(DR, 'a ficha Piloto 1/1 tripula e sela como se tivesse 3 de poder; o poder dela continua 1', () => {
+  const { e, o } = piloto(); igual([M.poder(e, o), M.resistencia(e, o)], [1, 1]);
+  igual(M.poderNoCusto(e, o, { tripular: true }), 3, 'tripular'); igual(M.poderNoCusto(e, o, { selar: true }), 3, 'selar'); igual(M.poderTripular(e, o), 3);
+});
+prova(DR, 'controle: no custo escrito na carta (sem tripular/selar) conta o poder de verdade', () => {
+  const { e, o } = piloto(); igual(M.poderNoCusto(e, o, {}), 1);
+});
+prova('regra 702.122a', 'tripular 3 com uma ficha Piloto (tripulaComMais 2) sozinha: o Reckoner Bankbuster vira criatura', () => {
+  const RB = 'Reckoner Bankbuster'; const e = cena({ campo: [[0, RB]] });
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], cores: '', tipos: ['Creature'], sub: ['Pilot'], est: [{ modo: 'tripulaComMais', afeta: 'este', qtd: 2 }] } } as any, { voce: 0, este: -1 } as any, null as any);
+  const v = objN(e, 0, RB); ok(!M.temTipo(e, v, 'Creature'), 'ainda não'); ativa(e, RB); resolveTudo(e); ok(M.temTipo(e, v, 'Creature'), 'tripulado pelo Piloto');
+});
