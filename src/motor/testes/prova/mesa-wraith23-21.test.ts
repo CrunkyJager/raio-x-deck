@@ -42,3 +42,29 @@ prova(HV, 'If this spell was foretold, return all creature cards of that type fr
 prova(HV, 'controle: conjurada da mão devolve até duas cartas do tipo escolhido', () => {
   igual(viagem(false), 2, 'da mão: dois Ursos');
 });
+
+// ── família "alternativo de mana que custa mais" (118.9): o motor só usava o alternativo mais barato; agora vira opção {alt: i} ──
+const RL = 'Reveillark';
+const lark = (evoca: boolean) => {
+  const e = cena({ campo: [...Array(6).fill(0).map(() => [0, 'Plains'])], mao: [[0, RL], [0, GB], [0, GB]] });
+  for (const id of [...e.jogs[0].zonas.mao]) if (e.objs[id].n === GB) M.mover(e, id, 'cemiterio');
+  e.perg = null; ok(podeConjurar(e, RL), 'pode conjurar'); conj(e, RL);
+  ok(e.perg && e.perg.tipo === 'opcao' && e.perg.ops.some((o: any) => o.v && o.v.alt !== undefined), 'oferece o evoke');
+  M.responder(e, e.perg.ops.findIndex((o: any) => evoca ? o.v && o.v.alt !== undefined : o.v && o.v.alt === undefined));
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && o.o !== undefined) : -1);
+  return e;
+};
+test('regra: alternativo só de mana que não é mais barato vira opção {alt: i} (o normal continua primeiro)', () => {
+  const e = cena({ campo: [...Array(6).fill(0).map(() => [0, 'Plains'])], mao: [[0, RL]] }); e.perg = null; podeConjurar(e, RL); conj(e, RL);
+  igual(e.perg.ops.map((o: any) => o.v), [{}, { alt: 0 }]);
+});
+prova(RL, 'Evoke {5}{W}: evocada entra, é sacrificada e a habilidade de sair devolve até duas criaturas de poder 2 ou menos', () => {
+  const e = lark(true);
+  ok(!noCampo(e, 0).includes(RL), 'sacrificada'); igual(noCampo(e, 0).filter((n: string) => n === GB).length, 2, 'dois Ursos voltaram');
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Plains' && e.objs[id].virada).length, 6, 'pagou {5}{W}');
+});
+prova(RL, 'controle: pelo custo normal fica no campo e nada volta', () => {
+  const e = lark(false);
+  ok(noCampo(e, 0).includes(RL), 'no campo'); igual(noCampo(e, 0).filter((n: string) => n === GB).length, 0, 'sem Ursos');
+});
+

@@ -62,7 +62,7 @@ const estAltFisOk = (s: Estatica) => !!s && s.modo === 'custoAlternativo' && s.a
   && Object.keys(s).every(k => ['modo', 'afeta', 'pagar', 'se'].includes(k))
   && !!s.pagar && Object.keys(s.pagar).some(k => k !== 'mana') && M.custoSuportado(s.pagar) && (!s.se || M.seOk(s.se));
 M.estAltOk = (s: Estatica) => estAltManaOk(s) || estAltFisOk(s);
-const altFis = (e: Estado, j: number, o: Obj, d: Dado) => (d.est as Estatica[] || []).map((s, i) => [s, i] as const).filter(([s]) => estAltFisOk(s))
+const altFis = (e: Estado, j: number, o: Obj, d: Dado) => (d.est as Estatica[] || []).map((s, i) => [s, i] as const).filter(([s]) => M.altOpc(s, d))
   .filter(([s]) => { if (!s.se) return true; try { return M.condicao(e, s.se, { voce: j, este: o.id }); } catch (_) { return false; } }).map(([, i]) => i);
 export const fisAlt = (d: Dado, opc: OpcConj) => { const { mana, ...r } = d.est[opc.alt].pagar; return r; };
 // replicar (702.56a): custo adicional pago quantas vezes quiser; copia uma vez por pagamento. kw replicar {custo} da carta, ou est
