@@ -57,7 +57,7 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'custoAlternativo': return f.em === undefined && ehFiltro(s.afeta) && !s.limite && M.estAltOk(s)
       && (s.gratis === true || (!!s.pagar && Object.keys(s.pagar).every(k => k === 'vida')));
     case 'podeOlhar': return f.em === undefined && ehFiltro(s.afeta) && s.afeta.topo === true && so();   // M.olhaTopo (pilha/permissoes.ts)
-    case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
+    case 'naoPodeConjurar': return s.afeta === 'voce' ? so('f') && (!s.f || M.filtroOk(s.f))   // M.naoConjura (f: Hope of Ghirapur)
       : (s.afeta === 'cadaOponente' || s.afeta === 'cadaJogador') && so('f') && (!s.f || M.filtroOk(s.f));
     // "spells that player casts cost {2} less until your next turn" (Will Kenrith −2): mana-reducao.ts
     // aumento de custo até o fim do turno / seu próximo turno (Elspeth Conquers Death II): pilha/aumento.ts

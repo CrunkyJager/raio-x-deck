@@ -1256,6 +1256,10 @@
           },
           "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony); com f filtro de mágica, o alvo também pode ser a habilidade que bate isto (Spider-Sense: \"instant spell, sorcery spell, or triggered ability\")"
         },
+        "feridoPor": {
+          "const": "este",
+          "description": "alvo jogador: só quem levou dano de combate desta fonte neste turno (\"target player who was dealt combat damage by Hope of Ghirapur this turn\")"
+        },
         "exceto": {
           "enum": [
             "equipada",
@@ -3195,13 +3199,14 @@
         },
         "danoCombateCom": {
           "type": "object",
-          "required": ["sub"],
           "additionalProperties": false,
           "properties": {
             "sub": { "type": "array", "items": { "type": "string" } },
-            "ctrl": { "const": "voce" }
+            "ctrl": { "const": "voce" },
+            "f": { "$ref": "#/$defs/filtro" },
+            "quem": { "const": "oponente" }
           },
-          "description": "um jogador levou dano de combate neste turno de uma criatura com um destes subtipos (\"if a player was dealt combat damage by a Zombie this turn\", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava"
+          "description": "f: filtro sobre a fonte como estava ao causar o dano (\"an opponent was dealt combat damage by a legendary creature this turn\", Blitzball); quem 'oponente': só dano em oponente; sub ou f obrigatório. Um jogador levou dano de combate neste turno de uma criatura com um destes subtipos (\"if a player was dealt combat damage by a Zombie this turn\", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava"
         },
         "atacadoPor": {
           "$ref": "#/$defs/filtro",

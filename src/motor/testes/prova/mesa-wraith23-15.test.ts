@@ -58,3 +58,46 @@ prova('regra 605.1a', 'reduzCusto semMana: a habilidade de mana fica com o custo
   ok(!M.estReduzOk({ modo: 'reduzCusto', afeta: { ctrl: 'voce' }, semMana: true, qtd: 2 } as any), 'sem deHabil não');
   ok(M.estReduzOk(M.carta(ZI).est[0]), 'a da Zirda vale');
 });
+
+// ---------- família: quem causou dano de combate a cada jogador no turno (lembrancas.ts anotarFerido: danoCombateCom f/quem, alvo feridoPor) ----------
+// antes só se guardavam os subtipos de quem feriu "algum jogador"; agora cada jogador ferido guarda a fonte como estava (LKI)
+const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const ataca = (e: any, nomes: string[], jog = 1) => { ate(e, 'atacar'); for (const n of nomes) atacaCom(e, objN(e, 0, n), { jog }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio); };
+const temAtivar = (e: any, n: string) => { if (!e.perg) M.avancar(e); return e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === n); };
+// Blitzball: "{T}, Sacrifice this artifact: Draw two cards. Activate only if an opponent was dealt combat damage by a legendary creature this turn."
+const BB = 'Blitzball', HG = 'Hope of Ghirapur', SAT = 'Satoru, the Infiltrator';
+const pronta = { obj: { doente: false } };
+prova(BB, 'depois que uma criatura lendária feriu o oponente em combate: sacrifica e compra duas', () => {
+  const e = cena({ campo: [[0, BB], [0, HG, pronta]], mao: [[0, OR]] }); ataca(e, [HG]); igual(e.jogs[1].vida, 39, 'Hope feriu');
+  const m0 = e.jogs[0].zonas.mao.length; ok(temAtivar(e, BB), 'pode ativar'); ativa(e, BB); resolveTudo(e);
+  igual(e.jogs[0].zonas.mao.length, m0 + 2, 'comprou duas'); ok(naZona(e, 0, 'cemiterio').includes(BB), 'sacrificada');
+});
+prova(BB, 'controle: criatura não lendária feriu o oponente: só a de mana', () => {
+  const e = cena({ campo: [[0, BB], [0, GB, pronta]], mao: [[0, OR]] }); ataca(e, [GB]); igual(e.jogs[1].vida, 38, 'Urso feriu');
+  M.avancar(e); igual(e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === BB).length, 0, 'a de comprar não é oferecida');
+});
+prova('regra 510.2', "danoCombateCom f/quem: lê a fonte do dano em cada jogador; quem 'oponente' não conta dano em você", () => {
+  const e = cena({ jogs: 3, campo: [[0, HG, pronta], [1, GB]], mao: [[0, OR]] }); ataca(e, [HG], 2);
+  const c = { f: { super: ['Legendary'] }, quem: 'oponente' };
+  ok(M.danoCombateComOk(c) && !M.danoCombateComOk({ quem: 'oponente' }) && !M.danoCombateComOk({ f: { super: ['Legendary'] }, quem: 'voce' }), 'formato');
+  ok(M.condicao(e, { danoCombateCom: c }, { voce: 0, este: -1 }), 'para o jogador 0: o oponente 2 levou');
+  ok(!M.condicao(e, { danoCombateCom: c }, { voce: 2, este: -1 }), 'para o jogador 2: quem levou foi ele mesmo');
+  ok(M.condicao(e, { danoCombateCom: { sub: ['Thopter'] } }, { voce: 1, este: -1 }), 'o sub antigo continua');
+  igual(M.feridos(e, 2).map((x: any) => x.n), [HG], 'o 2 guarda a fonte'); igual(M.feridos(e, 1).length, 0, 'o 1 não levou');
+});
+// Hope of Ghirapur: "Sacrifice Hope of Ghirapur: Until your next turn, target player who was dealt combat damage by Hope of Ghirapur
+// this turn can't cast noncreature spells."
+prova(HG, 'feriu o jogador 1: sacrifica mirando ele, que não conjura não criatura até o seu próximo turno', () => {
+  const e = cena({ jogs: 3, campo: [[0, HG, pronta]], mao: [[0, OR], [1, 'Lightning Bolt'], [1, GB]] }); ataca(e, [HG]);
+  const h = objN(e, 0, HG), A = M.carta(HG).atv[0].alvos[0];
+  igual(M.alvosPossiveis(e, A, { voce: 0, este: h.id }), [{ jog: 1 }], 'só o ferido é alvo');
+  ativa(e, HG); if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1); resolveTudo(e);
+  ok(naZona(e, 0, 'cemiterio').includes(HG), 'sacrificada');
+  const bolt = e.por(1, 'Lightning Bolt', { zona: 'mao' }); ok(M.naoConjura(e, 1, bolt), 'Bolt travado'); ok(!M.naoConjura(e, 1, e.por(1, GB, { zona: 'mao' })), 'criatura pode');
+  ok(e.efTemp.some((t: any) => t.ctrl === 1 && t.est.some((s: any) => s.modo === 'naoPodeConjurar') && t.fim === 0), 'efeito no 1, até o próximo turno do 0');
+});
+prova(HG, 'controle: sem dano de combate no turno, nenhum jogador é alvo (não ativa)', () => {
+  const e = cena({ jogs: 3, campo: [[0, HG, pronta]], mao: [[0, OR]] }); M.avancar(e); const h = objN(e, 0, HG);
+  igual(M.alvosPossiveis(e, M.carta(HG).atv[0].alvos[0], { voce: 0, este: h.id }), [], 'sem alvo legal');
+  if (e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === HG)) ativa(e, HG); ok(objN(e, 0, HG), 'não sacrificou');
+});

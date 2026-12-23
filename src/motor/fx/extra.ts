@@ -265,7 +265,8 @@ M.naoConjVale = (e: Estado, j: number, s: any, o: Obj | undefined, F: Obj): bool
   && (!s.limite || conjFeitas(e, j, s.f, F.ctrl) >= s.limite);
 /** de quem é o "não pode conjurar": cadaOponente/oponente = dos outros; cadaJogador = todos (Deafening Silence); encantado (Curse of Exhaustion) */
 M.naoConjQuem = (s: any, dono: number, j: number, encJog?: number): boolean =>
-  s.afeta === 'cadaOponente' || s.afeta === 'oponente' ? dono !== j : s.afeta === 'encantado' ? encJog === j : s.afeta === 'cadaJogador';
+  s.afeta === 'voce' ? dono === j   // efTemp de quem o recebeu (Hope of Ghirapur, Orim's Chant)
+  : s.afeta === 'cadaOponente' || s.afeta === 'oponente' ? dono !== j : s.afeta === 'encantado' ? encJog === j : s.afeta === 'cadaJogador';
 /** "can't cast more than N [f] each turn" (Deafening Silence): as mágicas [f] que j já conjurou neste turno (conjH, cópia na pilha) */
 const conjFeitas = (e: Estado, j: number, f: any, voce: number) => {
   const H = e.jogs[j] && e.jogs[j].conjH; return H && H.t === e.turno.n ? H.l.filter((m: Obj) => !f || M.bate(e, m, f, { voce })).length : 0;

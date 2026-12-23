@@ -155,7 +155,24 @@ M.PALAVRA.revolt = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voc
 // danoCombateCom {sub, ctrl?}: "if a player was dealt combat damage by a Zombie this turn" (Lost Monarch of Ifnir): algum jogador
 // levou dano de combate neste turno de uma criatura com um desses subtipos; ctrl 'voce': só as que você controlava (rondar, 702.76).
 // Lê o danoCombT que combate.ts guarda no controlador de quem causou o dano (os subtipos de quem feriu um jogador no turno).
-M.danoCombateComOk = (c: any) => c === undefined || (!!c && typeof c === 'object' && Array.isArray(c.sub) && c.sub.length > 0
-  && c.sub.every((x: any) => typeof x === 'string') && Object.keys(c).every(k => k === 'sub' || k === 'ctrl') && (c.ctrl === undefined || c.ctrl === 'voce'));
-M.danoCombateCom = (e: Estado, c: { sub: string[], ctrl?: string }, ctx: Ctx) => e.jogs.some((J: any, j: number) => (c.ctrl !== 'voce' || j === ctx.voce)
-  && !!J.danoCombT && J.danoCombT.t === e.turno.n && J.danoCombT.sub.some((x: string) => c.sub.includes(x)));
+// f/quem (lembrancas.ts, anotarFerido): "if an opponent was dealt combat damage by a legendary creature this turn" (Blitzball):
+// o filtro f vale sobre a fonte como estava ao causar o dano (LKI); quem 'oponente' = só o dano em oponente de quem controla a condição.
+const DCC = new Set(['sub', 'ctrl', 'f', 'quem']);
+M.danoCombateComOk = (c: any) => c === undefined || (!!c && typeof c === 'object' && Object.keys(c).every(k => DCC.has(k))
+  && (c.sub === undefined || (Array.isArray(c.sub) && c.sub.length > 0 && c.sub.every((x: any) => typeof x === 'string')))
+  && (c.sub !== undefined || c.f !== undefined) && (c.f === undefined || (!!c.f && typeof c.f === 'object' && M.filtroOk(c.f)))
+  && (c.ctrl === undefined || c.ctrl === 'voce') && (c.quem === undefined || c.quem === 'oponente'));
+M.danoCombateCom = (e: Estado, c: { sub?: string[], ctrl?: string, f?: any, quem?: string }, ctx: Ctx) => {
+  if (c.f || c.quem) return e.jogs.some((_J: any, j: number) => (c.quem !== 'oponente' || j !== ctx.voce) && M.feridos(e, j).some((x: Obj) =>
+    (c.ctrl !== 'voce' || x.ctrl === ctx.voce) && (!c.sub || (M.dadoDe(e, x).sub || []).some((s: string) => c.sub!.includes(s)))
+    && (!c.f || M.bate(e, x, (({ zona, ...r }) => r)(c.f), ctx))));
+  return e.jogs.some((J: any, j: number) => (c.ctrl !== 'voce' || j === ctx.voce)
+    && !!J.danoCombT && J.danoCombT.t === e.turno.n && J.danoCombT.sub.some((x: string) => c.sub!.includes(x)));
+};
+// quem causou dano de combate a cada jogador neste turno (510.2): cópia rasa da fonte como estava (LKI), no jogador ferido
+M.anotarFerido = (e: Estado, jog: number, fonte: Obj) => {
+  const J = e.jogs[jog] as any; J.feridoCombT = { t: e.turno.n, l: [...M.feridos(e, jog), { ...fonte }] };
+};
+M.feridos = (e: Estado, jog: number): Obj[] => { const F = (e.jogs[jog] as any)?.feridoCombT; return F && F.t === e.turno.n ? F.l : []; };
+// alvo feridoPor 'este': "target player who was dealt combat damage by [this] this turn" (Hope of Ghirapur); a fonte pelo id
+M.feridoPorEste = (e: Estado, jog: number, ctx: Ctx) => M.feridos(e, jog).some((x: Obj) => x.id === ctx.este);

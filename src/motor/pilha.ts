@@ -76,7 +76,7 @@ M.alvoSuportado = (a: Alvo) => {
   const vmT = a.vmTotal; if (vmT !== undefined && typeof vmT !== 'number' && vmT !== 'X' && !M.contaOk(M.qn(vmT)?.conta)) return false;   // nº, X ou conta
   // Blade Beam; Unlicensed Hearse
   if ((a.ctrlDiferentes !== undefined && a.ctrlDiferentes !== true) || (a.mesmoJogador !== undefined && a.mesmoJogador !== true)) return false;
-  if (a.ou !== undefined && !(a.ou && typeof a.ou === 'object' && M.filtroOk(a.ou))) return false;
+  if ((a.ou !== undefined && !(a.ou && typeof a.ou === 'object' && M.filtroOk(a.ou))) || (a.feridoPor !== undefined && a.feridoPor !== 'este')) return false;
   if (typeof f === 'string') return ['qualquerAlvo', 'jogador', 'oponente', 'magica', 'magicaOuHab', 'habilidade'].includes(f);
   return M.filtroOk(f);
 };
