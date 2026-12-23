@@ -192,16 +192,16 @@ Object.assign(H, {
   buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
     // fica: acha e deixa no grimório para o efeito seguinte (em 'anterior') conjurar de lá ("search … and cast that card", Sunforger)
     campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio',
-      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe'],
+      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe', 'decide'],   // decide 'voce': você procura no de cada um (Jace, Architect of Thought)
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
-    ok: f => M.paraSeBuscaOk(f) && (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
+    ok: f => M.paraSeBuscaOk(f) && [undefined, 'voce'].includes(f.decide) && !(f.decide && f.noDe) && (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const plano: any[] = [], procurou: number[] = [];
       for (const j of jogsDe(e, f, ctx)) {
         const bloq = !f.noDe && j === ctx.voce && M.procuraBloqueada(e, j);
         if (bloq && !f.ouCemiterio && !f.ouForaDoJogo) { M.log(e, e.jogs[j].nome, 'não pode procurar no grimório'); continue; }   // Ashiok, Dream Render
         // noDe {alvo:N}: procura no grimório do jogador alvo (Knowledge Exploitation); quem escolhe é j
-        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) procurou.push(j);   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? j;   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
+        const dono = f.noDe ? ((ctx.alvos[f.noDe.alvo] || [])[0] || {}).jog : j; if (dono === undefined || (f.noDe && ctx.ilegal && ctx.ilegal[f.noDe.alvo + ':0'])) continue; if (!bloq && dono === j) procurou.push(j);   const agente = f.noDe ? undefined : M.agenteBusca(e, j), quemEscolhe = agente ?? (f.decide === 'voce' ? ctx.voce : j);   // "whenever an opponent searches their library" (Archivist of Oghma; 701.19)
         // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
         const cand = [...(bloq ? [] : M.soNoTopo(e, j, dono, M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono }))),
           ...(['cemiterio', 'foraDoJogo'] as const).filter(z => z === 'cemiterio' ? f.ouCemiterio : f.ouForaDoJogo)   // ouForaDoJogo: 400.11

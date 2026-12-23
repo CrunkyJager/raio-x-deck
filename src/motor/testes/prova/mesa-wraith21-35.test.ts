@@ -77,3 +77,23 @@ prova('regra: conta de marcadores somados entre permanentes', 'conta só os marc
   const e = cena({ campo: [[0, JR], [0, JA], [1, 'Hill Giant']] }); objN(e, 0, JR).marc.loyalty = 7; objN(e, 0, JA).marc.loyalty = 4; objN(e, 1, 'Hill Giant').marc.loyalty = 9;
   igual(M.contar(e, { de: { f: { tipo: ['Planeswalker'], ctrl: 'voce', zona: 'campo' } }, o: 'marcadores', marc: 'loyalty', junta: 'soma' }, { voce: 0, lki: {} }), 11);
 });
+
+// ── família "você procura no grimório de cada jogador" (buscar quem cadaJogador + decide 'voce') ──
+const jaceMenos8 = () => {
+  const e = cena({ jogs: 3, campo: [[0, JA]] }); const o = objN(e, 0, JA); o.marc.loyalty = 8;
+  e.por(0, 'Divination', { zona: 'grimorio' }); e.por(1, 'Hill Giant', { zona: 'grimorio' }); e.por(1, 'Grizzly Bears', { zona: 'grimorio' }); e.por(2, 'Craterhoof Behemoth', { zona: 'grimorio' });
+  M.avancar(e); const quem: number[] = [];
+  const k = e.perg.ops.findIndex((x: any) => x.a === 'ativar' && x.id === o.id && x.k === 2); ok(k >= 0, 'ativa −8'); M.responder(e, k);
+  resolveTudo(e, (p: any) => { if (p.tipo === 'buscar') { quem.push(p.j); const h = p.ops.findIndex((x: any) => x.id !== undefined && e.objs[x.id].n === 'Hill Giant'); if (h >= 0) return h; } return -1; }); return { e, quem };
+};
+prova(JA, '−8: você procura um não-terreno no grimório de cada jogador e exila; pode conjurá-los de graça neste turno', () => {
+  const { e, quem } = jaceMenos8();
+  const ex = [0, 1, 2].map(j => e.jogs[j].zonas.exilio.map((id: number) => e.objs[id]));
+  igual(ex.map(l => l.map((x: any) => x.n)), [['Divination'], ['Hill Giant'], ['Craterhoof Behemoth']]);
+  ok(quem.length > 0 && quem.every(j => j === 0), 'quem escolhe é você: ' + quem);
+  ok(ex.flat().every((x: any) => (e.permJogar || []).some((p: any) => p.id === x.id && p.ts === x.ts && p.j === 0 && p.gratis)), 'pode conjurar de graça');
+});
+prova('regra: buscar decide voce', 'controle: buscar comum (Demonic Tutor) é escolhido por quem procura e só no próprio grimório', () => {
+  const e = cena({ mao: [[0, 'Demonic Tutor']], campo: [[0, 'Swamp'], [0, 'Swamp']] }); e.por(1, 'Hill Giant', { zona: 'grimorio' });
+  M.avancar(e); conj(e, 'Demonic Tutor'); resolveTudo(e); ok(!naZona(e, 0, 'mao').includes('Hill Giant'));
+});
