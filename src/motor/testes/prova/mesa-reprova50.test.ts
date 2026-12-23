@@ -80,7 +80,7 @@ prova(VS, 'alvo de VM 0 (Memnite): sacrificar custa 0 {E}; ficam os 4 {E} e a Me
 // Dragonhawk, Fate's Tempest — "2 damage to each opponent for each card exiled with it" na próxima etapa final SUA; 3 jogadores: cada oponente toma.
 const DH = "Dragonhawk, Fate's Tempest";
 const ataque = (tira: number) => {
-  const e = cena({ campo: [[0, DH], [0, 'Colossal Dreadmaw']], jogs: 3 }); e.perg = null; const d = objN(e, 0, DH);
+  const e = cena({ campo: [[0, DH], [0, 'Colossal Dreadmaw']], jogs: 3 }); (e as any).perg = null; const d = objN(e, 0, DH);
   const ctx = { voce: 0, este: d.id, ilegal: {}, lki: {}, alvos: [] } as any;
   for (const f of M.carta(DH).gat[0].fx) M.executar(e, f as any, ctx, ((_j: number, _t: string, ops: any[]) => ops[0]) as any);
   for (const id of e.jogs[0].zonas.exilio.slice(0, tira)) M.mover(e, id, 'cemiterio');
