@@ -1354,7 +1354,7 @@ export interface RxFx {
    */
   tirar?: boolean;
   /**
-   * marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters')
+   * marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters') · modificar com kw em mágica de permanente na pilha (em doEvento): a mágica ganha a palavra-chave sem prazo e a permanente em que ela vira continua com ela (Hall of the Bandit Lord: 'it gains haste')
    */
   aoEntrar?: true;
   /**

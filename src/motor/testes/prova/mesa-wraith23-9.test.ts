@@ -54,3 +54,19 @@ prova(NZ, 'controle: carta comum do banco só 1; básico sem limite; fora do ban
   igual(limiteCopias({ name: 'Carta Inventada', t: 'Creature', o: 'A deck can have any number of cards named Carta Inventada.' } as any), Infinity, 'reserva: qualquer');
 });
 
+// ---------- família: palavra-chave sem prazo na mágica passa para a permanente (modificar aoEntrar, fx/permanentes.ts + pilha.ts) ----------
+// Hall of the Bandit Lord: "{T}, Pay 3 life: Add {C}. If that mana is spent on a creature spell, it gains haste." (sem prazo)
+const HB = 'Hall of the Bandit Lord';
+prova(HB, 'a criatura conjurada com a mana do Hall tem ímpeto também no turno seguinte', () => {
+  const e = cena({ campo: [[0, HB], [0, 'Forest']], mao: [[0, GB]] }); conjura(e, GB); const o = objN(e, 0, GB);
+  ok(M.temKw(e, o, 'pressa'), 'ímpeto agora'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'turno do oponente'); ok(M.temKw(e, o, 'pressa'), 'ímpeto depois do fim do turno');
+});
+prova(HB, 'controle: com Florestas não há ímpeto; mudando de zona o ímpeto some (400.7)', () => {
+  const c = cena({ campo: terrenos(2, 0, 'Forest'), mao: [[0, GB]] }); conjura(c, GB); ok(!M.temKw(c, objN(c, 0, GB), 'pressa'), 'sem Hall');
+  const e = cena({ campo: [[0, HB], [0, 'Forest']], mao: [[0, GB]] }); conjura(e, GB); const o = objN(e, 0, GB); M.mover(e, o.id, 'mao'); M.mover(e, o.id, 'campo');
+  ok(!M.temKw(e, objN(e, 0, GB), 'pressa'), 'voltou ao campo sem ímpeto');
+});
+prova('regra 400.7', 'modificar aoEntrar: só em doEvento, com kw e sem prazo', () => {
+  const s = { op: 'modificar', em: 'doEvento', kw: [{ k: 'pressa' }], aoEntrar: true } as any;
+  ok(M.fxSuportado([s]), 'aceita'); ok(!M.fxSuportado([{ ...s, em: 'este' }]), 'em este não'); ok(!M.fxSuportado([{ ...s, dura: 'fimDoTurno' }]), 'com prazo não'); ok(!M.fxSuportado([{ ...s, kw: [] }]), 'sem kw não');
+});

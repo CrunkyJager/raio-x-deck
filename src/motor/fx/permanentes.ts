@@ -21,15 +21,18 @@ Object.assign(H, {
   // o.anim preso ao objeto, sem prazo: 611.2a). habil.gat com dura 'sempre': habilidade disparada ganha enquanto o
   // objeto estiver no campo (o.ganhos.gatS; o mover zera) — Rivaz, Clavileño.
   modificar: {
-    campos: ['p', 'r', 'kw', 'dura', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor', 'habilDe'],
+    campos: ['p', 'r', 'kw', 'dura', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor', 'habilDe', 'aoEntrar'],
     qtd: q => q === undefined,
-    ok: f => f.habilDe !== undefined ? habilDeOk(f) : naoPerdeGanho(f) ? f.em !== undefined && Object.keys(f).every(k => ['op', 'em', 'dura', 'est'].includes(k))
+    ok: f => f.aoEntrar !== undefined ? f.aoEntrar === true && f.em === 'doEvento' && !!(f.kw || []).length && M.kwListaOk(f.kw) && Object.keys(f).every(k => ['op', 'em', 'kw', 'aoEntrar'].includes(k))
+      : f.habilDe !== undefined ? habilDeOk(f) : naoPerdeGanho(f) ? f.em !== undefined && Object.keys(f).every(k => ['op', 'em', 'dura', 'est'].includes(k))
       : f.sub !== undefined || f.cores !== undefined || gatSempre(f) ? modTipoOk(f) : ((f.dura === 'enquantoNoCampo' || f.dura === 'fimDoTurno') && f.habil !== undefined ? ganhoOk(f) && f.gat === undefined : f.habil === undefined && (f.dura === 'fimDoTurno' || (['sempre', 'proximoTurnoSeu', 'enquantoNoCampo'].includes(f.dura) && (!(f.est || []).length || ((f.dura === 'enquantoNoCampo' || f.dura === 'proximoTurnoSeu') && f.est.every((s: Estatica) => REGRA_MOD.includes(s.modo)))) && f.gat === undefined)) && f.em !== undefined && (f.p !== undefined || f.r !== undefined || (f.kw || []).length > 0 || (f.est || []).length > 0 || (f.gat || []).length > 0)
       && (f.gat === undefined || (Array.isArray(f.gat) && f.gat.every(g => M.gatOk(g))))   // "ganha 'quando morrer, …'" até o fim do turno (Demonic Gifts)
       && [f.p, f.r].every(q => q === undefined || (qtdOk(q) && !dadoOk(q))) && M.kwListaOk(f.kw)
       && (f.est || []).every((s: Estatica) => s.afeta === 'este' && (s.modo === 'deveBloquear' ? Object.keys(s).every(k => ['modo', 'afeta', 'atacante', 'voceEscolhe'].includes(k)) && (s.atacante === undefined || s.atacante === 'doEvento')
         : REGRA_MOD.includes(s.modo) && Object.keys(s).every(k => ['modo', 'afeta', ...(porOk(s) ? ['por'] : [])].includes(k))))),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
+      // aoEntrar: a mágica ganha a palavra-chave sem prazo e a permanente em que ela vira continua com ela ("it gains haste", Hall of the Bandit Lord)
+      if (f.aoEntrar) { for (const o of objsDe(e, { em: f.em, de: 'pilha' }, ctx)) if (o.zona === 'pilha' && o.pil) (o.pil.kwEntra ||= []).push(...f.kw!); return; }
       if (f.habilDe !== undefined) {   // "gains all activated abilities of target creature until end of turn" (Quicksilver Elemental): as que o alvo tem agora
         const ia = f.habilDe.alvo, a = (ctx.alvos[ia] || [])[0], T = a && !(ctx.ilegal && ctx.ilegal[ia + ':0']) ? e.objs[a.o] : null, F = e.objs[ctx.este];
         if (!T || T.zona !== 'campo' || !F || F.zona !== 'campo') return;
