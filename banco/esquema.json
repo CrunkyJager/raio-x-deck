@@ -805,6 +805,10 @@
           "type": "boolean",
           "description": "é carta de dupla face (712.1: transformável ou modal; ficha não): \"if it's a land or double-faced card\" (Invasion of Pyrulea)"
         },
+        "transformada": {
+          "const": true,
+          "description": "verso de carta de transformar para cima (712.8d; modal e ficha não): \"other transformed permanents\" (Invasion of Pyrulea)"
+        },
         "entrouNoTurno": {
           "type": "boolean",
           "description": "o objeto entrou no campo neste turno (Motivated Pony, Ocelot Pride; ficha criada neste turno = ficha + entrouNoTurno, Idol of Oblivion)"
