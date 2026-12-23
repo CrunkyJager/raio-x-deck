@@ -128,3 +128,28 @@ prova('regra 611.2b', 'dura proximoTurnoDele: guardado no jogador, liga no come�
   M.fimProxTurno(e, 1); igual((e.efTemp || []).length, t0 + 1, 'turno dele: liga'); igual((e.efTemp as any).at(-1).fim, 'turno', 'acaba no fim do turno');
   igual((e.jogs[1] as any).efAdiado.length, 0, 'saiu da espera');
 });
+
+// ---------- família: mana livre que torna inanulável a mágica em que é gasta, se ela bater num filtro (op mana naoAnulavelSe;
+// mana-plano.ts extraMana: a Cavern of Souls já fazia isso só com a mana restrita, so + naoAnulavel) ----------
+// Boseiju, Who Shelters All: "{T}, Pay 2 life: Add {C}. If that mana is spent on an instant or sorcery spell, that spell can't be countered."
+// controle extra: com Island no lugar do Boseiju a Impulse é anulada (o que a protege é a mana dele)
+const contraBoseiju = (magia: string, outra: string, fonte = 'Boseiju, Who Shelters All') => {
+  const e = cena({ campo: [[0, fonte], [0, outra], [1, 'Island'], [1, 'Island']], mao: [[0, magia]] });
+  e.por(1, 'Counterspell', { zona: 'mao' }); M.avancar(e); conj(e, magia); const v0 = e.jogs[0].vida;
+  for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  const contra = !!e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell');
+  if (contra) { const k = e.perg!.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell'); M.responder(e, k); }
+  resolveTudo(e); return { e, v0 };
+};
+prova('Boseiju, Who Shelters All', '{C} gasto na instantânea (Impulse {1}{U}): o Counterspell do oponente não a anula; paga 2 de vida', () => {
+  const { e } = contraBoseiju('Impulse', 'Island');
+  igual(e.jogs[0].zonas.mao.length, 1, 'Impulse resolveu: uma das quatro do topo veio para a mão');
+  igual(e.jogs[0].vida, 38, 'pagou 2 de vida');
+});
+prova('Boseiju, Who Shelters All', 'controle: gasto numa criatura (Grizzly Bears), a criatura é anulada', () => {
+  const { e } = contraBoseiju('Grizzly Bears', 'Forest'); ok(naZona(e, 1, 'cemiterio').includes('Counterspell'), 'o oponente anulou'); ok(naZona(e, 0, 'cemiterio').includes('Grizzly Bears'), 'anulado');
+});
+prova('Boseiju, Who Shelters All', 'controle: Impulse paga com duas Ilhas é anulada pelo Counterspell', () => {
+  const { e } = contraBoseiju('Impulse', 'Island', 'Island'); igual(e.jogs[0].zonas.mao.length, 0, 'anulada: nada na mão');
+  ok(naZona(e, 1, 'cemiterio').includes('Counterspell'), 'o oponente anulou');
+});

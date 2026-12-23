@@ -30,7 +30,9 @@ M.extraMana = (e: Estado, a: Ativada, j: number, id: number, marca?: Record<stri
   // "that spell can't be countered" (Cavern of Souls, Delighted Halfling): a mana restrita só entra no pacote quando a
   // mágica bate em so (pacotesDe); paga por ela, a mágica fica marcada (lida no naoAnulavel do pilha.ts)
   if (para && para.pil && !para.hab) for (const f of a.fx || []) {
-    const fs = f.op === 'mana' && f.naoAnulavel && f.so && M.filtroSo(o, f.so);
+    // naoAnulavelSe: mana livre que, gasta numa mágica que bate no filtro, a torna inanulável ("If that mana is spent on an
+    // instant or sorcery spell, that spell can't be countered", Boseiju, Who Shelters All)
+    const fs = f.op !== 'mana' ? null : f.naoAnulavelSe ? f.naoAnulavelSe : f.naoAnulavel && f.so && M.filtroSo(o, f.so);
     if (fs && M.bate(e, para, fs, { voce: o.ctrl })) para.pil.semAnular = o.n;
   }
 };

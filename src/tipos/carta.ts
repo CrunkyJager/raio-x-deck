@@ -1382,6 +1382,10 @@ export interface RxFx {
    */
   naoAnulavel?: boolean;
   /**
+   * op mana sem restrição: se esta mana for gasta numa mágica que bate no filtro, ela não pode ser anulada ("If that mana is spent on an instant or sorcery spell, that spell can't be countered", Boseiju, Who Shelters All)
+   */
+  naoAnulavelSe?: RxFiltro;
+  /**
    * op mover para campo: se ela fosse sair do campo, vai para o exílio em vez disso (desenterrar, CR 702.84a); op jogar: a mágica conjurada assim vai ao exílio em vez do cemitério ("If that spell would be put into a graveyard, exile it instead", Torrential Gearhulk, Deluxe Dragster; com dura: a permissão)
    */
   exilaAoSair?: boolean;
