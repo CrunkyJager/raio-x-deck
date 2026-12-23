@@ -25,13 +25,18 @@ M.listarXAlvo = (e: Estado, j: number, o: Obj, a: Dado): number[] | null => {
 /** ao ativar: as opções de X ({X} na mana, X {E} ou "Sacrifice X"), do maior ao menor; com alvo que depende do X, só os X com alvo (Bronzebeak Foragers) */
 M.opsXAtivar = (e: Estado, j: number, o: Obj, a: Dado, mana: any, ex: number[], porMana: boolean, porEn: boolean) => {
   const c = a.custo, ctx = { voce: j, este: o.id }, porDesc = !porMana && !porEn && c.descartar === 'X';
-  const mn = (porMana ? a.xMin : porEn || porDesc ? 0 : c.sacrificar.xMin) || 0;
+  const porVir = !porMana && !porEn && !porDesc && M.virarXCusto(c);   // "Tap X untapped artifacts" (Secluded Starforge)
+  const mn = (porMana ? a.xMin : porEn || porDesc || porVir ? 0 : c.sacrificar.xMin) || 0;
   const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : porEn ? (e.jogs[j].marc || {}).energy || 0
-    : porDesc ? candDesc(e, j, null).length : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);   // "Discard X cards" (Gix): de 0 à mão
+    : porDesc ? candDesc(e, j, null).length : porVir ? M.candVir(e, j, c, o.id).length
+    : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);   // "Discard X cards" (Gix): de 0 à mão
   let vs = Array.from({ length: Math.max(0, mx - mn + 1) }, (_, v) => v + mn);
   if ((porMana || porEn) && M.alvoDependeDeX(a)) vs = M.filtrarXViaveis(e, j, o, a, vs);
   return vs.map(v => ({ a: 'x', v })).reverse();
 };
+/** "Tap X untapped artifacts you control" (Secluded Starforge): virarOutros qtd 'X', anunciado como o X (601.2b via 602.2b) */
+M.virarXCusto = (c: any) => !!(c && c.virarOutros && c.virarOutros.qtd === 'X');
 /** o custo com o X anunciado: "Sacrifice X" (Ruthless Technomancer) e "Discard X cards" (Gix, Yawgmoth Praetor) */
 M.custoComX = (c: any, x: number) => c.sacrificar && c.sacrificar.qtd === 'X' ? { ...c, sacrificar: { ...c.sacrificar, qtd: x } }
+  : M.virarXCusto(c) ? (x ? { ...c, virarOutros: { ...c.virarOutros, qtd: x } } : (({ virarOutros, ...r }) => r)(c))
   : c.descartar === 'X' ? (x ? { ...c, descartar: x } : (({ descartar, ...r }) => r)(c)) : c;

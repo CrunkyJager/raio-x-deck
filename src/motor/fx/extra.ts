@@ -89,7 +89,17 @@ M.controladoresLembrados = (e: Estado, ctx: Ctx) => new Set((ctx.movidos ? ctx.m
   : (ctx.lembrados || []).map((id: number) => e.objs[id] && e.objs[id].ctrl)).filter((x: any) => x !== undefined)).size;
 M.lembradasOk = (o: string, j: string, c: any) =>
   (o === 'quantos' && (!j || j === 'maiorPorDono' || j === 'controladores') || (o === 'vm' && (!j || j === 'soma'))
-  || (o === 'tipos' && j === 'diferentes' && !c.f)) && (!c.f || M.filtroOk(c.f));   // tipos: de carta, entre as lembradas (Kefka)
+  || (o === 'tipos' && j === 'diferentes' && !c.f) || (o === 'cores' && j === 'repetidas')) && (!c.f || M.filtroOk(c.f));   // tipos: Kefka
+/** cores repetidas: das lembradas (que batem em f), quantas têm uma cor em comum com outra ("if two nonland cards that share a color
+ *  were milled this way", Sphinx's Tutelage: as movidas do moer); incolor não compartilha cor (105.2c) */
+M.juntaLembradas = (e: Estado, ctx: Ctx, c: any) => c.o === 'tipos'
+  ? new Set((ctx.lembrados || []).flatMap((id: number) => M.dadoDe(e, e.objs[id]).tipos || [])).size : M.coresRepetidasLembradas(e, ctx, c.f);
+M.coresRepetidasLembradas = (e: Estado, ctx: Ctx, f?: any) => {
+  const ls: number[] = ctx.lembrados || (ctx.movidos || []).map((m: any) => m.id);
+  const cs = ls.filter((id: number) => e.objs[id] && (!f || M.bate(e, e.objs[id], { ...f, zona: e.objs[id].zona }, ctx)))
+    .map((id: number) => (M.dadoDe(e, e.objs[id]).cores || '').replace(/[^WUBRG]/g, ''));
+  return cs.filter((c: string, i: number) => !!c && cs.some((d: string, k: number) => k !== i && [...c].some(x => d.includes(x)))).length;
+};
 
 // ---- compra: est maxCompras {afeta 'cadaOponente', qtd} — "Each opponent can't draw more than one card each turn" (Narset, Parter of Veils) ----
 M.compraBarrada = (e: Estado, j: number) => {

@@ -28,8 +28,8 @@ prova(GW, 'Enchant player: conjurada, encanta o oponente escolhido (as duas linh
   const e = cena({ campo: terrenos(5, 0, 'Swamp'), mao: [[0, GW]] }); joga(e, GW, alvoJ(1));
   const g = objN(e, 0, GW); ok(g, 'no campo'); igual(g.encJog, 1, 'encanta o jogador 1');
 });
-prova(GW, 'controle: presa ao oponente, não muda o dano de um Bolt (gatilho em falta: sem efeito a mais)', () => {
-  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, LB]] }); ferida(e, 1); joga(e, LB, alvoJ(1)); igual(vida(e, 1), 37);
+prova(GW, 'presa ao oponente: Bolt tira 3 e o gatilho tira metade da vida que sobrou, arredondada para cima (37 → 18; WRAITHSEER 23/12)', () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, LB]] }); ferida(e, 1); joga(e, LB, alvoJ(1)); igual(vida(e, 1), 18);
 });
 
 // ── Mutable Explorer ──

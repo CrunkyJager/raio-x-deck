@@ -130,7 +130,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 // descartarMao: fora do soVirar (LED); exilarEste/tirarMarcador: da própria fonte (mana-custo.ts)
 const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao', 'exilarEste', 'tirarMarcador']);
 M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar))
-  && (!c.virarOutros || M.custoSuportado({ virarOutros: c.virarOutros })) && M.custoDaFonteOk(c);
+  && (!c.virarOutros || (M.custoSuportado({ virarOutros: c.virarOutros }) && c.virarOutros.qtd !== 'X')) && M.custoDaFonteOk(c);   // X: Hazel (falta)
 const virMana = M.virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a: Obj, b: Obj) => M.pesoVir(e, a) - M.pesoVir(e, b));
 M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {

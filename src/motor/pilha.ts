@@ -181,7 +181,7 @@ const PROC = {
     let x = M.xLealdade(e, j, o, a, ask);   // −X (606.4): fx/extra.ts
     const porMana = !!(mana && mana.x);   // {X} na mana (xMin: "X can't be 0", Lair of the Hydra) ou "Sacrifice X artifacts" (Ruthless Technomancer)
     const porEn = c.energia === 'X';   // "Pay X {E}" (Chthonian Nightmare)
-    if (porMana || porEn || (c.sacrificar && c.sacrificar.qtd === 'X') || c.descartar === 'X') {   // anuncia o X (601.2b via 602.2b): pilha/xAlvo.ts
+    if (porMana || porEn || (c.sacrificar && c.sacrificar.qtd === 'X') || c.descartar === 'X' || M.virarXCusto(c)) {   // anuncia o X (601.2b via 602.2b): pilha/xAlvo.ts
       const ops = M.opsXAtivar(e, j, o, a, mana, ex, porMana, porEn); if (!ops.length) { e.proc = null; M.desisteAtivar(e, j, o, P.k); return; }
       x = ask(j, 'x', ops, { id: o.id }).v; }
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);   // "remove one or more +1/+1 counters" (Arcee, 602.2b/601.2f): quantos é escolha de quem ativa

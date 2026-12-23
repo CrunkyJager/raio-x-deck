@@ -843,7 +843,7 @@ export interface RxCustoAtv {
   desvirar?: boolean;
   virarOutros?: {
     f?: RxFiltro;
-    qtd?: number;
+    qtd?: number | 'X';
     /**
      * "Tap N untapped X you control" sem "other": a própria permanente pode ser uma das viradas
      */
@@ -2218,6 +2218,7 @@ export interface RxKw {
     | 'parceiro'
     | 'parceiroCom'
     | 'escolhaAntecedente'
+    | 'companheiroDoutor'
     | 'mentor'
     | 'destronar'
     | 'proeza'
