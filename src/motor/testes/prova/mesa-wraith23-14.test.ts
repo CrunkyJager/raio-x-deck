@@ -45,3 +45,40 @@ prova('regra 506.3', "filtro atacando 'voce': não bate em quem ataca um planesw
   const u = objN(e, 1, GB); ok(M.atacando(e, u), 'atacando o Jace'); ok(!M.bate(e, u, { atacando: 'voce', zona: 'campo' } as any, { voce: 0 }), 'não ataca você');
   ok(M.bate(e, u, { atacando: true, zona: 'campo' } as any, { voce: 0 }), 'atacando:true ainda bate');
 });
+
+// ---------- família: efeito extra da habilidade de mana em outro jogador (ehExtraMana aceita ganharVida de cadaOponente, mana-plano.ts) ----------
+// Grove of the Burnwillows: "{T}: Add {R} or {G}. Each opponent gains 1 life."
+const GR = 'Grove of the Burnwillows';
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+prova(GR, 'pagar o Llanowar Elves com {G} do Grove: cada oponente ganha 1 de vida, você não', () => {
+  const e = cena({ jogs: 3, campo: [[0, GR]], mao: [[0, 'Llanowar Elves']] }); const v = [0, 1, 2].map(j => e.jogs[j].vida);
+  conjura(e, 'Llanowar Elves'); ok(objN(e, 0, 'Llanowar Elves'), 'Elfo no campo');
+  igual([0, 1, 2].map(j => e.jogs[j].vida), [v[0], v[1] + 1, v[2] + 1], 'oponentes +1');
+});
+prova(GR, 'controle: o {C} do Grove não dá vida a ninguém', () => {
+  const e = cena({ campo: [[0, GR]], mao: [[0, 'Sol Ring']] }); const fc = M.fontesDeMana(e, 0).find((x: any) => x.id === objN(e, 0, GR).id && x.k === 0);
+  ok(fc && fc.pacotes.some((p: any) => p.C === 1), '{C}'); igual(M.carta(GR).atv[0].fx.length, 1, 'só mana');
+});
+prova('regra 605.3', 'efeito extra da habilidade de mana: ganhar vida de cada oponente vale; dano no oponente não (a dor é só sua)', () => {
+  ok(M.ehExtraMana({ op: 'ganharVida', quem: 'cadaOponente', qtd: 1 }), 'vida do oponente'); ok(M.ehExtraMana({ op: 'dano', quem: 'voce', qtd: 1 }), 'dor em você');
+  ok(!M.ehExtraMana({ op: 'dano', quem: 'cadaOponente', qtd: 1 }), 'dano no oponente não');
+});
+
+// ---------- família: mayhem de terreno (kw mayhem sem custo: joga do cemitério se descartou neste turno, pilha/mayhem.ts) ----------
+// Oscorp Industries: "When this land enters from a graveyard, you lose 2 life. Mayhem (You may play this card from your graveyard if you discarded it this turn.)"
+const OI = 'Oscorp Industries';
+const temTerreno = (e: any, id: number) => { if (!e.perg) M.avancar(e); return e.perg.ops.some((o: any) => o.a === 'terreno' && o.id === id); };
+prova(OI, 'descartada neste turno: joga do cemitério (entra virada) e perde 2 de vida', () => {
+  const e = cena({ mao: [[0, OI]] }); const t = e.por(0, OI, { zona: 'mao' }); M.descartar(e, 0, [t.id]); igual(e.objs[t.id].zona, 'cemiterio', 'no cemitério');
+  const v = e.jogs[0].vida; ok(temTerreno(e, t.id), 'pode jogar do cemitério'); respE(e, (o: any) => o.a === 'terreno' && o.id === t.id); resolveTudo(e);
+  const o = objN(e, 0, OI); ok(o && o.virada, 'no campo virada'); igual(e.jogs[0].vida, v - 2, 'perdeu 2'); igual(e.jogs[0].terrenos, 1, 'contou o terreno do turno');
+});
+prova(OI, 'controle: no cemitério sem ter sido descartada (moída) não joga; já jogou terreno no turno também não', () => {
+  const e = cena({ mao: [[0, OI]] }); const t = e.por(0, OI, { zona: 'mao' }); M.mover(e, t.id, 'cemiterio'); ok(!temTerreno(e, t.id), 'moída não');
+  const g = cena({ mao: [[0, OI]] }); const u = g.por(0, OI, { zona: 'mao' }); M.descartar(g, 0, [u.id]); g.jogs[0].terrenos = 1; ok(!temTerreno(g, u.id), 'já jogou terreno');
+});
+prova('regra 702.187a', 'mayhem sem custo só vale para terreno; mágica com mayhem {custo} segue pelo custo (controle)', () => {
+  const e = cena({ mao: [[0, OI], [0, 'Mayhem Devil']] }); const t = e.por(0, OI, { zona: 'mao' }); const d = e.por(0, 'Mayhem Devil', { zona: 'mao' });
+  M.descartar(e, 0, [t.id, d.id]); ok(M.ehMayhemTerreno(e, 0, e.objs[t.id]), 'terreno'); ok(!M.ehMayhemTerreno(e, 0, e.objs[d.id]), 'criatura não'); igual(M.mayhemDe(e, 0, e.objs[t.id]), null, 'sem custo de mágica');
+  ok(!M.ehMayhemTerreno(e, 1, e.objs[t.id]), 'só para quem descartou');
+});
