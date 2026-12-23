@@ -29,6 +29,7 @@ const SEM_CENA: Record<string, string> = {
   "Serra's Sanctum": 'W por encantamento (cena com encantamento abaixo)',
   'Sliver Hive': 'só para mágica de Fractius',
   'Voldaren Estate': 'só para mágica de Vampiro',
+  'Mech Hangar': 'a cor é só para mágica de Piloto ou Veículo (prova em prova/mesa-spirit23-40)',
   'River of Tears': 'o B só depois de jogar um terreno no turno (a cena não joga terreno; prova em mesa-wraith23-5)',
   'Tainted Field': 'o B pede um Pântano: o próprio Pântano paga o B (o W passa na cena B)',
   'Tainted Isle': 'o B pede um Pântano: o próprio Pântano paga o B',
