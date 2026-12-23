@@ -21,3 +21,23 @@ prova('regra 702.14', "temKw com parâmetro: 'caminhadaTerreno:Island' só bate 
   ok(!M.temKw(e, c, 'voar:Island'), 'palavra sem parâmetro não'); ok(M.temKw(e, objN(e, 0, LA), 'caminhadaTerreno:Island') === false, 'o Senhor dá aos Tritões, não a si');
 });
 
+// ---------- família: o resto do cavar vai à zona dele ou, se quiser, a outra (cavar restoOu, fx/zonas.ts) ----------
+// Gathering Stone: "...you may reveal it and put it into your hand. If you don't put the card into your hand, you may put it into your graveyard."
+const GS = 'Gathering Stone';
+const noTopo = (e: any, n: string, j = 0) => { const t = e.por(j, n, { zona: 'mao' }); M.mover(e, t.id, 'grimorio'); return t.id; };
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+const bear = (p: any) => p.tipo !== 'acao' && p.tipo !== 'talvez' ? p.ops.findIndex((o: any) => JSON.stringify(o).includes('"Bear"')) : -1;
+const cemit = (sn: boolean) => (p: any) => p.tipo === 'talvez' && p.ctx?.para === 'cemiterio' ? p.ops.findIndex((o: any) => o.a === (sn ? 'sim' : 'nao')) : -1;
+const pedra = (topo: string, sn: boolean) => { const e = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, GS]] }); const t = noTopo(e, topo); conjura(e, GS, (p: any) => { const k = bear(p); return k >= 0 ? k : cemit(sn)(p); }); return { e, t }; };
+prova(GS, 'carta do topo que não é do tipo escolhido: pode ir ao cemitério', () => {
+  const { e, t } = pedra('Lightning Bolt', true); igual(e.objs[t].zona, 'cemiterio', 'Bolt no cemitério');
+});
+prova(GS, 'controle: se não quiser, fica no topo; a que foi para a mão não pergunta', () => {
+  const a = pedra('Lightning Bolt', false); igual(a.e.objs[a.t].zona, 'grimorio', 'Bolt no grimório'); const g = a.e.jogs[0].zonas.grimorio; igual(g[g.length - 1], a.t, 'no topo');
+  const b = pedra(GB, true); igual(b.e.objs[b.t].zona, 'mao', 'o Urso foi para a mão');
+});
+prova('regra 701.20', 'cavar restoOu: só com resto e zona válida', () => {
+  const s = { op: 'cavar', olha: 1, pega: 1, para: 'mao', resto: 'grimorio', restoOu: 'cemiterio' } as any;
+  ok(M.fxSuportado([s]), 'aceita'); ok(!M.fxSuportado([{ ...s, resto: undefined }]), 'sem resto não'); ok(!M.fxSuportado([{ ...s, restoOu: 'lua' }]), 'zona inválida não');
+});
+

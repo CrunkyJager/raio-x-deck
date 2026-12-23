@@ -63,6 +63,10 @@ export interface Carta {
    */
   forma?: 'normal' | 'duplaFace' | 'aventura' | 'split' | 'modal' | 'flip' | 'fundir' | 'preparar';
   /**
+   * regra de montagem da própria carta: o deck pode ter até N cópias com este nome ("A deck can have up to nine cards named Nazgûl") ou qualquer número ('qualquer': Relentless Rats); a análise lê, o motor não usa
+   */
+  copias?: number | 'qualquer';
+  /**
    * Rulebreaker: regra de montagem do deck que este comandante muda (a análise lê; o motor não usa)
    */
   montagem?: {

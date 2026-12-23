@@ -149,6 +149,18 @@
       ],
       "description": "fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio"
     },
+    "copias": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 2
+        },
+        {
+          "const": "qualquer"
+        }
+      ],
+      "description": "regra de montagem da própria carta: o deck pode ter até N cópias com este nome (\"A deck can have up to nine cards named Nazgûl\") ou qualquer número ('qualquer': Relentless Rats); a análise lê, o motor não usa"
+    },
     "montagem": {
       "type": "object",
       "additionalProperties": false,
