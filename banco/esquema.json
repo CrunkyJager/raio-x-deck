@@ -955,7 +955,7 @@
           "items": {
             "type": "string"
           },
-          "description": "não tem nenhuma destas palavras-chave (\"if it didn't have decayed\": Wilhelt)"
+          "description": "não tem nenhuma destas palavras-chave (\"if it didn't have decayed\": Wilhelt); com parâmetro: 'caminhadaTerreno:Island' (Stormtide: \"without flying or islandwalk\")"
         },
         "miraUm": {
           "$ref": "#/$defs/filtro",

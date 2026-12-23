@@ -35,7 +35,8 @@ M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any
 M.continuarProc = (e: Estado, k: number) => { e.proc.resp.push(k); rodarProc(e); };
 // ---------- leitura ----------
 // T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
-M.temKw = (e, o, k) => {
+M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia do kwTira); "without flying or islandwalk" (Stormtide)
+  const dois = k.indexOf(':'); if (dois > 0) return M.temKw(e, o, k.slice(0, dois)) && M.kwDe(e, o).some(x => !!x.tipo && M.kwTirada(k, x));
   if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === k) && !M.kwCamadaPode(e, k)) return false;
   return M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
 };
