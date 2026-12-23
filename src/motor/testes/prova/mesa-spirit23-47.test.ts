@@ -113,3 +113,44 @@ prova(PO, 'controle: os terrenos do oponente não mudam; sem o Omen a Floresta n
   ok(!podeConjurar(cena({ campo: [[0, 'Forest']], mao: [[0, 'Opt']] }), 'Opt'));
 });
 
+// ── Aether Hub ──
+const AH = 'Aether Hub';
+prova(AH, 'entra e me dá {E}; {T}: {C}', () => {
+  const e = cena({ mao: [[0, AH]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === AH); resolveTudo(e);
+  ok(noCampo(e, 0).includes(AH)); igual(e.jogs[0].marc.energy, 1, 'uma energia');
+  ok(podeConjurar(cena({ campo: [[0, AH]], mao: [[0, 'Ornithopter'], [0, 'Memnite']] }), 'Ornithopter'));
+});
+prova(AH, '{T}, pagar {E}: mana de qualquer cor (com energia paga Llanowar; sem energia não)', () => {
+  const e = cena({ campo: [[0, AH]], mao: [[0, 'Llanowar Elves']] }); e.jogs[0].marc = { energy: 1 }; M.avancar(e);
+  respE(e, (o: any) => o.a === 'manaEsc' && o.k === 1 && o.escolha === 4); conj(e, 'Llanowar Elves'); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Llanowar Elves'), 'pagou {G}'); igual(e.jogs[0].marc.energy || 0, 0, 'gastou');
+  ok(!podeConjurar(cena({ campo: [[0, AH]], mao: [[0, 'Llanowar Elves']] }), 'Llanowar Elves'), 'sem energia só {C}');
+});
+
+// ── Esior, Wardwing Familiar ──
+const ES = 'Esior, Wardwing Familiar';
+const boltDele = (e: any, mont: number) => { for (let i = 0; i < mont; i++) e.por(1, 'Mountain'); e.por(1, LB, { zona: 'mao' }); e.turno.ativo = 1; e.perg = null; M.avancar(e);
+  for (let g = 0; e.perg && e.perg.j !== 1 && g < 6; g++) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LB); };
+prova(ES, 'mágica do oponente que mira meu comandante custa {3} a mais (1 Montanha: desfeita; 4 Montanhas: resolve)', () => {
+  const um = cena({ campo: [[0, ES]] }); objN(um, 0, ES).cmd = true; const c1 = um.por(0, GB); c1.cmd = true; boltDele(um, 1); respE(um, (o: any) => um.objs[o.o]?.n === GB && um.objs[o.o]?.ctrl === 0);
+  ok(noCampo(um, 0).includes(GB) && !um.pilha.length, 'sem os {3}: desfeita'); igual(naZona(um, 1, 'mao'), [LB]);
+  const qu = cena({ campo: [[0, ES]] }); const c4 = qu.por(0, GB); c4.cmd = true; boltDele(qu, 4); resolveTudo(qu, alvoN(qu, GB, 0));
+  ok(naZona(qu, 0, 'cemiterio').includes(GB) || naZona(qu, 0, 'comando').includes(GB), 'resolveu'); igual(qu.campo.filter((i: number) => qu.objs[i].ctrl === 1 && qu.objs[i].virada).length, 4, 'pagou {R} + {3}');
+});
+prova(ES, 'controle: mirar criatura que não é comandante custa o normal; voar e parceiro', () => {
+  const e = cena({ campo: [[0, ES], [0, GB]] }); boltDele(e, 1); resolveTudo(e, alvoN(e, GB, 0)); ok(naZona(e, 0, 'cemiterio').includes(GB), 'Bolt com 1 Montanha');
+  const o = objN(e, 0, ES); ok(M.temKw(e, o, 'voar')); ok((M.dadoDe(e, o).kw || []).some((x: any) => x.k === 'parceiro')); igual(pt(e, o), [1, 3]);
+});
+
+// ── Berserk ──
+const BK = 'Berserk';
+prova(BK, 'atropelar e +X/+0 (X = poder): Urso 4/2 com atropelar; atacou → destruído no final', () => {
+  const e = cena({ campo: [[0, GB], [0, 'Forest']], mao: [[0, BK]] }); joga(e, BK, alvoN(e, GB, 0)); const u = objN(e, 0, GB);
+  igual(pt(e, u), [4, 2]); ok(M.temKw(e, u, 'atropelar'));
+  ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar'); andaAte(e, 'principal2'); igual(vida(e, 1), 36, '4 de dano');
+  andaAte(e, 'limpeza'); ok(naZona(e, 0, 'cemiterio').includes(GB), 'destruído no final');
+});
+prova(BK, 'controle: sem atacar não é destruído; o bônus acaba no fim do turno', () => {
+  const e = cena({ campo: [[0, GB], [0, 'Forest']], mao: [[0, BK]] }); joga(e, BK, alvoN(e, GB, 0));
+  andaAte(e, 'limpeza', (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); andaAte(e, 'manutencao'); ok(noCampo(e, 0).includes(GB), 'ficou'); igual(pt(e, objN(e, 0, GB)), [2, 2]);
+});
