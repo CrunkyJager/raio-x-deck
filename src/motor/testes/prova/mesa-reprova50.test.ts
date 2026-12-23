@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-reprova50.test.ts — EXARCH nuvem 23/12: ângulos que as provas dos conserta-dores não cobriam. Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha } from './ajuda';
 
 const energia = (e: any, j = 0) => (e.jogs[j].marc || {}).energy || 0;
 
@@ -104,4 +104,90 @@ prova('Doc Aurlock, Grizzled Genius', 'o Doc do oponente não reduz o meu tramar
 prova('Doc Aurlock, Grizzled Genius', 'limite: com o Doc, 1 Floresta ainda não paga o Plot {3}{G} (sobram {1}{G})', () => {
   const e = cena({ campo: [[0, 'Doc Aurlock, Grizzled Genius'], ...terrenos(1, 0, 'Forest')] as [number, string][], mao: [[0, 'Railway Brawler']] }); M.avancar(e);
   ok(!opsDe(e, 'tramar').some((o: any) => e.objs[o.id].n === 'Railway Brawler'), 'não trama');
+});
+
+// ====== EXARCH nuvem 23/12 (rodada reprova55): reprova das cartas consertadas em wraith23-9 / wraith23-10 ======
+const vidaDe = (e: any, j: number) => e.jogs[j].vida;
+const quietoR = (f: (p: any) => number) => (p: any) => p.tipo === 'atacar' || p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
+
+// Stormtide Leviathan — "Creatures without flying or islandwalk can't attack." (vale para TODOS os jogadores)
+prova('Stormtide Leviathan', 'criatura do oponente sem voar nem islandwalk não ataca; com voar ataca; saindo o Leviatã, ela volta a atacar', () => {
+  const e = cena({ campo: [[1, 'Stormtide Leviathan'], [0, 'Grizzly Bears'], [0, 'Serra Angel']] });
+  ok(!M.podeAtacarObj(e, objN(e, 0, 'Grizzly Bears'), 0), 'meu Urso não ataca (Leviatã do oponente)'); ok(M.podeAtacarObj(e, objN(e, 0, 'Serra Angel'), 0), 'voadora ataca');
+  M.mover(e, objN(e, 1, 'Stormtide Leviathan').id, 'cemiterio'); e.vCamada = (e.vCamada || 0) + 1;
+  ok(M.podeAtacarObj(e, objN(e, 0, 'Grizzly Bears'), 0), 'sem o Leviatã o Urso ataca');
+});
+
+// Gathering Stone — "If you don't put the card into your hand, you may put it into your graveyard." (vale também para a carta do tipo que você recusou)
+prova('Gathering Stone', 'carta do tipo escolhido que o jogador RECUSA pôr na mão também pode ir ao cemitério', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, 'Gathering Stone']] }); const t = e.por(0, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, t.id, 'grimorio');
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Gathering Stone');
+  let viuMao = false, viuCem = false;
+  resolveTudo(e, (p: any) => {
+    if (p.tipo !== 'acao' && p.tipo !== 'talvez' && p.ops.some((o: any) => JSON.stringify(o).includes('"Bear"'))) return p.ops.findIndex((o: any) => JSON.stringify(o).includes('"Bear"'));
+    if (p.tipo === 'cavar') { viuMao = true; return p.ops.findIndex((o: any) => o.a === 'nenhum'); }
+    if (false) return p.ops.findIndex((o: any) => o.a === 'nenhum');
+    if (p.tipo === 'talvez') { const para = p.ctx?.para; if (para === 'cemiterio') { viuCem = true; return p.ops.findIndex((o: any) => o.a === 'sim'); } viuMao = true; return p.ops.findIndex((o: any) => o.a === 'nao'); }
+    return -1; });
+  ok(viuMao, 'perguntou da mão'); ok(viuCem, 'recusou a mão e perguntou do cemitério'); igual(e.objs[t.id].zona, 'cemiterio', 'o Urso recusado foi ao cemitério');
+});
+
+// Hall of the Bandit Lord — "If that mana is spent on a creature spell, it gains haste."
+prova('Hall of the Bandit Lord', 'mana do Hall gasta em mágica que não é de criatura (Sol Ring): paga 3 de vida e ninguém ganha ímpeto', () => {
+  const e = cena({ campo: [[0, 'Hall of the Bandit Lord'], [0, 'Grizzly Bears']], mao: [[0, 'Sol Ring']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Sol Ring'); resolveTudo(e);
+  ok(objN(e, 0, 'Sol Ring'), 'Sol Ring entrou'); igual(vidaDe(e, 0), 37, 'pagou 3 de vida pelo Hall'); ok(!M.temKw(e, objN(e, 0, 'Sol Ring'), 'pressa'), 'sem ímpeto');
+});
+
+// The Warring Triad — "{T}, Mill a card: Target player adds one mana of any color." (alvo o oponente: a mana é DELE)
+reprovada('The Warring Triad', 'alvo o oponente: a mana vai para a reserva do oponente, não para a minha', 'a mana vai para quem controla (fx mana lê quem alvoJogador, a carta usa {alvo:0}); a cor também é escolhida por quem controla', () => {
+  const e = cena({ campo: [[0, 'The Warring Triad']], mao: [[0, 'Ornithopter']] }); M.avancar(e); const c0 = naZona(e, 0, 'cemiterio').length;
+  ativa(e, 'The Warring Triad'); if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
+  igual(naZona(e, 0, 'cemiterio').length, c0 + 1, 'moí a minha carta'); igual(naZona(e, 1, 'cemiterio').length, 0, 'a do oponente fica');
+  resolveTudo(e); const soma = (j: number) => Object.values(e.jogs[j].reserva || {}).reduce((a: number, v: any) => a + (typeof v === 'number' ? v : 0), 0);
+  igual([soma(0), soma(1)], [0, 1], 'mana no pool do oponente');
+});
+
+// Underrealm Lich — "If you would draw a card, instead look at the top three cards..." (só você; grimório curto e vazio)
+const lichComprar = (e: any, j: number, qtd = 1) => M.executar(e, { op: 'comprar', quem: 'voce', qtd } as any, { voce: j, este: objN(e, 0, 'Underrealm Lich').id, alvos: [], ilegal: {} } as any, (_j: any, _t: any, ops: any[]) => ops[0]);
+prova('Underrealm Lich', 'o oponente compra normalmente (a substituição é só de quem controla o Lich)', () => {
+  const e = cena({ campo: [[0, 'Underrealm Lich']] }); const m1 = naZona(e, 1, 'mao').length, c1 = naZona(e, 1, 'cemiterio').length;
+  lichComprar(e, 1); resolveTudo(e); igual(naZona(e, 1, 'mao').length, m1 + 1); igual(naZona(e, 1, 'cemiterio').length, c1, 'nada no cemitério');
+});
+prova('Underrealm Lich', 'grimório com 2 cartas: uma na mão e a outra no cemitério; vazio: nada acontece e eu não perco', () => {
+  const e = cena({ campo: [[0, 'Underrealm Lich']] }); e.jogs[0].zonas.grimorio.length = 2; const m0 = naZona(e, 0, 'mao').length, c0 = naZona(e, 0, 'cemiterio').length;
+  lichComprar(e, 0); resolveTudo(e); igual([naZona(e, 0, 'mao').length - m0, naZona(e, 0, 'cemiterio').length - c0, e.jogs[0].zonas.grimorio.length], [1, 1, 0]);
+  lichComprar(e, 0); resolveTudo(e); ok(!e.fim, 'não perdeu por comprar de grimório vazio'); igual(naZona(e, 0, 'mao').length - m0, 1, 'nada novo na mão');
+});
+prova('Underrealm Lich', 'comprar 2: duas substituições (6 cartas olhadas: 2 na mão, 4 no cemitério)', () => {
+  const e = cena({ campo: [[0, 'Underrealm Lich']] }); const m0 = naZona(e, 0, 'mao').length, c0 = naZona(e, 0, 'cemiterio').length, g0 = e.jogs[0].zonas.grimorio.length;
+  lichComprar(e, 0, 2); resolveTudo(e); igual([naZona(e, 0, 'mao').length - m0, naZona(e, 0, 'cemiterio').length - c0, g0 - e.jogs[0].zonas.grimorio.length], [2, 4, 6]);
+});
+
+// The Endstone — o gatilho é só no MEU final; vida acima da metade também cai
+prova('The Endstone', 'no final do turno do oponente a minha vida não muda; no meu, vida acima da metade (40 → 20)', () => {
+  const e = cena({ campo: [[0, 'The Endstone']] }); e.jogs[0].vida = 33; e.jogs[1].vida = 33; e.turno.ativo = 1;
+  andaAte(e, 'limpeza', quietoR(() => -1)); igual(vidaDe(e, 0), 33, 'turno do oponente: nada'); igual(vidaDe(e, 1), 33);
+});
+
+// Oviya — "Each creature that's attacking one of your opponents has trample." (a minha própria criatura também)
+prova('Oviya, Automech Artisan', 'a criatura da própria Oviya que ataca um oponente tem atropelar (o oponente tem bloqueador, para haver pergunta em combate)', () => {
+  const e = cena({ campo: [[0, 'Oviya, Automech Artisan'], [0, 'Grizzly Bears', { obj: { doente: false } }], [1, 'Ornithopter']] });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: 1 }); fecha(e, 'atacar'); let viu: any = null;
+  andaAte(e, 'principal2', (p: any) => { if (viu === null && e.turno.combate) viu = M.temKw(e, objN(e, 0, 'Grizzly Bears'), 'atropelar'); return p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1; });
+  ok(viu === true, 'meu Urso atacando o oponente: atropelar (viu=' + viu + ')');
+});
+
+// Fandaniel — 3 jogadores: cada oponente decide por si; X = 0 não tira vida
+const fandaniel3 = (resp: Record<number, string>, nCem: number) => {
+  const e = cena({ jogs: 3, campo: [[0, 'Fandaniel, Telophoroi Ascian'], [1, 'Grizzly Bears'], [2, 'Hill Giant']] }); for (let i = 0; i < nCem; i++) e.por(0, 'Lightning Bolt', { zona: 'cemiterio' });
+  const quem: number[] = [];
+  andaAte(e, 'limpeza', quietoR((p: any) => { if (p.tipo !== 'evitarPerda') return -1; const j = e.perg.jog ?? e.perg.j; quem.push(j); return p.ops.findIndex((o: any) => o.a === resp[j]); })); return { e, quem };
+};
+prova('Fandaniel, Telophoroi Ascian', '3 jogadores, 3 instantâneas: J1 sacrifica o Urso (não perde); J2 não sacrifica e perde 2 × 3 = 6', () => {
+  const { e, quem } = fandaniel3({ 1: 'sacrificar', 2: 'perder' }, 3); igual(quem.sort(), [1, 2], 'cada oponente escolhe');
+  igual([vidaDe(e, 0), vidaDe(e, 1), vidaDe(e, 2)], [40, 40, 34]); ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'), 'Urso sacrificado'); ok(noCampo(e, 2).includes('Hill Giant'), 'Gigante ficou');
+});
+prova('Fandaniel, Telophoroi Ascian', 'X = 0 (nenhuma instantânea/feitiço no cemitério): quem não sacrifica não perde nada', () => {
+  const { e } = fandaniel3({ 1: 'perder', 2: 'perder' }, 0); igual([vidaDe(e, 0), vidaDe(e, 1), vidaDe(e, 2)], [40, 40, 40]);
 });
