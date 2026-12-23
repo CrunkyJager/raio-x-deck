@@ -1,0 +1,1 @@
+{"v":2,"n":"Copper Myr","id":"8b52f30c-5e38-4333-88ab-901b37105b36","oracleHash":"e3104657","custo":{"g":2},"vm":2,"ci":"G","cores":"","tipos":["Creature","Artifact"],"sub":["Myr"],"pt":[1,1],"atv":[{"custo":{"virar":true},"deMana":true,"fx":[{"op":"mana","prod":["G"],"qtd":1}]}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-58.test.ts"}}
