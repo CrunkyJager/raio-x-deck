@@ -140,3 +140,23 @@ prova(DC, 'controle: com a reserva vazia não cria mana', () => {
   respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === DC); resolveTudo(e); igual(soma(e.jogs[0].reserva), 0);
 });
 
+// ── família "protection from Ring-bearers": a proteção por filtro (kw protecao f) e o filtro portador já existiam; faltava escrever ──
+const LN = 'Lord of the Nazgûl';
+const nazgul = () => {
+  const e = cena({ campo: [[0, LN], [0, GB], [1, 'Serra Angel'], [1, 'Llanowar Elves']] });
+  const an = objN(e, 1, 'Serra Angel'); e.jogs[1].anel = { ...(e.jogs[1].anel || {}), p: { id: an.id, ts: an.ts } };
+  return { e, lord: objN(e, 0, LN), an, elfo: objN(e, 1, 'Llanowar Elves') };
+};
+const prot = (e: any, alvo: any, F: any) => M.protegeDe(e, alvo, M.dadoDe(e, F), F);
+test('regra: protecao com f {portador} protege só do Portador do Anel atual', () => {
+  const { e, an, elfo } = nazgul(); ok(M.ehPortador(e, an), 'o Anjo é o Portador');
+  ok(M.bate(e, an, { portador: true, zona: 'campo' }, { voce: 0 }) && !M.bate(e, elfo, { portador: true, zona: 'campo' }, { voce: 0 }));
+});
+prova(LN, 'Wraiths you control have protection from Ring-bearers', () => {
+  const { e, lord, an, elfo } = nazgul();
+  ok(prot(e, lord, an), 'o Espectro tem proteção do Portador'); ok(!prot(e, lord, elfo), 'não da criatura que não é Portador');
+});
+prova(LN, 'controle: criatura sua que não é Espectro não ganha a proteção', () => {
+  const { e, an } = nazgul(); ok(!prot(e, objN(e, 0, GB), an), 'o Urso não tem proteção');
+});
+
