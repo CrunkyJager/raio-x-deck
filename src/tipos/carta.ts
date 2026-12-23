@@ -177,6 +177,21 @@ export interface Carta {
       | 'combate';
     turno?: 'seu' | 'oponente';
     /**
+     * só antes deste passo do turno, em qualquer turno ("Cast this spell only before the combat damage step": Berserk = 'dano'; "before attackers are declared" = 'atacantes')
+     */
+    antesDe?:
+      | 'desvirar'
+      | 'manutencao'
+      | 'compra'
+      | 'principal1'
+      | 'inicioCombate'
+      | 'atacantes'
+      | 'bloqueadores'
+      | 'dano'
+      | 'fimCombate'
+      | 'principal2'
+      | 'final';
+    /**
      * condição para poder conjurar ("can't be cast during your first, second, or third turns of the game": Jace Reawakened; contagem voce turnos)
      */
     se?: RxCond;

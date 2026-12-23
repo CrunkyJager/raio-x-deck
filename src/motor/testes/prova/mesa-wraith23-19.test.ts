@@ -27,3 +27,23 @@ prova(LA, 'controle: com 29 marcadores não causa dano', () => {
   igual(e.jogs[1].vida, v0, 'sem dano');
 });
 
+// ── família "cast this spell only before <passo>": conjurarSo só tinha passo exato/turno; agora antesDe (qualquer turno, antes do passo) ──
+const BK = 'Berserk';
+const podeBk = (e: any) => { if (!e.perg && !e.fim) M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === BK); };
+const bkEm = (passo: string, ativo = 0) => { const e = cena({ campo: [[0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, BK]] }); e.turno.passo = passo; e.turno.ativo = ativo;
+  return !!M.podeConjurar(e, 0, e.objs[e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === BK)]); };
+test('regra: conjurarSo.antesDe deixa conjurar só antes do passo, em qualquer turno', () => {
+  igual(M.carta(BK).conjurarSo, { antesDe: 'dano' });
+  for (const [p, sim] of [['manutencao', true], ['principal1', true], ['atacantes', true], ['bloqueadores', true], ['dano', false], ['fimCombate', false], ['principal2', false], ['final', false]] as const)
+    igual(bkEm(p), sim, p);
+  igual(bkEm('bloqueadores', 1), true, 'no turno do oponente também');
+});
+prova(BK, 'Cast this spell only before the combat damage step: na principal 1 conjura e dá atropelar e +X/+0 (X = poder)', () => {
+  const e = cena({ passo: 'principal1', campo: [[0, 'Forest'], [0, 'Grizzly Bears']], mao: [[0, BK]] });
+  ok(podeBk(e), 'oferece'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === BK); resolveTudo(e);
+  igual(M.poder(e, objN(e, 0, 'Grizzly Bears')), 4, 'poder dobrado');
+});
+prova(BK, 'controle: na segunda fase principal (depois do dano de combate) não pode conjurar', () => {
+  ok(!bkEm('principal2'), 'não pode depois do dano'); ok(bkEm('principal1'), 'antes pode');
+});
+

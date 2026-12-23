@@ -2,6 +2,7 @@
 import './estado';
 import './contagem';
 import './estado/entra-sub';   // subst entra muda.sub (Master Biomancer)
+import './pilha/conjurar-so';   // conjurarSo: só durante/antes de um passo (Berserk)
 import './qtd-diferenca';   // soma e menos da quantidade ("equal to the difference")
 import './contagem-vm';
 import './historia';   // storied: história duradoura (Óin)   // junta 'repetidas' (Vault 21)
