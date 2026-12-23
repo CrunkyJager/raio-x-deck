@@ -2704,6 +2704,18 @@
           "type": "integer",
           "description": "votar: votos a mais de quem controla (\"you may vote an additional time\", Tivit)"
         },
+        "vence": {
+          "const": "mais",
+          "description": "votar: \"Will of the council\" — só a(s) opção(ões) com mais votos acontece(m), uma vez (Council's Judgment, Coercive Portal)"
+        },
+        "empate": {
+          "type": "integer",
+          "description": "votar com vence 'mais': índice da opção que vale se houver empate (Coercive Portal: \"if homage gets more votes or the vote is tied\")"
+        },
+        "votoEm": {
+          "$ref": "#/$defs/filtro",
+          "description": "votar: cada um vota num objeto que bata (do ponto de vista de quem controla); modos com uma lista, em 'anterior' = os mais votados, empatados juntos (Council's Judgment)"
+        },
         "devolve": {
           "const": true,
           "description": "prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)"
