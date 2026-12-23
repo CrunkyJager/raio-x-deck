@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-32.test.ts — WRAITHSEER nuvem 21/12 (ramo wraith-faltas21-32): 8 cartas com "falta", consertadas pela CAUSA (família).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, cena, M, ok, igual, objN, conj, resolveTudo, noCampo, ate, atacaCom, fecha, ativa } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, conj, resolveTudo, noCampo, ate, atacaCom, fecha, ativa } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const magiasNoTurno = (e: any, j: number, ns: string[]) => { e.jogs[j].conjH = { t: e.turno.n, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; };
 
@@ -70,3 +70,7 @@ for (const vezes of [2, 0])
     igual(e.jogs[0].zonas.mao.length - m0 + 1, 2 * (vezes + 1), 'cartas compradas');
   });
 
+// ---------- reprovada: ripple (702.60) ----------
+reprovada('Thrumming Stone', 'Spells you cast have ripple 4: ao conjurar, revela as 4 do topo, conjura de graça as de mesmo nome, o resto vai ao fundo',
+  'o motor não tem a palavra-chave ripple nem a sequência revelar topo N → conjurar de graça as de mesmo nome que a mágica → resto no fundo; ' +
+  'e "Spells you cast have …" (dar palavra-chave a mágica na pilha) também não existe. Precisa de peça nova (kw ripple lida no conjurar), não coube nesta rodada', () => {});
