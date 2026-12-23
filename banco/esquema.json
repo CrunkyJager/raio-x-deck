@@ -661,11 +661,12 @@
                 "oponente",
                 "maisVida",
                 "ouBloqueando",
-                "encantado"
+                "encantado",
+                "voce"
               ]
             }
           ],
-          "description": "'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
+          "description": "'voce': atacando você, o jogador (não planeswalker seu: Lulu) · 'encantado': atacando o jogador que esta Aura encanta (Curse of Hospitality) · 'oponente': atacando um oponente seu (o jogador, não planeswalker; Frontier Warmonger); 'maisVida': atacando o jogador com mais vida ou empatado (dethrone, Scourge of the Throne) · ouBloqueando: atacando ou bloqueando (Eiganjo)"
         },
         "equipada": {
           "type": "boolean",
