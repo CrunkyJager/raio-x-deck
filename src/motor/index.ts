@@ -59,6 +59,7 @@ import './protecao';   // proteção de (702.16), lida contra o dado e o objeto 
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)
 import './gatilhos';
+import './gat-estado';   // gatilho de estado (603.8, Dark Depths)
 import './atrasados';
 import './agentes';
 import './busca';   // 701.19: qual carta o agente pega na busca

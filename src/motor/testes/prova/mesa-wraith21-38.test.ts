@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-38.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, resolveTudo, respE, naZona, andaAte } from './ajuda';
+import { prova, cena, M, ok, igual, objN, resolveTudo, respE, naZona, andaAte, ativa } from './ajuda';
 
 // ── família "Will of the council" (votar com vence 'mais': só o mais votado vale; votoEm: voto num objeto, sem mirar) ──
 const CJ = "Council's Judgment", CP = 'Coercive Portal';
@@ -36,4 +36,25 @@ prova(CP, 'carnificina com mais votos: sacrifica o Portal e destrói toda perman
 prova('regra: votar sem vence (Council\'s dilemma) continua valendo cada voto', 'controle: Tivit ainda passa pelo ok do op', () => {
   ok(M.fxSuportado([{ op: 'votar', votos: ['a', 'b'], modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }], [{ op: 'comprar', quem: 'voce', qtd: 1 }]] }], { topo: false }));
   ok(!M.fxSuportado([{ op: 'votar', votos: ['a', 'b'], empate: 0, modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }], [{ op: 'comprar', quem: 'voce', qtd: 1 }]] }], { topo: false }), 'empate sem vence: inválido');
+});
+
+// ── família gatilho de estado (603.8: "when … has no ice counters on it" — dispara pela condição, por qualquer meio, uma vez) ──
+const DD = 'Dark Depths';
+const fundo = (gelo: number) => {
+  const e = cena({ campo: [[0, DD], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']] }); objN(e, 0, DD).marc.ice = gelo; return e;
+};
+const temMarit = (e: any) => e.campo.some((id: number) => e.objs[id].n === 'Marit Lage' && e.objs[id].ctrl === 0);
+prova(DD, 'a habilidade {3} tira o último marcador: sacrifica e cria Marit Lage 20/20 voando indestrutível', () => {
+  const e = fundo(1); M.avancar(e); ativa(e, DD); resolveTudo(e);
+  ok(!e.campo.some((id: number) => e.objs[id].n === DD), 'sacrificada'); ok(temMarit(e), 'Marit Lage');
+  const m = e.objs[e.campo.find((id: number) => e.objs[id].n === 'Marit Lage')!]; igual([M.poder(e, m), M.temKw(e, m, 'voar'), M.temKw(e, m, 'indestrutivel')], [20, true, true]);
+});
+prova(DD, 'sem marcador por outro meio (não pela habilidade): o gatilho de estado dispara igual, uma vez só', () => {
+  const e = fundo(0); M.avancar(e);
+  igual(e.pilha.filter((id: number) => e.objs[id].hab && e.objs[id].hab.fonte === objN(e, 0, DD).id).length, 1, 'um gatilho na pilha');
+  resolveTudo(e); ok(temMarit(e)); ok(naZona(e, 0, 'cemiterio').includes(DD));
+});
+prova('regra: controle Dark Depths com gelo', 'com 2 marcadores, tirar um não sacrifica nem cria nada', () => {
+  const e = fundo(2); M.avancar(e); ativa(e, DD); resolveTudo(e);
+  ok(e.campo.some((id: number) => e.objs[id].n === DD)); ok(!temMarit(e)); igual(objN(e, 0, DD).marc.ice, 1);
 });
