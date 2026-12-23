@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.344.0 — 23/12/2026 · 384 cartas provadas a mais e o banco sem erros
+- Cartas provadas em jogo (conferidas pelo Oracle): 3371 → 3755 de 4831 no banco (78%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados. Entre as novas: Food Chain, Dark Depths, Protean Hulk, Council's Judgment, Coercive Portal, Entity Tracker, Ellywick Tumblestrum, Questing Beast, Sakashima the Impostor, Not of This World e Talion, the Kindly Lord.
+- O motor ganhou peças que valem para várias cartas: votação "Will of the council" (só a mais votada, empate escolhido, voto numa permanente), gatilho de estado (Dark Depths por qualquer meio), faseamento, tipo e cor fora do campo, reescolher quem a criatura ataca, escolher número ou tipo de terreno básico ao entrar, custo que lê a mana paga, buscar com soma de valor de mana, dano que não pode ser prevenido só em combate.
+- O banco de cartas passa na conferência do esquema sem nenhum erro (os 16 que existiam saíram).
+- Cartas que ainda não dá para fazer direito seguem marcadas como reprovadas, com o motivo, em planejamento/provas-falhas.md.
+
 ## v0.343.0 — 23/12/2026 · mais 60 cartas provadas e 40 peças novas no motor
 - Cartas provadas em jogo (conferidas pelo Oracle): 3311 → 3371. Entre elas Questing Beast, Protean Hulk, Yawgmoth's Will, Uro, Toxrill, The Chain Veil, Teferi's Time Twist, Terastodon, Grafdigger's Cage, Stuffy Doll, Hoarding Broodlord e Party Thrasher.
 - O motor ganhou peças que valem para várias cartas: dano que não pode ser prevenido (só de combate ou só de certas criaturas), convocar só para mágica conjurada do exílio, "escolha um jogador" sem mirar, Join forces, mão máxima somada, carta que não pode entrar no campo, mágica de outro dono, estática dada ao comandante, fase inicial a mais, cópia a mais de mágica.
