@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-wraith23-20.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela CAUSA (uma família por bloco).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
 import { test } from 'vitest';
-import { prova, cena as cenaBase, M, ok, igual, objN, respE, resolveTudo, terrenos, noCampo, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, reprovada, naZona, cena as cenaBase, M, ok, igual, objN, respE, resolveTudo, terrenos, noCampo, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 
 // ── família "mana que sairia vira <cor>" (106.4): manaFica só sabia virar incolor; agora viraCor ──
@@ -107,3 +107,35 @@ prova(DT, 'controle: sem o efeito temporário a antimagia volta; e a habilidade 
   e.efTemp = []; ok(!M.alcancavel(e, objN(e, 1, BOGLE), 0), 'sem o efeito: antimagia volta');
   igual(M.carta(DT).atv[0].fx[0].prod, ['C']);
 });
+
+// ── família "exile until you exile a nonland card; cast it if mana value ≤ N, else to hand" (não é descobrir, 701.57):
+//    descobrir pulava a de vm maior e mandava o resto ao fundo; agora descobrir ateNaoTerreno ──
+const BD = 'Breaching Dragonstorm';
+const tempestade = (topo: string[], quer: 'jogar' | 'mao') => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Mountain')], mao: [[0, BD]] }); e.pend = [];
+  for (const n of ['Forest', ...topo]) e.por(0, n, { zona: 'grimorio' });   // o último é o topo
+  e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === BD);
+  resolveTudo(e, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === quer) : -1);
+  return e;
+};
+test('regra: descobrir ateNaoTerreno para na primeira não-terreno; o resto fica exilado', () => {
+  ok(M.carta(BD).gat[0].fx[0].ateNaoTerreno === true);
+  const e = tempestade(['Ancient Stone Idol', 'Island', 'Plains'], 'jogar');   // topo: Plains, Island, depois o Idol (vm 10)
+  igual(naZona(e, 0, 'mao').includes('Ancient Stone Idol'), true, 'vm 10 > 8: vai para a mão (não pula)');
+  igual(['Island', 'Plains'].every(n => naZona(e, 0, 'exilio').includes(n)), true, 'terrenos exilados ficam no exílio');
+  ok(naZona(e, 0, 'grimorio').includes('Forest'), 'o resto do grimório não mexe');
+});
+prova(BD, "When this enters, exile until a nonland card. You may cast it without paying its mana cost if that spell's mana value is 8 or less", () => {
+  const e = tempestade(['Grizzly Bears', 'Island'], 'jogar');
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'conjurou de graça (vm 2)'); ok(naZona(e, 0, 'exilio').includes('Island'), 'a Island fica no exílio');
+});
+prova(BD, "controle: If you don't, put that card into your hand", () => {
+  const e = tempestade(['Grizzly Bears', 'Island'], 'mao');
+  ok(naZona(e, 0, 'mao').includes('Grizzly Bears'), 'recusou: para a mão'); ok(!noCampo(e, 0).includes('Grizzly Bears'));
+});
+
+// ── reprovadas desta rodada (o motivo diz a peça que falta) ──
+reprovada('Sower of Discord', 'As this enters, choose two players; damage to one makes the other lose that much life',
+  'não há "escolha N jogadores ao entrar" guardada no objeto, nem gatilho de dano filtrado pelo par escolhido com "o outro" como alvo da perda: peça nova (escolha de jogadores ligada à permanente) maior que esta rodada', () => {});
+reprovada('Vexing Puzzlebox', '{T}: Add one mana of any color. Roll a d20; whenever you roll one or more dice, charge counters equal to the result',
+  'habilidade de mana do motor não resolve outros efeitos junto (605.3b: rolar o d20 na própria habilidade de mana); o gatilho ev rolaDado existe, mas a conta não lê o resultado do evento ({de evento} sem v), e sem o d20 na mana quase nunca rola. Mexer no caminho de mana (mana.ts, plano de pagamento) não é seguro nesta rodada', () => {});

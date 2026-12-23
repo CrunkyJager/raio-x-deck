@@ -60,22 +60,22 @@ Object.assign(H, {
   // (701.57b: se não conjurar); as outras exiladas vão para o fundo em ordem aleatória. qtd: número ou conta.
   // cascata: exila até uma não-terreno de valor MENOR (qtd = vm − 1); a não conjurada vai ao fundo com as outras (702.85a)
   descobrir: {
-    campos: ['cascata', 'f', 'trapaca'],   // f: só para numa carta que também bate ("legendary nonland card", Jodah, the Unifier)
-    ok: f => (f.cascata === undefined || f.cascata === true) && (f.f === undefined || M.filtroOk(f.f)),
+    campos: ['cascata', 'f', 'trapaca', 'ateNaoTerreno'],   // f: só para numa carta que também bate ("legendary nonland card", Jodah, the Unifier)
+    ok: f => [undefined, true].includes(f.cascata) && [undefined, true].includes(f.ateNaoTerreno) && (f.f === undefined || M.filtroOk(f.f)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce, J = e.jogs[j]; if (!J) return;   // quem: o dono do alvo descobre (Zoyowa's Justice)
       // o exílio mexe no estado antes da pergunta: guarda o achado em ctx para a pergunta repetida não exilar de novo
-      const feitos = ctx.desc || (ctx.desc = new Map()), aoFundo = f.cascata || f.trapaca;
+      const feitos = ctx.desc || (ctx.desc = new Map()), aoFundo = f.cascata || f.trapaca, fica = f.ateNaoTerreno;   // fica: o resto fica no exílio
       if (!feitos.has(f)) {
         const nome = f.trapaca ? M.trapacaMoer(e, f, ctx, ask) : undefined, n = f.trapaca ? Infinity : qtdDe(e, f.qtd, ctx), ex: number[] = [];
         let ach: any = null;
         while (J.zonas.grimorio.length) {
           const id = J.zonas.grimorio[J.zonas.grimorio.length - 1], o = e.objs[id];
           M.mover(e, id, 'exilio');
-          if (!M.temTipo(e, o, 'Land') && (M.dadoDe(e, o).vm || 0) <= n && M.serveAchar(e, o, f, ctx, nome)) { ach = o; break; }
+          if (!M.temTipo(e, o, 'Land') && (f.ateNaoTerreno || (M.dadoDe(e, o).vm || 0) <= n) && M.serveAchar(e, o, f, ctx, nome)) { ach = o; break; }
           ex.push(id);
         }
-        if (!aoFundo) { M.embaralhar(e, ex); for (const id of ex) if (e.objs[id].zona === 'exilio') M.mover(e, id, 'grimorio', { topo: false }); }
+        if (!aoFundo && !fica) { M.embaralhar(e, ex); for (const id of ex) if (e.objs[id].zona === 'exilio') M.mover(e, id, 'grimorio', { topo: false }); }
         else (ctx.cascEx || (ctx.cascEx = new Map())).set(f, ex);
         M.log(e, J.nome, f.cascata ? 'cascata' : 'descobre', n, ach ? '→ ' + ach.n : '(nada)', ex.length ? `(${ex.length} para o fundo)` : '');
         feitos.set(f, ach ? { id: ach.id, ts: ach.ts } : null); ctx.resultado = ach ? M.dadoDe(e, ach).vm || 0 : n;   // vm achado (Hit the Mother Lode)
@@ -83,7 +83,7 @@ Object.assign(H, {
       const F0 = feitos.get(f), achou = F0 && e.objs[F0.id];
       const fundo = (ids: number[]) => { const r = ids.filter(id => e.objs[id] && e.objs[id].zona === 'exilio'); M.embaralhar(e, r); for (const id of r) M.mover(e, id, 'grimorio', { topo: false }); };
       if (!achou || achou.ts !== F0.ts || achou.zona !== 'exilio') { if (aoFundo) fundo((ctx.cascEx && ctx.cascEx.get(f)) || []); return; }
-      const pode = M.podeConjurar(e, j, achou, undefined, { agora: true, gratis: true });
+      const pode = (!fica || M.dadoDe(e, achou).vm! <= qtdDe(e, f.qtd, ctx)) && M.podeConjurar(e, j, achou, undefined, { agora: true, gratis: true });
       const nao = aoFundo ? 'fundo' : 'mao';
       const r = pode ? ask(j, 'jogar', [{ a: 'jogar', id: achou.id }, { a: nao, id: achou.id }], { gratis: true }) : { a: nao };
       if (aoFundo) fundo([...((ctx.cascEx && ctx.cascEx.get(f)) || []), ...(r.a === 'jogar' ? [] : [achou.id])]);   // 702.85a: o resto (e a não conjurada) ao fundo, ordem aleatória

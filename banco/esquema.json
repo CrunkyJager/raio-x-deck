@@ -2578,6 +2578,10 @@
           "type": "boolean",
           "description": "modificar com cores: 'vira [cor]' — perde as outras cores (105.3; Crimson Wisps); sem ele, cores é 'além das outras' (Liliana's Majesty)"
         },
+        "ateNaoTerreno": {
+          "const": true,
+          "description": "descobrir: para na primeira não-terreno qualquer; só conjura grátis se o valor de mana for até qtd (senão vai para a mão) e as outras exiladas ficam no exílio (Breaching Dragonstorm: 'exile until you exile a nonland card… if that spell's mana value is 8 or less')"
+        },
         "trapaca": {
           "const": true,
           "description": "descobrir: Tibalt's Trickery — o dono do alvo moi 1 a 3 ao acaso, exila do topo até uma não-terreno com outro nome, pode conjurá-la de graça; as outras vão ao fundo em ordem aleatória"

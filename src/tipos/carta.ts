@@ -1618,6 +1618,10 @@ export interface RxFx {
    */
   trocaCor?: boolean;
   /**
+   * descobrir: para na primeira não-terreno qualquer; só conjura grátis se o valor de mana for até qtd (senão vai para a mão) e as outras exiladas ficam no exílio (Breaching Dragonstorm: 'exile until you exile a nonland card… if that spell's mana value is 8 or less')
+   */
+  ateNaoTerreno?: true;
+  /**
    * descobrir: Tibalt's Trickery — o dono do alvo moi 1 a 3 ao acaso, exila do topo até uma não-terreno com outro nome, pode conjurá-la de graça; as outras vão ao fundo em ordem aleatória
    */
   trapaca?: true;
