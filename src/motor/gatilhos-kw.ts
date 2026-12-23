@@ -71,6 +71,15 @@ M.suspensoEvento = (e: Estado, j: number) => {
       n: o.n, face: null, ficha: null, lki: M.lkiDe(e, o), ev: { ev: 'fase', passo: 'manutencao', j } });
   }
 };
+// palavra-chave que vira gatilho "quando este entra" (gatilhos.ts kwEntraDe), um por instância: fabricar (702.123a),
+// esconderijo N (702.75a) e parceiro com (702.124j: "target player may search their library for a card named [name],
+// reveal it, put it into their hand, then shuffle") — Okaun/Zndrsplt, Rowan/Will, Pippin/Merry, Alisaie/Alphinaud…
+const ENTRA = { ev: 'entra', quem: { este: true } };
+M.kwEntraGats = (x: PalavraChave): any[] => x.k === 'fabricar' ? [{ ...ENTRA, fx: [{ op: 'fabricar', qtd: x.n || 1 }], _k: 'fabricar' }]
+  : x.k === 'esconderijo' && Number.isInteger(x.n) ? [{ ...ENTRA, fx: [{ op: 'esconder', qtd: x.n }], _k: 'esconderijo' }]
+  : x.k === 'parceiroCom' && typeof x.de === 'string' ? [{ ...ENTRA, alvos: [{ f: 'jogador' }], _k: 'parceiroCom', fx: [
+    { op: 'buscar', quem: 'alvoJogador', f: { nome: x.de }, qtd: { ate: 1 }, para: 'mao', revelar: true }, { op: 'embaralhar', quem: 'alvoJogador' }] }]
+  : [];
 // os gatilhos de palavra-chave que o evento acorda (chamado uma vez por evento no gatilhos.ts)
 M.kwGatEvento = (e: Estado, ev: Evento) => {
   if (ev.ev === 'alvoDe') M.resguardoGat(e, ev);

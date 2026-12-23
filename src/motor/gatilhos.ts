@@ -189,8 +189,7 @@ const ESPIRITO = { pt: [1, 1], cores: 'WB', tipos: ['Creature'], sub: ['Spirit']
 const KW_ENTRA = new WeakMap<object, any[]>();
 const kwEntraDe = (d: Dado) => {
   let l = KW_ENTRA.get(d);
-  if (!l) KW_ENTRA.set(d, (l = (d.kw || []).flatMap((x: PalavraChave) => x.k === 'fabricar' ? [{ ev: 'entra', quem: { este: true }, fx: [{ op: 'fabricar', qtd: x.n || 1 }], _k: 'fabricar' }]
-    : x.k === 'esconderijo' && Number.isInteger(x.n) ? [{ ev: 'entra', quem: { este: true }, fx: [{ op: 'esconder', qtd: x.n }], _k: 'esconderijo' }] : [])));
+  if (!l) KW_ENTRA.set(d, (l = (d.kw || []).flatMap((x: PalavraChave) => M.kwEntraGats(x))));   // fabricar, esconderijo, parceiro com (gatilhos-kw.ts)
   return l as any[];
 };
 // eco (CR 702.30a): "no começo da sua manutenção, se veio para o seu controle desde a sua última manutenção, sacrifique
