@@ -25,3 +25,37 @@ prova('regra: "se escapou" (702.138c)', 'conjCom.fuga só quando a mágica foi c
   const b = f.objs[f.campo.find((id: number) => f.objs[id].n === 'Grizzly Bears')]; ok(!(b.conjCom && b.conjCom.fuga), 'da mão: sem fuga');
 });
 
+// ── família substituição temporária de zona (efeitoTemporario subst vaiCemiterio muda.para: estado/substzona.ts lê o e.efTemp) ──
+const YW = "Yawgmoth's Will";
+const ywResolvido = () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), ...terrenos(1, 0, 'Mountain')], mao: [[0, YW], [0, 'Grizzly Bears']] });
+  const bolt = e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); conjura(e, YW); return { e, bolt };
+};
+prova(YW, 'neste turno pode jogar cartas do cemitério, e carta que iria para o seu cemitério de qualquer lugar vai para o exílio', () => {
+  const { e, bolt } = ywResolvido();
+  ok(M.podeConjurar(e, 0, bolt), 'Raio do cemitério'); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && o.id === bolt.id);
+  if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
+  resolveTudo(e); igual(bolt.zona, 'exilio', 'o Raio resolvido vai ao exílio');
+  const urso = e.por(0, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, urso.id, 'cemiterio'); igual(urso.zona, 'exilio', 'descartada: exílio');
+});
+prova(YW, 'controle: carta do oponente vai ao cemitério dele; no turno seguinte a sua também', () => {
+  const { e } = ywResolvido();
+  const dele = e.por(1, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, dele.id, 'cemiterio'); igual(dele.zona, 'cemiterio');
+  e.efTemp = e.efTemp.filter((t: any) => t.fim !== 'turno');
+  const meu = e.por(0, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, meu.id, 'cemiterio'); igual(meu.zona, 'cemiterio', 'acabou o turno');
+});
+prova('regra: substituição temporária "iria ao cemitério → exílio" (614.1a, 611.2b)', 'aceita no efeitoTemporario e vale sem a fonte no campo', () => {
+  const sub = [{ ev: 'vaiCemiterio', quem: { tipo: ['Card'], dono: 'voce' }, muda: { para: 'exilio' } }];
+  ok(M.fxSuportado([{ op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', subst: sub }]), 'aceito');
+  const e = cena({}); e.perg = null;
+  M.executar(e, { op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', subst: sub }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
+  const c = e.jogs[0].zonas.grimorio[0]; M.mover(e, c, 'cemiterio'); igual(e.objs[c].zona, 'exilio', 'moída: exílio');
+});
+const WIC = 'Walk-In Closet';
+prova(WIC, 'Forgotten Cellar (porta {3}{G}{G}): ao destrancar, neste turno carta que iria para o seu cemitério de qualquer lugar vai para o exílio', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Forest'), mao: [[0, WIC]] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === WIC && o.face === 0); resolveTudo(e);
+  const urso = e.por(0, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, urso.id, 'cemiterio'); igual(urso.zona, 'exilio', 'descartada: exílio');
+  const dele = e.por(1, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, dele.id, 'cemiterio'); igual(dele.zona, 'cemiterio', 'a do oponente não');
+});
+
