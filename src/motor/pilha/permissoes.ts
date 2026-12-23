@@ -1,5 +1,5 @@
 // src/motor/pilha/permissoes.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
-import { M, type Ctx, type Estado, type Estatica, type Obj, type PalavraChave, type Zona } from '../nucleo';
+import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Zona } from '../nucleo';
 import { flashDado } from './flash-dado';
 import { fugaDe } from './fuga';
 export { fugaDe };
@@ -65,3 +65,10 @@ M.porFuga = porFuga; M.fugaDe = fugaDe;
 // 'conjurar' com semVida conjura pelo custo normal (o agente básico só paga vida se sobrar mais de 10, agentes.ts).
 export const altVidaOk = (v: unknown) => { if (Number.isInteger(v)) return true; const q = M.qn(v); return !!q && typeof q === 'object' && Object.keys(q).length === 1 && !!q.conta && q.conta.de === 'evento' && q.conta.o === 'vm' && Object.keys(q.conta).length === 2; };   // nome velho vmDoEvento entra por M.qn (contagem.ts)
 // só mana/grátis desta carta, ou dado por permanente sua (afeta filtro; pode ser {0}, mana ou vida)
+// perturbar (disturb, 702.146a): conjurar do cemitério a carta de duas faces transformada (faces[0]) pelo custo de perturbar;
+// resolvida, entra transformada (702.146b, pilha.ts). O "exile it instead" fica na face de trás (subst vaiCemiterio), pela carta.
+export const perturbarDe = (c: Dado | null | undefined) =>
+  c && c.forma === 'duplaFace' && c.faces ? (c.kw || []).find((k: PalavraChave) => k.k === 'perturbar' && k.custo) : undefined;
+export const porPerturbar = (e: Estado, j: number, o: Obj, face?: unknown) =>
+  face === 0 && o.zona === 'cemiterio' && o.dono === j && !o.ficha && !!perturbarDe(M.carta(o.n));
+M.porPerturbar = porPerturbar;

@@ -85,3 +85,29 @@ test('regra: saltoInicial só vale do cemitério e soma o descarte ao custo da c
   ok(M.porFlash(e, 0, o), 'do cemitério conta como conjurar de lá'); igual(M.custoAdDe(e, 0, o, {}), { descartar: 1 });
   const m = e.por(0, QD, { zona: 'mao' }); ok(!M.porFlash(e, 0, m), 'da mão não'); igual(M.custoAdDe(e, 0, m, {}), undefined);
 });
+
+// ── família perturbar (disturb, 702.146a): não existia; kw perturbar {custo} = do cemitério, transformada, pelo custo; entra transformada ──
+const LV = 'Lunarch Veteran', LP = 'Luminous Phantom';
+const destroi = (e: any, f: any) => { e.perg = null; M.executar(e, { op: 'destruir', em: { todos: { ...f, zona: 'campo' } } }, { voce: 1, este: -1, alvos: [], ilegal: {}, lki: {} } as any, ((_j: number, _t: string, ops: any[]) => ops[0]) as any); M.avancar(e); resolveTudo(e); };
+const noCampoFace = (e: any) => e.campo.map((i: number) => e.objs[i]).find((o: any) => o.ctrl === 0 && o.n === LV);
+prova('Lunarch Veteran // Luminous Phantom', 'Disturb {1}{W}: do cemitério, transformada: Luminous Phantom 1/1 voadora; outra criatura sua sai do campo: +1 de vida', () => {
+  const e = cena({ campo: [[0, GB], ...terrenos(2, 0, 'Plains')], mao: [A] }); e.por(0, LV, { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LV && e.objs[o.id].zona === 'cemiterio'); resolveTudo(e);
+  const f = noCampoFace(e); ok(f, 'no campo');
+  igual(M.dadoDe(e, f).n, LP, 'entrou transformada'); ok(M.temKw(e, f, 'voar'), 'voa');
+  const v0 = e.jogs[0].vida; destroi(e, { nome: GB });
+  igual(e.jogs[0].vida, v0 + 1, 'Urso saiu: +1');
+});
+prova('Lunarch Veteran // Luminous Phantom', 'If Luminous Phantom would be put into a graveyard from anywhere, exile it instead (perturbada que morre vai ao exílio)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Plains')], mao: [A] }); e.por(0, LV, { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LV && e.objs[o.id].zona === 'cemiterio'); resolveTudo(e);
+  const f = noCampoFace(e); ok(f, 'no campo'); destroi(e, { tipo: ['Creature'] });
+  ok(naZona(e, 0, 'exilio').includes(LV) && !naZona(e, 0, 'cemiterio').includes(LV), 'exilada');
+});
+prova('Lunarch Veteran // Luminous Phantom', 'controle: com uma só mana não conjura do cemitério; da mão entra de frente (Lunarch Veteran)', () => {
+  const e = cena({ campo: [...terrenos(1, 0, 'Plains')], mao: [A] }); e.por(0, LV, { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === LV), 'sem {1}{W}');
+  const g = cena({ campo: [...terrenos(1, 0, 'Plains')], mao: [[0, LV]] }); if (!g.perg) M.avancar(g);
+  respE(g, (o: any) => o.a === 'conjurar' && g.objs[o.id].n === LV); resolveTudo(g);
+  igual(M.dadoDe(g, noCampoFace(g)).n, LV, 'frente');
+});
