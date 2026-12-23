@@ -396,7 +396,15 @@
               "type": "integer"
             },
             "soma": {
-              "type": "integer"
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "$ref": "#/$defs/qtd"
+                }
+              ],
+              "description": "somado depois da conta: número fixo ou outra quantidade contada (Wyll's Reversal: o dado + o maior poder entre suas criaturas)"
             },
             "divCima": {
               "type": "integer",
@@ -488,7 +496,9 @@
             "controladorDoAtual",
             "controladorDoAlvo",
             "controladorDoEvento",
-            "escolhido"
+            "escolhido",
+            "numMaior",
+            "numNaoMenor"
           ]
         },
         {
@@ -505,7 +515,7 @@
           "description": "o jogador que é o alvo N (vários alvos)"
         }
       ],
-      "description": "quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta (\"each other player\", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = \"choose a player\": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = \"a second/third player\": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o jogador: Stuffy Doll)"
+      "description": "quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta (\"each other player\", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = \"choose a player\": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = \"a second/third player\": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o jogador: Stuffy Doll); numMaior/numNaoMenor = depois do numeroSecreto, os jogadores que escolheram o maior número / os que não escolheram o menor (Wheel of Misfortune)"
     },
     "filtro": {
       "type": "object",
@@ -1751,6 +1761,7 @@
             "votar",
             "terminarTurno",
             "rolarDado",
+            "numeroSecreto",
             "trocarCaixa",
             "perderAMenosQue",
             "repetirTalvez",
@@ -2093,6 +2104,10 @@
           "anyOf": [
             {
               "$ref": "#/$defs/jogador"
+            },
+            {
+              "const": "anterior",
+              "description": "repetirCada: cada objeto que o efeito anterior afetou (Terastodon: uma ficha para o controlador de cada permanente destruída)"
             },
             {
               "$ref": "#/$defs/filtro"
@@ -2457,6 +2472,10 @@
           "type": "boolean",
           "description": "modificar com cores: 'vira [cor]' — perde as outras cores (105.3; Crimson Wisps); sem ele, cores é 'além das outras' (Liliana's Majesty)"
         },
+        "trapaca": {
+          "const": true,
+          "description": "descobrir: Tibalt's Trickery — o dono do alvo moi 1 a 3 ao acaso, exila do topo até uma não-terreno com outro nome, pode conjurá-la de graça; as outras vão ao fundo em ordem aleatória"
+        },
         "cascata": {
           "type": "boolean",
           "description": "descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão). Também vale para \"exile until … with lesser mana value … put the rest on the bottom\" que não é cascata (Jodah, the Unifier, com f = o filtro extra da carta achada)"
@@ -2679,6 +2698,10 @@
         "umDoGrupo": {
           "type": "boolean",
           "description": "jogar com dura e em todos: a permissão vale para UMA só das cartas, escolhida ao conjurar (\"you may cast an instant or sorcery spell from among those exiled cards\": Chandra, Hope's Beacon)"
+        },
+        "obrigatorio": {
+          "const": true,
+          "description": "trocarAlvos: \"change the target\" (115.7a) — tem que trocar, o alvo atual sai das opções; sem outro alvo legal, fica o mesmo (Bolt Bend, Misdirection, Redirect Lightning). Sem ele é \"you may choose new targets\" (115.7d)"
         },
         "paraEste": {
           "type": "boolean",
@@ -3538,7 +3561,15 @@
           "description": "objeto do evento (criatura que entra/ataca/morre, mágica conjurada…)"
         },
         "jog": {
-          "$ref": "#/$defs/jogador",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/jogador"
+            },
+            {
+              "const": "qualquer",
+              "description": "qualquer jogador: para evento cujo padrão é 'voce' (jogaTerreno: \"whenever a player plays a land\", Horn of Greed; perdeJogo: \"whenever a player loses the game\", Elbrus, Ramses; conjura: Gonti)"
+            }
+          ],
           "description": "jogador do evento (quem conjura/compra/perde vida; quem leva dano; marcadorPosto: quem pôs)"
         },
         "passo": {
