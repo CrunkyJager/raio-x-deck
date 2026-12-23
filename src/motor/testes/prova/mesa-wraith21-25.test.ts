@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-25.test.ts — WRAITHSEER nuvem 21/12 (faltas 21-25): faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, resolveTudo, objN, respE, terrenos } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, resolveTudo, objN, respE, terrenos, ate, atacaCom, fecha, andaAte } from './ajuda';
 const conjura = (e: any, n: string, f = (_p: any) => 0) => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
 const exila = (e: any, j: number, n: string) => { const o = objN(e, j, n) || e.objs[e.jogs[j].zonas.mao.find((id: number) => e.objs[id].n === n)]; M.mover(e, o.id, 'exilio'); return e.objs[o.id]; };
 
@@ -63,3 +63,22 @@ prova(HV, 'início do combate: o 1º alvo é Aura/Equipamento PRESO a criatura s
   const { e, ops, bs, dele, vm } = halvar(); ok(ops, 'pediu o 2º alvo (o 1º só tinha uma opção legal)');
   igual([M.anexadoA(e, bs)?.n, M.anexadoA(e, bs)?.dono, M.anexadoA(e, dele)?.dono, vm.anexo || null], ['Hill Giant', 0, 1, null], 'só o Bonesplitter preso à sua criatura pode ir (aqui, ao mesmo Gigante); os outros ficam');
 });
+
+// ── família "mágica/permanente que não é do dono" (filtro alheia: quem controla/conjura ≠ dono) ──
+const GN = 'Gonti, Night Minister';
+const tesouros = (e: any, j: number) => e.campo.filter((id: number) => e.objs[id].ficha && e.objs[id].ctrl === j && e.objs[id].n === 'Treasure').length;
+const choque = (alheia: boolean) => {   // carta de outro dono só se conjura de fora da mão (exílio do Gonti, cemitério roubado): posta na pilha + evento 601.2i
+  const e = cena({ campo: [[1, GN]], mao: [[0, 'Shock']] }); const sh = e.objs[e.jogs[0].zonas.mao[0]]; if (alheia) sh.dono = 1;
+  M.mover(e, sh.id, 'pilha'); e.pilha.includes(sh.id) || e.pilha.push(sh.id); const o = e.objs[sh.id]; o.ctrl = 0; o.pil = { x: 0, alvos: [[{ jog: 1 }]], ctrl: 0, opc: {}, de: 'exilio' } as any;
+  M.evento(e, { ev: 'conjura', j: 0, id: sh.id, de: 'exilio' }); M.avancar(e); resolveTudo(e); igual(e.jogs[1].vida, 38, 'o Shock resolveu'); return e;
+};
+prova(GN, 'quando um jogador conjura mágica de que não é dono, ESSE jogador cria um Tesouro (controle: a própria, nada)', () => {
+  igual([tesouros(choque(false), 0), tesouros(choque(false), 1)], [0, 0], 'controle');
+  const e = choque(true); igual([tesouros(e, 0), tesouros(e, 1)], [1, 0], 'quem conjurou ganha, não o dono do Gonti');
+});
+prova('regra: filtro alheia (dono ≠ controlador; na pilha, quem conjura)', 'permanente roubada bate, a própria não', () => {
+  const e = cena({ campo: [[0, 'Hill Giant'], [1, 'Hill Giant']] }); const meu = objN(e, 0, 'Hill Giant'), dele = objN(e, 1, 'Hill Giant');
+  ok(M.filtroOk({ alheia: true }), 'aceito'); dele.ctrl = 0;
+  igual([M.bate(e, meu, { alheia: true }, { voce: 0 }), M.bate(e, dele, { alheia: true }, { voce: 0 }), M.bate(e, meu, { alheia: false }, { voce: 0 })], [false, true, true]);
+});
+

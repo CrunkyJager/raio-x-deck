@@ -329,6 +329,10 @@ export interface RxFiltro {
    */
   presaA?: RxFiltro;
   /**
+   * true = quem controla (na pilha: quem conjura) não é o dono ("a spell they don't own": Gonti, Night Minister; "creature you control but don't own"); false = é o dono
+   */
+  alheia?: boolean;
+  /**
    * carta do topo do grimório
    */
   topo?: boolean;
