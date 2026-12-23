@@ -114,7 +114,7 @@ const PROC = {
     const adV = M.custoAdDe(e, j, o, d), vidaX = !!adV && !adV.ou && adV.vida === 'X';   // 601.2b: o X da vida é anunciado antes dos alvos (Fire Covenant divide X)
     if (vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
     const alvos = escolherAlvos(e, j, M.unirD(d, opc), M.unirFx(fx, opc), { ...ctx, x }, ask, cabe, opc);          // CR 601.2c
-    custo = comAlvos(alvos.reduce((s, l) => s + (l ? l.length : 0), 0));
+    custo = M.descontoAlvo(e, j, o, d, comAlvos(alvos.reduce((s, l) => s + (l ? l.length : 0), 0)), alvos);   // pilha/desconto-alvo.ts
     const encJ = M.ehPermanente(e, o) && M.encantarJog(d) ? ask(j, 'jogador', jogsEncantaveis(e, j, d).map(jj => ({ a: 'jogador', jog: jj })), { id: o.id, encantar: true }).jog : undefined;   // 303.4a/601.2c: a Aura mira o jogador que vai encantar
     const conc = opc.concessao ? (r => ({ o: r.o, ts: r.ts }))(ask(j, 'concessao', M.alvosPossiveis(e, ALVO_CONC, ctx).map((x: Esc) => ({ a: 'alvo', ...x })), { id: o.id })) : null;   // 702.103b: a criatura que vai encantar
     const encO = !conc && encJ === undefined ? M.mirarAura(e, j, o, d, ask, ctx) : null;   // 303.4a/601.2c: o objeto que a Aura vai encantar

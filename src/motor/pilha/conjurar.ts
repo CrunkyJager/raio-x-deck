@@ -280,7 +280,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
   if (alts && !alts.length) return false;   // custo adicional (com "ou": basta um pagável)
   const usados = alvosUsados(modalTopo(d) ? [] : d.fx || []);
   if (usados.some(i => !(d.alvos || [])[i] || !M.alvoSuportado(d.alvos[i]))) return false;
-  const custo0 = M.descontoAura(e, j, o, d, M.custoComImposto(e, o, custoBase(e, j, o, opts)));   // Strong Back
+  const custo0 = M.descontoAlvo(e, j, o, d, M.descontoAura(e, j, o, d, M.custoComImposto(e, o, custoBase(e, j, o, opts))), null);   // Strong Back; seAlvo
   const cs: Custo[] = M.custosConj(e, j, d, custo0, alts);   // "ou pague {1}" e o custo dos modos mínimos (Spree: pilha/modos.ts)
   return cs.some(c0 => opcoesConj(e, j, d, opts.gratis || opts.loucura || opts.milagre ? undefined : o).some(opc => opcOk(e, j, d, usados, c0, opc, o)));
 }
