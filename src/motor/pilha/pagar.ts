@@ -57,7 +57,7 @@ export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, d
       r.sac.push(ask(j, 'custo', ops, { o: 'sacrificar' }).id);
     });
   } else if (c.sacrificar && c.sacrificar !== 'este') {
-    for (let i = 0; i < (c.sacrificar.qtd || 1); i++) {
+    if (c.sacrificar.todos) r.sac.push(...candSac(e, j, c, fonte).map(o => o.id)); else for (let i = 0; i < (c.sacrificar.qtd || 1); i++) {
       const ops = candSac(e, j, c, fonte).filter(o => !r.sac.includes(o.id)).map(o => ({ a: 'sacrificar', id: o.id }));
       r.sac.push(ask(j, 'custo', ops, { o: 'sacrificar' }).id);
     }

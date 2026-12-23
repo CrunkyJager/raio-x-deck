@@ -1350,6 +1350,10 @@
                   },
                   "description": "uma permanente para cada filtro, todas diferentes (Jarad: 'Sacrifice a Swamp and a Forest'); no lugar de f/qtd"
                 },
+                "todos": {
+                  "type": "boolean",
+                  "description": "\"Sacrifice all … you control\" como custo: todas as que batem em f, sem escolha; pode ser zero (Tomb of Urami: 'Sacrifice all lands you control')"
+                },
                 "comEste": {
                   "type": "boolean",
                   "description": "sacrifica também esta (Glass-Cast Heart: 'Sacrifice this artifact and thirteen Blood tokens')"
@@ -4446,9 +4450,10 @@
             "maiorPorDono",
             "diferentes",
             "repetidas",
-            "quantos"
+            "quantos",
+            "menor"
           ],
-          "description": "quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
+          "description": "menor (de jogadores, o grimorio): o menor grimório da mesa (\"if a library has twenty or fewer cards\", Shelldock Isle: max 20); quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
         },
         "marc": {
           "type": "string",

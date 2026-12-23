@@ -17,3 +17,8 @@ export function chaveDoPar(e: Estado, a: Alvo, ctx: Ctx): ((l: any[]) => number)
   };
   return null;
 }
+// alvo "player or planeswalker" (def com jog): "that player or that planeswalker's controller" (Chandra, Pyrogenius −10)
+// = o controlador do objeto mirado (filtro ctrl/dono 'alvo', estado/filtros.ts)
+M.ctlDoAlvoJog = (e: Estado, ctx: Ctx, i: number, a: any) => {
+  const d = (ctx.defAlvos || [])[i], o = a.o !== undefined && e.objs[a.o]; return d && d.jog && o && o.ts === a.ts ? o.ctrl : -1;
+};

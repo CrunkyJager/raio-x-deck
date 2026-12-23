@@ -45,7 +45,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'atacado': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc : o === 'vida' && chaves(c, []);   // o jogador defensor (Nightkin Ambusher: rad; Preacher: vida)
     case 'oponentes': return o === 'quantos' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom Rogue
     case 'jogadores': return o === 'quantos' ? chaves(c, []) : o === 'marcadores' ? chaves(c, ['marc', 'junta']) && typeof c.marc === 'string' && !!c.marc && c.junta === 'soma' : o === 'cemiterio' ? chaves(c, ['min']) && Number.isInteger(c.min)   // "each graveyard with seven or more cards" (Master of Lake-town)
-      : o === 'vida' && j === 'maior' && chaves(c, ['junta']);   // a maior vida da mesa (Preacher of the Schism)
+      : ((o === 'vida' && j === 'maior') || (o === 'grimorio' && j === 'menor')) && chaves(c, ['junta']);   // maior vida (Preacher); menor grimório (Shelldock)
     case 'X': case 'resultado': case 'dado': return chaves(c, []) && o === undefined;
     case 'custo': return o === 'marcadores' && chaves(c, []);   // os marcadores tirados no custo ("that much damage", Arcee)
     case 'lembradas': return M.lembradasOk(o, j, c) && chaves(c, ['junta', 'f']);   // fx/extra.ts
@@ -162,7 +162,7 @@ M.contar = (e, c, ctx: any = {}) => {
     }
     case 'oponentes': return M.vivos(e).filter(j => j !== ctx.voce && (o !== 'cemiterio' || e.jogs[j].zonas.cemiterio.length >= c.min)).length;
     case 'jogadores': if (o === 'marcadores') return M.vivos(e).reduce((t, jj) => { const J = e.jogs[jj]; return t + (c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0); }, 0);   // "the total number of rad counters among players" (Vault 12)
-      return o === 'vida' ? Math.max(...M.vivos(e).map(j => e.jogs[j].vida)) : o === 'cemiterio' ? M.vivos(e).filter(j => e.jogs[j].zonas.cemiterio.length >= c.min).length : M.vivos(e).length;
+      return o === 'grimorio' ? Math.min(...M.vivos(e).map(j => e.jogs[j].zonas.grimorio.length)) : o === 'vida' ? Math.max(...M.vivos(e).map(j => e.jogs[j].vida)) : o === 'cemiterio' ? M.vivos(e).filter(j => e.jogs[j].zonas.cemiterio.length >= c.min).length : M.vivos(e).length;
     case 'X': return ctx.x || 0; case 'reveladas': return M.somaReveladas(e, ctx, o);   // custo "revele" (custosalt.ts)
     case 'custo': return ctx.tirados || 0; case 'resultado': case 'dado': return ctx[c.de] || 0; case 'escolhido': return M.escolhidoN(ctx, o);
     case 'lembradas': {
