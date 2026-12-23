@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-spirit23-36.test.ts — SPIRITSEER nuvem 23/12: cartas novas do EDHREC (Nautiloid Ship … Heat Shimmer).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
-import { prova, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, conj, alvoObj, podeConjurar } from './ajuda';
+import { prova, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, ate, atacaCom, fecha, andaAte, conj, alvoObj, podeConjurar, reprovada } from './ajuda';
 const GB = 'Grizzly Bears', HG = 'Hill Giant', LB = 'Lightning Bolt', IS = 'Island';
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
@@ -98,4 +98,79 @@ prova(HS, 'ficha cópia de criatura alvo (até a do oponente) com ímpeto; no in
   const e = cena({ campo: [...terrenos(3, 0, 'Mountain'), [1, HG]], mao: [[0, HS]], passo: 'principal2' }); joga(e, HS, alvoN(e, HG, 1));
   const c = fichas(e, 0, HG); igual(c.length, 1, 'cópia minha'); igual(pt(e, c[0]), [3, 3]); ok(M.temKw(e, c[0], 'pressa'), 'ímpeto');
   andaAte(e, 'final'); andaAte(e, 'limpeza'); igual(fichas(e, 0).length, 0, 'exilada no final'); ok(noCampo(e, 1).includes(HG), 'o original fica');
+});
+
+// ── Nautiloid Ship ──
+const NS = 'Nautiloid Ship';
+prova(NS, 'Flying; ao entrar exila o cemitério do jogador alvo (o do oponente: Gigante e Bolt; o meu fica)', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, NS]] }); e.por(1, HG, { zona: 'cemiterio' }); e.por(1, LB, { zona: 'cemiterio' }); e.por(0, GB, { zona: 'cemiterio' });
+  joga(e, NS, alvoJ(1)); ok(M.temKw(e, objN(e, 0, NS), 'voar'), 'voa'); igual(naZona(e, 1, 'cemiterio'), [], 'cemitério dele vazio');
+  ok(naZona(e, 1, 'exilio').includes(HG) && naZona(e, 1, 'exilio').includes(LB), 'exiladas'); igual(naZona(e, 0, 'cemiterio'), [GB], 'o meu fica');
+});
+prova(NS, 'Crew 3; dano de combate a jogador: pode pôr no campo, sob meu controle, uma criatura exilada com ele (o Gigante dele)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, HG, { obj: { doente: false } }]], mao: [[0, NS]] }); e.por(1, 'Serra Angel', { zona: 'cemiterio' }); e.por(1, LB, { zona: 'cemiterio' });
+  joga(e, NS, alvoJ(1)); const s = objN(e, 0, NS); s.doente = false; ok(!M.temTipo(e, s, 'Creature'), 'sem tripular não é criatura');
+  e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === NS); resolveTudo(e, (p: any) => p.ops.findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === HG) || o.a === 'sim'));
+  ok(M.temTipo(e, s, 'Creature'), 'tripulado pelo Gigante (poder 3)');
+  ate(e, 'atacar'); atacaCom(e, s); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim' || o.v === true) : (p.ops || []).findIndex((o: any) => (o.id !== undefined && e.objs[o.id]?.n === 'Serra Angel') || (o.o !== undefined && e.objs[o.o]?.n === 'Serra Angel')));
+  igual(vida(e, 1), 35, '5 de combate'); ok(noCampo(e, 0).includes('Serra Angel'), 'o Anjo dele entra do meu lado'); ok(naZona(e, 1, 'exilio').includes(LB), 'o Bolt não é criatura: fica');
+});
+
+// ── Meathook Massacre II ──
+const MM = 'Meathook Massacre II';
+const conjX = (e: any, n: string, x: number, f = (_p: any) => -1) => { e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && (o.x === undefined || o.x === x)); resolveTudo(e, (p: any) => { if (p.tipo === 'x' || p.tipo === 'numero') return p.ops.findIndex((o: any) => o.v === x || o.x === x || o.n === x); return f(p); }); };
+prova(MM, 'X=1 ({X}{X}{B}{B}{B}{B}, seis manas): cada jogador sacrifica uma criatura; não pago vida pela minha (vai ao cemitério); a dele: ele não paga e volta do meu lado com finality', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Swamp'), [0, GB], [1, HG]] });
+  e.por(0, MM, { zona: 'mao' }); conjX(e, MM, 1, (p: any) => p.tipo.startsWith('aMenosQue') ? p.ops.findIndex((o: any) => o.a === 'naoPagar') : -1);
+  ok(noCampo(e, 0).includes(MM), 'entrou'); ok(naZona(e, 0, 'cemiterio').includes(GB), 'meu Urso: não paguei, fica no cemitério'); igual(vida(e, 0), 40);
+  const g = objN(e, 0, HG); ok(g, 'o Gigante dele voltou do meu lado'); igual((g.marc as any).finality, 1, 'com finality'); igual(vida(e, 1), 40);
+});
+prova(MM, 'pago 3 de vida pela minha e ela volta com finality; ele paga 3 pela dele e ela fica no cemitério', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Swamp'), [0, GB], [1, HG]] });
+  e.por(0, MM, { zona: 'mao' }); conjX(e, MM, 1, (p: any) => p.tipo.startsWith('aMenosQue') ? p.ops.findIndex((o: any) => o.a === 'pagar') : -1);
+  const u = objN(e, 0, GB); ok(u, 'o Urso voltou'); igual((u.marc as any).finality, 1, 'com finality'); igual(vida(e, 0), 37, 'paguei 3');
+  ok(naZona(e, 1, 'cemiterio').includes(HG), 'ele pagou: fica no cemitério dele'); igual(vida(e, 1), 37, 'ele pagou 3'); ok(!noCampo(e, 0).includes(HG));
+});
+
+// ── Serra Paragon ──
+const SP = 'Serra Paragon';
+const opsAgora = (e: any) => { e.perg = null!; M.avancar(e); return e.perg?.ops || []; };
+prova(SP, 'Flying; no meu turno, uma vez: conjurar permanente de vm ≤ 3 do cemitério (Urso) — e aí não jogo o terreno do cemitério', () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(2, 0, 'Forest')] }); ok(M.temKw(e, objN(e, 0, SP), 'voar'), 'voa');
+  const u = e.por(0, GB, { zona: 'cemiterio' }); const f = e.por(0, 'Forest', { zona: 'cemiterio' }); const h = e.por(0, HG, { zona: 'cemiterio' });
+  const ops = opsAgora(e); ok(ops.some((o: any) => o.a === 'conjurar' && o.id === u.id), 'o Urso'); ok(ops.some((o: any) => o.a === 'terreno' && o.id === f.id), 'a Floresta');
+  ok(!ops.some((o: any) => o.id === h.id), 'o Gigante (vm 4) não');
+  e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && o.id === u.id); resolveTudo(e); ok(noCampo(e, 0).includes(GB), 'Urso no campo');
+  ok(!opsAgora(e).some((o: any) => o.a === 'terreno' && o.id === f.id), 'uma vez por turno: a Floresta não');
+});
+prova(SP, 'jogar terreno do cemitério (a Floresta entra; no turno do oponente não há a permissão)', () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(2, 0, 'Forest')] }); const f = e.por(0, 'Forest', { zona: 'cemiterio' });
+  e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && o.id === f.id); resolveTudo(e); igual(noCampo(e, 0).filter(n => n === 'Forest').length, 3, 'Floresta do cemitério');
+  const g = cena({ campo: [[0, SP], [0, IS]], mao: [[0, 'Opt']] }); const ug = g.por(0, 'Ornithopter', { zona: 'cemiterio' }); g.por(1, LB, { zona: 'mao' }); g.por(1, 'Mountain');
+  g.turno.ativo = 1; g.perg = null!; M.avancar(g); for (let k = 0; g.perg && g.perg.j !== 0 && k < 6; k++) respE(g, (o: any) => o.a === 'passar');
+  igual([g.turno.ativo, g.perg?.j], [1, 0], 'prioridade minha no turno dele'); ok(!(g.perg?.ops || []).some((o: any) => o.id === ug.id), 'turno dele: não');
+});
+reprovada(SP, 'depois de jogar o terreno do cemitério, a vez do turno acabou (o Urso do cemitério não é mais oferecido)', 'o limite de podeJogar só conta mágica conjurada: terreno jogado pela permissão não gasta o limite 1', () => {
+  const e = cena({ campo: [[0, SP], ...terrenos(2, 0, 'Forest')] }); const u = e.por(0, GB, { zona: 'cemiterio' }); const f = e.por(0, 'Forest', { zona: 'cemiterio' });
+  e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && o.id === f.id); resolveTudo(e);
+  ok(!opsAgora(e).some((o: any) => o.a === 'conjurar' && o.id === u.id), 'já usou a vez');
+});
+
+// ── Kellan, the Fae-Blooded // Birthright Boon ──
+const KF = 'Kellan, the Fae-Blooded', BB = 'Birthright Boon';
+const prende = (e: any, eq: string, cri: string) => { const s = objN(e, 0, eq), u = objN(e, 0, cri); s.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1; };
+prova('Kellan, the Fae-Blooded // Birthright Boon', 'Double strike; outras criaturas minhas +1/+0 por Aura e Equipamento presos nele (Bonesplitter + Rancor: Urso 4/2; Urso do oponente não)', () => {
+  const e = cena({ campo: [[0, KF], [0, GB], [0, 'Bonesplitter'], [0, 'Rancor'], [1, GB]] }); const k = objN(e, 0, KF); ok(M.temKw(e, k, 'golpeDuplo'), 'golpe duplo');
+  igual(pt(e, objN(e, 0, GB)), [2, 2], 'nada preso: nada'); prende(e, 'Bonesplitter', KF); igual(pt(e, objN(e, 0, GB)), [3, 2], 'um');
+  prende(e, 'Rancor', KF); igual(pt(e, objN(e, 0, GB)), [4, 2], 'dois'); igual(pt(e, objN(e, 1, GB)), [2, 2], 'do oponente não');
+  igual(pt(e, k), [2 + 2 + 2, 2], 'ele mesmo não ganha o +1/+0 (só os bônus do Bonesplitter e Rancor)');
+});
+prova('Kellan, the Fae-Blooded // Birthright Boon', 'controle: Equipamento preso em outra criatura não conta', () => {
+  const e = cena({ campo: [[0, KF], [0, GB], [0, HG], [0, 'Bonesplitter']] }); prende(e, 'Bonesplitter', HG); igual(pt(e, objN(e, 0, GB)), [2, 2]);
+});
+prova('Kellan, the Fae-Blooded // Birthright Boon', 'Birthright Boon ({1}{W}, aventura): busca Aura ou Equipamento, revela e põe na mão; embaralha; a carta vai ao exílio', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, 'Wastes']], mao: [[0, KF]] }); for (const n of [GB, 'Bonesplitter', HG]) e.por(0, n, { zona: 'grimorio' });
+  const vistos: string[] = []; e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === KF && o.face === 0);
+  resolveTudo(e, (p: any) => { const k = (p.ops || []).findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.n === 'Bonesplitter'); if (k >= 0) { p.ops.forEach((o: any) => o.id !== undefined && vistos.push(e.objs[o.id].n)); } return k; });
+  ok(naZona(e, 0, 'mao').includes('Bonesplitter'), 'na mão'); ok(!vistos.includes(GB) && !vistos.includes(HG), 'só Aura/Equipamento: ' + vistos); ok(naZona(e, 0, 'exilio').includes(KF), 'em aventura no exílio');
 });
