@@ -168,8 +168,8 @@ M.campoSai = (e: Estado, id: number) => {
 // ganho de vida (CR 119.3) com as substituições 'ganhaVida' do campo (CR 614.1a): Angel of Vitality/Bilbo (soma),
 // The Wind Crystal (mult). Cada uma vale uma vez por evento (616.5); a ordem é de quem ganha (616.1): somas antes
 // dos dobros, que é a que dá mais. jog: de quem é o ganho, visto do controlador da fonte. Devolve o que ganhou.
-// "your opponents can't gain life" (est naoGanhaVida afeta cadaOponente: Archfiend of Despair; afeta voce: o próprio)
-M.semGanhoVida = (e: Estado, j: number) => (e.efTemp || []).some(t => t.est.some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? t.ctrl !== j : s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador'))) || indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'cadaJogador')); });
+// "your opponents can't gain life" (est naoGanhaVida afeta cadaOponente: Archfiend of Despair; afeta voce: o próprio; encantado: "Enchanted player can't gain life")
+M.semGanhoVida = (e: Estado, j: number) => (e.efTemp || []).some(t => t.est.some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? t.ctrl !== j : s.afeta === 'voce' ? t.ctrl === j : s.afeta === 'cadaJogador'))) || indice(e).est.some(id => { const F = e.objs[id]; return (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'naoGanhaVida' && (s.afeta === 'cadaOponente' ? F.ctrl !== j : s.afeta === 'voce' ? F.ctrl === j : s.afeta === 'encantado' ? F.encJog === j : s.afeta === 'cadaJogador')); });   // encantado: a Aura de jogador (Grievous Wound, 303.4a)
 M.ganharVida = (e, j, q) => {
   if (!(q > 0) || e.jogs[j].saiu || M.vidaFixa(e, j, true) || M.semGanhoVida(e, j)) return 0;
   let soma = 0, mult = 1;

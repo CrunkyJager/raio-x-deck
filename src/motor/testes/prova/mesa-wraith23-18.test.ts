@@ -56,3 +56,28 @@ test("regra: nenhuma carta deixa \"This spell can't be copied\" no falta (subst 
   for (const d of cartas().filter(d => (d.subst || []).some((s: any) => s.ev === 'copiada'))) ok(d.subst.every((s: any) => M.substOk(s)), d.n);
 });
 
+// ── família "Enchanted player …" de Aura de jogador: naoGanhaVida afeta 'encantado' (M.semGanhoVida) e a vida de quem levou o dano
+//    lida com {de:'atacado', o:'vida'} (no dano a jogador: o jogador que levou), sem precisar de repetirCada ──
+const GW = 'Grievous Wound';
+const ferida = (e: any, em: number) => e.por(0, GW, { obj: { encJog: em } });
+const bolt = (e: any, j: number) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1); };
+prova(GW, "Enchanted player can't gain life", () => {
+  const e = cena({}); ferida(e, 1); const v = e.jogs[1].vida;
+  M.ganharVida(e, 1, 5); igual(e.jogs[1].vida, v, 'o encantado não ganha');
+  M.ganharVida(e, 0, 5); igual(e.jogs[0].vida, v + 5, 'controle: o dono da Aura ganha');
+});
+prova(GW, 'Whenever enchanted player is dealt damage, they lose half their life, rounded up (40 − 3 = 37 → perde 19 → 18)', () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); ferida(e, 1); e.jogs[1].vida = 40; bolt(e, 1);
+  igual(e.jogs[1].vida, 18);
+});
+prova(GW, 'controle: dano a outro jogador não dispara (só o encantado)', () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); ferida(e, 1); e.jogs[0].vida = 40; e.jogs[1].vida = 40; bolt(e, 0);
+  igual([e.jogs[0].vida, e.jogs[1].vida], [37, 40]);
+});
+test("regra: naoGanhaVida afeta 'encantado' só barra o jogador que a Aura encanta; sem Aura no campo, ninguém", () => {
+  const e = cena({}); igual([M.semGanhoVida(e, 0), M.semGanhoVida(e, 1)], [false, false]);
+  ferida(e, 0); igual([M.semGanhoVida(e, 0), M.semGanhoVida(e, 1)], [true, false]);
+  ok(M.contaOk({ de: 'atacado', o: 'vida' }), 'a vida do jogador que levou o dano é contável no efeito');
+});
+
