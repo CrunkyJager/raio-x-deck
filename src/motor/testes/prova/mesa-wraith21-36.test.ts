@@ -45,3 +45,28 @@ prova(IR, 'Guildpact Paragon (controle): mágica de uma cor não dispara', () =>
   const e = paragon('Lightning Bolt', ['Izzet Charm']); conjurarRW(e, 'Lightning Bolt'); resolveTudo(e);
   ok(!naZona(e, 0, 'mao').includes('Izzet Charm'), 'não olhou');
 });
+
+// ── família revelar até achar com VM = resultado do dado (rolarDado grava ctx.dado; cavar ateAchar com vm {igual: {conta: dado}}) ──
+const BT = 'Bag of Tricks';
+const bolsa = (v: number) => {
+  const e = cena({ campo: [[0, BT], ...Array(5).fill([0, 'Forest'])] });
+  for (const n of ['Grizzly Bears', 'Hill Giant', 'Lightning Bolt']) e.por(0, n, { zona: 'grimorio' });
+  const orig = M.aleat; M.aleat = () => (v - 1) / 8 + 0.01;   // o d8 sai v
+  try { M.avancar(e); ativa(e, BT); resolveTudo(e); } finally { M.aleat = orig; }
+  return e;
+};
+prova(BT, 'd8 = 2: revela Lightning Bolt e Hill Giant (VM 4) até o Grizzly Bears (VM 2), que entra no campo; os revelados vão ao fundo', () => {
+  const e = bolsa(2); ok(e.campo.some((id: number) => e.objs[id].n === 'Grizzly Bears'), 'Urso no campo');
+  ok(!e.campo.some((id: number) => e.objs[id].n === 'Hill Giant'), 'Gigante não');
+  const g = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n); igual(g.slice(0, 2).sort(), ['Hill Giant', 'Lightning Bolt'], 'no fundo');
+});
+prova(BT, 'd8 = 4 (controle): o primeiro de VM 4 é o Hill Giant, que entra; o Urso fica no grimório', () => {
+  const e = bolsa(4); ok(e.campo.some((id: number) => e.objs[id].n === 'Hill Giant'), 'Gigante no campo');
+  ok(!e.campo.some((id: number) => e.objs[id].n === 'Grizzly Bears'), 'Urso não');
+});
+prova('Proteus Staff', 'a criatura alvo vai ao fundo; revela até uma criatura e só ela entra (o Lightning Bolt revelado vai ao fundo, não ao campo)', () => {
+  const e = cena({ campo: [[0, 'Proteus Staff'], [0, 'Island'], [0, 'Island'], [0, 'Island'], [1, 'Hill Giant']] });
+  for (const n of ['Grizzly Bears', 'Lightning Bolt']) e.por(1, n, { zona: 'grimorio' });
+  M.avancar(e); ativa(e, 'Proteus Staff'); resolveTudo(e);
+  igual(e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === 1).map((o: any) => o.n), ['Grizzly Bears']);
+});
