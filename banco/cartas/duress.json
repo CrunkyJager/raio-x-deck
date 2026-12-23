@@ -1,0 +1,1 @@
+{"v":2,"n":"Duress","id":"33d405ea-7a9a-4970-b70f-9c05d90dd6f0","oracleHash":"4a1cd54b","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Sorcery"],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-34.test.ts"},"alvos":[{"f":"oponente"}],"fx":[{"op":"descartar","quem":{"alvo":0},"qtd":1,"decide":"voce","f":{"nao":["Creature","Land"]}}]}
