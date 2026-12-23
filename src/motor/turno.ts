@@ -199,7 +199,8 @@ M.PROC.terreno = (e, P, ask) => {
   if (!(o.zona === 'mao' || (o.zona === 'exilio' && o.aventura === j) || (pj && !pj.soConjurar) || (!pj && M.podeJogarDe(e, j, o, true))) || (o.dono !== j && !pj && !(o.zona === 'exilio' && M.podeJogarDe(e, j, o, true))) || !terra) throw new Error('terreno ilegal');   // exílio da aventura: terreno com aventura (Midgar, 715.4)
   const plano = M.decidirEntrada(e, P.id, j, P.face === undefined ? {} : { face: P.face }, ask);
   e.proc = null;
-  e.jogs[j].terrenos++;
+  e.jogs[j].terrenos++; const TJ = e.jogs[j] as any;   // terrJT: contagem turno/terrenosJogados (carimbada no turno)
+  TJ.terrJT = { t: e.turno.n, n: TJ.terrJT?.t === e.turno.n ? TJ.terrJT.n + 1 : 1 };
   const de = o.zona;
   e.terrenoJogado = o.id; try { M.aplicarEntrada(e, plano); } finally { delete e.terrenoJogado; }   // naoJogado (gatilhos.ts): "without being played" (305.1)
   M.evento(e, { ev: 'jogaTerreno', id: o.id, j, de });            // CR 305.1: "jogar um terreno" (de: de onde; Shadow of the Goblin)

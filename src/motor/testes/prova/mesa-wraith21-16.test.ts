@@ -68,11 +68,11 @@ prova('Overloaded Mage-Ring', '{1},{T}, sacrifica: copia mágica sua alvo (pode 
   igual([v - e.jogs[1].vida, naZona(e, 0, 'cemiterio').sort()], [6, ['Invasion of Vryn', LB].sort()], 'Bolt e a cópia; o anel foi sacrificado');
 });
 
-// ── Rowan Kenrith −8: emblema com gatilho "sempre que você ativa" + copiarHabilidade (peças existentes; o +2 fica na falta) ──
+// ── Rowan Kenrith −8: emblema com gatilho "sempre que você ativa" + copiarHabilidade (peças existentes; o +2 é a 1ª ativação oferecida desde o wraith23-5) ──
 const RK = 'Rowan Kenrith';
 prova(RK, '−8: emblema "sempre que você ativar uma habilidade que não seja de mana, copie-a"', () => {
   const e = cena({ campo: [[0, RK], [0, PC]], mao: [[0, 'Island']] }); const o = objN(e, 0, RK); o.marc.loyalty = 8; (e as any).perg = null;
-  M.avancar(e); ativa(e, RK, 1); resolveTudo(e, sim); ok(!noCampo(e, 0).includes(RK), 'Rowan foi com 0 de lealdade');
+  M.avancar(e); ativa(e, RK, 2); resolveTudo(e, sim); ok(!noCampo(e, 0).includes(RK), 'Rowan foi com 0 de lealdade');
   M.avancar(e); ativa(e, PC, 0); resolveTudo(e, ou(pega(e, 'Island'), sim));
   igual(e.campo.filter((id: number) => e.objs[id].ficha && e.objs[id].ctrl === 0).length, 2, 'a Peste e a cópia');
 });

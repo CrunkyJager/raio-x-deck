@@ -65,9 +65,9 @@ Object.assign(H, {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar'],   // anexarA: Storm Herald (303.4f)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar', 'entraMarc'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
-    ok: f => (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)),
+    ok: f => M.entraMarcOk(f.entraMarc) && (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;   // soAs: virada/atacando com filtro = só as que batem (Summoner's Grimoire)
       const soAs = (x: any, id: number) => x === true || (!!x && typeof x === 'object' && M.bate(e, e.objs[id], { ...x, zona: e.objs[id].zona }, ctx));
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
@@ -99,7 +99,7 @@ Object.assign(H, {
         const t = cs.length === 1 || !ask ? cs[0] : e.objs[ask(j, 'um', cs.map(c => ({ a: 'um', id: c.id })), { op: 'anexar', aura: o.n }).id];
         host.set(id, t); return true;
       });
-      const ent = f.para === 'campo' ? ids.map(id => M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: soAs(f.virada, id), ...(f.transformada ? { face: 0 } : {}) }, ask)) : [];
+      const ent = f.para === 'campo' ? ids.map(id => ({ ...M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: soAs(f.virada, id), ...(f.transformada ? { face: 0 } : {}) }, ask), ...M.marcEntrando(e, f.entraMarc, id, ctx) })) : [];
       // CR 508.4: entra atacando (sem declarar: não dispara "ataca"); quem controla escolhe quem ela ataca, entre os que poderia atacar
       const atk = f.atacando && e.turno.combate ? ent.map(p => soAs(f.atacando, p.id) ? M.escolherAtacado(e, p.ctrl, ask) : undefined) : [];
       // posta no campo por esta habilidade (Kodama: "if it wasn't put onto the battlefield with this ability"): e.postoAgora
@@ -274,7 +274,7 @@ Object.assign(H, {
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
-      const ordR = M.ordemResto(f, ctx, ask, resto), ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...(f.entraMarc && (!f.entraMarc.f || M.bate(e, e.objs[p.id], f.entraMarc.f, ctx)) ? { marc: f.entraMarc.marcadores } : {}) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
+      const ordR = M.ordemResto(f, ctx, ask, resto), ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...M.marcEntrando(e, f.entraMarc, p.id, ctx) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
       const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
         const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });

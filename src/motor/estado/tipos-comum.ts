@@ -67,7 +67,8 @@ export function tipoCartaEmComum(e: Estado, o: Obj, ref: string | Filtro, ctx: C
   // {alvo:N}: os tipos que o alvo tinha (última informação, 608.2h; Wild Magic Surge: "shares a card type with that permanent")
   if (ref && typeof ref === 'object' && Number.isInteger((ref as any).alvo))
     return (ctx.lki?.alvos?.[(ref as any).alvo] || []).some((l: any) => l && soCard(l.tipos).some(k => t.includes(k)));
-  const outros = ref === 'este' ? [e.objs[ctx.este]]
+  // doEvento: o objeto do evento, nunca ele mesmo ("another permanent you control that shares a permanent type with it", Cloudstone Curio)
+  const outros = ref === 'este' ? [e.objs[ctx.este]] : ref === 'doEvento' ? [ctx.ev && e.objs[ctx.ev.id]].filter(x => x && x.id !== o.id)
     : ref && typeof ref === 'object' && M.filtroOk(ref) ? M.objetosQue(e, ref, ctx).filter(x => x.id !== o.id) : null;
   if (!outros) throw new Error('tipoCartaEmComum sem suporte: ' + JSON.stringify(ref));
   return outros.some(x => x && tiposCard(e, x).some(k => t.includes(k)));

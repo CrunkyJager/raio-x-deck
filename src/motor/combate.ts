@@ -160,12 +160,16 @@ M.PROC.atacar = (e, P, ask) => {
     const livres = soloJa ? [] : aptos.filter(id => !decl[id]);
     // 508.1d: "ataca se puder" sem alvo que caiba não é requisito; "todos" só onde alguma livre vai (vazio girava: Giada)
     const alvosLivre = new Map(livres.map(id => [id, alvosDe(id)])), vai = (id: number, f = cabeAtk) => alvosLivre.get(id)!.some(t => f(t) && pagaAtk(id, t));
-    const devem = livres.filter(id => (estEste(e, e.objs[id], 'deveAtacar', false) && vai(id)) || (bisDe(id) !== undefined && vai(id, t => t.jog === bisDe(id) && cabeAtk(t))));
+    // "attacks Gideon if able" (est deveAtacarFonte do efTemp, fx/temporario.ts): se der para atacar a fonte, é ela (508.1d)
+    const fonteDe = (id: number) => { const f = M.atkFonte(e, e.objs[id]); return f !== undefined && vai(id, t => t.o === f && cabeAtk(t)) ? f : undefined; };
+    const devem = livres.filter(id => (estEste(e, e.objs[id], 'deveAtacar', false) && vai(id))
+      || (bisDe(id) !== undefined && vai(id, t => t.jog === bisDe(id) && cabeAtk(t))) || fonteDe(id) !== undefined);
     const ops = devem.length ? [] : [{ a: 'pronto' }], juntas = livres.filter(id => !sozinha(id));   // alvosDe filtra `alvos`: mesmo objeto
     if (juntas.length > 1) for (const t of alvos) if (limAtk(t) === Infinity && juntas.some(id => vai(id, x => x === t))) ops.push({ a: 'todos', ...t });
     for (const id of livres) {
       if (sozinha(id) && (ja.length || devem.some(x => x !== id))) continue;               // 508.1d: não troca requisito por restrição
-      for (const t of alvosLivre.get(id)!) if (cabeAtk(t) && pagaAtk(id, t)) ops.push({ a: 'atacar', id, ...t });
+      const fo = fonteDe(id);
+      for (const t of alvosLivre.get(id)!) if (cabeAtk(t) && pagaAtk(id, t) && (fo === undefined || t.o === fo)) ops.push({ a: 'atacar', id, ...t });
     }
     if (!ops.length) break; const op = ask(a, 'atacar', ops, { declarados: Object.keys(decl).length });
     if (op.a === 'pronto') break;

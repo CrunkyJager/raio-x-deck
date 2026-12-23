@@ -126,6 +126,14 @@ export interface Carta {
     nota?: string;
   };
   /**
+   * custo adicional opcional: exila qualquer número de cartas da zona de (que batam em f) ao conjurar e cada uma paga {vale} genérico da mágica, incluindo o {X} ("As an additional cost to cast this spell, you may exile any number of blue cards from your hand. This spell costs {2} less to cast for each card exiled this way": March of Swirling Mist); o motor exila só o mínimo que fecha o custo
+   */
+  exilaParaPagar?: {
+    de?: 'mao' | 'cemiterio';
+    f?: RxFiltro;
+    vale?: number;
+  };
+  /**
    * custo a mais para cada alvo além do primeiro (Fireball)
    */
   impostoPorAlvo?: RxMana;
@@ -201,7 +209,10 @@ export type RxQtd =
   | {
       conta: RxContagem;
       mult?: number;
-      soma?: number;
+      /**
+       * somado depois da conta: número fixo ou outra quantidade contada (Wyll's Reversal: o dado + o maior poder entre suas criaturas)
+       */
+      soma?: number | RxQtd;
       /**
        * divide por N arredondando para cima (Dire Fleet Ravager: um terço da vida = 3)
        */
@@ -233,7 +244,7 @@ export type RxQtd =
     };
 
 /**
- * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o 'jogador': Stuffy Doll)
+ * quem (sem alvo): voce = controlador da carta; naoEncantado = cada jogador menos o que esta Aura encanta ("each other player", Curse of Echoes); doEvento = o jogador do evento do gatilho; controlador/dono = do objeto afetado; {alvo:N} = o alvo N quando há vários; atacado = o jogador DEFENSOR: o que a criatura do evento (ev ataca) ou a afetada pela estática está atacando (Goblin Guide, Silumgar, Trailblazer's Boots); oponente = um oponente que você escolhe ao resolver (sem alvo); umJogador = "choose a player": você escolhe qualquer jogador ao resolver (Gluntch); umOutroJogador = "a second/third player": você escolhe um jogador que ainda não foi escolhido por outro efeito desta resolução; sem jogador sobrando, o efeito não faz nada (Gluntch); feridosPorEsteNome = cada oponente que levou dano de combate nesta partida de uma criatura com o nome desta (Gollum); encantado = o jogador que esta Aura encanta (encantar jogador, 303.4a: Fraying Sanity); escolhido = o jogador escolhido ao entrar (subst entra emVez escolher o jogador: Stuffy Doll); numMaior/numNaoMenor = depois do numeroSecreto, os jogadores que escolheram o maior número / os que não escolheram o menor (Wheel of Misfortune)
  */
 export type RxJogador =
   | (
@@ -260,6 +271,8 @@ export type RxJogador =
       | 'controladorDoAtual'
       | 'controladorDoAlvo'
       | 'controladorDoEvento'
+      | 'numMaior'
+      | 'numNaoMenor'
     )
   | {
       alvo: number;
@@ -295,7 +308,7 @@ export interface RxFiltro {
   sub?: string[];
   super?: string[];
   /**
-   * encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite) · alvoN (alvo0…alvo9): o jogador do alvo N, quando há vários jogadores-alvo (Shadrix Silverquill)
+   * alvoN: o jogador do alvo N, quando há vários jogadores-alvo (Shadrix Silverquill) · encantado: o jogador que esta Aura encanta ("under enchanted player's control", Trespasser's Curse) · feridosCombatePorEste: o controlador levou dano de combate desta fonte neste turno ("whose controller was dealt combat damage by this creature this turn", Steel Hellkite)
    */
   ctrl?:
     | 'voce'
@@ -307,7 +320,16 @@ export interface RxFiltro {
     | 'atacado'
     | 'encantado'
     | 'feridosCombatePorEste'
-    | `alvo${number}`;
+    | 'alvo0'
+    | 'alvo1'
+    | 'alvo2'
+    | 'alvo3'
+    | 'alvo4'
+    | 'alvo5'
+    | 'alvo6'
+    | 'alvo7'
+    | 'alvo8'
+    | 'alvo9';
   /**
    * doCandidato: dentro da contagem de um limite (vm max): o controlador do objeto que o filtro de fora está olhando ("in its controller's graveyard", Drown in the Loch)
    */
@@ -423,6 +445,14 @@ export interface RxFiltro {
    */
   historico?: boolean;
   /**
+   * é carta de dupla face (712.1: transformável ou modal; ficha não): "if it's a land or double-faced card" (Invasion of Pyrulea)
+   */
+  duplaFace?: boolean;
+  /**
+   * verso de carta de transformar para cima (712.8d; modal e ficha não): "other transformed permanents" (Invasion of Pyrulea)
+   */
+  transformada?: true;
+  /**
    * o objeto entrou no campo neste turno (Motivated Pony, Ocelot Pride; ficha criada neste turno = ficha + entrouNoTurno, Idol of Oblivion)
    */
   entrouNoTurno?: boolean;
@@ -459,15 +489,20 @@ export interface RxFiltro {
    */
   corEmComum?: RxFiltro;
   /**
-   * tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)
+   * doEvento = o objeto do evento do gatilho, nunca ele mesmo ("another permanent you control that shares a permanent type with it", Cloudstone Curio); tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)
    */
   tipoCartaEmComum?:
     | 'este'
+    | 'doEvento'
     | 'sacrificada'
     | {
         alvo: number;
       }
     | RxFiltro;
+  /**
+   * é o objeto escolhido como alvo N desta mágica/habilidade ("creatures blocking or blocked by target creature" = combateCom {ehAlvo:0}: Trial)
+   */
+  ehAlvo?: number;
   /**
    * não é o objeto escolhido como alvo N desta mágica/habilidade ("each other creature" depois de mirar uma: Chandra's Ignition)
    */
@@ -555,6 +590,10 @@ export interface RxFiltro {
    */
   maiorVm?: boolean;
   /**
+   * tem habilidade ativada de mana (deMana, 605.1a): "artifact card with a mana ability" (Moonsilver Key)
+   */
+  comHabMana?: boolean;
+  /**
    * valor de mana par (0 é par; Void Winnower)
    */
   vmPar?: boolean;
@@ -590,6 +629,10 @@ export interface RxFiltro {
    * só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro ("…to cast creature spells or activate abilities of creatures": Castle Garenbrig)
    */
   ouHabilidade?: true;
+  /**
+   * só no 'so' da mana: paga habilidade ativada de QUALQUER fonte; o filtro vale só para mágica ("This mana can't be spent to cast nonartifact spells": Karn, Legacy Reforged)
+   */
+  qualquerHabilidade?: true;
   /**
    * só no 'so' da mana: SÓ paga habilidade ativada (não mágica); com outras chaves, a habilidade de quem bate no filtro ("Spend this mana only to activate abilities": The Enigma Jewel)
    */
@@ -651,7 +694,7 @@ export interface RxAlvo {
    */
   vmTotal?: RxQtd;
   /**
-   * "another target": não pode ser o escolhido no alvo N
+   * "another target": não pode ser o escolhido no alvo N (lista: em nenhum deles; "each mode must target a different player", Shadrix Silverquill)
    */
   diferenteDe?: number | number[];
   /**
@@ -671,7 +714,7 @@ export interface RxAlvo {
    */
   ouZona?: RxZona;
   /**
-   * f 'habilidade': "ability you control from an enchantment source" (Weaver of Harmony); com f filtro de mágica, também a habilidade que bate isto (Spider-Sense)
+   * f 'habilidade': "ability you control from an enchantment source" (Weaver of Harmony); com f filtro de mágica, o alvo também pode ser a habilidade que bate isto (Spider-Sense: "instant spell, sorcery spell, or triggered ability")
    */
   hab?: {
     /**
@@ -685,9 +728,9 @@ export interface RxAlvo {
     fonte?: RxFiltro;
   };
   /**
-   * "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
+   * 'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento ("choose another target player": The Lord of Pain) · "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
    */
-  exceto?: 'equipada' | 'encantado';
+  exceto?: 'equipada' | 'encantado' | 'doEvento';
   /**
    * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só) · 'permOuJog': e esse alvo é um permanente ou jogador ("targets only a single permanent or player": Chef's Kiss)
    */
@@ -742,6 +785,7 @@ export type RxObjeto =
       | 'descartadaCusto'
       | 'sacrificada'
       | 'danificado'
+      | 'desanexado'
     );
 
 /**
@@ -782,6 +826,10 @@ export interface RxCustoAtv {
          */
         e?: RxFiltro[];
         /**
+         * "Sacrifice all … you control" como custo: todas as que batem em f, sem escolha; pode ser zero (Tomb of Urami: 'Sacrifice all lands you control')
+         */
+        todos?: boolean;
+        /**
          * sacrifica também esta (Glass-Cast Heart: 'Sacrifice this artifact and thirteen Blood tokens')
          */
         comEste?: boolean;
@@ -793,7 +841,10 @@ export interface RxCustoAtv {
           qtd?: number;
         };
       };
-  descartar?: number;
+  /**
+   * descartar N cartas; 'X' = "Discard X cards": o X é anunciado ao ativar, de 0 ao tamanho da mão (Gix, Yawgmoth Praetor; CR 602.2b → 601.2b)
+   */
+  descartar?: number | 'X';
   revelar?: {
     f?: RxFiltro;
     /**
@@ -842,9 +893,9 @@ export interface RxCustoAtv {
     umOuMais?: boolean;
   };
   /**
-   * pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus); 'X' = "Pay X {E}", o X é anunciado ao ativar (Chthonian Nightmare)
+   * pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus); 'X' = "Pay X {E}", o X é anunciado ao ativar (Chthonian Nightmare); em aMenosQue/pagando também quantidade contada ("unless you pay {E} equal to its mana value": Volatile Stormdrake) e N ("unless you pay {E}{E}": Rush of Inspiration)
    */
-  energia?: number | 'X';
+  energia?: number | 'X' | RxQtd;
   /**
    * pôr marcador neste como custo (Devoted Druid: -1/-1)
    */
@@ -898,11 +949,15 @@ export interface RxCustoAtv {
   tirarMarcadores?: {
     f?: RxFiltro;
     qtd: number;
+    /**
+     * só marcadores deste tipo ("Remove two +1/+1 counters from among artifacts you control", Iron Spider); sem ele, qualquer tipo
+     */
+    tipoMarc?: string;
   };
 }
 
 /**
- * ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito ("until you exile another card with this artifact", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo ("for as long as that creature has a shadow counter on it", Minas Morgul)
+ * proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele ("during target player's next turn", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito ("until you exile another card with this artifact", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo ("for as long as that creature has a shadow counter on it", Minas Morgul)
  */
 export type RxDura =
   | 'fimDoTurno'
@@ -913,7 +968,8 @@ export type RxDura =
   | 'enquantoMarcador'
   | 'ateOutra'
   | 'sempre'
-  | 'fimProximoTurnoSeu';
+  | 'fimProximoTurnoSeu'
+  | 'proximoTurnoDele';
 
 export type RxFxs = RxFx[];
 
@@ -922,7 +978,11 @@ export type RxFxs = RxFx[];
  */
 export interface RxFx {
   /**
-   * trocarTopo (qtd N): olha as N do topo; quantas vezes quiser, paga 1 de vida, põe as N no fundo e olha as N seguintes; depois embaralha e devolve as últimas N ao topo em qualquer ordem (Lim-Dûl's Vault); preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); olharTopo: você olha as qtd (padrão 1) do topo do grimório de quem (só informação, vai ao log: Mishra's Bauble); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam); com enquanto (condição, ex. {pagou: true}) não pergunta: repete enquanto ela valer depois de cada passo ("If you do, draw a card and repeat this process": Cultivator Colossus)
+   * escolherJogador: "choose an opponent" (oponente) ou "choose a player" (jogador), sem mirar (115.10a); guardado na fonte, lido por jog 'escolhido' no gatilho (Shinryu)
+   */
+  jog?: 'oponente' | 'jogador';
+  /**
+   * mudarAtacado (em {alvo: N}, a criatura atacante): quem resolve pode reescolher qual jogador ou permanente ela ataca, entre o que o controlador dela poderia atacar (Misleading Signpost); trocarTopo (qtd N): olha as N do topo; quantas vezes quiser, paga 1 de vida, põe as N no fundo e olha as N seguintes; depois embaralha e devolve as últimas N ao topo em qualquer ordem (Lim-Dûl's Vault); preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); olharTopo: você olha as qtd (padrão 1) do topo do grimório de quem (só informação, vai ao log: Mishra's Bauble); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser ("You may repeat this process any number of times": Ad Nauseam); com enquanto (condição, ex. {pagou: true}) não pergunta: repete enquanto ela valer depois de cada passo ("If you do, draw a card and repeat this process": Cultivator Colossus)
    */
   op:
     | 'mana'
@@ -938,6 +998,7 @@ export interface RxFx {
     | 'ficha'
     | 'copiarPermanente'
     | 'copiarMagica'
+    | 'dobrarX'
     | 'trocarAlvos'
     | 'duasPilhas'
     | 'limitarBloqueio'
@@ -954,6 +1015,7 @@ export interface RxFx {
     | 'marcador'
     | 'proliferar'
     | 'dobrarMarcadores'
+    | 'lealdadeExtra'
     | 'modificar'
     | 'animar'
     | 'ganharControle'
@@ -970,6 +1032,7 @@ export interface RxFx {
     | 'jogar'
     | 'faseExtra'
     | 'turnoExtra'
+    | 'pularTurno'
     | 'ganharJogo'
     | 'perderJogo'
     | 'regenerar'
@@ -1016,11 +1079,13 @@ export interface RxFx {
     | 'votar'
     | 'terminarTurno'
     | 'rolarDado'
+    | 'numeroSecreto'
     | 'trocarCaixa'
     | 'perderAMenosQue'
     | 'repetirTalvez'
     | 'exilarAtePegar'
-    | 'preparar';
+    | 'preparar'
+    | 'mudarAtacado';
   /**
    * repetirTalvez com enquanto: além da condição, pergunta se repete ("if you roll 15 or higher… you may roll again", Delina, Wild Mage)
    */
@@ -1038,7 +1103,7 @@ export interface RxFx {
    */
   talvez?: boolean;
   /**
-   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide ("that creature's controller may have this artifact deal 1 damage to it", Requiem Monolith)
+   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide ("that creature's controller may have this artifact deal 1 damage to it", Requiem Monolith); buscar com quem cadaJogador e decide 'voce': você procura no grimório de cada jogador ("For each player, search that player's library for a nonland card", Jace, Architect of Thought)
    */
   decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente' | 'controladorDoAlvo';
   /**
@@ -1113,7 +1178,7 @@ export interface RxFx {
   }[];
   token?: RxToken;
   /**
-   * marcador: +1/+1, -1/-1, loyalty, charge…; 'todos' (só com tirar) = todos os marcadores do objeto ("remove all counters from target permanent", Marchesa); 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha ("choose a counter on target permanent", Ichormoon Gauntlet)
+   * marcador: +1/+1, -1/-1, loyalty, charge…; 'todos' (só com tirar) = todos os marcadores do objeto ("remove all counters from target permanent", Marchesa); 'escolhido' (op marcador) = um tipo que o objeto já tem, à escolha ("choose a counter on target permanent", Ichormoon Gauntlet); 'quaisquer' (só com tirar) = até qtd marcadores de qualquer tipo, um a um à escolha ("remove up to three counters from target permanent", Glissa Sunslayer)
    */
   tipoMarc?: string;
   p?: RxQtd;
@@ -1126,13 +1191,29 @@ export interface RxFx {
   est?: RxEst[];
   subst?: RxSubst[];
   /**
+   * gatilhoAtrasado: quantia fixada ao criar o atrasado (608.2h), lida nos efeitos dele como {conta:{de:'X'}} (Nine-Lives Familiar: "with one fewer revival counter" = marcadores do evento menos 1)
+   */
+  x?: RxQtd;
+  /**
    * gatilhoAtrasado; reflexo (CR 603.12): o gatilho "quando você fizer isso" (ev reflexo, com alvos/fx), que vai à pilha logo depois
    */
   quando?: RxGat;
   /**
-   * escolher: o quê; tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']
+   * escolher: o quê; jogador/oponente ao entrar = "As this enters, choose a player / an opponent" (o.escolha.jog, lido por quem 'escolhido' e gatilho jog 'escolhido': Stuffy Doll); tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']; tipoTerreno = "choose a basic land type" ao entrar (opções em 'tipos', padrão os 5 básicos), lido no sub ['escolhido'] da estática continuo afeta 'este', que dá a mana intrínseca (305.6: Multiversal Passage)
    */
-  o?: 'tipoCriatura' | 'cor' | 'jogador' | 'numero' | 'carta' | 'modo' | 'tipo' | 'tipoCarta' | 'nome' | 'direcao';
+  o?:
+    | 'tipoCriatura'
+    | 'tipoTerreno'
+    | 'cor'
+    | 'jogador'
+    | 'numero'
+    | 'carta'
+    | 'modo'
+    | 'tipo'
+    | 'tipoCarta'
+    | 'nome'
+    | 'direcao'
+    | 'oponente';
   escolhe?: {
     min?: number;
     max?: number;
@@ -1152,6 +1233,9 @@ export interface RxFx {
      * só modos que esta fonte ainda não escolheu neste turno (Monument to Endurance)
      */
     naoRepeteNoTurno?: boolean;
+    /**
+     * só modos que esta permanente ainda não escolheu desde que entrou (Silent Hallcreeper: "choose one that hasn't been chosen"); sem modo livre, nada
+     */
     naoRepete?: boolean;
     /**
      * custo a mais de cada modo escolhido, na ordem dos modos (Tiered: Cloud's Limit Break; Spree) — CR 601.2f
@@ -1181,6 +1265,7 @@ export interface RxFx {
   modos?: RxFxs[];
   cada?:
     | RxJogador
+    | 'anterior'
     | RxFiltro
     | {
         alvo: number;
@@ -1225,6 +1310,10 @@ export interface RxFx {
    */
   novoAlvo?: boolean;
   /**
+   * copiarMagica: se a cópia for de mágica de permanente, ela ganha pressa e "At the beginning of the end step, sacrifice this permanent" (Nalfeshnee; a mesma peça do blitz, sem o comprar)
+   */
+  pressaSac?: true;
+  /**
    * copiarMagica: "then reselect the targets at random for the spell and the copy. The new targets can't be you or a permanent you control" (Chef's Kiss): cada alvo da mágica e da cópia é sorteado entre os legais, fora você e seus permanentes; sem nenhum, fica o que era
    */
   sortear?: true;
@@ -1245,7 +1334,7 @@ export interface RxFx {
    */
   cadaCor?: true;
   /**
-   * faseExtra: qual
+   * faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun)
    */
   fase?: 'combate' | 'principal' | 'inicial' | 'turno';
   /**
@@ -1293,6 +1382,10 @@ export interface RxFx {
    * op mana: a mágica paga com esta mana não pode ser anulada (Cavern of Souls)
    */
   naoAnulavel?: boolean;
+  /**
+   * op mana sem restrição: se esta mana for gasta numa mágica que bate no filtro, ela não pode ser anulada ("If that mana is spent on an instant or sorcery spell, that spell can't be countered", Boseiju, Who Shelters All)
+   */
+  naoAnulavelSe?: RxFiltro;
   /**
    * op mover para campo: se ela fosse sair do campo, vai para o exílio em vez disso (desenterrar, CR 702.84a); op jogar: a mágica conjurada assim vai ao exílio em vez do cemitério ("If that spell would be put into a graveyard, exile it instead", Torrential Gearhulk, Deluxe Dragster; com dura: a permissão)
    */
@@ -1356,7 +1449,7 @@ export interface RxFx {
     virada?: true;
   };
   /**
-   * descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)
+   * descartar ao acaso (Gamble) · olharMao com qtd 1: olha uma carta ao acaso da mão (Urza's Bauble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)
    */
   aleatorio?: boolean;
   /**
@@ -1379,6 +1472,9 @@ export interface RxFx {
    * op sacrificar: cada jogador escolhe N que ficam e sacrifica o resto do filtro (Archfiend of Depravity, Ajani Nacatl Pariah, Promise of Loyalty)
    */
   exceto?: {
+    /**
+     * quantas ficam; no destruir (só qtd): "choose up to N, then destroy the rest" — quem resolve escolhe até N entre as afetadas (Mount Doom)
+     */
     qtd?: number;
     /**
      * N de CADA um destes tipos (Archfiend: 2 criaturas; Promise of Loyalty: 1)
@@ -1446,6 +1542,10 @@ export interface RxFx {
    */
   trocaCor?: boolean;
   /**
+   * descobrir: Tibalt's Trickery — o dono do alvo moi 1 a 3 ao acaso, exila do topo até uma não-terreno com outro nome, pode conjurá-la de graça; as outras vão ao fundo em ordem aleatória
+   */
+  trapaca?: true;
+  /**
    * descobrir: é a cascata (702.85a): qtd = valor de mana − 1 e a não conjurada vai ao fundo com as outras, em ordem aleatória (não vai à mão). Também vale para "exile until … with lesser mana value … put the rest on the bottom" que não é cascata (Jodah, the Unifier, com f = o filtro extra da carta achada)
    */
   cascata?: boolean;
@@ -1453,6 +1553,10 @@ export interface RxFx {
    * animar: os subtipos de criatura passam a ser só os de sub (perde os outros, 205.1b: "It's a green Mutant… loses its other creature types" — The Master, Transcendent)
    */
   soSub?: boolean;
+  /**
+   * cavar sem olha: pega do topo todas menos as N do fundo ("exile all cards from each opponent's library except the bottom card": Jace, Reality Sculptor)
+   */
+  deixaFundo?: number;
   /**
    * cavar com resto exilio: cada carta do resto é exilada com um marcador deste tipo ("exile the other with a silver counter on it": Karn, Scion of Urza)
    */
@@ -1466,14 +1570,29 @@ export interface RxFx {
    */
   umDeCada?: boolean;
   /**
-   * cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver ("If it has mana value 3 or less, it enters with three additional +1/+1 counters": Turntimber Symbiosis)
+   * cavar ou mover para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver ("If it has mana value 3 or less, it enters with three additional +1/+1 counters": Turntimber Symbiosis); lista = cada item que bate soma ("an additional +1/+1 counter on it if it's a creature and an additional loyalty counter on it if it's a planeswalker": Semester's End)
    */
-  entraMarc?: {
-    marcadores: {
-      [k: string]: number;
-    };
-    f?: RxFiltro;
-  };
+  entraMarc?:
+    | {
+        marcadores: {
+          [k: string]: number;
+        };
+        f?: RxFiltro;
+      }
+    | [
+        {
+          marcadores: {
+            [k: string]: number;
+          };
+          f?: RxFiltro;
+        },
+        ...{
+          marcadores: {
+            [k: string]: number;
+          };
+          f?: RxFiltro;
+        }[]
+      ];
   /**
    * buscar: as cartas pegas têm nomes diferentes entre si ("that each have different names": Tiamat)
    */
@@ -1486,6 +1605,14 @@ export interface RxFx {
    * animar: supertipos a mais ("becomes a legendary 6/6…", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados ("it's legendary in addition to its other types": Sarkhan)
    */
   super?: string[];
+  /**
+   * com pagando {mana:{x:1}} e xAte: Join forces — cada jogador, começando por você e na ordem do turno, pode pagar qualquer quantidade de mana; o X do efeito é o total pago por todos (Minds Aglow)
+   */
+  juntaForcas?: true;
+  /**
+   * com op escolher o numero: o menor número possível (padrão 0; o maior vem de xAte, padrão 10). "As this enters, choose a number between 1 and 10" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)
+   */
+  xDe?: RxQtd;
   /**
    * com pagando {mana:{x:1}}: "you may pay {X}, where X is less than or equal to N" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N ("pay any amount of {E}": Galvanic Discharge; lido em {conta:{de:'escolhido'}})
    */
@@ -1578,6 +1705,10 @@ export interface RxFx {
    */
   soCores?: string;
   /**
+   * cópia (707.9b): palavra-chave a mais só se a original não tem a mesma (k): "has vanishing 3 if that creature doesn't have vanishing" (Flesh Duplicate)
+   */
+  kwSeFalta?: RxKw[];
+  /**
    * entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)
    */
   marcExtra?: boolean;
@@ -1602,6 +1733,10 @@ export interface RxFx {
    */
   um?: boolean;
   /**
+   * jogar com dura: a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Nashi, Moon Sage's Scion; 118.9, 119.4)
+   */
+  pagarVida?: true;
+  /**
    * jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: "its owner may cast it for {2} rather than its mana cost"; com quem 'dono')
    */
   custoJogar?: RxMana;
@@ -1613,6 +1748,10 @@ export interface RxFx {
    * jogar com dura e em todos: a permissão vale para UMA só das cartas, escolhida ao conjurar ("you may cast an instant or sorcery spell from among those exiled cards": Chandra, Hope's Beacon)
    */
   umDoGrupo?: boolean;
+  /**
+   * trocarAlvos: "change the target" (115.7a) — tem que trocar, o alvo atual sai das opções; sem outro alvo legal, fica o mesmo (Bolt Bend, Misdirection, Redirect Lightning). Sem ele é "you may choose new targets" (115.7d)
+   */
+  obrigatorio?: true;
   /**
    * trocarAlvos: o único alvo da mágica passa a ser esta criatura, se for alvo legal para ela (Hydroelectric Specimen, 115.7a)
    */
@@ -1691,9 +1830,29 @@ export interface RxFx {
    */
   mais?: number;
   /**
+   * escolherObjeto dentro do repetirCada (quem cadaAtual): as escolhas de cada jogador se somam em 'anterior' e o efeito seguinte pega todas juntas (Druid of Purification: "destroy each permanent chosen this way")
+   */
+  acumula?: true;
+  /**
+   * votar: "Will of the council" — só a(s) opção(ões) com mais votos acontece(m), uma vez (Council's Judgment, Coercive Portal)
+   */
+  vence?: 'mais';
+  /**
+   * votar com vence 'mais': índice da opção que vale se houver empate (Coercive Portal: "if homage gets more votes or the vote is tied")
+   */
+  empate?: number;
+  /**
+   * votar: cada um vota num objeto que bata (do ponto de vista de quem controla); modos com uma lista, em 'anterior' = os mais votados, empatados juntos (Council's Judgment)
+   */
+  votoEm?: RxFiltro;
+  /**
    * prevenirDeFonte: o dano evitado volta, causado por esta carta, no controlador da fonte escolhida (Deflecting Palm)
    */
   devolve?: true;
+  /**
+   * prevenirDeFonte: previne TODO o dano que a fonte escolhida causaria neste turno, a qualquer jogador ou permanente (Prahv, Spires of Order); sem ele, só a próxima vez e só a você
+   */
+  todo?: true;
   /**
    * escolher o 'cor': 'C' (incolor) também é opção ("protection from colorless or from the color of your choice": Giver of Runes; 105.2c); a proteção de 'C' vale contra fonte sem cor
    */
@@ -1801,7 +1960,8 @@ export interface RxCond {
     | 'evoke'
     | 'alternativo'
     | 'impending'
-    | 'barganha';
+    | 'barganha'
+    | 'fuga';
   /**
    * Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)
    */
@@ -1837,7 +1997,7 @@ export interface RxCond {
     nao?: boolean;
   };
   /**
-   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor)
+   * condição nomeada: metalcraft, blessing, maxspeed (Max speed: sua velocidade é 4, 702.178a)…; enduringStory (você tem uma história duradoura: kw historiada, src/motor/historia.ts); solved (este Caso está resolvido, 719.3); segundaDoNome (esta mágica foi conjurada da mão e você já conjurou outra com o mesmo nome nesta partida: Approach of the Second Sun); oponenteFerido7 (um oponente levou 7 ou mais de dano neste turno: Spinerock Knoll); vermelhoNaoCombate4 (fontes vermelhas suas causaram 4 ou mais de dano fora de combate neste turno: Ojer Axonil // Temple of Power); corrupted (Corrupted: um oponente tem 3 ou mais marcadores de veneno: Skrelv's Hive); saiuCemiterio (uma carta saiu do seu cemitério neste turno: Essence Anchor); ativouLealdade (você ativou habilidade de lealdade neste turno: The Chain Veil)
    */
   palavra?: string;
   /**
@@ -1920,7 +2080,7 @@ export interface RxCond {
 
 export interface RxKw {
   /**
-   * lampejoSeMira {f}: pode conjurar como se tivesse lampejo se mirar um objeto que bata em f ("as though it had flash if it targets a commander", Timely Ward) · recompra {custo} ou {pagar}: buyback (702.27a), custo adicional opcional; pago, a carta volta para a mão de quem a possui ao resolver (anulada vai ao cemitério) · replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · harmonizar {custo}: harmonize (702.180): conjura do cemitério por este custo, pode virar uma criatura para abater o genérico pelo poder; depois exila · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas · sombra (shadow, 702.28b): só bloqueia e só é bloqueada por criaturas com sombra · barganha (bargain, 702.166a): custo adicional opcional — sacrifique um artefato, encantamento ou ficha ao conjurar; 'se foi barganhada' = se {conjuradaCom:'barganha'} (Realm-Scorcher Hellkite, Beseech the Mirror) · equipe N (teamwork): custo adicional opcional — vire criaturas suas com poder total N ou mais ao conjurar; mágica modal paga assim escolhe todos os modos ("choose both instead", HULK SMASH!)
+   * lampejoSeMira {f}: pode conjurar como se tivesse lampejo se mirar um objeto que bata em f ("as though it had flash if it targets a commander", Timely Ward) · recompra {custo} ou {pagar}: buyback (702.27a), custo adicional opcional; pago, a carta volta para a mão de quem a possui ao resolver (anulada vai ao cemitério) · replicar {custo}: custo adicional pago N vezes ao conjurar; ao conjurar, copia N vezes (CR 702.56); comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx; ligarMotores: Start your engines! (702.179a: sem velocidade, passa a ter 1; sobe 1 por turno seu em que um oponente perde vida, até 4, 702.179d); estacao: Station (702.184a: vire outra criatura sua: marcadores de carga = poder dela, só como feitiço; 'N+' (722.2a) = se {conta:{q:{conta:{de:'este',o:'marcadores',marc:'charge'}},min:N}}) | metamorfose/disfarce (702.37/702.168): custo = o de desvirar; pode conjurar virada para baixo por {3} como criatura 2/2 sem nome nem texto (disfarce: com resguardo {2}), 708; comecaNoCampo: começa o jogo no campo se estiver na mão inicial (Leylines, CR 103.6a); sobrecarga: o motor troca 'alvo' por 'cada' (CR 702.96); aventura/loucura/flashback idem pela regra, não pelo fx · harmonizar {custo}: harmonize (702.180): conjura do cemitério por este custo, pode virar uma criatura para abater o genérico pelo poder; depois exila · corridaLivre: freerunning (702.173a), custo alternativo se neste turno você causou dano de combate a um jogador com um Assassino ou com o seu comandante · tramar: plot (702.170), com custo: exila da mão como feitiço pagando o custo; num turno seguinte conjura sem pagar a mana, só como feitiço · unir {custo, tipo}: emendar (splice, CR 702.47): ao conjurar uma mágica do subtipo 'tipo' (Arcane), pode revelar esta da mão e pagar o custo; os efeitos e alvos desta se somam à mágica e a carta fica na mão (Kodama's Might, Desperate Ritual). · furtividade (skulk, 702.118b): não pode ser bloqueada por criaturas com poder maior que o dela · medo (fear, 702.36): só bloqueada por criaturas artefato e/ou pretas · sombra (shadow, 702.28b): só bloqueia e só é bloqueada por criaturas com sombra · barganha (bargain, 702.166a): custo adicional opcional — sacrifique um artefato, encantamento ou ficha ao conjurar; 'se foi barganhada' = se {conjuradaCom:'barganha'} (Realm-Scorcher Hellkite, Beseech the Mirror) · equipe N (teamwork): custo adicional opcional — vire criaturas suas com poder total N ou mais ao conjurar; mágica modal paga assim escolhe todos os modos ("choose both instead", HULK SMASH!)
    */
   k:
     | 'voar'
@@ -2059,7 +2219,7 @@ export interface RxKw {
   de?: string;
   tipo?: string;
   /**
-   * proteção de: filtro lido contra o OBJETO fonte ("protection from permanents that have corruption counters on them": Geyadrone Dihada; zona campo = só permanentes)
+   * proteção de: filtro lido contra o OBJETO fonte ("protection from permanents that have corruption counters on them": Geyadrone Dihada; zona campo = só permanentes) · antimagia: o mesmo filtro contra a fonte (nCores 1 = de monocoloridas: Dragonfire Blade; zona fora da pilha = de habilidades: Volatile Stormdrake)
    */
   f?: RxFiltro;
   /**
@@ -2100,6 +2260,10 @@ export interface RxKw {
    * equipar: custa {X} a menos, X = o poder da criatura alvo (Belt of Giant Strength)
    */
   menosPoder?: true;
+  /**
+   * equipar: custa {1} a menos por cor da criatura alvo (Dragonfire Blade; 601.2f lê o alvo já escolhido)
+   */
+  menosPorCor?: true;
 }
 
 export interface RxAtv {
@@ -2143,8 +2307,10 @@ export interface RxGat {
    * crime: o jogador (jog, padrão você) comete um crime — conjura, ativa ou põe na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta no cemitério de um oponente (700.13; Magda, the Hoardmaster) | destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: "whenever this Vehicle becomes crewed" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: "whenever a creature you control attacking causes a triggered ability of that creature to trigger" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)
    */
   ev:
+    | 'estado'
     | 'rolaDado'
     | 'destranca'
+    | 'destrancaTotal'
     | 'cicla'
     | 'desvira'
     | 'jogaTerreno'
@@ -2196,6 +2362,7 @@ export interface RxGat {
     | 'naoBloqueada'
     | 'viradaParaCima'
     | 'tripulada'
+    | 'desanexa'
     | 'disparaAtacando';
   /**
    * com ev 'sai': só quando NÃO foi para o cemitério vindo do campo por morte (Dour Port-Mage)
@@ -2208,7 +2375,7 @@ export interface RxGat {
   /**
    * jogador do evento (quem conjura/compra/perde vida; quem leva dano; marcadorPosto: quem pôs)
    */
-  jog?: RxJogador;
+  jog?: RxJogador | 'qualquer';
   /**
    * ev fase (proximaPrincipal: "at the beginning of your next main phase", a 1ª ou 2ª principal que vier, Mana Drain; limpeza: "at the beginning of the next cleanup step", Necromancy, 514.3a)
    */
@@ -2256,13 +2423,17 @@ export interface RxGat {
    */
   aJogadorOuPw?: boolean;
   /**
-   * dano (gatilho de efeitoTemporario): só o dano no jogador do alvo N de quem criou o efeito ("deals combat damage to that player this turn": Great Train Heist)
-   */
-  jogAlvo?: number;
-  /**
    * gatilho de efeitoTemporario: "when you next … this turn" — dispara só da próxima vez e some (603.7c; Summon: Fenrir, Thunderclap Drake)
    */
   proxima?: true;
+  /**
+   * gatilho de efeitoTemporario sem alvos próprios: os {alvo:N} do fx são os da habilidade que criou o efeito, escolhidos ao resolver ela (603.7c, como o atrasado): "Choose target creature an opponent controls. Whenever you attack this turn, Jaya deals damage … to that creature" (Jaya, Fiery Negotiator −2)
+   */
+  herdaAlvos?: true;
+  /**
+   * dano (gatilho de efeitoTemporario): só o dano no jogador do alvo N de quem criou o efeito ("deals combat damage to that player this turn": Great Train Heist)
+   */
+  jogAlvo?: number;
   /**
    * dano: o dano é a um jogador ou batalha (Beamtown Beatstick, CR 310)
    */
@@ -2395,6 +2566,14 @@ export interface RxGat {
 
 export interface RxEst {
   /**
+   * continuo: a estática é dada a cada comandante-criatura que quem controla a fonte possui ("Commander creatures you own have '…'", as Backgrounds) e vale como estática DELE: 'voce' do afeta é quem controla o comandante, e dois comandantes valem duas vezes (Inspiring Leader). Gatilho/ativada dados ao comandante continuam em afeta comandante + habil
+   */
+  doComandante?: true;
+  /**
+   * maoMax: soma ao tamanho máximo de mão em vez de fixar (402.2: "maximum hand size is increased/reduced by N"), aplicada depois dos números fixos e sem passar de 0 (Jin-Gitaxias, Core Augur: -7 a cada oponente). Não mexe em quem não tem máximo
+   */
+  soma?: number;
+  /**
    * continuo com afeta de zona pilha: só a primeira mágica do turno que bate em afeta (Rain of Riches: "the first spell you cast each turn that..."); reduzCusto deHabil: só a primeira habilidade ativada que você ativa a cada turno (seu ou não) de um objeto que bata em afeta; as já ativadas neste turno contam mesmo sem a redução (Tezzeret, Betrayer of Flesh: "The first activated ability of an artifact you activate each turn costs {2} less")
    */
   primeiraNoTurno?: true;
@@ -2403,6 +2582,7 @@ export interface RxEst {
    */
   modo:
     | 'continuo'
+    | 'copiaMais'
     | 'reduzCusto'
     | 'aumentaCusto'
     | 'maoMax'
@@ -2413,6 +2593,8 @@ export interface RxEst {
     | 'naoPodeEntrar'
     | 'deveAtacar'
     | 'incitado'
+    | 'atacaComDefensor'
+    | 'deveAtacarFonte'
     | 'suspeita'
     | 'naoPodeAtacar'
     | 'naoPodeBloquear'
@@ -2503,11 +2685,9 @@ export interface RxEst {
   /**
    * CR 613: '1','2','3','4','5','6','7a'…'7d'; o conversor preenche
    */
-  /** danoNaoPrevenivel: só o dano de combate ("combat damage can't be prevented", Frenzied Baloth) */
-  soCombate?: true;
   camada?: string;
   /**
-   * zona de origem (reduzCusto/aumentaCusto/podeJogar; com afeta filtro: só a mágica conjurada dessa zona, "spells you cast from exile" — uma estática por zona: Doc Aurlock, Aven Interrupter); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})
+   * zona de origem (reduzCusto/podeJogar; reduzCusto com afeta filtro: só a mágica conjurada dessa zona, "spells you cast from exile" — uma estática por zona: Doc Aurlock; no aumentaCusto é deZonas, Aven Interrupter); reduzCusto aoMirar sem deHabil: filtro da mágica conjurada (Strong Back: {sub:['Aura']})
    */
   de?: RxZona | RxFiltro;
   /**
@@ -2578,6 +2758,10 @@ export interface RxEst {
    */
   excetoManaLealdade?: true;
   /**
+   * continuo afeta equipada: a permanente passa a ter este nome ("is named Legitimate Businessperson", Witness Protection; CR 201.2); filtros por nome e a regra da lenda leem o novo
+   */
+  nome?: string;
+  /**
    * continuo afeta equipada: os tipos de criatura viram só os de sub ("is a black Zombie", Nim Deathmantle; CR 205.1b)
    */
   trocaSub?: boolean;
@@ -2589,9 +2773,17 @@ export interface RxEst {
     f?: RxFiltro;
   };
   /**
+   * aumentaCusto: só as mágicas conjuradas de uma destas zonas (Aven Interrupter: cemiterio e exilio)
+   */
+  deZonas?: ('mao' | 'cemiterio' | 'exilio' | 'grimorio' | 'comando')[];
+  /**
    * aumentaCusto: só fora do turno de quem conjura (Defense Grid)
    */
   foraDoTurno?: true;
+  /**
+   * reduzCusto afeta 'este' (qtd número): "this spell costs {N} less to cast if it targets …" — o desconto vale se o alvo 0 escolhido também é legal para este alvo (601.2f depois de 601.2c; Not of This World: mágica ou habilidade que mira criatura sua de poder 7+)
+   */
+  seAlvo?: RxAlvo;
   /**
    * aumentaCusto/reduzCusto: só mágicas/habilidades que miram o afetado (reduzCusto aoMirar: com deHabil, habilidades — Professor Hojo; sem deHabil, com de = filtro da mágica — Strong Back: Aura que mira a encantada)
    */
@@ -2604,6 +2796,10 @@ export interface RxEst {
    * aumentaCusto/reduzCusto: vale para habilidades, não mágicas (Forensic Gadgeteer)
    */
   deHabil?: boolean;
+  /**
+   * danoNaoPrevenivel: só o dano de combate ("combat damage can't be prevented": Frenzied Baloth; com afeta = filtro da fonte: Questing Beast)
+   */
+  combate?: true;
   /**
    * naoPodeSerBloqueada / naoPodeBloquear: filtro de QUEM bloqueia (Amrou Kithkin)
    */
@@ -2657,9 +2853,17 @@ export interface RxEst {
    */
   primeiraNoSeuTurno?: boolean;
   /**
+   * danoNaoPrevenivel: só o dano de combate ("combat damage can't be prevented", Frenzied Baloth); sem ele vale para todo dano
+   */
+  soCombate?: true;
+  /**
    * naoPerdeJogo: só não perde por vida ≤ 0 (704.5a: "don't lose the game for having 0 or less life", Pact Weapon); veneno, grimório vazio e dano de comandante continuam
    */
   soVida?: true;
+  /**
+   * reduzCusto: só o custo da ação especial (116.2), não de mágica: "plotting cards from your hand costs {2} less" (Doc Aurlock, tramar), "unlock costs you pay cost {1} less" (Inquisitive Glimmer, destrancar)
+   */
+  acao?: 'tramar' | 'destrancar';
   /**
    * reduzCusto deHabil aoMirar: só as habilidades de equipar ("equip abilities you activate that target enchanted creature cost {3} less", Strong Back)
    */
@@ -2878,6 +3082,7 @@ export interface RxContagem {
         | 'lembradas'
         | 'evento'
         | 'sacrificadas'
+        | 'exiladasCusto'
         | 'desanexadas'
         | 'cada'
         | 'tipoMaisComum'
@@ -2893,7 +3098,7 @@ export interface RxContagem {
         f: RxFiltro;
       };
   /**
-   * o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: "put that many +1/+1 counters"); marcadores (de custo): os tirados no custo "remove one or more" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity); valorX (de evento conjura): o X escolhido para a mágica conjurada (Zaxara); vezesDoComando (de evento): quantas vezes o objeto do evento já foi conjurado da zona de comando, contando esta (903.8, Opal Palace); tipos (de lembradas, junta diferentes): quantos tipos de carta há entre as lembradas (Kefka, Court Mage)
+   * o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); danoForaCombateOponentes (de turno): soma do dano fora de combate causado aos seus oponentes neste turno (Chandra's Incinerator); anexos (de cada, com f opcional, só estática): quantos objetos presos ao afetado batem em f (Bruenor: "+2/+0 for each Equipment attached to it"); tipoEmComum (de cada, só estática): as outras criaturas no campo, de qualquer jogador, que dividem um tipo de criatura com o objeto afetado (Coat of Arms); mesmoNome (de cada, só estática, f opcional): as outras permanentes no campo com o mesmo nome do objeto afetado que batem em f (Mirror Box); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; jogadores (de: evento) = quantos jogadores o dano de combate do disparo único (danoUmaVez) feriu; excesso (de: turno; quem oponentes) = quantas vezes uma criatura/planeswalker sua (ou dos oponentes) levou dano excedente neste turno (120.10, Rith); aoCemiterio (de turno): cartas suas postas no seu cemitério vindas da mão ou do grimório neste turno (Welcome the Dead); doCampoAoCemiterio (de turno): permanentes de qualquer jogador (fichas também) que foram do campo a um cemitério neste turno (Ashen Reaper); cores (de voce): nº de cores da identidade dos seus comandantes (War Room) | o que se lê; sem o = o próprio valor (X, resultado, escolhido, se); poderAcimaDeste (de {alvo:N}) = poder do alvo menos o deste, 0 se não for maior (Conformer Shuriken); manaGasta (de evento conjura): a mana gasta para conjurar (Liberator); tentacoes (de voce): quantas vezes o Anel te tentou nesta partida; alvos (de evento, com f): quantos alvos distintos da mágica do evento batem no filtro f (Arcee: "put that many +1/+1 counters"); marcadores (de custo): os tirados no custo "remove one or more" (Arcee); cartasAoCemiterio (de turno, quem encantado/cadaAtual): cartas postas no cemitério do jogador vindas de qualquer zona neste turno (Fraying Sanity); valorX (de evento conjura): o X escolhido para a mágica conjurada (Zaxara); vezesDoComando (de evento): quantas vezes o objeto do evento já foi conjurado da zona de comando, contando esta (903.8, Opal Palace); tipos (de lembradas, junta diferentes): quantos tipos de carta há entre as lembradas (Kefka, Court Mage)
    */
   o?:
     | 'quantos'
@@ -2926,6 +3131,7 @@ export interface RxContagem {
     | 'oponentesAtacadosNoTurno'
     | 'oponentesDanoCombate'
     | 'sacrificadas'
+    | 'exiladasCusto'
     | 'manaGasta'
     | 'entraram'
     | 'atacantes'
@@ -2936,27 +3142,34 @@ export interface RxContagem {
     | 'tipos'
     | 'poderAcimaDeste'
     | 'tentacoes'
+    | 'comandanteConjurado'
     | 'cemiterio'
     | 'jogadores'
     | 'excesso'
     | 'aoCemiterio'
+    | 'doCampoAoCemiterio'
     | 'alvos'
     | 'tipoEmComum'
+    | 'mesmoNome'
     | 'cartasAoCemiterio'
     | 'energiaPaga'
+    | 'masmorrasCompletas'
     | 'vmMagias'
     | 'reserva'
     | 'morreram'
     | 'valorX'
-    | 'vezesDoComando';
+    | 'vezesDoComando'
+    | 'anexos'
+    | 'danoForaCombateOponentes'
+    | 'terrenosJogados';
   /**
    * só os que batem — turno/entraram (Éowyn, Shieldmaiden: outro Humano seu); turno/sacrificadas ("if you sacrificed a Food this turn": {sub:['Food']}); lembradas: só as lembradas que batem ("if you discarded a nonland card": Ledger Shredder)
    */
   f?: RxFiltro;
   /**
-   * quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
+   * menor (de jogadores, o grimorio): o menor grimório da mesa ("if a library has twenty or fewer cards", Shelldock Isle: max 20); quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)
    */
-  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas' | 'quantos';
+  junta?: 'soma' | 'maior' | 'maiorPorDono' | 'diferentes' | 'repetidas' | 'quantos' | 'menor';
   /**
    * o: marcadores — tipo do marcador ('+1/+1', 'lore', 'energy', 'poison'…); sem marc = todos
    */
@@ -2966,9 +3179,9 @@ export interface RxContagem {
    */
   cores?: string;
   /**
-   * de: turno — de quem (padrão: você; cadaAtual = o jogador da vez no repetirCada); encantado = o jogador que esta Aura encanta; jogadores = você e os oponentes (com junta soma/maior: "if a player lost 4 or more life this turn")
+   * de: turno — de quem (padrão: você; cadaAtual = o jogador da vez no repetirCada); encantado = o jogador que esta Aura encanta; jogadores = você e os oponentes (com junta soma/maior: "if a player lost 4 or more life this turn"); doEvento (só vidaPerdida) = o jogador do evento: "if that player lost less than 8 life this turn" (Lolth, emblema)
    */
-  quem?: 'oponentes' | 'cadaAtual' | 'encantado' | 'jogadores';
+  quem?: 'oponentes' | 'cadaAtual' | 'encantado' | 'jogadores' | 'doEvento';
   /**
    * de: se — condição (kicked, promisedgift, morbid…)
    */
