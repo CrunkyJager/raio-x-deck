@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-38.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, resolveTudo, respE, naZona, andaAte, ativa } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, resolveTudo, respE, naZona, andaAte, ativa } from './ajuda';
 
 // ── família "Will of the council" (votar com vence 'mais': só o mais votado vale; votoEm: voto num objeto, sem mirar) ──
 const CJ = "Council's Judgment", CP = 'Coercive Portal';
@@ -105,3 +105,8 @@ prova(EK, 'do topo: criatura vai ao campo; terreno no topo fica lá', () => {
   const f = eladamri([], 'Island', 1), g = f.jogs[0].zonas.grimorio;
   igual(f.objs[g[g.length - 1]].n, 'Island', 'Island fica no topo'); ok(!f.campo.some((id: number) => f.objs[id].n === 'Island'));
 });
+
+// ── reprovadas nesta rodada (sem tempo seguro na máquina de 60 min; motivo em provas-falhas.md) ──
+reprovada('Doc Aurlock, Grizzled Genius', 'tramar da mão custa {2} a menos', 'falta redução no custo de tramar (M.tramaDe paga o custo cheio; a reduzCusto só vê mágica na pilha)', () => {});
+reprovada('Dragonfire Blade', 'equipar custa {1} a menos por cor da criatura alvo', 'falta redução de custo de ativação que lê o alvo escolhido (601.2f depois de 601.2c)', () => {});
+reprovada("Dragonhawk, Fate's Tempest", 'na sua próxima etapa final, 2 de dano a cada oponente por carta que ainda estiver no exílio', 'falta gatilho atrasado que guarda as cartas exiladas pelo cavar (mem.lembradas do atrasado só pega fichas/alvos)', () => {});
