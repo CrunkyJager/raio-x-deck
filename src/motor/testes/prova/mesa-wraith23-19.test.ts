@@ -119,3 +119,24 @@ prova(NS, 'controle: sem criaturas destruídas, nada volta (a criatura que já e
   igual(noCampo(e).filter((n: string) => n !== 'Swamp'), [], 'nada volta'); ok(naZona(e, 0, 'exilio').includes(NS));
 });
 
+// ── família "double the unspent mana": nenhum op lia a reserva; agora op dobrarReserva (cada tipo dobra, restrita também) ──
+const DC = 'Doubling Cube';
+const soma = (R: any) => ['W', 'U', 'B', 'R', 'G', 'C'].reduce((s, c) => s + (R[c] || 0), 0);
+test('regra: dobrarReserva dobra cada tipo da reserva de quem, e só dele', () => {
+  const e = cena({}); e.perg = null;
+  Object.assign(e.jogs[0].reserva, { B: 2, G: 1, C: 3 }); Object.assign(e.jogs[1].reserva, { R: 1 });
+  M.executar(e, { op: 'dobrarReserva', quem: 'voce' }, ctxDe(), (_j: number, _t: string, ops: any[]) => ops[0]);
+  igual([e.jogs[0].reserva.B, e.jogs[0].reserva.G, e.jogs[0].reserva.C, e.jogs[0].reserva.W], [4, 2, 6, 0]); igual(e.jogs[1].reserva.R, 1, 'oponente não');
+});
+prova(DC, '{3}, {T}: Double the amount of each type of unspent mana you have', () => {
+  const e = cena({ campo: [[0, DC]] }); Object.assign(e.jogs[0].reserva, { B: 3, G: 2 }); e.perg = null; M.avancar(e);   // paga {3} da reserva; sobram 2
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === DC), (x: any) => x.pilha.length > 0);
+  ok(e.pilha.length === 1, 'habilidade na pilha');
+  const antes = { ...e.jogs[0].reserva }; M.avancar(e, (x: any) => !x.pilha.length);
+  ok(soma(antes) > 0, 'sobrou mana para dobrar'); for (const c of ['B', 'G', 'C']) igual((e.jogs[0].reserva as any)[c], 2 * ((antes as any)[c] || 0), c);
+});
+prova(DC, 'controle: com a reserva vazia não cria mana', () => {
+  const e = cena({ campo: [[0, DC], ...terrenos(3, 0, 'Wastes')] }); if (!e.perg) M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === DC); resolveTudo(e); igual(soma(e.jogs[0].reserva), 0);
+});
+
