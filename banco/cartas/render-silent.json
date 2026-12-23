@@ -1,0 +1,1 @@
+{"v":2,"n":"Render Silent","id":"3966bd03-a98e-43b6-a0c0-10d4d81c173c","oracleHash":"311d0001","custo":{"p":["W","U","U"]},"vm":3,"ci":"WU","cores":"WU","tipos":["Instant"],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-24.test.ts"},"alvos":[{"f":"magica"}],"fx":[{"op":"anular","em":{"alvo":0}}],"falta":["Its controller can't cast spells this turn."]}
