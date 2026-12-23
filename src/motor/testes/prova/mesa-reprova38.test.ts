@@ -1091,3 +1091,33 @@ prova('Entity Tracker', 'Room de oponente que entra não me faz comprar (é enca
   const e = cena({ campo: [[0, 'Entity Tracker']] }); const m0 = e.jogs[0].zonas.mao.length;
   const r = e.por(1, 'Funeral Room', { zona: 'mao' }); void r; igual(e.jogs[0].zonas.mao.length, m0);
 });
+
+// ---------- EXARCH nuvem 23/12 (reprova47): ângulos que faltavam ----------
+prova('Raven Clan War-Axe', 'Eivor só no grimório (cemitério vazio): ao entrar procura lá e põe na mão', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Plains').concat(terrenos(1)), mao: [[0, 'Raven Clan War-Axe']] }); e.por(0, 'Eivor, Battle-Ready', { zona: 'grimorio' }); e.por(0, 'Island', { zona: 'grimorio' });
+  M.avancar(e); conj(e, 'Raven Clan War-Axe'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.ops.findIndex((o: any) => e.objs[o.id ?? o.o]?.n === 'Eivor, Battle-Ready'));
+  igual([naZona(e, 0, 'mao'), naZona(e, 0, 'grimorio').includes('Eivor, Battle-Ready')], [['Eivor, Battle-Ready'], false]);
+});
+prova('Raven Clan War-Axe', 'sem Eivor em nenhuma das duas zonas: nada vai à mão e o jogo segue', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Plains').concat(terrenos(1)), mao: [[0, 'Raven Clan War-Axe']] }); e.por(0, 'Island', { zona: 'grimorio' });
+  M.avancar(e); conj(e, 'Raven Clan War-Axe'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : -1);
+  igual([noCampo(e, 0).includes('Raven Clan War-Axe'), naZona(e, 0, 'mao')], [true, []]);
+});
+prova('Shelldock Isle', '3 jogadores: só o grimório do jogador 2 (20 ou menos) basta; sem ninguém com 20 ou menos, não', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Shelldock Isle']] }); const ctx = { voce: 0, este: objN(e, 0, 'Shelldock Isle').id }, se = M.dadoDe(e, objN(e, 0, 'Shelldock Isle')).atv[1].se;
+  const corta = (j: number, n: number) => { const g = e.jogs[j].zonas.grimorio; while (g.length > n) M.mover(e, g.pop()!, 'exilio'); };
+  corta(0, 30); corta(1, 30); corta(2, 30); ok(!M.condicao(e, se, ctx), 'todos com 30: não');
+  corta(2, 20); ok(M.condicao(e, se, ctx), 'só o jogador 2 com 20: vale');
+});
+prova('Talion, the Kindly Lord', 'mágica MINHA com o número escolhido não dispara (só de oponente)', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Mountain']], mao: [[0, 'Talion, the Kindly Lord'], [0, 'Lightning Bolt']] });
+  M.avancar(e); conj(e, 'Talion, the Kindly Lord');
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ops[0]?.a === 'numero' ? p.ops.findIndex((o: any) => o.v === 1) : -1);
+  const mao0 = naZona(e, 0, 'mao').length, v0 = e.jogs[0].vida, v1 = e.jogs[1].vida;
+  M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual([e.jogs[0].vida, e.jogs[1].vida, naZona(e, 0, 'mao').length], [v0, v1 - 3, mao0 - 1], 'só o Bolt: nenhuma perda extra, nenhuma compra');
+});
+prova('Party Thrasher', 'o Thrasher do OPONENTE não dá convocar à minha mágica não-criatura vinda do exílio', () => {
+  const e = cena({ campo: [[1, 'Party Thrasher'], [0, 'Grizzly Bears']], mao: [[0, 'Shock']] }); const sh = e.objs[e.jogs[0].zonas.mao[0]]; M.mover(e, sh.id, 'exilio');
+  ok(!M.convoca(e, 0, e.objs[sh.id]), 'sem convocar');
+});
