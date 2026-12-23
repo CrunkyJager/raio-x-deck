@@ -1009,6 +1009,10 @@
           "type": "boolean",
           "description": "tem habilidade ativada de mana (deMana, 605.1a): \"artifact card with a mana ability\" (Moonsilver Key)"
         },
+        "comAtvVirar": {
+          "type": "boolean",
+          "description": "tem habilidade ativada (as de mana também, e as dadas por outros) com {T} no custo: \"creature that has an activated ability with {T} in its cost\" (Magewright's Stone)"
+        },
         "vmPar": {
           "type": "boolean",
           "description": "valor de mana par (0 é par; Void Winnower)"

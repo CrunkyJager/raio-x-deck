@@ -57,3 +57,16 @@ prova('Virtue of Strength // Garenbrig Growth', 'controle: terreno não básico 
 prova('regra: multiplicaMana sem f (Nyxbloom Ancient)', 'continua multiplicando qualquer permanente virada (Sol Ring: 6)', () => {
   const e = cena({ campo: [[0, 'Nyxbloom Ancient'], [0, 'Sol Ring']], mao: [[0, GB]] }); igual(viraMana(e, 'Sol Ring').C, 6);
 });
+
+// ── família filtro "has an activated ability with {T} in its cost" (comAtvVirar) ──
+const MW = "Magewright's Stone";
+const pedra = () => { const e = cena({ campo: [[0, MW], [0, 'Wastes'], [0, 'Prodigal Pyromancer', { virada: true }], [0, GB, { virada: true }], [0, 'Llanowar Elves', { virada: true }]] });
+  const vistos: string[] = []; M.avancar(e); ativa(e, MW);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; vistos.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return alvoN(e, 'Prodigal Pyromancer')(p); });
+  return { e, vistos }; };
+prova(MW, '{1},{T}: desvira criatura alvo que tem habilidade ativada com {T} no custo (Prodigal Pyromancer)', () => {
+  const { e } = pedra(); ok(!objN(e, 0, 'Prodigal Pyromancer').virada, 'desvirado'); ok(objN(e, 0, MW).virada, 'a pedra virou');
+});
+prova('regra: comAtvVirar', 'o Urso (sem {T}) não pode ser alvo; o Llanowar Elves ({T}: G, habilidade de mana) pode', () => {
+  const { vistos } = pedra(); ok(!vistos.includes(GB), 'Urso fora: ' + vistos); ok(vistos.includes('Llanowar Elves'), 'Elfo dentro: ' + vistos);
+});
