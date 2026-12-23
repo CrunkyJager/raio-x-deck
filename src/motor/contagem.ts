@@ -55,7 +55,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'tipoMaisComum': case 'escolhido': return chaves(c, []) && (o === undefined || (c.de === 'escolhido' && o === 'maior'));
     case 'sacrificadas': case 'desanexadas': case 'exiladasCusto': return M.sacContaOk(c, chaves);   // fx/extra.ts
     case 'viradas': case 'reveladas': return (o === 'poder' || (c.de === 'reveladas' && o === 'vm')) && j === 'soma' && chaves(c, ['junta']);
-    case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : o === 'anexos' || o === 'mesmoNome' ? chaves(c, ['f']) && (!c.f || M.filtroOk(c.f)) : ['vida', 'mao', 'grimorio', 'cemiterio', 'poder', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
+    case 'cada': return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' : o === 'anexos' || o === 'mesmoNome' ? chaves(c, ['f']) && (!c.f || M.filtroOk(c.f)) : ['vida', 'mao', 'grimorio', 'cemiterio', 'poder', 'poderBase', 'resist', 'ataques', 'tipoEmComum'].includes(o) && chaves(c, []);   // ataques: quantas vezes o objeto da vez atacou neste turno (Moraug)   // poder/resist: o objeto da vez (Unnatural Growth)
   }
   return false;
 }
@@ -212,7 +212,7 @@ M.contar = (e, c, ctx: any = {}) => {
         if (o === 'anexos') return M.anexosDe(e, ob).filter((x: any) => !c.f || M.bate(e, x, c.f, ctx)).length;   // "for each Equipment attached to it" (Bruenor), 301.5
         if (o === 'tipoEmComum') return M.comTipoEmComum(e, ob); if (o === 'mesmoNome') return M.comMesmoNome(e, ob, c.f, ctx);   // Coat of Arms; Mirror Box
         if (o === 'ataques') return (e.turno.ataques || []).filter((r: Ref & { entrou?: boolean }) => r.id === ob.id && r.ts === ob.ts && !r.entrou).length;   // "each time it has attacked this turn" (508.1; entrar atacando não é atacar, 508.4)
-        return o === 'poder' ? M.poder(e, ob) : o === 'resist' ? M.resistencia(e, ob) : ob.marc[c.marc] || 0; }   // o objeto da vez; poder pode ser negativo (dobrar, 701.10e)
+        return o === 'poderBase' ? (M.dadoDe(e, ob).pt || [0])[0] || 0 : o === 'poder' ? M.poder(e, ob) : o === 'resist' ? M.resistencia(e, ob) : ob.marc[c.marc] || 0; }   // o objeto da vez; poder pode ser negativo (dobrar, 701.10e); poderBase = o P do dado, como o filtro poderAcimaBase (Okinec Ahau)
   }
   throw new Error('conta sem suporte: ' + JSON.stringify(c));
 };

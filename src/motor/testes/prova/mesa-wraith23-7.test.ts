@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith23-7.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ativa } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ativa, ate, atacaCom, fecha } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
@@ -89,4 +89,18 @@ prova(WA, 'pelo {U}: anula mágica que NÃO foi conjurada da mão do dono (Storm
 });
 prova('regra: seNao (alvo restrito sem o custo alternativo)', 'controle: o Corvo conjurado da mão não é alvo pelo {U} (Wash Away nem aparece com 1 Ilha)', () => {
   const e = corvo(); ok(!temWA(e), 'sem alvo legal');
+});
+
+// ── família "equal to the difference" com o poder BASE (contagem poderBase de cada + menos) ──
+const SO = 'Sovereign Okinec Ahau';
+const ahau = (extra: any[]) => {
+  const e = cena({ campo: [[0, SO], [0, GB, { obj: { marc: { '+1/+1': 2 } } }], [0, 'Hill Giant'], ...extra] }); const s = objN(e, 0, SO); s.doente = false;
+  ate(e, 'atacar'); atacaCom(e, s); fecha(e, 'atacar'); resolveTudo(e); return e;
+};
+const marcas = (e: any, n: string) => (objN(e, 0, n).marc as any)['+1/+1'] || 0;
+prova(SO, 'ataca: o Urso 4/4 (base 2, dois marcadores) ganha mais 2 marcadores (a diferença); o Hill Giant 3/3 e o Ahau 3/4 nada', () => {
+  const e = ahau([]); igual([marcas(e, GB), marcas(e, 'Hill Giant'), marcas(e, SO)], [4, 0, 0]);
+});
+prova('regra: poderBase com menos', 'com Spear of Heliod (+1/+1): cada uma ganha 1 a mais (Urso 2+1=3, Giant 1, Ahau 1)', () => {
+  const e = ahau([[0, 'Spear of Heliod']]); igual([marcas(e, GB), marcas(e, 'Hill Giant'), marcas(e, SO)], [5, 1, 1]);
 });
