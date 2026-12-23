@@ -114,3 +114,27 @@ prova('Paradox Haze', 'o jogador encantado tem duas manutenções: o Phyrexian A
   const { e, perdeu } = manutencoes(true); igual(perdeu, 2, 'duas manutenções, não infinitas'); igual(e.turno.ativo, 1);
 });
 prova('Paradox Haze', 'controle: sem a aura, uma manutenção só (perde 1)', () => { igual(manutencoes(false).perdeu, 1); });
+
+// ---------- família: P/R base do último card exilado com este (conta junta 'ultimo' + ptDefinido de 'este' com se) ----------
+// Duplicant: "Imprint — When this creature enters, you may exile target nontoken creature. As long as a card exiled with this
+// creature is a creature card, this creature has the power, toughness, and creature types of the last creature card exiled
+// with it. It's still a Shapeshifter." (os tipos de criatura seguem em falta)
+const DU = 'Duplicant', HG = 'Hill Giant', CRAW = 'Serra Angel';
+const conjDup = (alvo: string | null) => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Mountain'), [1, HG], [1, CRAW]] as [number, string][], mao: [[0, DU]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DU);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === (alvo || HG))
+    : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (alvo ? 'sim' : 'nao')) : -1);
+  return e;
+};
+const ptDe = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+test('regra (contagem): junta "ultimo" lê o objeto de ts mais novo do filtro', () => {
+  const e = cena({ campo: [[0, HG], [0, CRAW]] }); const f = { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' };
+  const ult = [objN(e, 0, HG), objN(e, 0, CRAW)].sort((a: any, b: any) => b.ts - a.ts)[0];
+  igual(M.qtd(e, { conta: { de: { f }, o: 'poder', junta: 'ultimo' } }, { voce: 0 }), M.poder(e, ult));
+});
+prova('Duplicant', 'exila a Serra Angel (4/4): o Duplicant fica 4/4 e continua Shapeshifter', () => {
+  const e = conjDup(CRAW), d = objN(e, 0, DU); igual(ptDe(e, d), [4, 4]); ok((M.dadoDe(e, d).sub || []).includes('Shapeshifter'));
+});
+prova('Duplicant', 'exila o Hill Giant (3/3): fica 3/3', () => { const e = conjDup(HG); igual(ptDe(e, objN(e, 0, DU)), [3, 3]); });
+prova('Duplicant', 'controle: sem exilar nada, fica 2/4', () => { const e = conjDup(null); igual(ptDe(e, objN(e, 0, DU)), [2, 4]); });

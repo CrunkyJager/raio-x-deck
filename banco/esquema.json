@@ -4700,9 +4700,10 @@
             "diferentes",
             "repetidas",
             "quantos",
-            "menor"
+            "menor",
+            "ultimo"
           ],
-          "description": "menor (de jogadores, o grimorio): o menor grimório da mesa (\"if a library has twenty or fewer cards\", Shelldock Isle: max 20); quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
+          "description": "ultimo (poder/resist, de {f}): o do objeto que chegou por último à zona, o de ts mais novo (\"the last creature card exiled with it\", Duplicant); menor (de jogadores, o grimorio): o menor grimório da mesa (\"if a library has twenty or fewer cards\", Shelldock Isle: max 20); quantos (turno/vidaPerdida, quem jogadores): quantos jogadores perderam vida no turno (Reaper's Scythe); repetidas (o vm, de {f}): quantos têm o mesmo vm de outro (Vault 21: House Gambit); vários objetos: soma | maior | diferentes | maiorPorDono (sem junta = quantos são)"
         },
         "marc": {
           "type": "string",

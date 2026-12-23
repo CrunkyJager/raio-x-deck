@@ -25,7 +25,7 @@ M.traduzQtd = traduzQtd; M.NOMES_VELHOS = NOMES_VELHOS; M.PROPS_VELHOS = PROPS_V
 const temF = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de && Object.keys(c.de).length === 1;
 const temAlvo = (c: Contagem) => !!c.de && typeof c.de === 'object' && Number.isInteger(c.de.alvo) && Object.keys(c.de).length === 1;
 const chaves = (c: Contagem, ks: string[]) => Object.keys(c).every(k => ['de', 'o', ...ks].includes(k));
-const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined, 'maiorPorDono'], poder: ['soma', 'maior'], resist: ['soma', 'maior'], vm: ['soma', 'maior', 'repetidas'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'], marcadores: ['soma'] };
+const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined, 'maiorPorDono'], poder: ['soma', 'maior', 'ultimo'], resist: ['soma', 'maior', 'ultimo'], vm: ['soma', 'maior', 'repetidas'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'], marcadores: ['soma'] };
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : o === 'marcadores' ? chaves(c, ['junta', 'marc']) && typeof c.marc === 'string' && !!c.marc : chaves(c, ['junta']));
@@ -85,7 +85,7 @@ const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
 M.contar = (e, c, ctx: any = {}) => {
   const o = c.o, L = ctx.lki;
   if (temF(c)) {
-    const os = M.objetosQue(e, c.de.f, ctx);
+    const os = M.objetosQue(e, c.de.f, ctx); if (c.junta === 'ultimo') return M.contarUltimo(e, o, os);   // Duplicant: estado/pt-base.ts
     if (o === 'quantos') return c.junta ? Math.max(0, ...e.jogs.map((_, j) => os.filter(x => x.ctrl === j).length)) : os.length;   // maiorPorDono
     if (o === 'tipos') return new Set(os.flatMap(x => (M.dadoDe(e, x).tipos || []).filter((t: string) => TIPOS_CARTA.has(t)))).size;   // delirium (CR 700.x: tipos de card)
     if (o === 'nome') return c.junta === 'maior' ? M.maiorMesmoNome(e, os) : new Set(os.map(x => M.dadoDe(e, x).n || x.n)).size;

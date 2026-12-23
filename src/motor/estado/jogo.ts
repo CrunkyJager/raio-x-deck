@@ -89,8 +89,8 @@ M.ehPermanente = (e: Estado, o: Obj) => ['Creature', 'Artifact', 'Enchantment', 
 // Adeline, Psychosis Crawler). Quem conta é o controlador (fora do campo, o dono).
 const ptCda = (e: Estado, o: Obj, i: number) => {
   const s = (M.dadoDe(e, o).est || []).find((x: Estatica) => x.modo === 'ptDefinido' && x.afeta === 'este' && x[i ? 'rBase' : 'pBase'] !== undefined);
-  if (!s) return null;
-  const q = s[i ? 'rBase' : 'pBase'], voce = o.ctrl ?? o.dono;
+  const q = s && s[i ? 'rBase' : 'pBase'], voce = o.ctrl ?? o.dono;
+  if (!s || (s.se && !M.condicao(e, s.se, { voce, este: o.id }))) return null;   // se: "As long as a card exiled with this … is a creature card" (Duplicant)
   return M.qtd(e, q, { voce, este: o.id });
 }; M.ptCda = ptCda;
 // P/R (CR 613.4): 7a base ou CDA, 7c somas das camadas (estáticas 'continuo' e 'modificar' até o fim do turno), 7d marcadores.
