@@ -658,6 +658,10 @@ export interface RxFiltro {
    * com exiladaPorEste: a carta foi exilada com a fonte neste turno (Maralen, Fae Ascendant: "cards exiled with Maralen this turn")
    */
   exiladaNoTurno?: boolean;
+  /**
+   * a carta está no cemitério e foi posta lá neste turno, de qualquer zona (Abyssal Harvester: "creature card from a graveyard that was put there this turn")
+   */
+  aoCemiterioNoTurno?: boolean;
 }
 
 export interface RxCompara {

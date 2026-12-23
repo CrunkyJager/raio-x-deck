@@ -9,6 +9,7 @@ import './estado/poder-tripular';
 import './estado/compras';
 import './estado/habilidades';
 import './estado/filtros';
+import './estado/tipo-filtro';   // 'tipo' do filtro só com tipo de carta (subtipo vai em 'sub')
 import './estado/base';
 import './estado/auras';
 import './estado/leituras';

@@ -141,6 +141,7 @@ M.PALAVRA.saiuCemiterio = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[
 // em saiuCampoT de quem a controlava (fasear não é sair, 702.26d); saiuCemT: a carta que sai do cemitério do dono (Essence Anchor)
 M.lembrarSaida = (e: Estado, o: Obj, zDe: string, zona: string) => {
   if (zDe === 'cemiterio' && zona !== 'cemiterio' && e.jogs[o.dono]) e.jogs[o.dono].saiuCemT = e.turno.n;
+  if (zona === 'cemiterio') o.cemT = e.turno.n;   // "put there this turn" (filtro aoCemiterioNoTurno)
   if (zDe === 'campo' && zona !== 'campo' && zona !== 'faseado' && e.jogs[o.ctrl]) e.jogs[o.ctrl].saiuCampoT = e.turno.n;
 };
 M.PALAVRA.revolt = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCampoT === e.turno.n;
