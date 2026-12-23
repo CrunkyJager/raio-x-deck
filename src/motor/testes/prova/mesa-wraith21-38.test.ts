@@ -83,3 +83,25 @@ prova('regra: controle Zenos (escolherObjeto sem acumula)', 'escolher sozinho co
   ok(!M.fxSuportado([{ op: 'escolherObjeto', quem: 'cadaAtual', f: { tipo: ['Creature'], zona: 'campo' } }], { topo: false }), 'cadaAtual sem acumula: inválido');
   ok(M.fxSuportado([{ op: 'escolherObjeto', f: { tipo: ['Creature'], zona: 'campo' } }], { topo: false }));
 });
+
+// ── família revelar de uma de duas zonas (Eladamri: "from your hand or the top of your library" = modal; revelar não-criatura não faz nada) ──
+const EK = 'Eladamri, Korvecdal';
+const eladamri = (mao: string[], topo: string, modo: number) => {
+  const e = cena({ campo: [[0, EK], [0, 'Forest'], [0, 'Grizzly Bears'], [0, 'Llanowar Elves']], mao: mao.map(n => [0, n]) });
+  e.campo.forEach((id: number) => { e.objs[id].doente = false; });
+  const g = e.jogs[0].zonas.grimorio, t = e.por(0, topo, { zona: 'grimorio' }); g.splice(g.indexOf(t.id), 1); g.push(t.id);
+  M.avancar(e); ativa(e, EK);
+  resolveTudo(e, (p: any) => p.tipo === 'modo' || (p.ops[0] && p.ops[0].a === 'modo') ? modo : -1); return e;
+};
+prova(EK, 'controle: sem duas outras criaturas desviradas não ativa', () => {
+  const e = cena({ campo: [[0, EK], [0, 'Forest'], [0, 'Grizzly Bears']] }); e.campo.forEach((id: number) => { e.objs[id].doente = false; }); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === EK));
+});
+prova(EK, 'da mão: põe a criatura revelada no campo', () => {
+  const e = eladamri(['Hill Giant'], 'Island', 0); ok(e.campo.some((id: number) => e.objs[id].n === 'Hill Giant'));
+});
+prova(EK, 'do topo: criatura vai ao campo; terreno no topo fica lá', () => {
+  const e = eladamri([], 'Hill Giant', 1); ok(e.campo.some((id: number) => e.objs[id].n === 'Hill Giant'), 'Giant do topo');
+  const f = eladamri([], 'Island', 1), g = f.jogs[0].zonas.grimorio;
+  igual(f.objs[g[g.length - 1]].n, 'Island', 'Island fica no topo'); ok(!f.campo.some((id: number) => f.objs[id].n === 'Island'));
+});
