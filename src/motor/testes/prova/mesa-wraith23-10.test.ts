@@ -145,3 +145,29 @@ prova('regra 115.10a', 'escolherObjeto f + qtd ate: valida; sem ask escolhe nenh
   ok(M.fxSuportado([f]), 'aceita'); ok(!M.fxSuportado([{ ...f, qtd: 2 }]), 'qtd fixa não (só ate)'); ok(!M.fxSuportado([{ ...f, acumula: true }]), 'com acumula não');
   const e = cena({ campo: [[0, GB]] }); const ctx: any = { voce: 0, este: -1 }; M.executar(e, f, ctx, null as any); igual(ctx.movidos, []);
 });
+
+// ---------- família: escolha feita por cada oponente, com efeito por escolha (votar quem cadaOponente já existia; o motivo da falta estava errado) ----------
+// Master of Ceremonies: "At the beginning of your upkeep, each opponent chooses money, friends, or secrets. For each player who chose
+// money, you and that player each create a Treasure token. … friends … a 1/1 green and white Citizen creature token. … secrets … each draw a card."
+const MC = 'Master of Ceremonies';
+const cerimonia = (esc: Record<number, string>) => {
+  const e = cena({ jogs: 3, passo: 'desvirar', campo: [[0, MC]] }); const m0 = [0, 1, 2].map(j => e.jogs[j].zonas.mao.length); const quem: number[] = [];
+  andaAte(e, 'principal1', (p: any) => { if (p.tipo !== 'voto') return -1; const j = e.perg.jog ?? e.perg.j; quem.push(j); return p.ops.findIndex((o: any) => o.nome === esc[j]); });
+  const fx = (j: number, s: string) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === j && M.dadoDe(e, e.objs[i]).sub.includes(s)).length;
+  return { e, quem, fx, mao: (j: number) => e.jogs[j].zonas.mao.length - m0[j] };
+};
+prova(MC, 'J1 escolhe money e J2 secrets: eu e J1 um Tesouro cada; eu e J2 compramos uma', () => {
+  const { quem, fx, mao } = cerimonia({ 1: 'money', 2: 'secrets' }); igual(quem.sort(), [1, 2], 'só os oponentes escolhem');
+  igual([fx(0, 'Treasure'), fx(1, 'Treasure'), fx(2, 'Treasure')], [1, 1, 0]); igual([mao(0), mao(1), mao(2)], [2, 0, 1], 'eu: a compra do turno + secrets');
+});
+prova(MC, 'os dois escolhem friends: eu ganho dois Cidadãos 1/1 verde e branco, cada um deles um', () => {
+  const { e, fx, mao } = cerimonia({ 1: 'friends', 2: 'friends' }); igual([fx(0, 'Citizen'), fx(1, 'Citizen'), fx(2, 'Citizen')], [2, 1, 1]);
+  igual([mao(0), mao(1), mao(2)], [1, 0, 0], 'controle: ninguém escolheu secrets, só a compra do turno'); igual(fx(0, 'Treasure'), 0, 'sem Tesouro');
+  const c = e.objs[e.campo.find((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 1)]; igual(M.dadoDe(e, c).cores, 'GW'); igual([M.poder(e, c), M.resistencia(e, c)], [1, 1]);
+});
+prova('regra 101.4', 'votar quem cadaOponente: cada oponente escolhe (em ordem de turno), o modo roda com cadaAtual = quem escolheu', () => {
+  const f: any = { op: 'votar', quem: 'cadaOponente', votos: ['a', 'b'], modos: [[{ op: 'comprar', quem: 'cadaAtual', qtd: 1 }], [{ op: 'comprar', quem: 'voce', qtd: 1 }]] };
+  ok(M.fxSuportado([f]), 'aceita'); const e = cena({ jogs: 3 }); const m = () => [0, 1, 2].map(j => e.jogs[j].zonas.mao.length), m0 = m(); const viu: number[] = [];
+  M.executar(e, f, { voce: 0, este: -1 } as any, ((j: number, _t: string, ops: any[]) => { viu.push(j); return ops[j === 1 ? 0 : 1]; }) as any);
+  igual(viu, [1, 2], 'J1 depois J2'); igual(m().map((v, j) => v - m0[j]), [1, 1, 0], 'J1 comprou (a); eu comprei pelo J2 (b)');
+});
