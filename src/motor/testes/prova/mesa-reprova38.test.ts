@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova38.test.ts — EXARCH nuvem 23/12: ângulos que faltavam nas cartas consertadas (R38).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, naZona, noCampo, objN, terrenos, resolveTudo, ativa } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, naZona, noCampo, objN, terrenos, resolveTudo, ativa, conj, ate, atacaCom, fecha, andaAte, respE } from './ajuda';
 const URSO = 'Grizzly Bears', ELFO = 'Llanowar Elves';
 const m1 = (e: any, j: number, n: string) => (objN(e, j, n).marc as any)['+1/+1'] || 0;
 
@@ -103,4 +103,143 @@ prova('Teferi, Timeless Voyager', '−8 com 3 jogadores: só as criaturas do opo
   const e = cena({ jogs: 3, campo: [[0, 'Teferi, Timeless Voyager'], [1, URSO], [2, ELFO]] }); leal(e, 'Teferi, Timeless Voyager', 8);
   ativa(e, 'Teferi, Timeless Voyager', 2); resolveTudo(e, doJogador(e, 1));
   igual([noCampo(e, 1).includes(URSO), noCampo(e, 2).includes(ELFO)], [false, true]);
+});
+
+// =====================================================================================================
+// 2ª parte (Ancient Cellarspawn em diante)
+// =====================================================================================================
+const semBloq = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const vida = (e: any, j: number) => e.jogs[j].vida;
+
+// ---------- Ancient Cellarspawn ----------
+prova('Ancient Cellarspawn', 'mágica do OPONENTE com desconto não me faz nada, e a minha com 3 jogadores tira vida do oponente ESCOLHIDO (o 3º)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Ancient Cellarspawn'], [0, 'Swamp']], mao: [[0, 'Plague Stinger']] }); M.avancar(e); conj(e, 'Plague Stinger');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 2) : -1);
+  igual([vida(e, 0), vida(e, 1), vida(e, 2)], [40, 40, 39], 'só o jogador escolhido perde 2 − 1');
+});
+prova('Ancient Cellarspawn', 'mágica do oponente com desconto próprio (Horror dele) não dispara o meu gatilho', () => {
+  const e = cena({ campo: [[0, 'Ancient Cellarspawn'], [1, 'Ancient Cellarspawn'], [1, 'Swamp']] });
+  e.por(1, 'Plague Stinger', { zona: 'mao' }); e.turno.ativo = 1; M.avancar(e);
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Plague Stinger'), (x: any) => x.pilha.length > 0);
+  for (let g = 0; g < 40 && (e.pilha.length || !e.perg); g++) { if (!e.perg) { M.avancar(e); continue; } M.responder(e, e.perg.tipo === 'acao' ? e.perg.ops.findIndex((o: any) => o.a === 'passar') : M.agenteBasico()(e, e.perg)); }
+  igual([vida(e, 0), vida(e, 1)], [39, 40], 'perdi 1 pelo Cellarspawn DELE (2 − 1); ele não perdeu nada: o meu gatilho não disparou');
+
+});
+
+// ---------- Arid Archway ----------
+prova('Arid Archway', 'sozinho no campo ele mesmo volta à mão: não é "outro Deserto", então não vigia', () => {
+  const e = cena({ campo: [], mao: [[0, 'Arid Archway']], grimorio: 5 }); M.avancar(e); const vi: string[] = [];
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Arid Archway')); resolveTudo(e, (p: any) => { vi.push(p.tipo); return -1; });
+  ok(!vi.some(t => /vigi/i.test(t)), 'sem vigiar: ' + vi);
+});
+
+// ---------- Anzrag ----------
+prova('Anzrag, the Quake-Mole', 'com DOIS bloqueadores possíveis ativado: ao menos um bloqueia (nenhum dano ao defensor)', () => {
+  const e = cena({ campo: [['Anzrag, the Quake-Mole', 'Grizzly Bears'].map((n, i) => [i ? 1 : 0, n])[0], [1, 'Grizzly Bears'], [1, 'Hill Giant'], ...terrenos(5, 0, 'Mountain'), ...terrenos(2, 0, 'Forest')] });
+  const a = objN(e, 0, 'Anzrag, the Quake-Mole'); a.doente = false; M.avancar(e); ativa(e, 'Anzrag, the Quake-Mole', 0); resolveTudo(e);
+  ate(e, 'atacar'); atacaCom(e, a); const v1 = vida(e, 1); andaAte(e, 'principal2');
+  igual(vida(e, 1), v1, 'foi bloqueada: não causou dano ao jogador');
+});
+
+// ---------- Ancient Bronze Dragon ----------
+prova('Ancient Bronze Dragon', 'sozinho no campo: o próprio dragão é o único alvo e recebe X marcadores (um só d20)', () => {
+  const e = cena({ campo: [['Ancient Bronze Dragon'].map(n => [0, n])[0]] }); const d = objN(e, 0, 'Ancient Bronze Dragon'); d.doente = false;
+  const al = M.aleat; M.aleat = () => 0.5;
+  try { ate(e, 'atacar'); atacaCom(e, d); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => semBloq(p) >= 0 ? semBloq(p) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === d.id) : -1); } finally { M.aleat = al; }
+  igual((d.marc as any)['+1/+1'] || 0, 11, 'd20 = 11');
+});
+
+// ---------- Deep Gnome Terramancer: uma vez por turno ----------
+prova('Deep Gnome Terramancer', 'dois terrenos do oponente entrando no mesmo turno: só UMA busca de Plains', () => {
+  const PE = 'Path to Exile';
+  const e = cena({ campo: [[0, 'Deep Gnome Terramancer'], [0, 'Plains'], [0, 'Plains'], [1, 'Grizzly Bears'], [1, 'Llanowar Elves']], mao: [[0, PE], [0, PE]] });
+  for (let k = 0; k < 3; k++) { e.por(0, 'Plains', { zona: 'grimorio' }); e.por(1, 'Plains', { zona: 'grimorio' }); }
+  const alvo = (n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : p.tipo === 'talvez' ? 0 : -1;
+  M.avancar(e); conj(e, PE); resolveTudo(e, alvo('Grizzly Bears')); M.avancar(e); conj(e, PE); resolveTudo(e, alvo('Llanowar Elves'));
+  igual(noCampo(e, 1).length, 2, 'o oponente buscou os dois básicos'); igual(noCampo(e, 0).filter(n => n === 'Plains').length, 3, 'eu busquei só uma Plains (2 + 1)');
+});
+
+// ---------- Delina: limites do d20 (14 não repete; 15 repete se eu quiser) ----------
+const comDados = (e: any, vs: number[]) => { const a = M.aleat; let k = 0; M.aleat = (x: any) => k < vs.length ? (vs[k++] - 0.5) / 20 : a(x); return () => { M.aleat = a; }; };
+for (const [vs, quer, n] of [[[14], false, 1], [[15], false, 1], [[15, 14], true, 2], [[20, 20, 1], true, 3]] as const) prova('Delina, Wild Mage', `d20 ${vs.join(',')}${quer ? ' (rolo de novo)' : ' (não rolo de novo)'}: ${n} cópia(s)`, () => {
+  const e = cena({ campo: [['Delina, Wild Mage', URSO].map(x => [0, x])[0], [0, URSO]] }); const d = objN(e, 0, 'Delina, Wild Mage'); d.doente = false; const volta = comDados(e, [...vs]);
+  try {
+    const resp = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.tipo === 'talvez' ? (quer ? 0 : 1) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === URSO) : -1;
+    ate(e, 'atacar'); atacaCom(e, d); fecha(e, 'atacar'); andaAte(e, 'bloqueadores', resp);
+    igual(e.campo.filter((id: number) => e.objs[id].n === URSO && e.objs[id].ficha).length, n);
+  } finally { volta(); }
+});
+
+// ---------- Doc Aurlock: só as MINHAS mágicas ----------
+prova('Doc Aurlock, Grizzled Genius', 'mágica do OPONENTE do cemitério/exílio não ganha desconto', () => {
+  const e = cena({ campo: [[0, 'Doc Aurlock, Grizzled Genius']] }); const custo = (j: number, z: string) => M.custoComImposto(e, e.por(j, 'Divination', { zona: z })).g || 0;
+  igual([custo(1, 'cemiterio'), custo(1, 'exilio'), custo(0, 'cemiterio')], [2, 2, 0]);
+});
+
+// ---------- Dollmaker's Shop: várias atacantes = uma ficha; Toy não conta ----------
+prova("Dollmaker's Shop", 'duas criaturas não-Toy atacando o jogador: UMA ficha só ("one or more")', () => {
+  const e = cena({ campo: [[0, "Dollmaker's Shop"], [0, 'Grizzly Bears'], [0, 'Hill Giant']] }); M.porPorta(e, objN(e, 0, "Dollmaker's Shop"), 'e', true);
+  for (const n of ['Grizzly Bears', 'Hill Giant']) objN(e, 0, n).doente = false; const antes = e.campo.length;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => semBloq(p));
+  igual(e.campo.length - antes, 1);
+});
+prova("Dollmaker's Shop", 'com 3 jogadores, atacar o 3º jogador também cria a ficha', () => {
+  const e = cena({ jogs: 3, campo: [[0, "Dollmaker's Shop"], [0, 'Grizzly Bears']] }); M.porPorta(e, objN(e, 0, "Dollmaker's Shop"), 'e', true); objN(e, 0, 'Grizzly Bears').doente = false; const antes = e.campo.length;
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => semBloq(p)); igual(e.campo.length - antes, 1);
+});
+
+// ---------- Frenzied Baloth / Questing Beast ----------
+prova('Frenzied Baloth', 'só o dano de COMBATE: dano que não é de combate segue sendo prevenível (a estática é soCombate)', () => {
+  const e = cena({ campo: [['Frenzied Baloth'].map(n => [0, n])[0]] });
+  igual([M.danoNaoPrevenivel(e, true), M.danoNaoPrevenivel(e, false)], [true, false]);
+});
+prova('Frenzied Baloth', 'vale para TODOS: com o Baloth do oponente, o meu dano de combate também passa pela névoa', () => {
+  const e = cena({ campo: [[1, 'Frenzied Baloth'], [0, 'Grizzly Bears']] }); ok(M.danoNaoPrevenivel(e, true, objN(e, 0, 'Grizzly Bears')), 'não prevenível para a minha fonte');
+});
+prova('Questing Beast', 'só criaturas MINHAS: o combate de uma criatura do oponente continua prevenível; o dano que não é de combate também', () => {
+  const e = cena({ campo: [[0, 'Questing Beast'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  igual([M.danoNaoPrevenivel(e, true, objN(e, 0, 'Grizzly Bears')), M.danoNaoPrevenivel(e, true, objN(e, 1, 'Hill Giant')), M.danoNaoPrevenivel(e, false, objN(e, 0, 'Grizzly Bears'))], [true, false, false]);
+});
+
+// ---------- Glorious Sunrise: a mana ganha sai de verdade ----------
+prova('Glorious Sunrise', 'modo 2: o terreno alvo, ao virar, produz {G}{G}{G} de verdade (e já virado não)', () => {
+  const e = cena({ campo: [[0, 'Glorious Sunrise'], [0, 'Wastes']] }); const w = objN(e, 0, 'Wastes');
+  const f = (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 1) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === w.id) : -1;
+  andaAte(e, 'inicioCombate', f); M.avancar(e); resolveTudo(e, f);
+  ok(!w.virada, 'desvirado'); const ab = M.atvDe(e, w).findIndex((a: any) => a.deMana && a.fx[0].prod?.[0] === 'G');
+  ok(ab >= 0, 'tem a habilidade GGG'); M.executar(e, M.atvDe(e, w)[ab].fx[0], { voce: 0, este: w.id, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' }));
+  igual(e.jogs[0].reserva.G, 3);
+});
+
+// ---------- Gond Gate ----------
+prova('Gond Gate', 'Gates entram desvirados: Azorius Guildgate com Gond Gate em jogo entra desvirado; sem ele, virado (controle)', () => {
+  const entra = (comGond: boolean) => { const e = cena({ campo: comGond ? [[0, 'Gond Gate']] : [], mao: [[0, 'Azorius Guildgate']] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno'); resolveTudo(e); return objN(e, 0, 'Azorius Guildgate').virada; };
+  igual([entra(true), entra(false)], [false, true]);
+});
+prova('Gond Gate', 'Portão do oponente não vira cor para mim, mas outro Gond Gate meu soma só incolor (nenhuma cor nova)', () => {
+  const e = cena({ campo: [[0, 'Gond Gate'], [0, 'Gond Gate']] });
+  const a = objN(e, 0, 'Gond Gate'); const cores = M.atvDe(e, a).filter((x: any) => x.deMana).map((x: any) => M.coresDeProd(e, a, x.fx[0].prod)); igual(cores, [['C'], []]);
+});
+
+// ---------- Glissa Sunslayer: dano só em jogador ----------
+prova('Glissa Sunslayer', 'bloqueada por criatura (dano de combate a criatura, não a jogador): o gatilho de modos não dispara', () => {
+  const e = cena({ campo: [['Glissa Sunslayer'].map(n => [0, n])[0], [1, 'Hill Giant']] }); const g = objN(e, 0, 'Glissa Sunslayer'); g.doente = false; let modal = false;
+  ate(e, 'atacar'); atacaCom(e, g); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'modo') modal = true; return p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1; });
+  ok(!noCampo(e, 1).includes('Hill Giant'), 'o bloqueador morreu (toque mortífero, 1º ataque): houve bloqueio'); ok(!modal, 'sem escolha de modo');
+});
+
+// ---------- Gix: "its controller" em 3 jogadores ----------
+const gixDano = (cenaCfg: any, dono: number, alvoJog: number, paga: boolean) => {
+  const e = cena({ jogs: 3, campo: [[0, 'Gix, Yawgmoth Praetor'], [dono, 'Grizzly Bears'], ...(cenaCfg || [])] });
+  const mao = [0, 1, 2].map(j => e.jogs[j].zonas.mao.length), v = [0, 1, 2].map(j => e.jogs[j].vida);
+  M.evento(e, { ev: 'dano', fonte: objN(e, dono, 'Grizzly Bears').id, fctrl: dono, combate: true, q: 2, jog: alvoJog }); e.perg = null; M.avancar(e);
+  resolveTudo(e, (p: any) => p.tipo === 'pagarImpedir' || (p.ops || []).some((o: any) => o.a === 'naoPagar') ? p.ops.findIndex((o: any) => o.a === (paga ? 'pagar' : 'naoPagar')) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (paga ? 'sim' : 'nao')) : -1);
+  return [0, 1, 2].map(j => [e.jogs[j].zonas.mao.length - mao[j], v[j] - e.jogs[j].vida]);
+};
+prova('Gix, Yawgmoth Praetor', 'criatura do jogador 1 fere o jogador 2 (oponente do Gix): quem paga a vida e compra é o jogador 1, não o dono do Gix', () => {
+  igual(gixDano(null, 1, 2, true), [[0, 0], [1, 1], [0, 0]], 'compra +1 / vida −1 só do controlador da criatura (o evento não aplica o dano)');
+});
+prova('Gix, Yawgmoth Praetor', 'dano a MIM (o dono do Gix) não dispara: não é um dos meus oponentes sendo ferido', () => {
+  const r = gixDano(null, 1, 0, true); igual([r[0][0], r[1][0]], [0, 0], 'ninguém compra');
 });
