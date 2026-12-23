@@ -71,3 +71,27 @@ prova(HH, 'controle: conjurada para cima com X=2 entra com dois marcadores (não
   const h = objN(e, 0, HH); ok(h, 'no campo'); ok(((h.marc as any)['+1/+1'] || 0) <= 2, 'no máximo X marcadores');
 });
 
+// ── família "only … can attack during that combat phase": faseExtra não restringia; agora soAtacam (filtro) vale só no combate extra ──
+const DA = 'Dryad Arbor', GB = 'Grizzly Bears';
+const comExtra = (so?: any) => {
+  const e = cena({ passo: 'principal1', campo: [[0, DA], [0, GB]] }); e.perg = null;
+  M.executar(e, { op: 'faseExtra', fase: 'combate', ...(so ? { soAtacam: so } : {}) }, ctxDe(), (_j: number, _t: string, ops: any[]) => ops[0]);
+  andaAte(e, 'atacantes'); return e;
+};
+test('regra: faseExtra com soAtacam: só quem bate ataca no combate extra; no combate normal seguinte, todas', () => {
+  ok(M.fxSuportado([{ op: 'faseExtra', fase: 'combate', soAtacam: { tipo: ['Land'] } }]), 'aceita');
+  ok(!M.fxSuportado([{ op: 'faseExtra', fase: 'principal', soAtacam: { tipo: ['Land'] } }]), 'só em fase de combate');
+  const e = comExtra({ tipo: ['Land'] });
+  ok(M.podeAtacarObj(e, objN(e, 0, DA), 0), 'terreno criatura ataca'); ok(!M.podeAtacarObj(e, objN(e, 0, GB), 0), 'Urso não');
+  andaAte(e, 'fimCombate'); andaAte(e, 'atacantes'); ok(!e.turno.soAtacam, 'restrição acabou com o combate extra');
+  ok(M.podeAtacarObj(e, objN(e, 0, GB), 0), 'no combate normal o Urso ataca');
+});
+prova('Bumi, Unleashed', 'Only land creatures can attack during that combat phase (o combate extra do Bumi só deixa terrenos criatura atacarem)', () => {
+  const fx = M.carta('Bumi, Unleashed').gat.find((g: any) => g.ev === 'dano').fx.find((f: any) => f.op === 'faseExtra');
+  const e = comExtra(fx.soAtacam);
+  ok(M.podeAtacarObj(e, objN(e, 0, DA), 0), 'terreno criatura ataca'); ok(!M.podeAtacarObj(e, objN(e, 0, GB), 0), 'criatura não terreno não ataca');
+});
+prova('Bumi, Unleashed', 'controle: combate extra sem restrição deixa todas atacarem', () => {
+  const e = comExtra(); ok(M.podeAtacarObj(e, objN(e, 0, GB), 0), 'Urso ataca');
+});
+

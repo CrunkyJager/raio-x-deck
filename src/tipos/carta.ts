@@ -1397,6 +1397,10 @@ export interface RxFx {
    */
   cadaCor?: true;
   /**
+   * faseExtra combate: só criaturas que batem neste filtro podem atacar nessa fase de combate extra ("Only land creatures can attack during that combat phase", Bumi, Unleashed)
+   */
+  soAtacam?: RxFiltro;
+  /**
    * faseExtra: a fase extra vem depois da 2ª fase principal normal do turno, não depois da fase atual ("After the second main phase this turn, there's an additional combat phase followed by an additional main phase", World at War)
    */
   depoisDe?: 'principal2';

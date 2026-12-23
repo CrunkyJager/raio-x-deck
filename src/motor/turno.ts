@@ -12,7 +12,7 @@ const PRINCIPAL = new Set(['principal1', 'principal2']);
 const COMBATE = new Set(['inicioCombate', 'atacantes', 'bloqueadores', 'dano', 'fimCombate']);
 const faseDe = (p?: string) => p === undefined ? 'fim' : COMBATE.has(p) ? 'combate' : PRINCIPAL.has(p) ? p : ['desvirar', 'manutencao', 'compra'].includes(p) ? 'inicial' : 'final';   // CR 500.1
 // "depois desta fase há uma fase de combate adicional [seguida de uma principal]" (500.8: a criada por último vem primeiro)
-M.faseExtra = (e: Estado, fase: string, chave: unknown) => {
+M.faseExtra = (e: Estado, fase: any, chave: unknown) => {   // fase: nome ou {fase, so: filtro de quem ataca, voce} (fx/jogo.ts)
   const T = e.turno, l = T.extras = T.extras || [];
   const k = T.extraUlt && T.extraUlt.chave === chave ? T.extraUlt.pos + 1 : 0;   // outro efeito: vai na frente; o mesmo: logo depois da anterior
   l.splice(k, 0, fase); T.extraUlt = { chave, pos: k };
@@ -156,8 +156,8 @@ function proximoPasso(e: Estado) {
   T.feito = false; T.prio = null;
   if (T.passo === 'principal2' && !T.volta && T.depoisP2) { (T.extras ||= []).push(...T.depoisP2); T.depoisP2 = null; }   // depoisP2: fx/jogo.ts
   if (faseDe(T.passo) !== faseDe(PASSOS[i]) && (T.extras && T.extras.length || T.volta)) {
-    if (T.extras && T.extras.length) { if (!T.volta) T.volta = PASSOS[i] || 'fimTurno'; i = PASSOS.indexOf(({ combate: 'inicioCombate', inicial: 'desvirar' } as Record<string, string>)[T.extras.shift()!] || 'principal2'); }
-    else { i = T.volta === 'fimTurno' ? PASSOS.length : PASSOS.indexOf(T.volta); T.volta = null; }
+    if (T.extras && T.extras.length) { if (!T.volta) T.volta = PASSOS[i] || 'fimTurno'; const x: any = T.extras.shift(); T.soAtacam = x.so ? x : null; i = PASSOS.indexOf(({ combate: 'inicioCombate', inicial: 'desvirar' } as Record<string, string>)[x.fase || x] || 'principal2'); }
+    else { i = T.volta === 'fimTurno' ? PASSOS.length : PASSOS.indexOf(T.volta); T.volta = null; T.soAtacam = null; }
   }
   if (i < PASSOS.length) {
     T.passo = PASSOS[i];
