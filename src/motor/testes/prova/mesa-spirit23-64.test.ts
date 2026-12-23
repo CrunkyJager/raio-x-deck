@@ -86,3 +86,59 @@ prova(HT, 'nível 3: no meu final, com criatura de poder 4+ compro 1 (sem ela n�
   const s = talento(3, [[0, HG, { virada: true }]]); noGrim(s, 'Island', 3); andaAte(s, 'final'); const s0 = mao(s); andaAte(s, 'limpeza'); igual(mao(s), s0, 'poder 3: não compra');
 });
 
+// ── Transmute Artifact ──
+const TA = 'Transmute Artifact', MS = 'Mind Stone', OR = 'Ornithopter';
+const pegaGrim = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n && e.objs[i].zona === 'grimorio'));
+prova(TA, 'sacrifica um artefato; busca artefato de valor de mana ≤ o sacrificado e põe no campo', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Island'), [0, MS]], mao: [[0, TA]] }); noGrim(e, OR, 1); noGrim(e, 'Island', 2);
+  conjura(e, TA, (p: any) => pega(e, MS, 0)(p) >= 0 ? pega(e, MS, 0)(p) : pegaGrim(e, OR)(p));
+  ok(naZona(e, 0, 'cemiterio').includes(MS), 'Mind Stone sacrificada'); ok(noCampo(e, 0).includes(OR), 'Ornithopter (VM 0 ≤ 2) no campo');
+});
+prova(TA, 'If you do: sem artefato para sacrificar não busca', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Island')], mao: [[0, TA]] }); noGrim(e, OR, 1); noGrim(e, 'Island', 2);
+  conjura(e, TA, pegaGrim(e, OR)); ok(!noCampo(e, 0).includes(OR), 'não buscou'); ok(naZona(e, 0, 'grimorio').includes(OR));
+});
+
+// ── Map the Frontier ──
+const MF = 'Map the Frontier', DT = 'Desert of the True';
+prova(MF, 'busca até dois terrenos básicos e/ou Desertos, entram virados', () => {
+  const e = cena({ campo: [...terrenos(4, 0, FO)], mao: [[0, MF]] }); noGrim(e, DT, 1); noGrim(e, 'Plains', 1); noGrim(e, 'Command Tower', 1);
+  const vistos: string[] = [];
+  conjura(e, MF, (p: any) => { const ops = p.ops.map((o: any) => [o.id, o.o].map((i: any) => i !== undefined ? e.objs[i]?.n : undefined).find(Boolean)); vistos.push(...ops.filter(Boolean)); const k = ops.findIndex((n: any) => n === DT && !noCampo(e, 0).includes(DT)); return k >= 0 ? k : ops.findIndex((n: any) => n === 'Plains'); });
+  ok(!vistos.includes('Command Tower'), 'terreno não básico e não Deserto não serve');
+  const novos = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.n === DT || o.n === 'Plains');
+  igual(novos.map((o: any) => o.n).sort(), [DT, 'Plains'], 'Deserto + básico'); ok(novos.every((o: any) => o.virada), 'virados');
+});
+
+// ── Dread Summons ──
+const DS = 'Dread Summons', SW = 'Swamp';
+const xMax = (p: any) => p.tipo === 'x' ? 0 : -1;
+prova(DS, 'cada jogador moe X; uma ficha Zumbi 2/2 virada por carta de criatura moída', () => {
+  const e = cena({ campo: [...terrenos(5, 0, SW)], mao: [[0, DS]] });
+  noGrim(e, 'Island', 2); noGrim(e, GB, 1); noGrim(e, HG, 1); noGrim(e, 'Island', 2, 1); noGrim(e, GB, 1, 1); noGrim(e, 'Island', 1, 1);
+  conjura(e, DS, xMax);   // X = 3: eu moo Hill Giant, Bears, Island; ele moo Island, Bears, Island
+  igual(e.jogs[0].zonas.cemiterio.length, 4, 'eu moí 3 (+ a própria mágica)'); igual(e.jogs[1].zonas.cemiterio.length, 3, 'ele moeu 3');
+  const z = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0);
+  igual(z.length, 3, 'três criaturas moídas'); ok(z.every((o: any) => o.virada && M.poder(e, o) === 2 && M.temTipo(e, o, 'Creature')), 'Zumbis 2/2 virados');
+  ok(!e.campo.some((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 1), 'só eu crio');
+});
+
+// ── Scaled Nurturer ──
+const SN = 'Scaled Nurturer', LT = 'Leyline Tyrant', MT = 'Mountain';
+prova(SN, '{T}: {G}; gasta numa mágica de criatura Dragão: ganho 2 de vida', () => {
+  const e = cena({ campo: [[0, SN], ...terrenos(3, 0, MT)], mao: [[0, LT]] });
+  ok(M.fontesDeMana(e, 0).some((x: any) => x.id === objN(e, 0, SN).id && x.pacotes.some((p: any) => p.G === 1)), 'dá {G}');
+  conjura(e, LT); ok(noCampo(e, 0).includes(LT), 'Dragão conjurado'); igual(e.jogs[0].vida, 42, '+2');
+});
+prova(SN, 'controle: gasta em criatura que não é Dragão, sem vida', () => {
+  const e = cena({ campo: [[0, SN], ...terrenos(3, 0, MT)], mao: [[0, HG]] });
+  conjura(e, HG); ok(objN(e, 0, SN).virada, 'usou a mana dela'); igual(e.jogs[0].vida, 40);
+});
+
+// ── Secrets of the Dead ──
+const SD = 'Secrets of the Dead', SR = 'Strike It Rich';
+prova(SD, 'conjuro mágica do meu cemitério: compro 1 (da mão não)', () => {
+  const e = cena({ campo: [[0, SD], ...terrenos(4, 0, MT)], mao: [[0, LB]] }); e.por(0, SR, { zona: 'cemiterio' }); noGrim(e, 'Island', 3);
+  conjura(e, LB, noOponente); igual(mao(e), 0, 'da mão: não compra');
+  conjura(e, SR); ok(naZona(e, 0, 'exilio').includes(SR), 'flashback'); igual(mao(e), 1, 'do cemitério: compra 1');
+});
