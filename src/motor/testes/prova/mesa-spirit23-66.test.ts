@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-spirit23-66.test.ts — SPIRITSEER nuvem 23/12: 10 cartas novas entre as mais jogadas no Commander (EDHREC).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. O grimório da cena é só Wastes. Parte em `falta` não se testa.
-import { prova, cena, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ate, atacaCom, fecha, andaAte, ativa } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ate, atacaCom, fecha, andaAte, ativa } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
@@ -104,4 +104,80 @@ prova(BM, 'meu Grizzly Bears morre: Peste 1/1; atacando ela fica 2/1 com ameaça
 prova(BM, 'controle: ficha que morre não cria Peste', () => {
   const e = cena({ campo: [[0, BM]] }); e.por(0, GB, { obj: { ficha: { n: GB, pt: [2, 2], tipos: ['Creature'], sub: ['Bear'], cores: 'G' } } }); const u = objN(e, 0, GB);
   sai(e, u); igual(fichas(e, 0, 'Pest').length, 0, JSON.stringify(e.campo.map((i: number) => e.objs[i].n)));
+});
+
+// ── Satoru Umezawa ({1}{U}{B} 2/4) ──
+// "Each creature card in your hand has ninjutsu {2}{U}{B}." (o gatilho "Whenever you activate a ninjutsu ability…" está em falta)
+const SU = 'Satoru Umezawa', HG = 'Hill Giant', IS = 'Island';
+const pegaN = (e: any, n: string) => (p: any) => p.tipo === 'acao' ? -1 : p.ops.findIndex((o: any) => { const id = o.id ?? o.o; return id !== undefined && e.objs[id]?.n === n; });
+const comNinjutsu = (e: any, ninja: string, quem: string, volta: string) => {
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, quem)); fecha(e, 'atacar'); let onde = '';
+  for (let g = 0; g < 30 && e.perg && !onde && e.turno.passo !== 'principal2'; g++) {
+    const k = e.perg.tipo === 'acao' ? e.perg.ops.findIndex((q: any) => q.a === 'ativar' && e.objs[q.id].n === ninja && e.objs[q.id].zona === 'mao') : -1;
+    if (k >= 0) { onde = e.turno.passo; M.responder(e, k, (x: any) => !!x.perg); }
+    else M.responder(e, e.perg.tipo === 'bloquear' ? e.perg.ops.findIndex((q: any) => q.a === 'pronto') : Math.max(0, e.perg.ops.findIndex((q: any) => q.a === 'passar')), (x: any) => !!x.perg);
+  }
+  if (onde) resolveTudo(e, pegaN(e, volta)); return onde;
+};
+const satoru = (n: number) => cena({ campo: [[0, SU], [0, GB], [0, IS], [0, SW], ...terrenos(n, 0, IS)], mao: [[0, HG]] });
+reprovada(SU, 'o Hill Giant na mão ganha ninjutsu {2}{U}{B}: o Urso não bloqueado volta à mão e o Gigante entra virado atacando (bate 3)', 'o motor só monta o ninjutsu pela kw da própria carta (habilidades.ts atvCarta lê d.kw): a estática que dá ninjutsu às criaturas na mão não vira habilidade ativável', () => {
+  const e = satoru(2); const v1 = vida(e, 1);
+  ok(comNinjutsu(e, HG, GB, GB), 'ninjutsu oferecido para o Gigante na mão'); andaAte(e, 'principal2');
+  ok(noCampo(e, 0).includes(HG), 'Gigante no campo'); ok(naZona(e, 0, 'mao').includes(GB), 'Urso voltou'); igual(vida(e, 1), v1 - 3, 'o Gigante bateu 3');
+});
+reprovada(SU, 'controle: com só {U}{B}{U} (3 terrenos) o ninjutsu {2}{U}{B} não é oferecido', 'passaria só porque o motor não oferece ninjutsu nenhum (ver o caso acima)', () => {
+  const e = satoru(1); ok(!comNinjutsu(e, HG, GB, GB)); ok(naZona(e, 0, 'mao').includes(HG));
+});
+
+// ── Thirst for Discovery ({2}{U} instantânea) ──
+// "Draw three cards. Then discard two cards unless you discard a basic land card."
+const TD = 'Thirst for Discovery';
+prova(TD, 'compro três (Wastes do grimório): descarto um só terreno básico e fico com 2', () => {
+  const e = cena({ campo: terrenos(3, 0, IS), mao: [[0, TD]] }); conjura(e, TD, (p: any) => p.tipo === 'descartar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Wastes') : -1);
+  igual(naZona(e, 0, 'mao').length, 2, 'ficou com 2'); igual(naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Wastes').length, 1, 'um básico descartado');
+});
+prova(TD, 'controle: compro três Grizzly Bears (nenhum básico): descarto dois e fico com 1', () => {
+  const e = cena({ campo: terrenos(3, 0, IS), mao: [[0, TD]], grimorio: 0 }); for (let i = 0; i < 3; i++) e.por(0, GB, { zona: 'grimorio' });
+  conjura(e, TD); igual(naZona(e, 0, 'mao'), [GB]); igual(naZona(e, 0, 'cemiterio').filter((n: string) => n === GB).length, 2);
+});
+
+// ── Pack Rat ({1}{B} */* Rato) ──
+// "Pack Rat's power and toughness are each equal to the number of Rats you control. {2}{B}, Discard a card: Create a token that's a copy of this creature."
+const PR = 'Pack Rat';
+prova(PR, 'sozinho é 1/1; {2}{B} e descarto uma carta: ficha cópia; os dois viram 2/2', () => {
+  const e = cena({ campo: [[0, PR], ...terrenos(3, 0, SW)], mao: [[0, GB]] }); igual(pt(e, objN(e, 0, PR)), [1, 1]);
+  ativa(e, PR, 0); resolveTudo(e, pegaN(e, GB));
+  const ratos = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === PR || (o.ficha && o.n.startsWith(PR)));
+  igual(ratos.length, 2, 'dois Ratos'); ok(ratos.some((o: any) => o.ficha), 'um é ficha'); for (const r of ratos) igual(pt(e, r), [2, 2]);
+  ok(naZona(e, 0, 'cemiterio').includes(GB), 'descartou o Urso');
+});
+
+// ── Baldin, Century Herdmaster ({4}{W}{W} 0/7) ──
+// "During your turn, each creature assigns combat damage equal to its toughness rather than its power.
+//  Whenever Baldin attacks, up to one hundred target creatures each get +0/+X until end of turn, where X is the number of cards in your hand."
+const BA = 'Baldin, Century Herdmaster', CROW = 'Storm Crow';
+prova(BA, 'Baldin ataca com 2 cartas na mão: ele e o Storm Crow ganham +0/+2; no meu turno batem pela resistência (9 + 4)', () => {
+  const e = cena({ campo: [[0, BA], [0, CROW]], mao: [[0, GB], [0, HG]] }); const v1 = vida(e, 1);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, BA)); atacaCom(e, objN(e, 0, CROW)); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && !p._x && [BA, CROW].includes(e.objs[o.o].n)) : -1);
+  igual(pt(e, objN(e, 0, BA)), [0, 9], 'Baldin 0/9');
+  igual(pt(e, objN(e, 0, CROW)), [1, 4], 'Storm Crow 1/4'); igual(vida(e, 1), v1 - 13, 'bateram pela resistência: 9 + 4');
+});
+reprovada(BA, 'no turno do oponente o Storm Crow (1/2) dele bate pelo poder: perco 1', 'o motor ignora o se {turno: seu} da estática danoPelaResist (estado/dano-combate.ts segueResist): no turno do oponente também bate pela resistência (perdi 2)', () => {
+  const e = cena({ campo: [[0, BA], [1, CROW]] }); const v0 = vida(e, 0);
+  e.turno.ativo = 1; ate(e, 'atacar'); atacaCom(e, objN(e, 1, CROW), { jog: 0 }); fecha(e, 'atacar'); andaAte(e, 'principal2');
+  igual(vida(e, 0), v0 - 1);
+});
+prova(BA, 'controle: no meu turno, sem atacar com o Baldin, o Storm Crow (1/2) bate 2', () => {
+  const e = cena({ campo: [[0, BA], [0, CROW]] }); const v1 = vida(e, 1);
+  ataca(e, [CROW]); igual(vida(e, 1), v1 - 2);
+});
+
+// ── Faithful Mending ({W}{U} instantânea) ──
+// "You gain 2 life, draw two cards, then discard two cards. Flashback {1}{W}{U}"
+const FM = 'Faithful Mending', PL = 'Plains';
+prova(FM, 'ganho 2, compro 2 e descarto 2; depois pelo flashback {1}{W}{U} do cemitério de novo, e ela vai para o exílio', () => {
+  const e = cena({ campo: [[0, PL], [0, IS], [0, PL], [0, IS], [0, IS]], mao: [[0, FM], [0, GB], [0, HG]] }); const v0 = vida(e, 0);
+  conjura(e, FM); igual(vida(e, 0), v0 + 2, '+2'); igual(mao(e), 2, '2 − 1 + 2 − 2'); ok(naZona(e, 0, 'cemiterio').includes(FM));
+  conjura(e, FM); igual(vida(e, 0), v0 + 4, 'flashback: +2'); igual(mao(e), 2); ok(naZona(e, 0, 'exilio').includes(FM), 'exilada');
 });
