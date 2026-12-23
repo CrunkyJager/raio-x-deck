@@ -12,6 +12,7 @@ import './estado/filtros';
 import './estado/tipo-filtro';   // 'tipo' do filtro só com tipo de carta (subtipo vai em 'sub')
 import './estado/base';
 import './estado/auras';
+import './estado/marcadores-conta';   // marcador +X/+Y no P/R, marcadores de todo tipo, seJogar
 import './estado/leituras';
 import './estado/mundo';
 import './estado/nome';   // "is named X" (201.2)

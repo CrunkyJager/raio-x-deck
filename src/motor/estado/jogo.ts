@@ -102,7 +102,7 @@ const baseDe = (e: Estado, o: Obj, d: Dado, C: any, i: number) => C.base && C.ba
 // 7d (613.4d): "switch its power and toughness" (M.trocaPR, estado/leituras.ts) troca o resultado das camadas 7a–7c
 const ptBruto = (e: Estado, o: Obj, i: number) => {
   const d = M.dadoDe(e, o); if (!d.pt) return 0; const C: any = camadas(e, o), b = baseDe(e, o, d, C, i);
-  return b + (i ? C.r : C.p) + (o.marc['+1/+1'] || 0) - (o.marc['-1/-1'] || 0);
+  return b + (i ? C.r : C.p) + M.somaMarcPR(o.marc, i);   // 613.4c (estado/marcadores-conta.ts)
 };
 M.resistencia = (e, o) => ptBruto(e, o, M.trocaPR(e, o) ? 0 : 1);
 M.poder = (e, o) => ptBruto(e, o, M.trocaPR(e, o) ? 1 : 0);

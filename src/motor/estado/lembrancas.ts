@@ -7,16 +7,21 @@ import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Pa
 // com outro controlador ou sem o tipo agora (decisão no Scryfall). combate.ts guarda a foto em e.turno.ataques.
 M.fotoAtk = (e: Estado, id: number) => {
   const d = M.dadoDe(e, e.objs[id]);
-  return { tipos: [...(d.tipos || [])], sub: [...(d.sub || [])], super: [...(d.super || [])] };
+  return { tipos: [...(d.tipos || [])], sub: [...(d.sub || [])], super: [...(d.super || [])], ficha: !!e.objs[id].ficha };
 };
-const SO_FOTO = ['tipo', 'sub', 'super', 'ctrl'];
+const SO_FOTO = ['tipo', 'sub', 'super', 'ctrl', 'ficha'];
 const algum = (quer: string[] | undefined, tem: string[]) => !quer || quer.some(t => tem.includes(t));
 const bateFoto = (r: any, f: any, voce: number) => algum(f.tipo, r.foto.tipos) && algum(f.sub, r.foto.sub) && algum(f.super, r.foto.super)
-  && (!f.ctrl || (f.ctrl === 'voce' ? r.j === voce : f.ctrl === 'oponente' ? r.j !== voce : false));
+  && (!f.ctrl || (f.ctrl === 'voce' ? r.j === voce : f.ctrl === 'oponente' ? r.j !== voce : false)) && (f.ficha === undefined || !!r.foto.ficha === !!f.ficha);
 /** o jogador j foi atacado neste turno por um atacante que bate em f? (filtro só de tipo/controlador: pela foto; o resto: vivo) */
 M.foiAtacadoPor = (e: Estado, j: number | undefined, f: any, ctx: Ctx) => (e.turno.ataques || []).some((r: any) => !r.entrou && r.jog === j
   && (r.foto && Object.keys(f).every(k => SO_FOTO.includes(k)) ? bateFoto(r, f, ctx.voce) : e.objs[r.id]?.ts === r.ts && M.bate(e, e.objs[r.id], f, ctx)));
 
+// "during any turn you attacked with a token" (Neyali): você declarou neste turno um atacante que bate em f (pela foto, 508.1)
+M.atacouCom = (e: Estado, voce: number, f: any, ctx: Ctx) => (e.turno.ataques || []).some((r: any) => !r.entrou && r.j === voce
+  && (r.foto && Object.keys(f).every(k => SO_FOTO.includes(k)) ? bateFoto(r, f, voce) : e.objs[r.id]?.ts === r.ts && M.bate(e, e.objs[r.id], f, ctx)));
+M.ataqueCondOk = (e: Estado, se: any, ctx: Ctx) => (!se.atacadoPor || M.foiAtacadoPor(e, ctx.ev && ctx.ev.j, se.atacadoPor, ctx))
+  && (!se.atacouCom || M.atacouCom(e, ctx.voce, se.atacouCom, ctx));   // Ramses; Neyali
 // na pilha, o valor de mana conta o X escolhido (202.3e): Mana Drain, "spell with mana value N or less"
 M.vmComX = (o: Obj, d: any) => o.zona === 'pilha' && o.pil && o.pil.x && d.custo && d.custo.x ? { ...d, vm: (d.vm || 0) + d.custo.x * o.pil.x } : d;
 

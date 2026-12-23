@@ -878,6 +878,10 @@ export interface RxCustoAtv {
          */
         comEste?: boolean;
         /**
+         * cada permanente sacrificado com um nome diferente (Transmutation Font: 'Sacrifice three artifact tokens with different names')
+         */
+        nomesDiferentes?: true;
+        /**
          * outro grupo sacrificado junto, com objetos diferentes (Jarad: 'Sacrifice a Swamp and a Forest')
          */
         tambem?: {
@@ -1785,6 +1789,10 @@ export interface RxFx {
    */
   um?: boolean;
   /**
+   * jogar com dura: a permissão só vale enquanto a condição é verdadeira na hora de jogar (Neyali: "during any turn you attacked with a token, you may play that card")
+   */
+  seJogar?: RxCond;
+  /**
    * jogar com dura: a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Nashi, Moon Sage's Scion; 118.9, 119.4)
    */
   pagarVida?: true;
@@ -1876,6 +1884,10 @@ export interface RxFx {
    * rolarDado: quantos lados tem o dado (d6 = 6)
    */
   lados?: number;
+  /**
+   * rolarDado com qtd ≥ 2: "roll two d12 and choose one result" (Reckless Endeavor, 706.3): você escolhe um dos resultados → {conta:{de:'dado'}}; a soma dos outros → {conta:{de:'dadoOutro'}}
+   */
+  escolheUm?: true;
   moeda?: true;
   /**
    * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
@@ -2085,6 +2097,10 @@ export interface RxCond {
    * o jogador do evento foi atacado neste turno por uma criatura que bate no filtro (Ramses, Assassin Lord: "if that player was attacked this turn by an Assassin you controlled")
    */
   atacadoPor?: RxFiltro;
+  /**
+   * você atacou neste turno com uma criatura que bate no filtro (Neyali: "during any turn you attacked with a token"; ficha/tipo pela foto do ataque)
+   */
+  atacouCom?: RxFiltro;
   /**
    * oponente controla mais terrenos que você: 'algum' = algum oponente (Land Tax, Loyal Warhound); 'doEvento' = o jogador do evento (Archaeomancer's Map); 'atacado' = o jogador defensor do ataque (Aerial Surveyor)
    */
@@ -2576,6 +2592,10 @@ export interface RxGat {
    * ev conjura: só a primeira mágica daquele jogador no turno que bate o quem (Esper Sentinel: "their first noncreature spell each turn")
    */
   primeiraNoTurno?: boolean;
+  /**
+   * ev ataca: só quando ela ataca sozinha (a única atacante declarada no combate, 506.5: "attacks alone", Squall)
+   */
+  sozinha?: boolean;
   /**
    * zona de origem do objeto que mudou de zona
    */
@@ -3185,6 +3205,7 @@ export interface RxContagem {
         | 'X'
         | 'resultado'
         | 'dado'
+        | 'dadoOutro'
         | 'escolhido'
         | 'lembradas'
         | 'evento'

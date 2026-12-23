@@ -28,7 +28,7 @@ const chaves = (c: Contagem, ks: string[]) => Object.keys(c).every(k => ['de', '
 const DO_CONJ: Record<string, (string | undefined)[]> = { quantos: [undefined, 'maiorPorDono', 'controladores'], poder: ['soma', 'maior', 'ultimo'], resist: ['soma', 'maior', 'ultimo'], vm: ['soma', 'maior', 'repetidas'], cores: ['diferentes'], tipos: ['diferentes'], nome: ['diferentes', 'maior'], marcadores: ['soma'] };
 function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
-  if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : o === 'marcadores' ? chaves(c, ['junta', 'marc']) && typeof c.marc === 'string' && !!c.marc : chaves(c, ['junta']));
+  if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : o === 'marcadores' ? chaves(c, ['junta', 'marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc)) : chaves(c, ['junta']));
   if (temAlvo(c)) return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc   // do jogador alvo (veneno: Vraska −9)
     : ['poder', 'resist', 'vm', 'cores', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
@@ -46,7 +46,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
     case 'oponentes': return o === 'quantos' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom Rogue
     case 'jogadores': return o === 'quantos' ? chaves(c, []) : o === 'marcadores' ? chaves(c, ['marc', 'junta']) && typeof c.marc === 'string' && !!c.marc && c.junta === 'soma' : o === 'cemiterio' ? chaves(c, ['min']) && Number.isInteger(c.min)   // "each graveyard with seven or more cards" (Master of Lake-town)
       : ((o === 'vida' && j === 'maior') || (o === 'grimorio' && j === 'menor')) && chaves(c, ['junta']);   // maior vida (Preacher); menor grimório (Shelldock)
-    case 'X': case 'resultado': case 'dado': return chaves(c, []) && o === undefined;
+    case 'X': case 'resultado': case 'dado': case 'dadoOutro': return chaves(c, []) && o === undefined;
     case 'custo': return o === 'marcadores' && chaves(c, []);   // os marcadores tirados no custo ("that much damage", Arcee)
     case 'lembradas': return M.lembradasOk(o, j, c) && chaves(c, ['junta', 'f']);   // fx/extra.ts
     case 'evento': if (o === 'alvos') return chaves(c, ['f']) && !!c.f && M.filtroOk(c.f);   // "that many": quantos alvos da mágica do evento batem no filtro (Arcee)
@@ -73,7 +73,7 @@ M.contaOk = (c: Contagem, onde: 'efeito' | 'est' | 'cond' = 'efeito') => {
   if (!nova(c) || !base(c)) return false;
   if (onde === 'efeito') return true;
   if (estOk(c)) return true;
-  return onde === 'cond' && (c.de === 'atacado' || ['sacrificadas', 'exiladasCusto', 'X', 'escolhido'].includes(c.de) || c.de === 'custo' || c.de === 'resultado' || c.de === 'dado' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && c.junta === undefined) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'dano' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta' || c.o === 'poder')) || c.de === 'combate' || c.de === 'cada' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
+  return onde === 'cond' && (c.de === 'atacado' || ['sacrificadas', 'exiladasCusto', 'X', 'escolhido'].includes(c.de) || c.de === 'custo' || c.de === 'resultado' || c.de === 'dado' || c.de === 'dadoOutro' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && c.junta === undefined) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'dano' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta' || c.o === 'poder')) || c.de === 'combate' || c.de === 'cada' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
 };
 M.contaEstOk = (c: Contagem) => M.contaOk(c, 'est');
 
@@ -91,7 +91,7 @@ M.contar = (e, c, ctx: any = {}) => {
     if (o === 'nome') return c.junta === 'maior' ? M.maiorMesmoNome(e, os) : new Set(os.map(x => M.dadoDe(e, x).n || x.n)).size;
     if (o === 'resist') return os.reduce((m, x) => c.junta === 'maior' ? Math.max(m, M.resistencia(e, x)) : m + Math.max(0, M.resistencia(e, x)), 0);
     if (o === 'cores') return new Set(os.flatMap(x => (M.dadoDe(e, x).cores || '').replace(/[^WUBRG]/g, '').split('')).filter(Boolean)).size;
-    if (o === 'marcadores') return os.reduce((s, x) => s + ((x.marc || {})[c.marc] || 0), 0); if (o === 'vm') return c.junta === 'repetidas' ? M.vmRepetidas(os.map(x => M.dadoDe(e, x).vm || 0), c.ate ?? Infinity) : c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
+    if (o === 'marcadores') return os.reduce((s, x) => s + M.marcadoresDe(x, c.marc), 0); if (o === 'vm') return c.junta === 'repetidas' ? M.vmRepetidas(os.map(x => M.dadoDe(e, x).vm || 0), c.ate ?? Infinity) : c.junta === 'soma' ? os.reduce((s, x) => s + (M.dadoDe(e, x).vm || 0), 0) : os.reduce((m, x) => Math.max(m, M.dadoDe(e, x).vm || 0), 0);
     return c.junta === 'soma' ? os.reduce((s, x) => s + Math.max(0, M.poder(e, x)), 0) : os.reduce((m, x) => Math.max(m, M.poder(e, x)), 0);
   }
   if (temAlvo(c)) {
@@ -115,7 +115,7 @@ M.contar = (e, c, ctx: any = {}) => {
       } if (o === 'maiorPoderConj') return (e.objs[ctx.item]?.pil as any)?.maiorPoder || 0;   // "as you cast this spell" (Lifestream's Blessing)
       if (o === 'coresPagas' || c.cores) return M.gastoDeEste(ob, L, c.cores); if (!este) return 0;   // convergir, adamante (mira.ts)
       if (o === 'tiposMarcador') return Object.values<any>(este.marc || {}).filter(n => n > 0).length;   // tipos distintos (Blitzball Stadium)
-      if (o === 'marcadores') return c.marc ? este.marc[c.marc] || 0 : Object.values<any>(este.marc).reduce((s, n) => s + n, 0);
+      if (o === 'marcadores') return M.marcadoresDe(este, c.marc);
       if (!L && (o === 'poder' || o === 'resist')) return o === 'poder' ? M.poder(e, ob) : M.resistencia(e, ob);   // fora da resolução (condição do gatilho): o de agora
       return este[o];
     }
@@ -165,7 +165,7 @@ M.contar = (e, c, ctx: any = {}) => {
     case 'jogadores': if (o === 'marcadores') return M.vivos(e).reduce((t, jj) => { const J = e.jogs[jj]; return t + (c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0); }, 0);   // "the total number of rad counters among players" (Vault 12)
       return o === 'grimorio' ? Math.min(...M.vivos(e).map(j => e.jogs[j].zonas.grimorio.length)) : o === 'vida' ? Math.max(...M.vivos(e).map(j => e.jogs[j].vida)) : o === 'cemiterio' ? M.vivos(e).filter(j => e.jogs[j].zonas.cemiterio.length >= c.min).length : M.vivos(e).length;
     case 'X': return ctx.x || 0; case 'reveladas': return M.somaReveladas(e, ctx, o);   // custo "revele" (custosalt.ts)
-    case 'custo': return ctx.tirados || 0; case 'resultado': case 'dado': return ctx[c.de] || 0; case 'escolhido': return M.escolhidoN(ctx, o, e);
+    case 'custo': return ctx.tirados || 0; case 'resultado': case 'dado': case 'dadoOutro': return ctx[c.de] || 0; case 'escolhido': return M.escolhidoN(ctx, o, e);
     case 'lembradas': {
       if (c.junta === 'controladores') return M.controladoresLembrados(e, ctx);   // as do efeito anterior (Caustic Bronco); jogadores distintos: Shai-Hulud
       if (o === 'tipos') return new Set((ctx.lembrados || []).flatMap((id: number) => M.dadoDe(e, e.objs[id]).tipos || [])).size;   // Kefka

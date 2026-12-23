@@ -34,7 +34,7 @@ M.topoRevelado = (e: Estado, j: number) => e.campo.some(id => {
 const olhaTopoTemp = (e: Estado, j: number) => (e.efTemp || []).some(t => t.ctrl === j && (t.est || []).some((s: Estatica) => s.modo === 'podeOlhar'));   // Gwenom
 M.olhaTopo = (e: Estado, j: number) => M.topoRevelado(e, j) || olhaTopoTemp(e, j) || e.campo.some(id => { const S = e.objs[id]; return S.ctrl === j && (M.dadoDe(e, S).est || []).some((s: Estatica) => s.modo === 'podeOlhar' && s.afeta && s.afeta.topo && (() => { try { return M.condicao(e, s.se, { voce: j, este: id }); } catch (_) { return false; } })()); });
 // permissão dada por efeito (op jogar com dura): o mesmo objeto (id e ts, CR 400.7) em qualquer zona fora do campo
-M.permJogar = (e: Estado, j: number, o: Obj) => { const l = e.permJogar; if (!l || !l.length) return null; for (const p of l) if (p.j === j && p.id === o.id && p.ts === o.ts && o.zona !== 'campo' && o.zona !== 'pilha') return p; return null; };
+M.permJogar = (e: Estado, j: number, o: Obj) => { const l = e.permJogar; if (!l || !l.length) return null; for (const p of l) if (p.j === j && p.id === o.id && p.ts === o.ts && o.zona !== 'campo' && o.zona !== 'pilha' && M.seJogarOk(e, p)) return p; return null; };
 // recapitular (CR 702.34): conjurar do cemitério pelo custo de recapitular; ao sair da pilha vai para o exílio (702.34a)
 // palavra-chave k numa mágica na pilha (as camadas não olham a pilha): as dela + est continuo afeta {zona:'pilha'} das
 // permanentes do controlador (First Sliver: cascata; Prismari: tempestade) + os efeitos temporários iguais (Yidris)

@@ -11,6 +11,14 @@ const alvoAura = (d: Dado): Alvo | null => {
   return k && k.f ? { f: { zona: 'campo', ...k.f } } : null;
 };
 M.alvoAura = alvoAura;
+// 303.4d/704.5m: Aura presa a objeto que o encantar não aceita mais (só a que encanta no campo; virarAura e concedida ficam
+// de fora: o encantar delas é outro). "with another Aura attached" (Daybreak Coronet): a Aura saiu → ela cai
+M.auraIlegal = (e: Estado, o: Obj, t: Obj) => {
+  if (o.virouAura || o.concedida || t.zona !== 'campo') return false;
+  const k = (M.dadoDe(e, o).kw || []).find((x: PalavraChave) => x.k === 'encantar');
+  if (!k || !k.f || (k.f.zona && k.f.zona !== 'campo')) return false;
+  return !M.bate(e, t, { ...k.f, zona: 'campo' }, { voce: o.ctrl, este: o.id, alvos: [], ilegal: {} } as unknown as Ctx);
+};
 
 // sem nada que possa mirar, não conjura
 M.auraSemAlvo = (e: Estado, j: number, o: Obj, d: Dado) => {

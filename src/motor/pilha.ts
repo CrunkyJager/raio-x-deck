@@ -41,7 +41,7 @@ M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia 
   return M.kwDe(e, o).some(x => x.k === k); };   // com as palavras-chave dadas pelas camadas (estado.ts)
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
-const lampejoOk = (e: Estado, j: number, o: Obj, s: Estatica, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
+const lampejoOk = (e: Estado, j: number, o: Obj, s: Estatica, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx)) && M.estSeOk(e, s, ctx);   // se: Radagast
 M.lampejoDado = (e: Estado, j: number, o: Obj) => {
   if (M.memo) {                                                       // T50: na lista de opções, as fontes de lampejo de j uma vez só
     const mk = 'lj' + j; let L = M.memo[mk];
