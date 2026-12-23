@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-reprova50.test.ts — EXARCH nuvem 23/12: ângulos que as provas dos conserta-dores não cobriam. Esperado: Oracle.
-import { prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha } from './ajuda';
+import { podeConjurar, passarAte, prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha } from './ajuda';
 
 const energia = (e: any, j = 0) => (e.jogs[j].marc || {}).energy || 0;
 
@@ -316,4 +316,40 @@ prova('Render Silent', '3 jogadores: anulo a mágica do J1; o J1 não conjura, o
   ok(e.pilha.length, 'J1 conjurou'); for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
   conj(e, 'Render Silent'); resolveTudo(e);
   ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada'); igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, false]);
+});
+
+// ---------- EXARCH nuvem 23/12: reprova dos consertos wraith-faltas23-13..16 ----------
+// Thundermane Dragon — "You may cast creature spells with power 4 or greater from the top of your library. If you cast a creature spell this way, it gains haste until end of turn."
+prova('Thundermane Dragon', 'criatura de poder 3 no topo não é oferecida; a de poder 6 é; o ímpeto acaba no fim do turno', () => {
+  const fraca = cena({ campo: [[0, 'Thundermane Dragon'], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']] }); fraca.por(0, 'Hill Giant', { zona: 'grimorio' });
+  ok(!podeConjurar(fraca, 'Hill Giant'), 'Hill Giant (3/3) não');
+  const e = cena({ campo: [[0, 'Thundermane Dragon'], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']] }); e.por(0, 'Colossal Dreadmaw', { zona: 'grimorio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Colossal Dreadmaw'); resolveTudo(e);
+  for (let i = 0; i < 6; i++) { e.por(0, 'Forest', { zona: 'grimorio' }); e.por(1, 'Forest', { zona: 'grimorio' }); }
+  const c = objN(e, 0, 'Colossal Dreadmaw'); ok(M.temKw(e, c, 'pressa'), 'ímpeto no turno');
+  const vaiPara = (f: (x: any) => boolean) => { for (let g = 0; g < 300 && !f(e) && !e.fim; g++) { M.avancar(e, f); if (e.perg && !f(e)) { const k = e.perg.ops.findIndex((o: any) => o.a === 'pronto'); M.responder(e, k >= 0 ? k : 0, f); } } ok(f(e), 'não chegou'); };
+  vaiPara((x) => x.turno.passo === 'final'); ok(M.temKw(e, objN(e, 0, 'Colossal Dreadmaw'), 'pressa'), 'ainda no fim do turno'); vaiPara((x) => x.turno.ativo === 1 && x.turno.passo === 'principal1');
+  ok(!M.temKw(e, objN(e, 0, 'Colossal Dreadmaw'), 'pressa'), 'ímpeto acabou');
+});
+prova('Thundermane Dragon', 'só o grimório de quem controla o Dragão: o do oponente não oferece conjurar', () => {
+  const e = cena({ campo: [[0, 'Thundermane Dragon'], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']] }); e.por(1, 'Colossal Dreadmaw', { zona: 'grimorio' });
+  ok(!podeConjurar(e, 'Colossal Dreadmaw'), 'topo do oponente não');
+});
+// Gogo — "...Copy target activated or triggered ability you control X times... This ability can't be copied and X can't be 0."
+prova('Gogo, Master of Mimicry', 'com só 1 mana (X≥1 custa 2): a ativação não paga nada nem vira o Gogo', () => {
+  const e = cena({ campo: [[0, 'Gogo, Master of Mimicry', { obj: { doente: false } }], [0, 'Prodigal Pyromancer', { obj: { doente: false } }], ...terrenos(1, 0, 'Wastes'), [1, 'Plains']] });
+  M.avancar(e); ativa(e, 'Prodigal Pyromancer'); for (let k = 0; e.perg && e.perg.tipo === 'alvo' && k < 4; k++) M.responder(e, e.perg.ops.findIndex((o: any) => o.jog === 1), (x: any) => !!x.perg && x.perg.tipo === 'acao');
+  if (!e.perg) M.avancar(e); const n = e.pilha.length; const gogo = objN(e, 0, 'Gogo, Master of Mimicry'), was = objN(e, 0, 'Wastes');
+  const k = e.perg!.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Gogo, Master of Mimicry'); if (k >= 0) M.responder(e, k);
+  ok(!gogo.virada && !was.virada, 'nada pago'); ok(e.pilha.length <= n, 'nenhuma cópia criada');
+});
+// Oscorp — "When this land enters from a graveyard, you lose 2 life." Da mão, não perde.
+prova('Oscorp Industries', 'jogada da mão: entra virada e não perde vida (o gatilho é só "de um cemitério")', () => {
+  const e = cena({ mao: [[0, 'Oscorp Industries']] }); const v = e.jogs[0].vida; M.avancar(e);
+  respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Oscorp Industries'); resolveTudo(e);
+  const o = objN(e, 0, 'Oscorp Industries'); ok(o && o.virada, 'virada'); igual(e.jogs[0].vida, v, 'sem perda');
+});
+prova('Oscorp Industries', 'descartada pelo oponente (ele a descarta de mim) só vale a quem descartou: o dono joga; no turno do oponente não', () => {
+  const e = cena({ mao: [[0, 'Oscorp Industries']] }); const t = e.por(0, 'Oscorp Industries', { zona: 'mao' }); M.descartar(e, 0, [t.id]); e.turno.ativo = 1;
+  ok(!M.ehMayhemTerreno(e, 1, e.objs[t.id]), 'oponente não'); 
 });
