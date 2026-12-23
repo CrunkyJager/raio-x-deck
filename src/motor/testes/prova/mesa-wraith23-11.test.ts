@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith23-11.test.ts — WRAITHSEER nuvem 23/12: famílias de "falta" consertadas pela causa. Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
 const oponenteConjura = (e: any, nome: string) => {   // o mesmo de mesa-spirit23-24.test.ts
@@ -61,4 +61,29 @@ prova('regra 615.5', "subst.depois aceita reflexo (dano novo vai à pilha); alvo
   const r = { op: 'reflexo', quando: { ev: 'reflexo', alvos: [{ f: 'qualquerAlvo', exceto: 'este' }], fx: [{ op: 'dano', em: { alvo: 0 }, qtd: { conta: { de: 'resultado' } } }] } };
   ok(M.depoisOk([r]), 'reflexo aceito'); ok(!M.depoisOk([{ op: 'dano', em: { alvo: 0 }, qtd: 1 }]), 'dano direto (sem pilha) não');
   igual(M.memReflexo({ resultado: 4 } as any), { resultado: 4 });
+});
+
+// ---------- família: aumento de custo por efeito temporário (efeitoTemporario est aumentaCusto, pilha/aumento.ts) ----------
+// Elspeth Conquers Death: "II — Noncreature spells your opponents cast cost {2} more to cast until your next turn."
+const EC = 'Elspeth Conquers Death', GB = 'Grizzly Bears';
+const custoOp = (e: any, n: string) => { const o = e.por(1, n, { zona: 'mao' }); const c: any = {}; M.custoMais(e, o, c); return c.g || 0; };
+const segundo = () => {   // saga com um marcador: no meu próximo turno sobe para II
+  const e = cena({ campo: [[0, EC, { marc: { lore: 1 } }], ...terrenos(3, 0, 'Plains')] });
+  andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); andaAte(e, 'compra'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 0, 'meu turno');
+  andaAte(e, 'principal1'); e.perg = null; M.avancar(e); resolveTudo(e); igual((objN(e, 0, EC).marc as any).lore, 2, 'capítulo II'); return e;
+};
+prova(EC, 'II: Brainstorm do oponente custa {2} a mais; criatura (Urso) não; a minha mágica não', () => {
+  const e = segundo(); igual(custoOp(e, 'Brainstorm'), 2, 'não-criatura +2'); igual(custoOp(e, GB), 0, 'criatura: igual');
+  const m = e.por(0, 'Brainstorm', { zona: 'mao' }); const c: any = {}; M.custoMais(e, m, c); igual(c.g || 0, 0, 'a minha: igual');
+});
+prova(EC, 'II: vale no turno do oponente e acaba no começo do meu próximo turno', () => {
+  const e = segundo(); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); igual(custoOp(e, 'Brainstorm'), 2, 'no turno dele');
+  andaAte(e, 'compra'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 0); igual(custoOp(e, 'Brainstorm'), 0, 'acabou');
+});
+prova(EC, 'controle: sem a saga, o Brainstorm custa o normal', () => { const e = cena(); M.avancar(e); igual(custoOp(e, 'Brainstorm'), 0); });
+prova('regra 601.2f', 'aumentaCusto em efeito temporário: aceito com filtro de mágica; foraDoTurno/deZonas/encantado não', () => {
+  const s = { modo: 'aumentaCusto', afeta: { zona: 'pilha', ctrl: 'oponente' }, qtd: 1 } as any, ef = (x: any) => ({ op: 'efeitoTemporario', quem: 'voce', dura: 'fimDoTurno', est: [x] });
+  ok(M.fxSuportado([ef(s)]), 'aceito'); ok(!M.fxSuportado([ef({ ...s, foraDoTurno: true })]), 'foraDoTurno não'); ok(!M.fxSuportado([ef({ ...s, afeta: { zona: 'pilha', ctrl: 'encantado' } })]), 'encantado não');
+  const e = cena(); M.avancar(e); M.executar(e, ef(s) as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'nao' }));
+  igual(custoOp(e, GB), 1, 'o do oponente +1');
 });

@@ -60,6 +60,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
       : (s.afeta === 'cadaOponente' || s.afeta === 'cadaJogador') && so('f') && (!s.f || M.filtroOk(s.f));
     // "spells that player casts cost {2} less until your next turn" (Will Kenrith −2): mana-reducao.ts
+    // aumento de custo até o fim do turno / seu próximo turno (Elspeth Conquers Death II): pilha/aumento.ts
+    case 'aumentaCusto': return f.em === undefined && ehFiltro(s.afeta) && M.estAumentaMagOk(s) && !s.foraDoTurno && !s.deZonas && s.afeta.ctrl !== 'encantado';
     case 'reduzCusto': return f.em === undefined && ehFiltro(s.afeta) && !s.deHabil && !s.se && !s.de && M.estReduzOk(s);
     case 'conjurarComLampejo': return s.afeta === 'voce' && so('f') && (!s.f || M.filtroOk(s.f));     // pilha.ts (M.lampejoDado)
     // emblema do Sorin: lido nas camadas; com habil: emblema da Liliana of the Dark Realms (M.temHabil olha o e.efTemp)
