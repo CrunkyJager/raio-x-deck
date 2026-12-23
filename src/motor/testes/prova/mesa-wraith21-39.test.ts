@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-39.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, respE, resolveTudo } from './ajuda';
+import { prova, cena, M, ok, igual, objN, respE, resolveTudo, noCampo, naZona } from './ajuda';
 
 // ── família exceção condicional na cópia (707.9b: kwSeFalta = "has [kw] if that creature doesn't have [kw]") ──
 const FD = 'Flesh Duplicate';
@@ -60,4 +60,70 @@ prova('regra: controle Entity Tracker', 'conjurar uma porta (a outra continua tr
 prova('regra: destrancar totalmente (709.5, destrancaTotal)', 'só com as duas portas abertas e por quem a gat olha', () => {
   const { e, fr } = comSala(); const o = e.objs[fr], ev = { ev: 'destranca', id: fr, ts: o.ts, porta: 'e', j: 0 };
   igual(M.destrancouTotal(e, ev, 0), false); o.portas = { e: true, d: true }; igual([M.destrancouTotal(e, ev, 0), M.destrancouTotal(e, ev, 1)], [true, false]);
+});
+
+// ── família escolher número ao entrar (614.12 / 614.1c: subst entra emVez escolher numero, faixa xDe–xAte; guardado na permanente) ──
+const TA = 'Talion, the Kindly Lord';
+const talion = (n: number) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, TA]] });
+  let faixa: number[] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TA);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'escolha' || p.ops[0]?.a !== 'numero') return -1; faixa = p.ops.map((o: any) => o.v); return faixa.indexOf(n); });
+  return { e, t: objN(e, 0, TA), faixa };
+};
+prova(TA, 'ao entrar escolhe um número entre 1 e 10 (não 0): escolhe 3 e ele fica guardado no Talion', () => {
+  const { t, faixa } = talion(3);
+  igual([faixa[0], faixa[faixa.length - 1], faixa.length, t.escolha], [1, 10, 10, { n: 3 }]);
+});
+const boltContra = (n: number) => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Swamp'], [0, 'Swamp'], [1, 'Mountain']], mao: [[0, TA], [1, 'Lightning Bolt']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TA);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ops[0]?.a === 'numero' ? p.ops.findIndex((o: any) => o.v === n) : -1);
+  const mao0 = e.jogs[0].zonas.mao.length, vida1 = e.jogs[1].vida;
+  for (let g = 0; g < 10 && e.perg && !e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id]?.n === 'Lightning Bolt'); g++) respE(e, (o: any) => o.a === 'passar');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'); resolveTudo(e);
+  return { vida: e.jogs[1].vida - vida1, compra: e.jogs[0].zonas.mao.length - mao0 };
+};
+prova(TA, 'escolheu 1: o oponente conjura Lightning Bolt (VM 1): ele perde 2 de vida e você compra 1', () => {
+  const r = boltContra(1); igual([r.vida <= -2, r.compra], [true, 1]);
+});
+prova(TA, 'controle: escolheu 5: o Lightning Bolt (VM 1, sem poder) não dispara nada', () => {
+  const r = boltContra(5); igual([r.vida, r.compra], [0, 0]);
+});
+prova(TA, 'a conta {de:escolhido} lê o número guardado no Talion fora da resolução da escolha', () => {
+  const { e, t } = talion(4);
+  igual(M.qtdDe(e, { conta: { de: 'escolhido' } }, { voce: 0, este: t.id }), 4);
+});
+prova('regra: escolher número ao entrar (subst entra emVez escolher numero, xDe/xAte)', 'a subst é aceita e a faixa padrão vai de 0 a 10', () => {
+  const sem = M.faixaNumero(cena({}), { op: 'escolher', o: 'numero' }, { voce: 0 }).map((o: any) => o.v);
+  const com = M.faixaNumero(cena({}), { op: 'escolher', o: 'numero', xDe: 2, xAte: 4 }, { voce: 0 }).map((o: any) => o.v);
+  igual([sem.length, sem[0], com], [11, 0, [2, 3, 4]]);
+});
+
+// ── família "escolha até N e destrua o resto" (destruir com exceto {qtd}: quem resolve escolhe as que ficam; 701.8, 115.10a) ──
+const MD = 'Mount Doom';
+const condenar = (ficam: string[]) => {
+  const e = cena({ campo: [[0, MD], [0, 'The One Ring'], ...Array(6).fill(0).map(() => [0, 'Mountain']), [0, 'Swamp'],
+    [0, 'Hill Giant'], [0, 'Grizzly Bears'], [1, 'Serra Angel'], [1, 'Llanowar Elves']] }); e.pend = [];
+  const vistas: string[][] = [];
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === MD && o.k === 2);
+  resolveTudo(e, (p: any) => {
+    if (p.tipo !== 'manter') return -1; vistas.push(p.ops.map((o: any) => o.id ? e.objs[o.id].n : o.a));
+    const k = p.ops.findIndex((o: any) => o.id && ficam.includes(e.objs[o.id].n)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'nenhum');
+  });
+  return { e, vistas };
+};
+prova(MD, 'sacrifica ele e The One Ring; escolhe Hill Giant e Serra Angel: as outras criaturas (Bears, Elves) são destruídas', () => {
+  const { e } = condenar(['Hill Giant', 'Serra Angel']);
+  igual([noCampo(e).filter(n => ['Hill Giant', 'Grizzly Bears', 'Serra Angel', 'Llanowar Elves'].includes(n)).sort(),
+    naZona(e, 0, 'cemiterio').includes(MD), naZona(e, 0, 'cemiterio').includes('The One Ring'), naZona(e, 1, 'cemiterio').includes('Llanowar Elves')],
+  [['Hill Giant', 'Serra Angel'], true, true, true]);
+});
+prova(MD, 'controle: "up to two": não escolher nenhuma destrói todas as criaturas', () => {
+  const { e, vistas } = condenar([]);
+  igual([noCampo(e).filter(n => ['Hill Giant', 'Grizzly Bears', 'Serra Angel', 'Llanowar Elves'].includes(n)), vistas[0].includes('nenhum')], [[], true]);
+});
+prova('regra: destruir com exceto {qtd} ("choose up to N, then destroy the rest")', 'o formato aceita só qtd inteiro positivo', () => {
+  igual([M.fxSuportado([{ op: 'destruir', em: { todos: { tipo: ['Creature'] } }, exceto: { qtd: 2 } }]),
+    M.fxSuportado([{ op: 'destruir', em: { todos: { tipo: ['Creature'] } }, exceto: { qtd: 1, porTipo: ['Creature'] } }])], [true, false]);
 });

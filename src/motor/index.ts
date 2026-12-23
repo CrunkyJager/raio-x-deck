@@ -46,6 +46,7 @@ import './fx/lutar';
 import './fx/turnos';   // próximo ativo: turno extra e turno pulado (500.11)   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/magia-pilha';   // mágica na pilha: dobrar o X (Unbound Flourishing), cópia a mais (Twinning Staff)
 import './fx/numero';   // número escolhido em segredo por jogador (Wheel of Misfortune)
+import './fx/destruir';   // destruir, com 'escolha até N e destrua o resto' (Mount Doom)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';   // 706: rolar dado com evento (Mr. House)

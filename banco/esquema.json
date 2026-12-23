@@ -2400,7 +2400,8 @@
           "additionalProperties": false,
           "properties": {
             "qtd": {
-              "type": "integer"
+              "type": "integer",
+              "description": "quantas ficam; no destruir (só qtd): \"choose up to N, then destroy the rest\" — quem resolve escolhe até N entre as afetadas (Mount Doom)"
             },
             "porTipo": {
               "type": "array",
@@ -2542,6 +2543,10 @@
         "juntaForcas": {
           "const": true,
           "description": "com pagando {mana:{x:1}} e xAte: Join forces — cada jogador, começando por você e na ordem do turno, pode pagar qualquer quantidade de mana; o X do efeito é o total pago por todos (Minds Aglow)"
+        },
+        "xDe": {
+          "$ref": "#/$defs/qtd",
+          "description": "com op escolher o numero: o menor número possível (padrão 0; o maior vem de xAte, padrão 10). \"As this enters, choose a number between 1 and 10\" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)"
         },
         "xAte": {
           "$ref": "#/$defs/qtd",

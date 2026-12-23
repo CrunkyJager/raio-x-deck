@@ -83,12 +83,13 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         else if (fz.o === 'tipo') ops = (fz.tipos || TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v }));   // "choose a card type" (205.2a)
         else if (fz.o === 'jogador' || fz.o === 'oponente')   // "As this enters, choose a player / an opponent" (Stuffy Doll): o.escolha.jog
           ops = M.vivos(e).filter((j: number) => fz.o === 'jogador' || j !== ctrl).map((j: number) => ({ a: 'jogador', v: j }));
+        else if (fz.o === 'numero') ops = M.faixaNumero(e, fz, { voce: ctrl, este: id });   // "choose a number [between A and B]" (Talion)
         else if (fz.o === 'direcao') ops = ['esquerda', 'direita'].map(v => ({ a: 'direcao', v }));   // Pramikon (lembrancas.ts)
         else if (fz.o === 'jogador') ops = M.vivos(e).map((v: number) => ({ a: 'jogador', v }));   // "choose a player" (Stuffy Doll)
         else continue;
         const r = ask(ctrl, 'escolha', ops, { id, o: fz.o });
         const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta', direcao: 'direcao',
-          jogador: 'jog', oponente: 'jog' } as any)[fz.o] || 'tipo';
+          jogador: 'jog', oponente: 'jog', numero: 'n' } as any)[fz.o] || 'tipo';
         escolha = { [chave]: r.v };
         break;
       }

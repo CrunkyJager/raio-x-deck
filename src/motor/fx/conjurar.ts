@@ -297,7 +297,7 @@ Object.assign(H, {
     ok: f => (f.incolor === undefined || (f.incolor === true && f.o === 'cor' && f.quem !== 'cadaAtual')) && (f.o === 'tipoCriatura' || f.o === 'cor' || ((f.o === 'numero' || f.o === 'nome' || (f.o === 'tipo' && (f.tipos === undefined || (f.tipos.length > 0 && f.tipos.every((t: string) => M.TIPOS_DE_CARTA.includes(t)))))) && f.quem === undefined)) && (f.quem === undefined || f.quem === 'voce' || (f.quem === 'cadaAtual' && (f.o === 'tipoCriatura' || f.o === 'cor') && dentroCada > 0)),   // cor por jogador: Selective Obliteration
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let ops = f.o === 'tipo' ? (f.tipos || M.TIPOS_DE_CARTA).map((v: string) => ({ a: 'tipoCarta', v })) : f.o === 'nome' ? M.nomesDoGrimorio(e, ctx.voce) : null;   // Season of Gathering
-      if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...(f.incolor ? 'CWUBRG' : 'WUBRG')].map(v => ({ a: 'cor', v })) : f.xAte !== undefined ? [...Array(Math.max(0, qtdDe(e, f.xAte, ctx)) + 1).keys()].reverse().map(v => ({ a: 'escolha', v })) : [...Array(11).keys()].map(v => ({ a: 'numero', v }));
+      if (!ops && f.o !== 'tipoCriatura') ops = f.o === 'cor' ? [...(f.incolor ? 'CWUBRG' : 'WUBRG')].map(v => ({ a: 'cor', v })) : f.xAte !== undefined ? [...Array(Math.max(0, qtdDe(e, f.xAte, ctx)) + 1).keys()].reverse().map(v => ({ a: 'escolha', v })) : M.faixaNumero(e, f, ctx);
       else if (!ops) {                                               // 205.3m: qualquer tipo; as opções são os tipos que existem na partida
         const t = new Set<any>();
         for (const x of Object.values<any>(e.objs)) if (!x.hab && x.zona !== 'fora' && M.temTipo(e, x, 'Creature')) for (const s of M.dadoDe(e, x).sub || []) t.add(s);
