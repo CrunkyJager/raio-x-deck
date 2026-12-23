@@ -2420,6 +2420,10 @@
           },
           "description": "animar: supertipos a mais (\"becomes a legendary 6/6…\", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados (\"it's legendary in addition to its other types\": Sarkhan)"
         },
+        "juntaForcas": {
+          "const": true,
+          "description": "com pagando {mana:{x:1}} e xAte: Join forces — cada jogador, começando por você e na ordem do turno, pode pagar qualquer quantidade de mana; o X do efeito é o total pago por todos (Minds Aglow)"
+        },
         "xAte": {
           "$ref": "#/$defs/qtd",
           "description": "com pagando {mana:{x:1}}: \"you may pay {X}, where X is less than or equal to N\" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N (\"pay any amount of {E}\": Galvanic Discharge; lido em {conta:{de:'escolhido'}})"

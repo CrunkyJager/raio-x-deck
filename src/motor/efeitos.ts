@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type Contagem, type Cond, type Ficha, type EfTemp, type AlvoEscolhido, type Ref, type Estatica, type Ativada, type Gatilho, type Filtro, type ZonaJog,
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
-const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte']);
+const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte', 'juntaForcas']);
 const QUEM_OK = new Set(['encantado', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;

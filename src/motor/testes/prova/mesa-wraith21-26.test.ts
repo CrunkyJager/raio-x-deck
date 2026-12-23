@@ -29,3 +29,20 @@ prova(KR, 'a mesma mana paga habilidade de fonte não-artefato: Mutavault virado
   const n0 = nAtv(e, 'Mutavault'); (e as any).perg = null; manaKarn(e); M.avancar(e);
   ok(nAtv(e, 'Mutavault') > n0, 'com a mana do Karn o {1}: vira 2/2 fica disponível');
 });
+
+// ── família Join forces (pagando X com juntaForcas: cada jogador paga quanto quiser, X = total) ──
+const MA = 'Minds Aglow';
+const conjMA = (e: any, f = (_p: any) => -1) => { M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === MA); M.responder(e, k); resolveTudo(e, f); };
+prova(MA, 'Join forces: eu pago 2 e o oponente 3 → X = 5: cada jogador compra cinco', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island'), ...terrenos(3, 1, 'Island')], mao: [[0, MA]] });
+  const m0 = e.jogs[0].zonas.mao.length, m1 = e.jogs[1].zonas.mao.length;
+  const paga = (p: any) => p.tipo !== 'escolha' || p.ctx?.op !== 'pagarX' ? -1 : p.ops.findIndex((o: any) => o.v === (p.j === 0 ? 2 : 3));
+  conjMA(e, paga);
+  igual([e.jogs[0].zonas.mao.length - m0, e.jogs[1].zonas.mao.length - m1], [-1 + 5, 5], 'cada um compra X = 2 + 3');
+});
+prova(MA, 'controle: ninguém tem mana sobrando → X = 0, ninguém compra', () => {
+  const e = cena({ campo: [[0, 'Island']], mao: [[0, MA]] }); const m1 = e.jogs[1].zonas.mao.length;
+  M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar')); resolvePilha(e);
+  igual([e.jogs[0].zonas.mao.length, e.jogs[1].zonas.mao.length, e.jogs[0].zonas.cemiterio.length], [0, m1 + (e.turno.ativo === 1 ? 1 : 0), 1],
+    'resolveu sem compra (sem nada a fazer, a vez passa sozinha e o oponente só compra a do turno dele)');
+});

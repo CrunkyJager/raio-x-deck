@@ -46,3 +46,12 @@ test('106.6 — restrita {tipo Artifact, qualquerHabilidade}: paga mágica de ar
   const s = { ...r, ...M.flagsSo({ tipo: ['Artifact'], ouHabilidade: true } as any), hq: undefined };   // controle: ouHabilidade (Power Depot) só de artefato
   expect(M.restritaPaga(e, s, { ...urso, hab: { fonte: urso.id } }, 0)).toBe(false);
 });
+
+// Join forces: pagando {X} com juntaForcas — cada jogador, a partir de quem controla, paga o X que quiser; o efeito lê o total
+test('Join forces — juntaForcas: eu pago 1, o oponente paga 2 (ordem: eu primeiro), comprar X dá três a cada um', () => {
+  const e: any = cena({ campo: [[0, 'Island'], ...terrenos(2, 1, 'Island')] }); const vez: number[] = [];
+  const ask = (j: number, _t: string, ops: any[]) => { vez.push(j); return ops.find(o => o.v === (j === 0 ? 1 : 2)) || ops[0]; };
+  const m = e.jogs.map((J: any) => J.zonas.mao.length);
+  M.executar(e, { op: 'comprar', quem: 'cadaJogador', qtd: 'X', pagando: { mana: { x: 1 } }, xAte: 99, juntaForcas: true } as any, { voce: 0, este: -1, lki: {} } as any, ask as any);
+  expect([vez, e.jogs.map((J: any, i: number) => J.zonas.mao.length - m[i])]).toEqual([[0, 1], [3, 3]]);
+});
