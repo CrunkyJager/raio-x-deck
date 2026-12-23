@@ -1,7 +1,7 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Quantidade, type Ref } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
-import { ptBase, ptFiltroOk } from './pt-base';
+import { ptBase, ptFiltroOk } from './pt-base'; import { comComandantes } from './do-comandante';
 import { PERDE_OK, comPtTs, corDe, perdaTemp, semCor, semPt, somaTemp } from './estaticas';
 
 export let PARCIAL: { o: any; d: any } | null = null;
@@ -124,7 +124,7 @@ export let lendoCamada = 0;
 // O mover e o criarFicha avisam quem entra e sai (M.campoEntra/M.campoSai); e.vCamada (transformar, trocar de
 // controle, anexar) ou o tamanho do campo fora do esperado refazem tudo. Antes a chave era e.ts: cada ficha nova
 // refazia a varredura, e com milhares de Goblins do Krenko cada evento era O(campo) — O(n²) na partida.
-type Idx = { v: number; n: number; pos: Map<number, number>; seq: number; gat: number[]; est: number[]; sb: number[]; tp: number[]; tf: number[]; cor: number[]; ph: number[]; ge: number[]; l: [any, any][] | null; hab: boolean };
+type Idx = { v: number; n: number; pos: Map<number, number>; seq: number; gat: number[]; est: number[]; sb: number[]; tp: number[]; tf: number[]; cor: number[]; ph: number[]; ge: number[]; l: [any, any][] | null; hab: boolean; cmd?: boolean };   // cmd: há estática doComandante (lida em camadas0)
 const IDX = new WeakMap<any, Idx>();
 export function indice(e: Estado): Idx {
   let I = IDX.get(e);
@@ -239,7 +239,7 @@ export function fontesCont(e: Estado): Idx & { l: [any, any][] } {
   const l: [any, any][] = [];
   TRAVA.lendoTipo++;   // as estáticas de quem perdeu tudo ficam na lista (a perda é conferida a cada leitura, camadas)
   try { for (const id of I.est) for (const s of M.dadoDe(e, e.objs[id]).est || []) if (s.modo === 'continuo' && M.estContOk(s) && !M.estTipoFiltroOk(s) || ptFiltroOk(s)) l.push([id, s]); } finally { TRAVA.lendoTipo--; }   // tipo com filtro: no dadoDe
-  I.l = l; I.hab = l.some(([, s]) => s.habil);
+  I.l = l; I.hab = l.some(([, s]) => s.habil); I.cmd = l.some(([, s]) => s.doComandante);
   return I as Idx & { l: [any, any][] };
 }
 // Estática que vale de fora do campo (se.esteEm: Anger, Wonder, Filth, Brawn no cemitério — CR 113.6, 604.1):
@@ -339,6 +339,7 @@ let SO_KW = false;
 function camadas0(e: Estado, o: Obj, lote?: any[]) {
   const FC = fontesCont(e), temp = e.temp || [];
   let fontes: [any, any][] = FC.l;
+  if (FC.cmd) fontes = comComandantes(e, fontes);   // estática dada ao comandante (estado/do-comandante.ts)
   const fora = fontesFora(e);
   if (fora.length) fontes = fontes.concat(fora);
   if (e.efTemp && e.efTemp.length) for (const t of e.efTemp) for (const s of t.est) if (s.modo === 'continuo') {   // emblema / "neste turno" (114.4, 611.2): a fonte é o efeito

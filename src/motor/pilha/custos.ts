@@ -2,6 +2,7 @@
 import { M, type Custo, type Estado, type Estatica, type Filtro, type Obj, type PlanoPago, type ZonaJog } from '../nucleo';
 import { vidaPhy } from './pagar-vida';
 import { ordemConvocar } from './convocar'; import { planoAgua } from './dobrar-agua';
+import { exilaDe, candExila, planoExila } from './exilar-paga';   // delve e cia.
 export { vidaPhy };
 export type Id = number | null | undefined; type Ids = number[] | null | undefined; type Para = Obj | null | undefined;   // fonte, excluir, a mágica
 const CUSTO_OK = new Set(['mana', 'virar', 'exercer', 'desvirar', 'sacrificar', 'descartar', 'vida', 'exilarEste', 'descartarEste', 'descartarMao', 'tirarMarcador', 'devolver', 'virarOutros', 'porMarcador', 'revelar', 'exilarDe', 'fundoEste', 'desvirarOutros', 'descartarF', 'energia', 'desanexar', 'tirarMarcadores']);
@@ -90,7 +91,7 @@ export function manaMax(e: Estado, j: number, excluir: Ids, para: Para) {
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Artifact'); }).length;
   }
-  if (para && M.temKw(e, para, 'delve')) t += cemDelve(e, j, excluir, para).length;   // cada carta exilada do cemitério paga {1} (702.66)
+  const exi = exilaDe(e, para); if (exi) t += candExila(e, j, excluir, para as Obj, exi).length * exi.vale;   // delve (702.66) e cia.: pilha/exilar-paga.ts
   if (para && M.convoca(e, j, para)) {                       // as criaturas que não dão mana pagam 1 cada (702.51)
     const ids = new Set(fs.map(f => f.id));
     t += e.campo.filter(id => { const o = e.objs[id]; return o.ctrl === j && !o.virada && !ids.has(id) && (!excluir || !excluir.includes(id)) && M.temTipo(e, o, 'Creature'); }).length;
@@ -122,24 +123,10 @@ const planoConvocar = (e: Estado, j: number, custo: Custo, x: number, excluir: I
   }
   return null;
 };
-// delve (CR 702.66): cada carta que você exila do seu cemitério ao conjurar paga {1} genérico. Primeiro as que não são
-// criatura (a criatura pode ser alvo de reanimação), e só as que fecham; os alvos da própria mágica ficam (vêm em excluir).
-const cemDelve = (e: Estado, j: number, excluir: Ids, para: Obj) => {
-  const fora = new Set(excluir || []);
-  const cs = e.jogs[j].zonas.cemiterio.filter(id => id !== para.id && !fora.has(id)).map(id => e.objs[id]);
-  return [...cs.filter(o => !M.temTipo(e, o, 'Creature')), ...cs.filter(o => M.temTipo(e, o, 'Creature'))].map(o => o.id);
-};
-const planoDelve = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para: Obj) => {
-  const ordem = cemDelve(e, j, excluir, para), semCr = ordem.filter(id => !M.temTipo(e, e.objs[id], 'Creature')).length;
-  for (let n = Math.min(custo.g || 0, semCr); n <= Math.min(custo.g || 0, ordem.length); n++) {
-    const c = { ...custo, g: (custo.g || 0) - n }, pl = plano0(e, j, c, x, excluir, para);
-    if (pl) return n ? { ...pl, delve: ordem.slice(0, n), custo: c } : pl;
-  }
-  return null;
-};
 export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para): PlanoPago | null => {
   if (custo.agua) return planoAgua(e, j, custo, excluir, para, (c, fora) => plano(e, j, c, x, fora, para));
-  if (para && !para.hab && custo.g && M.temKw(e, para, 'delve')) return planoDelve(e, j, custo, x, excluir, para);
+  const exi = exilaDe(e, para);   // delve e "exile any number of … cards from your hand" (March of Swirling Mist): pilha/exilar-paga.ts
+  if (exi && (custo.g || (!exi.delve && custo.x && x))) return planoExila(e, j, custo, x, excluir, para as Obj, exi, c => plano0(e, j, c, x, excluir, para));
   if (para && !para.hab && M.convoca(e, j, para)) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)), fora = new Set(excluir || []);   // improvisar paga o {X} (702.126a)
   if (!para || para.hab || !G || !M.improvisa(e, j, para)) return M.planoHarmonizar(e, j, custo, x, excluir, para, plano0);

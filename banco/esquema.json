@@ -241,6 +241,16 @@
       },
       "description": "rastreio de quem escreveu e quando"
     },
+    "exilaParaPagar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "de": { "enum": ["mao", "cemiterio"] },
+        "f": { "$ref": "#/$defs/filtro" },
+        "vale": { "type": "integer", "minimum": 1 }
+      },
+      "description": "custo adicional opcional: exila qualquer número de cartas da zona de (que batam em f) ao conjurar e cada uma paga {vale} genérico da mágica, incluindo o {X} (\"As an additional cost to cast this spell, you may exile any number of blue cards from your hand. This spell costs {2} less to cast for each card exiled this way\": March of Swirling Mist); o motor exila só o mínimo que fecha o custo"
+    },
     "impostoPorAlvo": {
       "$ref": "#/$defs/mana",
       "description": "custo a mais para cada alvo além do primeiro (Fireball)"
@@ -1005,6 +1015,10 @@
         "ouHabilidade": {
           "const": true,
           "description": "só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro (\"…to cast creature spells or activate abilities of creatures\": Castle Garenbrig)"
+        },
+        "qualquerHabilidade": {
+          "const": true,
+          "description": "só no 'so' da mana: paga habilidade ativada de QUALQUER fonte; o filtro vale só para mágica (\"This mana can't be spent to cast nonartifact spells\": Karn, Legacy Reforged)"
         },
         "habilidade": {
           "const": true,
@@ -2465,6 +2479,10 @@
           },
           "description": "animar: supertipos a mais (\"becomes a legendary 6/6…\", Cacophony Unleashed) | copiarPermanente: supertipos além dos copiados (\"it's legendary in addition to its other types\": Sarkhan)"
         },
+        "juntaForcas": {
+          "const": true,
+          "description": "com pagando {mana:{x:1}} e xAte: Join forces — cada jogador, começando por você e na ordem do turno, pode pagar qualquer quantidade de mana; o X do efeito é o total pago por todos (Minds Aglow)"
+        },
         "xAte": {
           "$ref": "#/$defs/qtd",
           "description": "com pagando {mana:{x:1}}: \"you may pay {X}, where X is less than or equal to N\" — você escolhe o X (0…N); o efeito lê o X pago (qtd 'X'; Well of Lost Dreams); com op escolher o numero: o número vai de 0 a N (\"pay any amount of {E}\": Galvanic Discharge; lido em {conta:{de:'escolhido'}})"
@@ -3685,6 +3703,14 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "doComandante": {
+          "const": true,
+          "description": "continuo: a estática é dada a cada comandante-criatura que quem controla a fonte possui (\"Commander creatures you own have '…'\", as Backgrounds) e vale como estática DELE: 'voce' do afeta é quem controla o comandante, e dois comandantes valem duas vezes (Inspiring Leader). Gatilho/ativada dados ao comandante continuam em afeta comandante + habil"
+        },
+        "soma": {
+          "type": "integer",
+          "description": "maoMax: soma ao tamanho máximo de mão em vez de fixar (402.2: \"maximum hand size is increased/reduced by N\"), aplicada depois dos números fixos e sem passar de 0 (Jin-Gitaxias, Core Augur: -7 a cada oponente). Não mexe em quem não tem máximo"
+        },
         "primeiraNoTurno": {
           "const": true,
           "description": "continuo com afeta de zona pilha: só a primeira mágica do turno que bate em afeta (Rain of Riches: \"the first spell you cast each turn that...\"); reduzCusto deHabil: só a primeira habilidade ativada que você ativa a cada turno (seu ou não) de um objeto que bata em afeta; as já ativadas neste turno contam mesmo sem a redução (Tezzeret, Betrayer of Flesh: \"The first activated ability of an artifact you activate each turn costs {2} less\")"

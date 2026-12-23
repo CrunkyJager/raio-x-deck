@@ -75,17 +75,31 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
 export function pagarXAte(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
   const chave = JSON.stringify([f, ctx.rep ? [ctx.rep.k, ctx.rep.i] : 0]), memo = ((ctx as any).xPagos ||= {});
   if (memo[chave] !== undefined) { ctx.x = memo[chave]; ctx.pagou = memo[chave] > 0; return ctx.pagou; }
+  // juntaForcas (Join forces, 701.?): cada jogador, começando por você e na ordem do turno, pode pagar qualquer X; o X do efeito é o total
+  const nJ = e.jogs.length, depois = (j: number) => (j - ctx.voce + nJ) % nJ;
+  const quem = f.juntaForcas ? M.vivos(e).sort((a: number, b: number) => depois(a) - depois(b)) : [ctx.voce];
+  let total = 0;
+  for (const j of quem) {   // cada pagamento fica no memo com etapa própria: a resposta do próximo refaz o passo sem pagar de novo
+    const kj = chave + '#' + j;
+    if (memo[kj] === undefined) { memo[kj] = pagarXDe(e, f, ctx, ask, j); if (memo[kj] && quem.length > 1) (ask as any)?.etapa?.(); }
+    total += memo[kj];
+  }
+  if (!total) { ctx.pagou = false; return false; }
+  ctx.x = total; ctx.pagou = true; memo[chave] = total; (ask as any)?.etapa?.();   // pagou: etapa nova
+  return true;
+}
+function pagarXDe(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar, j: number) {
   const cap = Math.max(0, qtdDe(e, f.xAte, ctx)), mana = f.pagando.mana, cor = mana && mana.xCor;
   // xCor: "pay any amount of {R}" (Leyline Tyrant): o X é de símbolos dessa cor, não genérico
   const custoDe = (k: number): [any, any] => cor ? [{ p: Array(k).fill(cor) }, {}] : [mana, { x: k }];
-  let max = mana ? 0 : Math.min(cap, (e.jogs[ctx.voce].marc || {}).energy || 0);   // energia 'X': "pay one or more {E}"
-  if (mana) for (let k = cap; k > 0; k--) if (M.planoMana(e, ctx.voce, ...custoDe(k))) { max = k; break; }
+  let max = mana ? 0 : Math.min(cap, (e.jogs[j].marc || {}).energy || 0);   // energia 'X': "pay one or more {E}"
+  if (mana) for (let k = cap; k > 0; k--) if (M.planoMana(e, j, ...custoDe(k))) { max = k; break; }
   const ops = Array.from({ length: max + 1 }, (_, i) => ({ a: 'escolha', v: max - i }));   // do maior ao 0 (o agente básico pega o primeiro)
-  const X = max ? ask!(ctx.voce, 'escolha', ops, { op: 'pagarX', id: ctx.este }).v : 0;
-  if (!X) { ctx.pagou = false; return false; }
-  if (mana) M.pagarComPlano(e, ctx.voce, ...custoDe(X)); else M.marcadorJogador(e, ctx.voce, 'energy', X, true);
-  ctx.x = X; ctx.pagou = true; memo[chave] = X; (ask as any)?.etapa?.();   // pagou: etapa nova
-  return true;
+  const X = max ? ask!(j, 'escolha', ops, { op: 'pagarX', id: ctx.este }).v : 0;
+  if (!X) return 0;
+  if (mana) M.pagarComPlano(e, j, ...custoDe(X)); else M.marcadorJogador(e, j, 'energy', X, true);
+  if (f.juntaForcas) M.log(e, e.jogs[j].nome, 'junta forças: paga', X);
+  return X;
 }
 /** o "você pode pagar; se pagar" como aMenosQue: paga você; decide 'ativo' = o do turno (Dance of the Dead); quem controlador/dono
  *  sem decide = esse jogador paga ("its controller may pay 1 life. If they do, they draw a card", Gix, Yawgmoth Praetor) */

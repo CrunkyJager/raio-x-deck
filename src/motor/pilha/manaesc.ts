@@ -33,7 +33,12 @@ export const pacotesEsc = (e: Estado, o: Obj, a: Ativada, tirados = 0): Mana[] =
   (M.pacotesDe(e, o, soMana(a), { comSo: true, tirados }) || []).filter((p: Mana) => M.somaMana(p) > 0);
 // h: também paga habilidade (ouHabilidade, Castle Garenbrig); soH: SÓ paga habilidade ativada (so.habilidade, The Enigma Jewel)
 M.soPaga = (r: { h?: boolean; soH?: boolean }, hab: boolean) => hab ? !!r.h : !r.soH;   // a restrita paga esta mágica/habilidade?
-M.flagsSo = (so: Filtro) => ({ ...(so.ouHabilidade || so.habilidade ? { h: true } : {}), ...(so.habilidade ? { soH: true } : {}) });
+// hq: paga habilidade de QUALQUER fonte; o filtro vale só para mágica ("can't be spent to cast nonartifact spells": Karn, Legacy Reforged)
+M.flagsSo = (so: Filtro) => ({ ...(so.ouHabilidade || so.habilidade || so.qualquerHabilidade ? { h: true } : {}),
+  ...(so.habilidade ? { soH: true } : {}), ...(so.qualquerHabilidade ? { hq: true } : {}) });
+// a restrita r ({f, h, soH, hq}) paga 'para' (mágica, ou objeto com para.hab quando é habilidade)?
+M.restritaPaga = (e: Estado, r: { f: Filtro; h?: boolean; soH?: boolean; hq?: boolean }, para: any, voce: number) =>
+  M.soPaga(r, !!para.hab) && ((!!para.hab && !!r.hq) || M.bate(e, para, r.f, { voce }));
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
 export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
   const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;
