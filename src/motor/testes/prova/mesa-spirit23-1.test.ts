@@ -119,3 +119,43 @@ prova('Thrash // Threat', 'Threat: ficha 4/4 vermelha e verde Beast com atropela
   const f = fichas(e); igual(f.length, 1); igual(pt(e, f[0]), [4, 4]); ok(M.temKw(e, f[0], 'atropelar')); ok(M.dadoDe(e, f[0]).sub.includes('Beast')); igual(M.dadoDe(e, f[0]).cores, 'RG');
 });
 
+// ── Toil // Trouble ──
+const TO = 'Toil';
+const maoDe = (e: any, j: number) => e.jogs[j].zonas.mao.length;
+prova('Toil // Trouble', 'Toil: o jogador alvo compra duas e perde 2 de vida', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Swamp'), mao: [[0, TO], A] }); const m1 = maoDe(e, 1); joga(e, TO, 'esq', alvoJ(1));
+  igual(maoDe(e, 1), m1 + 2); igual(vida(e, 1), 38);
+});
+prova('Toil // Trouble', 'Trouble: dano no jogador alvo igual às cartas na mão dele', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Mountain'), mao: [[0, TO], A, [1, GB], [1, GB], [1, SA]] }); const m1 = maoDe(e, 1); ok(m1 >= 3); joga(e, TO, 0, alvoJ(1));
+  igual(vida(e, 1), 40 - m1);
+});
+prova('Toil // Trouble', 'fusão: Toil e depois Trouble no oponente: perde 2 e toma a mão já com as duas compradas', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), ...terrenos(3, 0, 'Mountain')], mao: [[0, TO], A, [1, GB]] }); const m1 = maoDe(e, 1);
+  joga(e, TO, 'fundida', alvoJ(1)); igual(vida(e, 1), 40 - 2 - (m1 + 2));
+});
+
+// ── Status // Statue ──
+const ST = 'Status';
+prova('Status // Statue', 'Status: +1/+1 e toque mortífero até o fim do turno', () => {
+  const e = cena({ campo: [[0, GB], [0, 'Swamp']], mao: [[0, ST], A] }); joga(e, ST, 'esq', alvoN(e, GB));
+  const b = objN(e, 0, GB); igual(pt(e, b), [3, 3]); ok(M.temKw(e, b, 'toqueMortifero'));
+});
+prova('Status // Statue', 'Statue: destrói artefato, criatura ou encantamento alvo; terreno não é alvo', () => {
+  const e = cena({ campo: [[1, 'Sol Ring'], [1, 'Forest'], ...terrenos(2, 0, 'Swamp'), ...terrenos(2, 0, 'Forest')], mao: [[0, ST], A] }); const vistos: string[] = [];
+  joga(e, ST, 0, (p: any) => { if (p.tipo === 'alvo') { p.ops.forEach((o: any) => o.o !== undefined && vistos.push(e.objs[o.o].n)); return alvoN(e, 'Sol Ring')(p); } return -1; });
+  ok(!noCampo(e, 1).includes('Sol Ring'), 'destruído'); ok(!vistos.includes('Forest'), 'terreno não: ' + vistos);
+});
+
+// ── Struggle // Survive ──
+const SG = 'Struggle';
+prova('Struggle // Survive', 'Struggle: dano igual aos meus terrenos (4 mata a Serra Angel)', () => {
+  const e = cena({ campo: [[1, SA], ...terrenos(4, 0, 'Mountain')], mao: [[0, SG], A] }); joga(e, SG, 'esq', alvoN(e, SA)); ok(!noCampo(e, 1).includes(SA));
+  const s = cena({ campo: [[1, SA], ...terrenos(3, 0, 'Mountain')], mao: [[0, SG], A] }); joga(s, SG, 'esq', alvoN(s, SA)); ok(noCampo(s, 1).includes(SA), 'controle: 3 terrenos não matam');
+});
+prova('Struggle // Survive', 'Survive (do cemitério): cada jogador embaralha o cemitério no grimório; depois se exila', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Forest'), mao: [A] }); noCemit(e, SG); noCemit(e, GB); noCemit(e, SA, 1); noCemit(e, GB, 1);
+  const g0 = e.jogs[0].zonas.grimorio.length, g1 = e.jogs[1].zonas.grimorio.length;
+  joga(e, SG, 0); igual(cemit(e), []); igual(cemit(e, 1), []); ok(naZona(e, 0, 'exilio').includes(SG), 'exilada');
+  igual(e.jogs[0].zonas.grimorio.length, g0 + 1); igual(e.jogs[1].zonas.grimorio.length, g1 + 2);
+});
