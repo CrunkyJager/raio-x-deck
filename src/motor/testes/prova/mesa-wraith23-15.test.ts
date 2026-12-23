@@ -24,3 +24,16 @@ prova('regra 601.2f', 'aoMirar na mágica: só se algum alvo escolhido bate; mir
   igual(M.descontoAlvo(e, 0, s, d, { g: 3 }, [[{ o: b.id }], [{ o: o.id }]]).g, 1, 'duas criaturas: {2} só uma vez');
   igual(M.descontoAlvo(e, 0, s, d, { g: 3 }, null).g, 1, 'antes dos alvos: o melhor possível');
 });
+
+// ---------- família: desconto da N-ésima mágica do turno (reduzCusto se conta magias do turno, peça que já existia) ----------
+// Alisaie Leveilleur: "Dualcast — The second spell you cast each turn costs {2} less to cast."
+const AL = 'Alisaie Leveilleur', MS = 'Mind Stone', OR = 'Ornithopter';
+prova(AL, 'a segunda mágica do turno custa {2} a menos: Mind Stone de graça depois do Ornithopter', () => {
+  const e = cena({ campo: [[0, AL]], mao: [[0, OR], [0, MS], [0, MS]] });
+  ok(!podeConjurar(e, MS), 'primeira mágica: preço cheio'); conjura(e, OR);
+  ok(podeConjurar(e, MS), 'segunda: {2} a menos'); conjura(e, MS); ok(objN(e, 0, MS), 'Mind Stone no campo');
+});
+prova(AL, 'controle: a terceira mágica volta ao preço cheio (a pedra só dá {C})', () => {
+  const e = cena({ campo: [[0, AL]], mao: [[0, OR], [0, MS], [0, MS]] }); conjura(e, OR); conjura(e, MS);
+  ok(!podeConjurar(e, MS), 'terceira: cheio');
+});
