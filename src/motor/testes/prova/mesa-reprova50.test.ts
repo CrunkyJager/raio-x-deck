@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-reprova50.test.ts — EXARCH nuvem 23/12: ângulos que as provas dos conserta-dores não cobriam. Esperado: Oracle.
-import { prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha, podeConjurar } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha, podeConjurar, passarAte } from './ajuda';
 
 const energia = (e: any, j = 0) => (e.jogs[j].marc || {}).energy || 0;
 
@@ -479,4 +479,73 @@ prova('Vorinclex // The Grand Evolution', 'só uma criatura entre as moídas: en
 });
 prova('Vorinclex // The Grand Evolution', 'nenhuma criatura entre as moídas: nada entra (a 11ª carta, criatura, continua no grimório)', () => {
   const e = vxR59([]); ok(!noCampo(e, 0).includes('Serra Angel'), 'sem Anjo'); ok(naZona(e, 0, 'grimorio').includes('Serra Angel'), 'no grimório');
+});
+
+// ---------- EXARCH nuvem 23/12: reprova dos consertos wraith-faltas23-13..16 ----------
+// Thundermane Dragon — "You may cast creature spells with power 4 or greater from the top of your library. If you cast a creature spell this way, it gains haste until end of turn."
+prova('Thundermane Dragon', 'criatura de poder 3 no topo não é oferecida; a de poder 6 é; o ímpeto acaba no fim do turno', () => {
+  const fraca = cena({ campo: [[0, 'Thundermane Dragon'], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']] }); fraca.por(0, 'Hill Giant', { zona: 'grimorio' });
+  ok(!podeConjurar(fraca, 'Hill Giant'), 'Hill Giant (3/3) não');
+  const e = cena({ campo: [[0, 'Thundermane Dragon'], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']] }); e.por(0, 'Colossal Dreadmaw', { zona: 'grimorio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Colossal Dreadmaw'); resolveTudo(e);
+  for (let i = 0; i < 6; i++) { e.por(0, 'Forest', { zona: 'grimorio' }); e.por(1, 'Forest', { zona: 'grimorio' }); }
+  const c = objN(e, 0, 'Colossal Dreadmaw'); ok(M.temKw(e, c, 'pressa'), 'ímpeto no turno');
+  const vaiPara = (f: (x: any) => boolean) => { for (let g = 0; g < 300 && !f(e) && !e.fim; g++) { M.avancar(e, f); if (e.perg && !f(e)) { const k = e.perg.ops.findIndex((o: any) => o.a === 'pronto'); M.responder(e, k >= 0 ? k : 0, f); } } ok(f(e), 'não chegou'); };
+  vaiPara((x) => x.turno.passo === 'final'); ok(M.temKw(e, objN(e, 0, 'Colossal Dreadmaw'), 'pressa'), 'ainda no fim do turno'); vaiPara((x) => x.turno.ativo === 1 && x.turno.passo === 'principal1');
+  ok(!M.temKw(e, objN(e, 0, 'Colossal Dreadmaw'), 'pressa'), 'ímpeto acabou');
+});
+prova('Thundermane Dragon', 'só o grimório de quem controla o Dragão: o do oponente não oferece conjurar', () => {
+  const e = cena({ campo: [[0, 'Thundermane Dragon'], ...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Forest']] }); e.por(1, 'Colossal Dreadmaw', { zona: 'grimorio' });
+  ok(!podeConjurar(e, 'Colossal Dreadmaw'), 'topo do oponente não');
+});
+// Gogo — "...Copy target activated or triggered ability you control X times... This ability can't be copied and X can't be 0."
+prova('Gogo, Master of Mimicry', 'com só 1 mana (X≥1 custa 2): a ativação não paga nada nem vira o Gogo', () => {
+  const e = cena({ campo: [[0, 'Gogo, Master of Mimicry', { obj: { doente: false } }], [0, 'Prodigal Pyromancer', { obj: { doente: false } }], ...terrenos(1, 0, 'Wastes'), [1, 'Plains']] });
+  M.avancar(e); ativa(e, 'Prodigal Pyromancer'); for (let k = 0; e.perg && e.perg.tipo === 'alvo' && k < 4; k++) M.responder(e, e.perg.ops.findIndex((o: any) => o.jog === 1), (x: any) => !!x.perg && x.perg.tipo === 'acao');
+  if (!e.perg) M.avancar(e); const n = e.pilha.length; const gogo = objN(e, 0, 'Gogo, Master of Mimicry'), was = objN(e, 0, 'Wastes');
+  const k = e.perg!.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Gogo, Master of Mimicry'); if (k >= 0) M.responder(e, k);
+  ok(!gogo.virada && !was.virada, 'nada pago'); ok(e.pilha.length <= n, 'nenhuma cópia criada');
+});
+// Oscorp — "When this land enters from a graveyard, you lose 2 life." Da mão, não perde.
+prova('Oscorp Industries', 'jogada da mão: entra virada e não perde vida (o gatilho é só "de um cemitério")', () => {
+  const e = cena({ mao: [[0, 'Oscorp Industries']] }); const v = e.jogs[0].vida; M.avancar(e);
+  respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Oscorp Industries'); resolveTudo(e);
+  const o = objN(e, 0, 'Oscorp Industries'); ok(o && o.virada, 'virada'); igual(e.jogs[0].vida, v, 'sem perda');
+});
+prova('Oscorp Industries', 'descartada pelo oponente (ele a descarta de mim) só vale a quem descartou: o dono joga; no turno do oponente não', () => {
+  const e = cena({ mao: [[0, 'Oscorp Industries']] }); const t = e.por(0, 'Oscorp Industries', { zona: 'mao' }); M.descartar(e, 0, [t.id]); e.turno.ativo = 1;
+  ok(!M.ehMayhemTerreno(e, 1, e.objs[t.id]), 'oponente não'); 
+});
+
+// Zirda, the Dawnwaker — "Abilities you activate ... cost {2} less ... can't reduce the mana in that cost to less than one mana." Só as ativadas por VOCÊ.
+prova('Zirda, the Dawnwaker', "Rogue's Passage do oponente não ganha desconto (a Zirda é minha); a minha própria habilidade {1} não cai a zero", () => {
+  const e = cena({ campo: [[0, 'Zirda, the Dawnwaker', { obj: { doente: false } }], [1, "Rogue's Passage"], ...terrenos(2, 1, 'Wastes')] });
+  const rp = objN(e, 1, "Rogue's Passage"); const cheio = M.custoAtv(e, rp, M.dadoDe(e, rp).atv[1]).g;
+  const e2 = cena({ campo: [[0, "Rogue's Passage"], ...terrenos(2, 0, 'Wastes')] }); const rp2 = objN(e2, 0, "Rogue's Passage");
+  igual(cheio, M.custoAtv(e2, rp2, M.dadoDe(e2, rp2).atv[1]).g, 'oponente paga o custo cheio'); ok(cheio > 2, 'cheio é {4}');
+  const z = cena({ campo: [[0, 'Zirda, the Dawnwaker', { obj: { doente: false } }], [1, 'Hill Giant']] }); const zo = objN(z, 0, 'Zirda, the Dawnwaker');
+  igual(M.custoAtv(z, zo, M.dadoDe(z, zo).atv[0]).g, 1, 'mínimo de um mana');
+  M.avancar(z); ok(!z.perg.ops.some((o: any) => o.a === 'ativar' && z.objs[o.id].n === 'Zirda, the Dawnwaker'), 'sem mana nenhuma não ativa');
+});
+// Cut Your Losses — "Target player mills half their library, rounded down." Biblioteca ímpar e 3 jogadores: a cópia pode escolher outro alvo.
+prova('Cut Your Losses', 'grimório de 11: sem casualty moe 5; com casualty a cópia no J2 (grimório 7) moe 3 e o J1 moe 5', () => {
+  const montar = (sac: boolean) => { const e = cena({ jogs: 3, campo: [...terrenos(6, 0, 'Island'), [0, 'Grizzly Bears']], mao: [[0, 'Cut Your Losses']] });
+    for (const j of [1, 2]) { e.jogs[j].zonas.grimorio.length = 0; for (let i = 0; i < (j === 1 ? 11 : 7); i++) e.por(j, 'Forest', { zona: 'grimorio' }); }
+    M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Cut Your Losses');
+    if (e.perg && e.perg.tipo === 'alvo') alvoJog(e, 1);
+    if (e.perg && e.perg.tipo === 'x') respE(e, (o: any) => o.v === (sac ? 1 : 0));
+    if (e.perg && e.perg.tipo === 'talvez') respE(e, (o: any) => o.a === 'sim');
+    resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 2) : -1);
+    return e; };
+  const a = montar(false); igual([a.jogs[1].zonas.grimorio.length, a.jogs[2].zonas.grimorio.length], [6, 7], 'sem casualty: só o J1, metade arredondada para baixo');
+  const b = montar(true); igual([b.jogs[1].zonas.grimorio.length, b.jogs[2].zonas.grimorio.length], [6, 4], 'cópia com novo alvo (J2 moe 3 de 7)');
+});
+// Quasiduplicate — jump-start: "exile it" também quando a mágica não resolve; só o dono-controlador copia criatura que ele controla.
+prova('Quasiduplicate', 'do cemitério com alvo ilegal ao resolver (Urso morreu em resposta): ainda vai ao exílio, não volta ao cemitério', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], ...terrenos(3, 0, 'Island')], mao: [[0, 'Serra Angel']] }); const q = e.por(0, 'Quasiduplicate', { zona: 'cemiterio' });
+  M.avancar(e); const pronta = (x: any) => x.pilha.length > 0; M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Quasiduplicate'), pronta);
+  for (let g = 0; g < 8 && !e.pilha.length && e.perg && e.perg.tipo !== 'acao'; g++) M.responder(e, 0, pronta);
+  ok(e.pilha.length === 1, 'na pilha: ' + e.pilha.length + ' ' + (e.perg && e.perg.tipo)); M.mover(e, objN(e, 0, 'Grizzly Bears').id, 'cemiterio'); if (!e.perg) M.avancar(e); resolveTudo(e);
+  igual(e.campo.filter((i: number) => e.objs[i].ficha).length, 0, 'sem ficha');
+  igual(e.objs[q.id].zona, 'exilio', 'exilada mesmo sem resolver');
 });
