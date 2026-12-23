@@ -111,3 +111,27 @@ prova('regra 603.10a', 'controladorDoFerido: o controlador de quando levou o dan
   igual(M.jogDaVez(e, 'controladorDoFerido', { voce: 0, este: -1, ev: { ev: 'dano', o: o.id, octrl: 1, q: 2 } } as any, [0, 1]), [1]);
   igual(M.jogDaVez(e, 'controladorDoFerido', { voce: 0, este: -1, ev: { ev: 'dano', jog: 1, q: 2 } } as any, [0, 1]), [], 'dano em jogador: ninguém');
 });
+
+// ---------- família: manifest dread (701.62a) + "that creature" (manifestar pavor; a manifestada fica em ctx.criadas) ----------
+// Moldering Gym // Weight Room: "When you unlock this door, manifest dread, then put three +1/+1 counters on that creature."
+const MG = 'Moldering Gym';
+const salaPeso = (escolhe: string) => {
+  const e = cena({ campo: terrenos(6, 0, 'Forest'), mao: [[0, MG]] }); e.por(0, 'Island', { zona: 'grimorio' }); e.por(0, HG, { zona: 'grimorio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MG && o.face === 0); resolveTudo(e, pega(e, escolhe)); return e;
+};
+prova(MG, 'Weight Room: olho as duas do topo, manifesto o Hill Giant (2/2 virado para baixo) com três +1/+1 = 5/5; a Ilha vai ao cemitério', () => {
+  const e = salaPeso(HG); const m = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === HG);
+  ok(m && m.viradaComo === 'manifestar', 'manifestado: ' + JSON.stringify(m && [m.viradaComo, m.zona])); igual(mais1(m), 3, 'três +1/+1'); igual(pt(e, m), [5, 5]);
+  ok(naZona(e, 0, 'cemiterio').includes('Island'), 'a outra no cemitério'); ok(!naZona(e, 0, 'grimorio').includes(HG));
+});
+prova(MG, 'manifest dread: posso escolher a outra (a Ilha manifestada, o Hill Giant no cemitério)', () => {
+  const e = salaPeso('Island'); const m = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Island' && o.viradaComo);
+  ok(m, 'Ilha manifestada'); igual(pt(e, m), [5, 5]); ok(naZona(e, 0, 'cemiterio').includes(HG), 'Hill Giant no cemitério');
+});
+prova('regra 701.40a', 'controle: manifestar sem pavor só pega a do topo e não mói', () => {
+  const e = cena({ campo: [] }); e.por(0, 'Island', { zona: 'grimorio' }); e.por(0, HG, { zona: 'grimorio' }); M.avancar(e);
+  const c0 = naZona(e, 0, 'cemiterio').length; M.executar(e, { op: 'manifestar', quem: 'voce' } as any, { voce: 0, este: -1, alvos: [] } as any, (() => ({ a: 'nenhum' })) as any);
+  ok(e.campo.some((id: number) => e.objs[id].n === HG && e.objs[id].viradaComo === 'manifestar'), 'o do topo'); igual(naZona(e, 0, 'cemiterio').length, c0, 'nada moído');
+});
+
+// ---------- família: "each opponent chooses a creature they control" (repetirCada + escolherObjeto acumula ctrl cadaAtual) ----------

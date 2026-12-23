@@ -152,7 +152,7 @@ prova('Leave', 'Chance (aftermath, feitiço): Discard any number of cards, then 
   igual(naZona(s, 0, 'mao').sort(), [GB, HG].sort(), 'descartar zero: compra zero');
 });
 
-// ── Moldering Gym // Weight Room (Room: {2}{G} // {5}{G}). Weight Room (manifest dread) está em falta ──
+// ── Moldering Gym // Weight Room (Room: {2}{G} // {5}{G}). Weight Room (manifest dread): mesa-wraith23-8.test.ts ──
 const MG = 'Moldering Gym';
 prova('Moldering Gym', 'When you unlock this door, search for a basic land, put it onto the battlefield tapped (Wastes do grimório)', () => {
   const e = cena({ campo: terrenos(3, 0, FO), mao: [[0, MG]] }); const t0 = e.campo.filter((id: number) => e.objs[id].n === 'Wastes').length;

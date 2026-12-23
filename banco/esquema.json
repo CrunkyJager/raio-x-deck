@@ -2741,6 +2741,10 @@
           "const": "mao",
           "description": "cavar: se não pegou nenhuma, põe uma das vistas na mão (\"If you don't, put a card from among them into your hand\": Planar Genesis)"
         },
+        "pavor": {
+          "const": true,
+          "description": "manifestar: manifest dread (701.62a): olha as duas do topo, manifesta uma e põe a outra no cemitério; a manifestada é o em 'criadas' seguinte (\"then put three +1/+1 counters on that creature\", Moldering Gym // Weight Room)"
+        },
         "seMorrerExila": {
           "const": true,
           "description": "dano: o permanente que levou este dano e fosse morrer neste turno é exilado (Spikefield Hazard: \"If a permanent dealt damage this way would die this turn, exile it instead\")"
