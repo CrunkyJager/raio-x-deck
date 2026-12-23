@@ -91,3 +91,84 @@ prova(WS, 'Activate only once each turn; sem Elfo não ativa', () => {
   ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === WS), 'não ativa de novo no turno');
   const s = cena({ campo: [[0, WS], [0, GB]] }); M.avancar(s); ok(!s.perg.ops.some((o: any) => o.a === 'ativar' && s.objs[o.id].n === WS), 'sem Elfo');
 });
+
+// ── Eden, Seat of the Sanctum (terreno — Town) ──
+const ED = 'Eden, Seat of the Sanctum';
+prova(ED, '{T}: Add {C}: paga o Grizzly Bears com a Floresta', () => {
+  const e = cena({ campo: [[0, ED], [0, FO]], mao: [[0, GB]] }); ok(podeConjurar(e, GB), '{C} + {G}');
+});
+prova(ED, '{5}, {T}: Mill two cards. Then you may sacrifice this land. When you do, return another target permanent card from your graveyard to your hand: sacrifico e o Gigante volta', () => {
+  const e = cena({ campo: [[0, ED], ...terrenos(5, 0, PL)] }); e.por(0, HG, { zona: 'cemiterio' }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === ED && e.perg.ops.filter((q: any) => q.a === 'ativar' && e.objs[q.id].n === ED).indexOf(o) === e.perg.ops.filter((q: any) => q.a === 'ativar' && e.objs[q.id].n === ED).length - 1);
+  resolveTudo(e, e2(sim, alvoN(e, HG)));
+  ok(naZona(e, 0, 'mao').includes(HG), 'o Gigante voltou'); ok(!noCampo(e, 0).includes(ED), 'sacrificada'); ok(naZona(e, 0, 'cemiterio').includes(ED), 'Eden no cemitério');
+  igual(naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Wastes').length, 2, 'moeu 2');
+});
+prova(ED, 'controle: sem sacrificar, só moe 2 e o Gigante fica no cemitério', () => {
+  const e = cena({ campo: [[0, ED], ...terrenos(5, 0, PL)] }); e.por(0, HG, { zona: 'cemiterio' }); M.avancar(e);
+  const ops = e.perg.ops.filter((q: any) => q.a === 'ativar' && e.objs[q.id].n === ED); respE(e, (o: any) => o === ops[ops.length - 1]);
+  resolveTudo(e, nao); ok(noCampo(e, 0).includes(ED), 'fica'); ok(naZona(e, 0, 'cemiterio').includes(HG)); igual(naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Wastes').length, 2);
+});
+
+// ── Daybreak Coronet ({W}{W} Aura). Em falta: cair quando a outra Aura sai (303.4d) ──
+const DC = 'Daybreak Coronet', RO = 'Rancor';
+prova(DC, 'Enchant creature with another Aura attached to it: Urso sem Aura não é alvo (não conjura); com o Rancor, conjura e fica 7/5 (2+2+3 / 2+0+3) com primeiro ataque, vigilância e vínculo com a vida', () => {
+  const s = cena({ campo: [...terrenos(2, 0, PL), [0, GB]], mao: [[0, DC]] }); ok(!podeConjurar(s, DC), 'sem Aura no Urso');
+  const e = cena({ campo: [...terrenos(2, 0, PL), [0, GB], [0, RO]], mao: [[0, DC]] }); const u = objN(e, 0, GB);
+  objN(e, 0, RO).anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  conjura(e, DC, alvoN(e, GB, 0)); ok(objN(e, 0, DC)?.anexo?.id === u.id, 'presa ao Urso');
+  igual(pt(e, u), [7, 5]); for (const k of ['primeiroAtaque', 'vigilancia', 'vinculoVida']) ok(kw(e, u, k), k);
+});
+
+// ── Heliod, the Radiant Dawn // Heliod, the Warped Eclipse ({2}{W}{W} 4/4) ──
+const HE = 'Heliod, the Radiant Dawn';
+prova(HE, 'When Heliod enters, return target enchantment card that isn\'t a God from your graveyard: o Smile at Death volta; o Erebos (Deus) não é alvo', () => {
+  const e = cena({ campo: terrenos(4, 0, PL), mao: [[0, HE]] }); e.por(0, 'Erebos, God of the Dead', { zona: 'cemiterio' }); e.por(0, SD, { zona: 'cemiterio' });
+  let viu: string[] = [];
+  conjura(e, HE, (p: any) => { if (p.tipo !== 'alvo') return -1; viu = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === SD); });
+  ok(noCampo(e, 0).includes(HE)); ok(naZona(e, 0, 'mao').includes(SD), 'voltou'); ok(!viu.includes('Erebos, God of the Dead'), 'Deus não é alvo: ' + viu);
+});
+const transforma = (e: any) => { M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === HE); resolveTudo(e); };
+prova(HE, '{3}{U/P}: Transform Heliod (como feitiço): vira Heliod, the Warped Eclipse 4/6', () => {
+  const e = cena({ campo: [[0, HE], ...terrenos(3, 0, PL), [0, IS]] }); transforma(e);
+  const o = e.objs[e.campo.find((id: any) => e.objs[id].ctrl === 0 && M.dadoDe(e, e.objs[id]).n === 'Heliod, the Warped Eclipse')!];
+  ok(o, 'transformado'); igual(pt(e, o), [4, 6]);
+});
+prova(HE, 'Warped Eclipse: You may cast spells as though they had flash: conjuro o Grizzly Bears no turno do oponente', () => {
+  const e = cena({ campo: [[0, HE], ...terrenos(3, 0, PL), [0, IS], ...terrenos(2, 0, FO)], mao: [[0, GB]] }); transforma(e);
+  andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); M.avancar(e);
+  ok(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'oferece o Urso no turno dele');
+});
+prova(HE, 'Warped Eclipse: Spells you cast cost {1} less for each card your opponents have drawn this turn: o oponente comprou 2, o Hill Giant ({3}{R}) sai com 2 terrenos', () => {
+  const nova = () => cena({ campo: [[0, HE], ...terrenos(3, 0, PL), [0, IS], ...terrenos(2, 0, MT)], mao: [[0, HG]] });
+  const s = nova(); transforma(s); ok(!podeConjurar(s, HG), 'controle: sem compra dele, 2 Montanhas não pagam');
+  const e = nova(); M.comprar(e, 1, 2); transforma(e); ok(podeConjurar(e, HG), 'com 2 compras dele: custa {1}{R}');
+  const u = nova(); M.comprar(u, 0, 2); transforma(u); ok(!podeConjurar(u, HG), 'controle: as minhas compras não contam');
+});
+
+// ── Tempting Contract ({4} artefato) ──
+const TC = 'Tempting Contract';
+const tesouros = (e: any, j: number) => noCampo(e, j).filter((n: string) => n === 'Treasure').length;
+prova(TC, 'At the beginning of your upkeep, each opponent may create a Treasure. For each opponent who does, you create a Treasure: ele aceita, 1 para cada', () => {
+  const e = cena({ campo: [[0, TC]] }); minhaManut(e, sim); igual(tesouros(e, 1), 1, 'dele'); igual(tesouros(e, 0), 1, 'meu');
+});
+prova(TC, 'controle: ele recusa, ninguém ganha Tesouro', () => {
+  const e = cena({ campo: [[0, TC]] }); minhaManut(e, nao); igual(tesouros(e, 1), 0); igual(tesouros(e, 0), 0);
+});
+
+// ── Famished Worldsire ({5}{G}{G}{G} 0/0, resguardo {3}, devorar terreno 3) ──
+const FW = 'Famished Worldsire';
+prova(FW, 'Ward {3}', () => {
+  const e = cena({ campo: [[0, FW]] }); ok(kw(e, objN(e, 0, FW), 'resguardo'));
+});
+prova(FW, 'Devour land 3 + ETB look at the top X (X = poder), lands onto the battlefield tapped: sacrifico 1 Floresta, entra 3/3 e põe 3 Wastes virados', () => {
+  const e = cena({ campo: [...terrenos(8, 0, FO), [0, MT]], mao: [[0, FW]] }); let comeu = false;
+  conjura(e, FW, (p: any) => {
+    if (p.tipo === 'sacrificar') { if (comeu) return p.ops.findIndex((o: any) => o.a === 'nenhum' || o.a === 'pronto'); comeu = true; return p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === MT); }
+    return sim(p);
+  });
+  const o = objN(e, 0, FW); ok(o, 'entrou'); igual(pt(e, o), [3, 3], 'três marcadores');
+  ok(!noCampo(e, 0).includes(MT), 'a Montanha foi devorada');
+  const ws = e.campo.map((id: any) => e.objs[id]).filter((x: any) => x.n === 'Wastes' && x.ctrl === 0);
+  igual(ws.length, 3, 'olhou 3 e pôs os 3 terrenos'); ok(ws.every((x: any) => x.virada), 'virados');
+});
