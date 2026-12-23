@@ -1,0 +1,48 @@
+// src/motor/testes/prova/mesa-wraith23-10.test.ts — WRAITHSEER nuvem 23/12: famílias de "falta" consertadas pela causa. Esperado: Oracle.
+import { prova, cena as cenaBase, M, ok, igual, ativa, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, mais1, ate, atacaCom, fecha } from './ajuda';
+const cena = (cfg?: any): any => cenaBase(cfg);
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const pega = (e: any, n: string) => (p: any) => p.tipo === 'opcao' || p.tipo === 'sim' ? 0 : (p.ops || []).findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n));
+const GB = 'Grizzly Bears', SA = 'Serra Angel', OR = 'Ornithopter';
+const A: any = [0, OR];
+void naZona; void mais1;
+
+// ---------- família: "half your starting life total" (conta vidaInicial + divCima; a carta tinha 20 fixo) ----------
+// The Endstone: "At the beginning of your end step, your life total becomes half your starting life total, rounded up."
+const ES = 'The Endstone';
+prova(ES, 'no meu final, a vida vira metade da vida inicial, arredondada para cima (inicial 35 → 18)', () => {
+  const e = cena({ campo: [[0, ES]] }); e.jogs[0].vidaInicial = 35; e.jogs[0].vida = 7; andaAte(e, 'limpeza'); igual(vida(e, 0), 18);
+});
+prova(ES, 'controle: Commander comum (40) → 20; a vida do oponente não muda', () => {
+  const e = cena({ campo: [[0, ES]] }); andaAte(e, 'limpeza'); igual(vida(e, 0), 20); igual(vida(e, 1), 40);
+});
+prova('regra 119.5', 'vidaVira com conta vidaInicial/divCima: lê a vida inicial de quem controla', () => {
+  const e = cena(); e.jogs[0].vidaInicial = 31; igual(M.qtdConta(e, { conta: { de: 'voce', o: 'vidaInicial' }, divCima: 2 } as any, { voce: 0, este: -1 } as any), 16);
+});
+
+// ---------- família: filtro 'tipo' com subtipo ("creature or Vehicle card": Vehicle é subtipo, vai em 'sub' com 'ou') ----------
+// Oviya: "Each creature that's attacking one of your opponents has trample. {G}, {T}: You may put a creature or Vehicle card from
+// your hand onto the battlefield. If you put an artifact onto the battlefield this way, put two +1/+1 counters on it."
+const OV = 'Oviya, Automech Artisan';
+const poe = (n: string) => { const e = cena({ campo: [[0, OV, { obj: { doente: false } }], [0, 'Forest']], mao: [[0, n], A] }); ativa(e, OV); resolveTudo(e, pega(e, n)); return e; };
+prova(OV, 'Vehicle card (Smuggler\'s Copter, não é criatura na mão) entra, e por ser artefato com dois +1/+1', () => {
+  const e = poe("Smuggler's Copter"); const o = objN(e, 0, "Smuggler's Copter"); ok(o, 'entrou'); igual(mais1(o), 2);
+});
+prova(OV, 'criatura artefato (Ornithopter) ganha dois +1/+1; criatura comum (Urso) entra sem marcador', () => {
+  const e = poe(OR); igual(mais1(objN(e, 0, OR)), 2, 'Ornithopter');
+  const u = poe(GB); const b = objN(u, 0, GB); ok(b, 'Urso entrou'); igual(mais1(b), 0, 'Urso sem marcador');
+});
+prova(OV, 'controle: carta que não é criatura nem Veículo (Sol Ring) não entra', () => {
+  const e = poe('Sol Ring'); ok(!noCampo(e, 0).includes('Sol Ring'), 'ficou na mão');
+});
+prova(OV, 'atropelar só para quem ataca um oponente DA OVIYA: atacando o dono da Oviya não tem', () => {
+  const e = cena({ jogs: 3, campo: [[1, OV], [1, OR], [2, OR], [0, SA, { obj: { doente: false } }], [0, GB, { obj: { doente: false } }]] });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, SA), { jog: 1 }); atacaCom(e, objN(e, 0, GB), { jog: 2 }); fecha(e, 'atacar'); let viu: boolean[] = [];
+  andaAte(e, 'principal2', (p: any) => { if (!viu.length && e.turno.combate) viu = [M.temKw(e, objN(e, 0, SA), 'atropelar'), M.temKw(e, objN(e, 0, GB), 'atropelar')]; return p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1; });
+  igual(viu.length, 2, 'olhou em combate'); ok(!viu[0], 'o Anjo ataca o dono da Oviya: sem atropelar'); ok(viu[1], 'o Urso ataca outro oponente dela: atropelar');
+});
+prova('regra 205.3', "filtro: 'tipo' só aceita tipo de carta; subtipo (Vehicle) recusado, vai em 'sub'", () => {
+  ok(!M.filtroOk({ tipo: ['Creature', 'Vehicle'] } as any), 'Vehicle em tipo: não'); ok(M.filtroOk({ ou: [{ tipo: ['Creature'] }, { sub: ['Vehicle'] }] } as any), 'ou com sub: sim');
+  ok(M.filtroOk({ tipo: ['Permanent', 'Card'] } as any), 'palavras do motor: sim'); ok(!M.filtroOk({ tipoTodos: ['Equipment'] } as any), 'tipoTodos também');
+});
