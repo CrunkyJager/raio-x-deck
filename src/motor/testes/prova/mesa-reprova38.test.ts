@@ -384,3 +384,85 @@ prova('Bag of Tricks', 'd8 = 6 sem nenhuma criatura de VM 6: nada entra; as cart
   try { M.avancar(e); ativa(e, 'Bag of Tricks'); resolveTudo(e); } finally { M.aleat = orig; }
   igual([noCampo(e, 0).filter(n => n !== 'Bag of Tricks' && n !== 'Forest'), e.jogs[0].zonas.grimorio.length], [[], g0]);
 });
+
+// ---------- Ancient Brass Dragon: cemitérios de TODOS, sob MEU controle, teto de VM total ----------
+prova('Ancient Brass Dragon', 'd20 = 3: de dois cemitérios (meu Elfo VM 1 + Urso do oponente VM 2) entram os dois sob meu controle; o Gigante (VM 4) não cabe e fica', () => {
+  const e = cena({ campo: [[0, 'Ancient Brass Dragon']] }); const d = objN(e, 0, 'Ancient Brass Dragon'); d.doente = false;
+  e.por(0, 'Llanowar Elves', { zona: 'cemiterio' }); e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(1, 'Hill Giant', { zona: 'cemiterio' });
+  const ordem = ['Hill Giant', 'Grizzly Bears', 'Llanowar Elves']; const al = M.aleat; M.aleat = () => 0.1;   // 1 + floor(0.1 × 20) = 3
+  try {
+    ate(e, 'atacar'); atacaCom(e, d); fecha(e, 'atacar');
+    andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') return p.ops.findIndex((o: any) => o.a === 'pronto');
+      if (p.tipo === 'alvo') { for (const n of ordem) { const k = p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].zona === 'cemiterio' && e.objs[o.o].n === n); if (k >= 0) return k; } return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
+  } finally { M.aleat = al; }
+  igual(noCampo(e, 0).sort(), ['Ancient Brass Dragon', 'Grizzly Bears', 'Llanowar Elves'], 'Urso do oponente e Elfo meu, ambos sob meu controle');
+  ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'o Gigante ficou no cemitério do oponente');
+});
+
+// ---------- Odric: "cada combate" (inclusive o do oponente), até o fim do turno, só do que EU tenho ----------
+const ODX = 'Odric, Lunarch Marshal', GOX = 'Gollum, Obsessed Stalker';
+prova(ODX, 'no início do combate do OPONENTE também: Odric ganha skulk do meu Gollum; ao fim do turno perde (só "até o fim do turno")', () => {
+  const e = cena({ campo: [[0, ODX], [0, GOX]] }); chega(e, 1, 'principal1'); const od = objN(e, 0, ODX);
+  ok(!M.temKw(e, od, 'furtividade'), 'antes do combate não tem'); chega(e, 1, 'inicioCombate', e.turno.n - 1); M.avancar(e); resolveTudo(e);
+  ok(M.temKw(e, od, 'furtividade'), 'tem no combate do oponente');
+  chega(e, 0, 'principal1'); ok(!M.temKw(e, od, 'furtividade'), 'no turno seguinte (antes do combate) já perdeu');
+});
+prova(ODX, 'skulk do OPONENTE não conta: só criatura minha com a palavra-chave faz as outras ganharem', () => {
+  const e = cena({ campo: [[0, ODX], [0, URSO], [1, GOX]] }); inicioCombateX(e);
+  ok(!M.temKw(e, objN(e, 0, URSO), 'furtividade') && !M.temKw(e, objN(e, 0, ODX), 'furtividade'), 'sem skulk');
+});
+const inicioCombateX = (e: any) => { andaAte(e, 'inicioCombate'); M.avancar(e); resolveTudo(e); };
+prova(ODX, 'outras palavras: voar e vigilância de uma criatura minha (Serra Angel) passam ao Urso e ao Odric', () => {
+  const e = cena({ campo: [[0, ODX], [0, URSO], [0, 'Serra Angel']] }); inicioCombateX(e);
+  igual([URSO, ODX].map(n => [M.temKw(e, objN(e, 0, n), 'voar'), M.temKw(e, objN(e, 0, n), 'vigilancia')]), [[true, true], [true, true]]);
+});
+
+// ---------- Party Thrasher / Hoarding Broodlord: convocar na jogada de verdade ----------
+prova('Hoarding Broodlord', 'jogando de verdade: Sol Ring buscado e exilado é conjurado do exílio sem mana, só virando o Broodlord (convocar)', () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Swamp')], mao: [[0, 'Hoarding Broodlord']] }); e.por(0, 'Sol Ring', { zona: 'grimorio' });
+  conj(e, 'Hoarding Broodlord'); resolveTudo(e, (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Sol Ring') : 0);
+  const sr = e.jogs[0].zonas.exilio.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Sol Ring')!; ok(sr, 'Sol Ring exilado');
+  M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && o.id === sr.id), 'pode conjurar do exílio com os terrenos virados, via convocar');
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && o.id === sr.id)); resolveTudo(e);
+  igual(sr.zona, 'campo', 'Sol Ring entrou'); ok(objN(e, 0, 'Hoarding Broodlord').virada, 'o Broodlord foi virado para pagar');
+});
+prova('Hoarding Broodlord', 'terreno buscado e exilado pode ser JOGADO ("you may play it"), não só conjurado', () => {
+  const e = cena({ campo: [...terrenos(8, 0, 'Swamp')], mao: [[0, 'Hoarding Broodlord']] }); e.por(0, 'Forest', { zona: 'grimorio' });
+  conj(e, 'Hoarding Broodlord'); resolveTudo(e, (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Forest') : 0);
+  const fo = e.jogs[0].zonas.exilio.map((id: number) => e.objs[id]).find((o: any) => o.n === 'Forest')!; ok(fo, 'Forest exilada');
+  M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'terreno' && o.id === fo.id), 'oferece jogar o terreno do exílio');
+});
+prova('Party Thrasher', 'sem Thrasher, a mesma mágica no exílio não pode ser paga só virando criatura (controle da jogada real)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const sr = e.por(0, 'Sol Ring', { zona: 'exilio' });
+  ok(!M.convoca(e, 0, sr), 'sem convocar');
+});
+
+// ---------- Phantasmal Image: alvo de mágica de verdade ----------
+prova('Phantasmal Image', 'uma mágica real (Lightning Bolt) mirando a cópia a sacrifica; o Bolt não faz mais nada', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Mountain'], [1, 'Hill Giant']], mao: [[0, 'Phantasmal Image'], [0, 'Lightning Bolt']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Phantasmal Image'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  const img = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature'))!; ok(img, 'cópia no campo'); const vida = e.jogs[1].vida;
+  M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === img.id) : -1);
+  ok(!e.campo.includes(img.id), 'sacrificada ao virar alvo'); ok(naZona(e, 0, 'cemiterio').includes('Phantasmal Image'), 'no cemitério'); igual(e.jogs[1].vida, vida);
+});
+
+// ---------- Planar Nexus ----------
+const pacotesX = (e: any, o: any) => M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes);
+const maxCX = (ps: any[]) => Math.max(0, ...ps.map((p: any) => (p.C || 0) + (Array.isArray(p) ? p.filter((c: string) => c === 'C').length : 0)));
+prova('Planar Nexus', 'Nexus do OPONENTE não conta: a minha Urza\'s Tower segue dando só {C}', () => {
+  const e = cena({ campo: [[1, 'Planar Nexus'], [0, "Urza's Tower"]] }); M.avancar(e); igual(maxCX(pacotesX(e, objN(e, 0, "Urza's Tower"))), 1);
+});
+prova('Planar Nexus', "com o Nexus (Power-Plant e Tower), a Urza's Mine dá {C}{C}", () => {
+  const e = cena({ campo: [[0, 'Planar Nexus'], [0, "Urza's Mine"]] }); M.avancar(e); igual(maxCX(pacotesX(e, objN(e, 0, "Urza's Mine"))), 2);
+});
+
+// ---------- Grafdigger's Cage: jogada real de flashback e outras zonas ----------
+prova("Grafdigger's Cage", 'Faithless Looting com flashback no cemitério: sem a Cage é conjurável; com a Cage (do oponente) não', () => {
+  const tem = (cage: boolean) => { const e = cena({ campo: [...terrenos(3, 0, 'Mountain'), ...(cage ? [[1, "Grafdigger's Cage"]] : [])] }); const fl = e.por(0, 'Faithless Looting', { zona: 'cemiterio' }); M.avancar(e);
+    return e.perg.ops.some((o: any) => o.a === 'conjurar' && o.id === fl.id); };
+  igual([tem(false), tem(true)], [true, false]);
+});
+prova("Grafdigger's Cage", 'criatura que volta do EXÍLIO entra normalmente (só cemitério e grimório são barrados)', () => {
+  const e = cena({ campo: [[1, "Grafdigger's Cage"]] }); const g = e.por(0, 'Hill Giant', { zona: 'exilio' });
+  ok(M.aplicarEntrada(e, { id: g.id, ctrl: 0 }), 'entra'); igual(e.objs[g.id].zona, 'campo');
+});
