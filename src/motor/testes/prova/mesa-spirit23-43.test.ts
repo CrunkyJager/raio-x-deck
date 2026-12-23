@@ -102,3 +102,52 @@ prova(MO, '{T}: olha o topo do grimório do jogador alvo e pode pô-lo no cemit�
   }
 });
 
+// ── Padishah Emperor Shaddam IV ──
+const SD = 'Padishah Emperor Shaddam IV';
+const destroi = (e: any, os: any[], f = (_p: any) => -1) => { M.destruirGuardando(e, os, false, { voce: 0, alvos: [], ilegal: {}, lki: { alvos: [] } } as any); e.perg = null; M.avancar(e); resolveTudo(e, f); };
+const tesouros = (e: any) => e.campo.filter((id: number) => e.objs[id].ficha && e.objs[id].ctrl === 0 && e.objs[id].n === 'Treasure').length;
+prova(SD, 'When it enters, you become the monarch', () => {
+  const e = cena({ campo: terrenos(7, 0, 'Swamp'), mao: [[0, SD]] }); joga(e, SD); ok(noCampo(e, 0).includes(SD)); igual(e.monarca, 0, 'monarca');
+});
+prova(SD, 'outra criatura não-ficha morre enquanto sou monarca: posso pagar 1 de vida e criar um Tesouro (recusar: nada)', () => {
+  for (const [f, t] of [[sim, 1], [nao, 0]] as const) {
+    const e = cena({ campo: [[0, SD], [1, GB]] }); e.monarca = 0; const v = vida(e, 0);
+    destroi(e, [objN(e, 1, GB)], f); igual([tesouros(e), vida(e, 0)], [t, v - t], t ? 'pagou 1: Tesouro' : 'recusou');
+  }
+});
+prova(SD, 'controle: sem ser o monarca a morte não dá Tesouro', () => {
+  const e = cena({ campo: [[0, SD], [1, GB]] }); e.monarca = 1; destroi(e, [objN(e, 1, GB)], sim); igual(tesouros(e), 0);
+});
+prova(SD, 'no início do meu final: destrói a criatura de maior poder dos oponentes (o Urso menor fica; nada morre no combate)', () => {
+  const e = cena({ campo: [[0, SD], [1, GB], [1, HG]] }); const vistos: string[] = [];
+  const f = (p: any) => { if (p.tipo === 'atacar') return p.ops.findIndex((o: any) => o.a === 'pronto'); if (p.tipo === 'alvo') { vistos.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return p.ops.findIndex((o: any) => o.o !== undefined); } return -1; };
+  andaAte(e, 'final', f); ok(noCampo(e, 1).includes(HG), 'antes do gatilho o Gigante está lá'); andaAte(e, 'limpeza', f);
+  ok(vistos.every(n => n === HG), 'se perguntou, só o Gigante: ' + vistos); ok(!noCampo(e, 1).includes(HG) && noCampo(e, 1).includes(GB), 'Gigante destruído, Urso fica');
+});
+
+// ── Paul Atreides, Ducal Heir ──
+const PA = 'Paul Atreides, Ducal Heir';
+const ativas = (e: any, n: string) => { e.perg = null; M.avancar(e); return opsDe(e, 'ativar').filter((o: any) => e.objs[o.id].n === n).length; };
+prova(PA, 'Training: atacando junto com outra criatura de poder maior ganha +1/+1; com uma de poder igual, não', () => {
+  for (const [com, n] of [[HG, 1], [LE, 0]] as const) {
+    const e = cena({ campo: [[0, PA], [0, com]] }); ok(M.temKw(e, objN(e, 0, PA), 'vigilancia'));
+    ate(e, 'atacar'); atacaCom(e, objN(e, 0, PA)); atacaCom(e, objN(e, 0, com)); fecha(e, 'atacar'); resolveTudo(e);
+    igual(mais1(objN(e, 0, PA)), n, com);
+  }
+});
+prova(PA, '{T}: +1/+1 em cada outra criatura minha, só com poder 4 ou mais (com 3, não ativa)', () => {
+  const b = cena({ campo: [[0, PA, { obj: { marc: { '+1/+1': 2 } } }], [0, GB]] }); igual(ativas(b, PA), 0, 'poder 3: não');
+  const e = cena({ campo: [[0, PA, { obj: { marc: { '+1/+1': 3 } } }], [0, GB], [1, HG]] }); igual(ativas(e, PA), 1, 'poder 4: sim');
+  ativa(e, PA); resolveTudo(e); igual([mais1(objN(e, 0, GB)), mais1(objN(e, 0, PA)), mais1(objN(e, 1, HG))], [1, 3, 0], 'só as outras minhas');
+});
+
+// ── Baron Vladimir Harkonnen ──
+const BV = 'Baron Vladimir Harkonnen';
+prova(BV, '{T}, sacrificar outra criatura lendária: oponente alvo sacrifica uma criatura não-ficha e perde 3; o sacrifício dele me faz comprar', () => {
+  const e = cena({ campo: [[0, BV], [0, PI], [1, GB]] }); igual(ativas(e, BV), 1); const v = vida(e, 1), m = mao(e, 0);
+  ativa(e, BV); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  ok(!noCampo(e, 0).includes(PI) && !noCampo(e, 1).includes(GB), 'Irulan e Urso saíram'); igual(vida(e, 1), v - 3, 'perdeu 3'); igual(mao(e, 0), m + 1, 'comprei 1');
+});
+prova(BV, 'controle: sem outra criatura lendária não ativa (o Urso comum não paga)', () => {
+  const e = cena({ campo: [[0, BV], [0, GB], [1, HG]] }); igual(ativas(e, BV), 0);
+});
