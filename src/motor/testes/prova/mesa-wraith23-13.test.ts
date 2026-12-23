@@ -103,3 +103,23 @@ prova(TT, 'controle: atacar outro jogador não sacrifica', () => {
 prova('regra 508.1', "atacaJogador defensor 'encantadoOuPw': aceito no gatilho", () => {
   ok(M.gatOk({ ev: 'atacaJogador', jog: 'voce', defensor: 'encantadoOuPw', fx: [{ op: 'sacrificar', em: 'este' }] } as any), 'aceita');
 });
+
+// ---------- família: filtro do Portador do Anel (filtro portador, estado/filtros.ts) — contar o poder do seu Portador ----------
+// One Ring to Rule Them All: "I — The Ring tempts you, then each player mills cards equal to your Ring-bearer's power."
+const OR = 'One Ring to Rule Them All';
+const anel = (campo: any[]) => {
+  const e = cena({ campo: [[0, OR], ...campo] }); for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) e.por(j, 'Wastes', { zona: 'grimorio' });
+  const o = objN(e, 0, OR); (o.marc as any).lore = 0; M.porHistoria(e, o, 1); M.avancar(e); resolveTudo(e); return e;
+};
+prova(OR, 'I — o Anel tenta você e cada jogador mói o poder do seu Portador (Gigante 3/3: 3 cartas cada)', () => {
+  const e = anel([[0, HG]]); ok(M.ehPortador(e, objN(e, 0, HG)), 'o Gigante é o Portador');
+  igual([naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Wastes').length, naZona(e, 1, 'cemiterio').length], [3, 3], 'três cada');
+});
+prova(OR, 'controle: sem criatura não há Portador, ninguém mói; a criatura do oponente não conta', () => {
+  const e = anel([[1, HG]]); igual([naZona(e, 0, 'cemiterio').filter((n: string) => n === 'Wastes').length, naZona(e, 1, 'cemiterio').length], [0, 0], 'nada moído');
+});
+prova('regra 701.54', 'filtro portador: só o Portador do Anel bate', () => {
+  const e = anel([[0, HG], [0, GB]]); const p = M.ehPortador(e, objN(e, 0, HG)) ? HG : GB, q = p === HG ? GB : HG;
+  ok(M.bate(e, objN(e, 0, p), { portador: true }, { voce: 0 }), 'o Portador bate'); ok(!M.bate(e, objN(e, 0, q), { portador: true }, { voce: 0 }), 'a outra não');
+  ok(M.filtroOk({ portador: true }), 'filtro aceito');
+});

@@ -699,6 +699,10 @@
           "$ref": "#/$defs/filtro",
           "description": "presa (Aura/Equipamento) a um objeto que bate no filtro (\"each Aura you control that's attached to a creature\": Sage's Reverie)"
         },
+        "portador": {
+          "type": "boolean",
+          "description": "true = é o Portador do Anel de quem o controla (701.54; \"your Ring-bearer's power\": One Ring to Rule Them All com ctrl voce)"
+        },
         "alheia": {
           "type": "boolean",
           "description": "true = quem controla (na pilha: quem conjura) não é o dono (\"a spell they don't own\": Gonti, Night Minister; \"creature you control but don't own\"); false = é o dono"
