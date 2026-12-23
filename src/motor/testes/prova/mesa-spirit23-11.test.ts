@@ -54,3 +54,53 @@ prova(GC, 'controle: virada, não cria', () => {
   const e = cena({ campo: [[0, GC, { virada: true }], ...terrenos(2, 0, 'Forest')], mao: [[0, 'Grizzly Bears']] }); conjura(e, 'Grizzly Bears');
   igual(temMyr(e, 0), 0);
 });
+
+// ── Sanctum of Ugin ──
+const SU = 'Sanctum of Ugin';
+const noGrim = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'grimorio' });
+const pega = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n));
+prova(SU, 'conjura mágica incolor de valor 7+ (Myr Battlesphere): pode sacrificar e busca criatura incolor para a mão', () => {
+  const e = cena({ campo: [[0, SU], ...terrenos(7, 0, 'Wastes')], mao: [[0, 'Myr Battlesphere']] }); noGrim(e, 'Wurmcoil Engine'); noGrim(e, 'Grizzly Bears');
+  conjura(e, 'Myr Battlesphere', (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'buscar' ? pega(e, 'Wurmcoil Engine')(p) : -1);
+  ok(naZona(e, 0, 'cemiterio').includes(SU), 'sacrificou'); ok(naZona(e, 0, 'mao').includes('Wurmcoil Engine'), 'Wurmcoil na mão');
+});
+prova(SU, 'recusa o "may": fica no campo e não busca; valor 6 (Wurmcoil Engine) não dispara', () => {
+  const e = cena({ campo: [[0, SU], ...terrenos(7, 0, 'Wastes')], mao: [[0, 'Myr Battlesphere']] }); noGrim(e, 'Wurmcoil Engine');
+  conjura(e, 'Myr Battlesphere', (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1);
+  ok(noCampo(e, 0).includes(SU), 'ficou'); ok(!naZona(e, 0, 'mao').includes('Wurmcoil Engine'));
+  const s = cena({ campo: [[0, SU], ...terrenos(6, 0, 'Wastes')], mao: [[0, 'Wurmcoil Engine']] }); let perguntou = false;
+  conjura(s, 'Wurmcoil Engine', (p: any) => { if (p.tipo === 'talvez') perguntou = true; return -1; });
+  ok(!perguntou && noCampo(s, 0).includes(SU), 'valor 6: nada');
+});
+prova(SU, '{T}: Add {C} (paga um Sol Ring)', () => {
+  const e = cena({ campo: [[0, SU]], mao: [[0, 'Sol Ring']] }); conjura(e, 'Sol Ring'); ok(noCampo(e, 0).includes('Sol Ring'));
+});
+
+// ── Nightshade Dryad ──
+const ND = 'Nightshade Dryad';
+prova(ND, '{T}: Add {C} ou mana de qualquer cor (paga Lightning Bolt {R} e Sol Ring {1})', () => {
+  const e = cena({ campo: [[0, ND]], mao: [[0, 'Lightning Bolt']] });
+  conjura(e, 'Lightning Bolt', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  ok(naZona(e, 0, 'cemiterio').includes('Lightning Bolt'), 'qualquer cor: {R}'); igual(e.jogs[1].vida, 37);
+  const s = cena({ campo: [[0, ND]], mao: [[0, 'Sol Ring']] }); conjura(s, 'Sol Ring'); ok(noCampo(s, 0).includes('Sol Ring'), '{C}');
+});
+prova(ND, 'Deathtouch', () => {
+  ok(M.temKw(cena({ campo: [[0, ND]] }), objN(cena({ campo: [[0, ND]] }), 0, ND), 'toqueMortifero'));
+});
+
+// ── Greensleeves, Maro-Sorcerer ──
+const GS = 'Greensleeves, Maro-Sorcerer';
+prova(GS, 'P/T = número de terrenos que você controla (os do oponente não contam)', () => {
+  const e = cena({ campo: [[0, GS], ...terrenos(4, 0, 'Forest'), ...terrenos(3, 1, 'Forest')] }); const g = objN(e, 0, GS);
+  igual([M.poder(e, g), M.resistencia(e, g)], [4, 4]);
+});
+prova(GS, 'Landfall: terreno meu entra, ficha 3/3 verde Badger', () => {
+  const e = cena({ campo: [[0, GS], [0, 'Forest']], mao: [[0, 'Forest']] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno'); resolveTudo(e);
+  const b = e.campo.map((id: number) => e.objs[id]).find((o: any) => /Badger/.test(o.n)); ok(b, 'ficha: ' + noCampo(e, 0)); igual([M.poder(e, b), M.resistencia(e, b)], [3, 3]);
+  igual([M.poder(e, objN(e, 0, GS))], [2], 'duas Florestas');
+});
+prova(GS, 'Protection from planeswalkers and from Wizards (criatura comum não)', () => {
+  const e = cena({ campo: [[0, GS]] }); const g = objN(e, 0, GS);
+  ok(M.protegeDe(e, g, { tipos: ['Planeswalker'] }), 'planeswalker'); ok(M.protegeDe(e, g, { tipos: ['Creature'], sub: ['Human', 'Wizard'] }), 'Wizard');
+  ok(!M.protegeDe(e, g, { tipos: ['Creature'], sub: ['Bear'] }), 'urso não');
+});
