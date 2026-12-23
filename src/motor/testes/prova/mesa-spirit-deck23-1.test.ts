@@ -135,3 +135,78 @@ prova(FF, 'Put any number of target creature cards from your graveyard on top of
   const comprada = naZona(e, 0, 'mao').filter(n => n === GB || n === HG); igual(comprada.length, 1, 'comprou uma delas');
   const g = e.jogs[0].zonas.grimorio; ok([GB, HG].includes(e.objs[g[g.length - 1]].n), 'a outra está no topo');
 });
+
+// ── Frogtosser Banneret ({1}{B} Goblin Rogue 1/1, pressa) ──
+const FB = 'Frogtosser Banneret';
+prova(FB, 'Haste; Goblin spells you cast cost {1} less: o Boggart Brute ({2}{R}) sai com duas Montanhas', () => {
+  const e = cena({ campo: [[0, FB], ...terrenos(2, 0, MT)], mao: [[0, BB]] }); const b = objN(e, 0, FB); igual(pt(e, b), [1, 1]); ok(kw(e, b, 'pressa'));
+  ok(podeConjurar(e, BB), 'Goblin mais barato'); const c = cena({ campo: [...terrenos(2, 0, MT)], mao: [[0, BB]] }); ok(!podeConjurar(c, BB), 'controle: sem a Banneret não');
+});
+prova(FB, 'Rogue spells também (Orzhov Enforcer {1}{B} com um Pântano); o Urso não fica mais barato', () => {
+  const e = cena({ campo: [[0, FB], [0, SW]], mao: [[0, OE]] }); ok(podeConjurar(e, OE), 'Rogue por {B}');
+  const u = cena({ campo: [[0, FB], [0, FO]], mao: [[0, GB]] }); ok(!podeConjurar(u, GB), 'Urso continua {1}{G}');
+});
+
+// ── Gorbag of Minas Morgul ({1}{B} Orc Soldier 2/2, lendária) ──
+const GO = 'Gorbag of Minas Morgul';
+prova(GO, 'Orc seu causa dano de combate: pode sacrificá-lo; quando o faz, • Draw a card', () => {
+  const e = cena({ campo: [[0, GO]] }); M.avancar(e); const m0 = mao(e); ataca(e, [GO], ou(sim, modo(0)));
+  igual(vida(e, 1), 38, '2 de dano'); ok(naZona(e, 0, 'cemiterio').includes(GO), 'sacrificou o Gorbag'); igual(mao(e), m0 + 1, 'comprou 1');
+});
+prova(GO, 'Goblin seu (Boggart Brute) causa dano: sacrifica; • Create a Treasure token; o Gorbag fica', () => {
+  const e = cena({ campo: [[0, GO], [0, BB]] }); ataca(e, [BB], ou(sim, modo(1)));
+  ok(naZona(e, 0, 'cemiterio').includes(BB), 'o Brute foi sacrificado'); ok(noCampo(e, 0).includes(GO));
+  const f = fichas(e); igual(f.length, 1); igual(f[0].n, 'Treasure');
+});
+prova(GO, 'não sacrificar: nada acontece; controle: o Urso (nem Goblin nem Orc) não dispara', () => {
+  const e = cena({ campo: [[0, GO], [0, BB]] }); M.avancar(e); const m0 = mao(e); ataca(e, [BB], nao);
+  ok(noCampo(e, 0).includes(BB), 'Brute fica'); igual(mao(e), m0); igual(fichas(e).length, 0);
+  const u = cena({ campo: [[0, GO], [0, GB]] }); let perguntou = false;
+  ataca(u, [GB], (p: any) => { if (p.tipo === 'talvez' || p.tipo === 'modo') perguntou = true; return -1; });
+  ok(!perguntou, 'sem gatilho'); ok(noCampo(u, 0).includes(GB));
+});
+
+// ── Krark, the Thumbless (já no banco) ──
+const KR = 'Krark, the Thumbless';
+const alvoJ = (j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === j) : -1;
+const krark = (cara: boolean) => comMoeda(cara, () => {
+  const e = cena({ campo: [[0, KR], [0, MT]], mao: [[0, LB]] }); const v = vida(e, 1); conjura(e, LB, alvoJ(1));
+  return [v - vida(e, 1), naZona(e, 0, 'mao').includes(LB), naZona(e, 0, 'cemiterio').includes(LB)];
+});
+prova(KR, '2/2 Goblin Wizard com Partner', () => { const e = cena({ campo: [[0, KR]] }); const o = objN(e, 0, KR); igual(pt(e, o), [2, 2]); ok(kw(e, o, 'parceiro')); });
+prova(KR, 'If you win the flip, copy that spell: o Bolt e a cópia causam 6', () => { igual(krark(true), [6, false, true]); });
+prova(KR, 'If you lose the flip, return that spell to its owner\'s hand: o Bolt não resolve', () => { igual(krark(false), [0, true, false]); });
+prova(KR, 'controle: mágica de criatura não dispara (o Urso entra mesmo perdendo a moeda)', () => {
+  const e = cena({ campo: [[0, KR], ...terrenos(2, 0, FO)], mao: [[0, GB]] }); comMoeda(false, () => conjura(e, GB)); ok(noCampo(e, 0).includes(GB));
+});
+
+// ── Restless Spire (já no banco) ──
+const RS = 'Restless Spire';
+prova(RS, 'This land enters tapped; {T}: Add {U} or {R}', () => {
+  const e = cena({ mao: [[0, RS]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === RS); resolveTudo(e);
+  const o = objN(e, 0, RS); ok(o && o.virada, 'entrou virada');
+  const d = M.dadoDe(e, o); igual(d.atv.find((a: any) => a.deMana).fx[0].prod, ['U', 'R']);
+});
+prova(RS, '{U}{R}: vira 2/1 Elemental azul e vermelho (ainda terreno), com primeiro ataque no seu turno; ataca e vidência 1', () => {
+  const e = cena({ campo: [[0, RS], [0, IS], [0, MT]] }); M.avancar(e); pronta(objN(e, 0, RS)); ativa(e, RS, 0); resolveTudo(e);
+  const o = objN(e, 0, RS); ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Land'), 'criatura e terreno'); igual(pt(e, o), [2, 1]);
+  ok(temSub(e, o, 'Elemental')); ok(kw(e, o, 'primeiroAtaque'), 'primeiro ataque no meu turno');
+  let viu = false; ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar');
+  andaAte(e, 'principal2', semBloqueio((p: any) => { if (/videncia|scry/i.test(p.tipo + JSON.stringify(p.ctx || {}))) viu = true; return -1; }));
+  ok(viu, 'vidência 1 ao atacar'); igual(vida(e, 1), 38, '2 de dano');
+});
+prova(RS, 'controle: sem ativar não é criatura', () => { const e = cena({ campo: [[0, RS]] }); ok(!M.temTipo(e, objN(e, 0, RS), 'Creature')); });
+
+// ── Cori-Steel Cutter (já no banco) ──
+const CC = 'Cori-Steel Cutter';
+prova(CC, 'Equip {1}{R}: equipada +1/+1, atropelar e pressa', () => {
+  const e = cena({ campo: [[0, CC], [0, GB], ...terrenos(2, 0, MT)] }); M.avancar(e); ativa(e, CC); resolveTudo(e, alvoN(e, GB, 0));
+  const u = objN(e, 0, GB); igual(pt(e, u), [3, 3]); ok(kw(e, u, 'atropelar') && kw(e, u, 'pressa'));
+});
+prova(CC, 'Flurry: na segunda mágica do turno cria Monk 1/1 branco com proeza e pode equipá-lo; a primeira não', () => {
+  const e = cena({ campo: [[0, CC], ...terrenos(2, 0, MT)], mao: [[0, LB], [0, LB]] });
+  conjura(e, LB, alvoJ(1)); igual(fichas(e).length, 0, 'primeira: nada');
+  conjura(e, LB, ou(alvoJ(1), sim)); const f = fichas(e); igual(f.length, 1, 'segunda: um Monk');
+  ok(temSub(e, f[0], 'Monk') && kw(e, f[0], 'proeza')); igual((objN(e, 0, CC) as any).anexo?.id, f[0].id, 'a Cutter foi presa ao Monk');
+  igual(pt(e, f[0]), [2, 2], '+1/+1 da Cutter');
+});
