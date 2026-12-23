@@ -10,11 +10,13 @@ type Perguntar = ((j: number, tipo: string, ops: any[], extra?: any) => any) & {
 
 Object.assign(H, {
   // votos: o nome de cada opção; modos: os efeitos de cada voto nela (mesma ordem); mais: votos a mais de quem controla
+  // maioria k: "Will of the council": só a opção com mais votos acontece, uma vez; empate → a opção k (Coercive Portal)
   votar: {
-    campos: ['votos', 'modos', 'mais'],
+    campos: ['votos', 'modos', 'mais', 'maioria'],
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => Array.isArray(f.votos) && f.votos.length > 1 && f.votos.every((v: unknown) => typeof v === 'string')
       && Array.isArray(f.modos) && f.modos.length === f.votos.length && (f.mais === undefined || Number.isInteger(f.mais))
+      && (f.maioria === undefined || (Number.isInteger(f.maioria) && f.maioria >= 0 && f.maioria < f.votos.length))
       && [undefined, 'cadaJogador', 'cadaOponente'].includes(f.quem)
       && comCada(() => f.modos.every((m: Efeito[]) => Array.isArray(m) && m.length > 0 && M.fxSuportado(m, { topo: false }))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask?: Perguntar) {
@@ -29,7 +31,7 @@ Object.assign(H, {
             const k = r && Number.isInteger(r.k) ? r.k : 0; votos.push({ k, j }); M.log(e, e.jogs[j].nome, soOp ? 'escolhe' : 'vota em', f.votos[k]);
           }
         }
-        R = ctx.votacao = { fila: votos.sort((a, b) => a.k - b.k), i: 0, m: 0 };
+        R = ctx.votacao = { fila: f.maioria === undefined ? votos.sort((a, b) => a.k - b.k) : [{ k: maisVotada(votos, f), j: ctx.voce }], i: 0, m: 0 };
         if (ask && ask.etapa) ask.etapa();
       }
       while (R.i < R.fila.length && !e.fim) {
@@ -41,6 +43,11 @@ Object.assign(H, {
     },
   },
 } satisfies Record<string, Manipulador>);
+// a opção com mais votos; empate no topo → f.maioria ("If homage gets more votes or the vote is tied", Coercive Portal)
+function maisVotada(votos: { k: number }[], f: Efeito): number {
+  const n = f.votos.map((_: string, k: number) => votos.filter(v => v.k === k).length), top = Math.max(...n);
+  return n.filter((x: number) => x === top).length > 1 ? f.maioria : n.indexOf(top);
+}
 
 // ---------- a IA votando: quem lançou quer o modo que mais vale para ele; os outros, o que menos vale ----------
 function valeVoto(e: Estado, de: number, votante: number, f: Efeito): number {

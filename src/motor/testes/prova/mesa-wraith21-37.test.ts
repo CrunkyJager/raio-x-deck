@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-37.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, ate, atacaCom, fecha, andaAte, respE, resolveTudo } from './ajuda';
+import { prova, cena, M, ok, igual, objN, ate, atacaCom, fecha, andaAte, respE, resolveTudo, naZona } from './ajuda';
 
 // ── família "total mana value N or less" (601.2c): vmTotal contado (o d20) nos alvos e vmTotal no buscar ──
 const ABD = 'Ancient Brass Dragon', PH = 'Protean Hulk';
@@ -127,3 +127,26 @@ prova('regra: "you may choose" recusado', 'sem escolher, cada ficha fica como er
   const { e, fichas } = brudi(false); igual(fichas.map((o: any) => M.poder(e, o)).sort(), [1, 2, 4]);
 });
 
+// ── família "Will of the council" (votar maioria: só a mais votada acontece, uma vez; empate → a opção indicada) ──
+const CP = 'Coercive Portal';
+const portal = (v0: number, v1: number) => {
+  const e = cena({ campo: [[0, CP], [0, 'Forest'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  proximoTurno(e); const mao0 = e.jogs[0].zonas.mao.length;
+  andaAte(e, 'compra', (p: any) => p.tipo === 'voto' ? p.ops.findIndex((o: any) => o.k === (e.perg!.j === 0 ? v0 : v1)) : -1);
+  return { e, comprou: e.jogs[0].zonas.mao.length - mao0, campo: e.campo.map((id: number) => e.objs[id].n).sort() };
+};
+prova(CP, 'manutenção: carnificina 2 × 0 → sacrifica o Portal e destrói toda permanente não terreno (o Forest fica); não compra', () => {
+  const r = portal(0, 0); igual(r.campo, ['Forest']); ok(naZona(r.e, 0, 'cemiterio').includes(CP), 'o Portal no cemitério');
+});
+prova(CP, 'empate 1 × 1 e homenagem 2 × 0 → compra uma a mais que a carnificina; nada é destruído', () => {
+  const c = portal(0, 0), t = portal(0, 1), h = portal(1, 1);
+  igual([t.comprou - c.comprou, h.comprou - c.comprou], [1, 1]);
+  igual(t.campo, [CP, 'Forest', 'Grizzly Bears', 'Hill Giant'].sort());
+});
+prova('regra: votar sem maioria ("council\'s dilemma")', 'controle: cada voto acontece; com maioria, só uma vez', () => {
+  const vota = (maioria?: number) => { const e = cena(); const m = e.jogs[0].zonas.mao.length;
+    M.executar(e, { op: 'votar', votos: ['a', 'b'], ...(maioria === undefined ? {} : { maioria }), modos: [[{ op: 'comprar', quem: 'voce', qtd: 1 }], [{ op: 'ganharVida', quem: 'voce', qtd: 1 }]] } as any,
+      { voce: 0, alvos: [], lki: {} } as any, ((_j: number, _t: string, ops: any[]) => ops[0]) as any);
+    return e.jogs[0].zonas.mao.length - m; };
+  igual([vota(), vota(1)], [2, 1]);
+});
