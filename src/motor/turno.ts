@@ -277,10 +277,10 @@ M.abe = e => {
       if (!o.anexo) continue;
       const t = M.anexadoA(e, o), aura = (M.dadoDe(e, o).sub || []).includes('Aura');
       if (o.concedida && (!t || !M.temTipo(e, t, 'Creature'))) {     // 702.103f: concedida solta (ou em ilegal) fica no campo e volta a ser criatura
-        o.anexo = null; o.concedida = false; e.vCamada = (e.vCamada || 0) + 1; mudou = true; M.log(e, o.n, 'solta: volta a ser criatura (702.103f)'); continue;
+        M.soltarAnexo(e, o); o.concedida = false; mudou = true; M.log(e, o.n, 'solta: volta a ser criatura (702.103f)'); continue;
       }
       if (aura ? !t || M.protegeDe(e, t, M.dadoDe(e, o), o) : !t || !M.temTipo(e, t, 'Creature') || M.temTipo(e, o, 'Creature') || M.protegeDe(e, t, M.dadoDe(e, o), o)) {   // 702.16c-d: proteção solta a Aura/o Equipamento
-        if (aura) morrem.push(id); else { o.anexo = null; e.vCamada = (e.vCamada || 0) + 1; mudou = true; }
+        if (aura) morrem.push(id); else { M.soltarAnexo(e, o); mudou = true; }
       }
     }
     // CR 303.7a / 704.5y: mais de um Role do mesmo controlador no mesmo permanente → só o mais novo fica

@@ -18,5 +18,5 @@ M.escolherDesan = (e: Estado, j: number, c: Custo, fonte: Obj, ask: Responder) =
 };
 M.pagarDesan = (e: Estado, desan: { id: number; ts: number }[]) => {
   for (const l of desan) { const x = e.objs[l.id]; if (!x || x.ts !== l.ts || !x.anexo) continue;
-    const de = M.anexadoA(e, x); x.anexo = null; e.vCamada = (e.vCamada || 0) + 1; M.log(e, x.n, 'desanexado de', de ? de.n : '?', '(custo)'); }
+    const de = M.anexadoA(e, x); M.soltarAnexo(e, x); M.log(e, x.n, 'desanexado de', de ? de.n : '?', '(custo)'); }
 };
