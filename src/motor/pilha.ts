@@ -348,7 +348,7 @@ function naoAnulavel(e: Estado, o: Obj) {
   if (o.hab) return null; if (o.pil && o.pil.semAnular) return { n: o.pil.semAnular, id: -1 };   // paga com a mana da Cavern of Souls (mana-plano.ts)
   const fontes = [o, ...M.indiceCampo(e).sb.map((i: number) => e.objs[i])];
   for (const F of fontes) for (const sb of M.dadoDe(e, F).subst || []) {
-    if (sb.ev !== 'anulada' || !M.substOk(sb)) continue;
+    if (sb.ev !== 'anulada' || !M.substOk(sb) || !M.anulaPorOk(e, sb, F.ctrl)) continue;
     if (sb.quem && sb.quem.este ? F.id !== o.id : F.zona !== 'campo' || (sb.quem && !M.bate(e, o, sb.quem, { voce: F.ctrl, este: F.id }))) continue;
     if (sb.se) { let ok = false; try { ok = M.condicao(e, sb.se, { voce: F.ctrl ?? F.dono, este: F.id }); } catch (_) { ok = false; } if (!ok) continue; }
     return F;

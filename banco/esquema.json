@@ -4437,7 +4437,7 @@
         },
         "por": {
           "$ref": "#/$defs/filtro",
-          "description": "fonte do evento"
+          "description": "fonte do evento; na anulada, quem anula: a mágica na pilha que bate o filtro (\"can't be countered by blue or black spells\", Autumn's Veil: por {cor:[U,B]}); habilidade e regra não batem"
         },
         "se": {
           "$ref": "#/$defs/cond"

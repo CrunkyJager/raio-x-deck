@@ -72,3 +72,31 @@ prova('regra: próxima mágica do tipo (subst anulada)', 'o efeito prende só a 
   ok(!M.proximaBate(e, t, gb) && M.proximaBate(e, t, lb), 'criatura não, instantânea sim');
   ok(M.proximaBate(e, { ...t, subst: [{ ev: 'anulada', quem: { zona: 'pilha' } }] }, gb), 'sem filtro: qualquer uma');
 });
+
+// ── família "can't be countered by <cor> spells" (subst anulada com por = quem anula) ──
+const AV = "Autumn's Veil";
+const veu = (contraN: string, ilhas: string[], comVeu = true) => {
+  const e = cena({ campo: [...terrenos(1), ...(comVeu ? terrenos(1, 0, 'Forest') : []), ...ilhas.map(n => [1, n])], mao: [[0, 'Lightning Bolt'], ...(comVeu ? [[0, AV]] : [])] });
+  e.por(1, contraN, { zona: 'mao' }); M.avancar(e);
+  if (comVeu) { respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === AV); resolveTudo(e); M.avancar(e); }
+  const v = e.jogs[1].vida; respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+  for (let g = 0; e.perg && e.perg.tipo === 'alvo' && g < 3; g++) respE(e, (o: any) => o.jog === 1);
+  for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  ok(e.perg && e.perg.j === 1, 'oponente com prioridade'); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === contraN);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Lightning Bolt') : -1);
+  return v - e.jogs[1].vida;
+};
+prova(AV, "Spells you control can't be countered by blue or black spells this turn: Counterspell (azul) não anula o Bolt", () => {
+  igual(veu('Counterspell', ['Island', 'Island']), 3);
+});
+prova(AV, 'controle: sem o Véu o Counterspell anula; com o Véu, Mana Tithe (branca) anula', () => {
+  igual(veu('Counterspell', ['Island', 'Island'], false), 0, 'sem o Véu');
+  igual(veu('Mana Tithe', ['Plains']), 0, 'Mana Tithe (branca) anula: sem mana para pagar o {1}');
+});
+prova('regra: subst anulada com por', 'o por filtra quem anula: mágica vermelha/azul na pilha, habilidade (fonte no campo) não bate', () => {
+  const e = cena({ campo: [[0, 'Island']] }); const sb = { ev: 'anulada', quem: { zona: 'pilha' }, por: { cor: ['U', 'B'] }, muda: { impedir: true } };
+  ok(M.substOk(sb), 'formato aceito');
+  const cs = e.por(1, 'Counterspell', { zona: 'pilha' }), lb = e.por(1, 'Lightning Bolt', { zona: 'pilha' }), il = objN(e, 0, 'Island');
+  const com = (id: number) => { e.fxFonte = id; try { return M.anulaPorOk(e, sb, 0); } finally { e.fxFonte = undefined; } };
+  igual([com(cs.id), com(lb.id), com(il.id), M.anulaPorOk(e, sb, 0)], [true, false, false, false]);
+});

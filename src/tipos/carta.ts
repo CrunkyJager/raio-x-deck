@@ -1322,7 +1322,7 @@ export interface RxFx {
   gat?: RxGat[];
   emblema?: boolean;
   /**
-   * efeitoTemporario: vale só para a próxima mágica que você conjurar (Mistrise Village: subst anulada)
+   * efeitoTemporario: vale só para a próxima mágica que você conjurar (Mistrise Village: subst anulada); a próxima DO TIPO vem do filtro do est (afeta/f) ou do quem da subst anulada ({zona:pilha, tipo:[Instant,Sorcery]}: Overmaster) — mágica de outro tipo não gasta o efeito
    */
   proximaMagica?: boolean;
   /**
@@ -1702,7 +1702,7 @@ export interface RxFx {
    */
   atv?: RxAtv[];
   /**
-   * copiarPermanente (707.9b): a cópia não é lendária (Spark Double)
+   * copiarPermanente e copiarMagica (707.9b/707.10): a cópia não é lendária (Spark Double; Double Major: a cópia da mágica de criatura lendária entra como ficha não lendária)
    */
   naoLendaria?: boolean;
   /**
@@ -3016,7 +3016,7 @@ export interface RxSubst {
   jog?: RxJogador;
   combate?: boolean;
   /**
-   * fonte do evento
+   * fonte do evento; na anulada, quem anula: a mágica na pilha que bate o filtro ("can't be countered by blue or black spells", Autumn's Veil: por {cor:[U,B]}); habilidade e regra não batem
    */
   por?: RxFiltro;
   se?: RxCond;

@@ -79,6 +79,7 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
 // substituições (CR 614) que o motor aplica de verdade; o resto é recusado (a cobertura conta como trava). Lidas em:
 // entra (decidirEntrada/aplicarEntrada), ganhaVida (estado.ts), ficha (criarFichas), marcador (porMarcadores),
 // dano (substDano), anulada (pilha.ts), morre/vaiCemiterio (estado.ts, M.destinoSaida).
+const ANULADA_K = ['ev', 'quem', 'muda', 'se', 'por'];   // por: quem anula ("can't be countered by blue or black spells", leituras.ts M.anulaPorOk)
 export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módulos registram os seus (substeventos.ts)
   entra: s => (!!s.muda && Object.keys(s.muda).length === 1 && (s.muda.virada === true || M.desvioEntraOk(s)) && !!s.quem && s.quem.este)
     // "as criaturas dos oponentes entram viradas" (Authority of the Consuls) / "seus terrenos entram desvirados" (Spelunking)
@@ -101,10 +102,9 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   marcador: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult ?? s.muda.soma) || (s.muda.impedir ?? s.muda.metade) === true)
     && Object.keys(s).every(k => ['ev', 'quem', 'marc', 'muda', 'se', 'jog', 'poe'].includes(k)) && [undefined, 'voce', 'oponente'].includes(s.poe) && (s.jog === undefined || ((s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'cadaJogador') && !s.quem)),   // jog: no jogador (Winding Constrictor); poe: só quando você põe (Innkeeper's Talent)
   // morre / vaiCemiterio (CR 614.1a, lido no M.mover): muda.para (Liesa), "exile com marcador" (Ravenloft), "embaralhe no grimório" (Blightsteel)
-  morre: s => saidaOk(s),
-  vaiCemiterio: s => saidaOk(s),
-  anulada: s => !!s.muda && Object.keys(s.muda).length === 1 && s.muda.impedir === true && Object.keys(s).every(k => ['ev', 'quem', 'muda', 'se'].includes(k))
-    && !!s.quem && s.quem.zona === 'pilha',   // "não pode ser anulada" (M.anular, pilha.ts)
+  morre: s => saidaOk(s), vaiCemiterio: s => saidaOk(s),
+  anulada: s => !!s.muda && Object.keys(s.muda).length === 1 && s.muda.impedir === true && Object.keys(s).every(k => ANULADA_K.includes(k))
+    && !!s.quem && s.quem.zona === 'pilha' && (!s.por || M.filtroOk(s.por)),   // "não pode ser anulada" (M.anular, pilha.ts); por: Autumn's Veil
   dano: s => !!s.muda && ((Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || M.somaDanoOk(s.muda.soma) || M.somaDanoOk(s.muda.piso) || s.muda.metade === true || s.muda.prevenir === true || Number.isInteger(s.muda.teto) || ((s.muda.vidaMin === 1 || s.muda.redirecionar === 'encantada') && s.jog === 'voce' && s.quem === undefined)))
     || (Object.keys(s.muda).length === 2 && s.muda.prevenir === true && !!s.muda.fichaPorDano && typeof s.muda.fichaPorDano === 'object'))
     && Object.keys(s).every(k => ['ev', 'quem', 'jog', 'por', 'combate', 'muda', 'se', 'depois'].includes(k)) && (!s.por || M.filtroOk(s.por)) && (!s.jog || s.jog === 'voce' || s.jog === 'oponente' || s.jog === 'doEvento' || s.jog === 'encantado')   // encantado: Curse of Bloodletting
