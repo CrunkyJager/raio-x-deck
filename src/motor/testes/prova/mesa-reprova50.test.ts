@@ -191,3 +191,83 @@ prova('Fandaniel, Telophoroi Ascian', '3 jogadores, 3 instantâneas: J1 sacrific
 prova('Fandaniel, Telophoroi Ascian', 'X = 0 (nenhuma instantânea/feitiço no cemitério): quem não sacrifica não perde nada', () => {
   const { e } = fandaniel3({ 1: 'perder', 2: 'perder' }, 0); igual([vidaDe(e, 0), vidaDe(e, 1), vidaDe(e, 2)], [40, 40, 40]);
 });
+
+// ── EXARCH nuvem 23/12: reprova das 8 cartas do wraith-faltas23-11/12 ──
+const ondeEsta50 = (e: any, n: string) => (Object.values(e.objs) as any[]).filter((o: any) => o.n === n && !o.ficha).map((o: any) => o.zona);
+
+// Overmaster — "The next instant or sorcery spell you cast this turn can't be countered." (só a PRÓXIMA: o segundo Raio é anulado)
+prova('Overmaster', 'dois Raios no mesmo turno: o primeiro não pode ser anulado, o segundo é anulado pelo Counterspell', () => {
+  const e = cena({ campo: [...terrenos(3), [1, 'Island'], [1, 'Island'], [1, 'Island'], [1, 'Island']], mao: [[0, 'Overmaster'], [0, 'Lightning Bolt'], [0, 'Lightning Bolt']] });
+  e.por(1, 'Counterspell', { zona: 'mao' }); e.por(1, 'Counterspell', { zona: 'mao' }); M.avancar(e);
+  conj(e, 'Overmaster'); resolveTudo(e); M.avancar(e);
+  const v0 = e.jogs[1].vida;
+  const bolt = () => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+    for (let g = 0; e.perg && e.perg.tipo === 'alvo' && g < 3; g++) respE(e, (o: any) => o.jog === 1);
+    for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+    if (e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell')) {
+      respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell');
+      resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Lightning Bolt') : -1); } else resolveTudo(e); };
+  bolt(); igual(v0 - e.jogs[1].vida, 3, 'primeiro Raio passou (mesmo com Counterspell na mão dele)');
+  bolt(); igual(v0 - e.jogs[1].vida, 3, 'segundo Raio foi anulado: vida não mudou');
+});
+
+// Marang River Regent — Omen só embaralha "as it resolves": anulada, vai ao cemitério
+prova('Marang River Regent', 'Coil and Catch anulada pelo Counterspell: vai ao cemitério, não ao grimório (só embaralha ao resolver)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Island'), [1, 'Island'], [1, 'Island']], mao: [[0, 'Marang River Regent']] }); e.por(1, 'Counterspell', { zona: 'mao' }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Marang River Regent' && o.face === 0);
+  for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  ok(e.perg && e.perg.j === 1, 'oponente com prioridade');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Marang River Regent') : -1);
+  igual(ondeEsta50(e, 'Marang River Regent'), ['cemiterio']);
+});
+
+// Double Major — "Copy target creature spell you control": mágica de criatura do OPONENTE não é alvo legal
+prova('Double Major', 'criatura do oponente na pilha não é alvo legal do Double Major (só mágica de criatura minha)', () => {
+  const e = cena({ campo: [...terrenos(1, 0, 'Forest'), [0, 'Island'], [1, 'Forest'], [1, 'Forest']], mao: [[0, 'Double Major']] });
+  e.por(1, 'Grizzly Bears', { zona: 'mao' }); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears') : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'oponente conjurou o Urso');
+  for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+  ok(!(e.perg && e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Double Major')), 'Double Major não é oferecido sem mágica de criatura minha');
+});
+
+// World at War — conjurada na 2ª principal: o combate e a principal extras vêm logo depois dela, e só um par extra
+prova('World at War', 'conjurada na 2ª principal: um combate extra e uma principal extra depois dela, um par só', () => {
+  const e = cena({ campo: [...terrenos(5)], mao: [[0, 'World at War']] }); const vistos: string[] = [], ev0 = M.evento;
+  M.avancar(e); M.evento = (x: any, v: any) => { if (v.ev === 'fase') vistos.push(v.passo); return ev0(x, v); };
+  try { andaAte(e, 'principal2'); (e as any).perg = null; M.avancar(e);
+    respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'World at War'); resolveTudo(e); andaAte(e, 'final'); } finally { M.evento = ev0; }
+  igual(vistos.filter((p: string) => ['inicioCombate', 'principal2', 'final'].includes(p)).slice(-3), ['inicioCombate', 'principal2', 'final'], 'o fim: combate extra, principal extra, final');
+  const c = vistos.filter((p: string) => p === 'inicioCombate').length; igual(c, 2, 'dois combates no turno (o normal e o extra)');
+});
+
+// Planetarium — terreno no topo não se conjura e fica no topo; vidência do OPONENTE não dispara o meu
+prova('Planetarium of Wan Shi Tong', 'vidência do oponente não dispara o meu Planetarium (só "you scry")', () => {
+  const e = cena({ campo: [[0, 'Planetarium of Wan Shi Tong'], [0, 'Wastes']] }); M.avancar(e); e.por(0, 'Serra Angel', { zona: 'grimorio' });
+  M.executar(e, { op: 'videncia', quem: 'voce', qtd: 1 } as any, { voce: 1, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
+  (e as any).perg = null; M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+  ok(!noCampo(e, 0).includes('Serra Angel'), 'a Serra não entrou'); ok(naZona(e, 0, 'grimorio').includes('Serra Angel'), 'continua no topo');
+});
+prova('Planetarium of Wan Shi Tong', 'terreno no topo: não é conjurado (terreno não se conjura) e continua no grimório', () => {
+  const e = cena({ campo: [[0, 'Planetarium of Wan Shi Tong'], [0, 'Wastes']] }); M.avancar(e); e.por(0, 'Forest', { zona: 'grimorio' });
+  M.executar(e, { op: 'videncia', quem: 'voce', qtd: 1 } as any, { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} } as any, () => ({ a: 'topo' }));
+  (e as any).perg = null; M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'talvez' || p.tipo === 'sim' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1);
+  ok(!noCampo(e, 0).includes('Forest'), 'terreno não entrou pelo conjurar'); ok(naZona(e, 0, 'grimorio').includes('Forest'), 'fica no grimório');
+});
+
+// Autumn's Veil — vale para criatura (mágica de permanente) também, não só instantânea
+prova("Autumn's Veil", 'Counterspell não anula minha mágica de criatura (Urso) com o Véu no turno', () => {
+  const e = cena({ campo: [...terrenos(1, 0, 'Forest'), [0, 'Forest'], [0, 'Forest'], [1, 'Island'], [1, 'Island']], mao: [[0, "Autumn's Veil"], [0, 'Grizzly Bears']] });
+  e.por(1, 'Counterspell', { zona: 'mao' }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === "Autumn's Veil"); resolveTudo(e); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears');
+  for (let g = 0; e.perg && e.perg.j !== 1 && e.pilha.length && g < 10; g++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.perg && x.perg.j === 1);
+  if (e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell')) {
+    respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Counterspell');
+    resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : -1); } else resolveTudo(e);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'o Urso resolveu');
+});
