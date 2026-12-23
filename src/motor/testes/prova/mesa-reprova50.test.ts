@@ -402,7 +402,6 @@ prova('Shai-Hulud', 'só um artefato seu destruído, ninguém mais: um único te
 });
 
 // ───── EXARCH nuvem 23/12 (reprova59): ângulos extras das cartas consertadas no wraith-faltas23-13..16 ─────
-import { podeConjurar } from './ajuda';
 const conjuraR59 = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
 
 // Memory Lapse — "put it on top of its owner's library": mágica do OPONENTE vai ao grimório do oponente, não ao meu.
