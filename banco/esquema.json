@@ -1465,6 +1465,10 @@
                   "type": "boolean",
                   "description": "sacrifica também esta (Glass-Cast Heart: 'Sacrifice this artifact and thirteen Blood tokens')"
                 },
+                "nomesDiferentes": {
+                  "const": true,
+                  "description": "cada permanente sacrificado com um nome diferente (Transmutation Font: 'Sacrifice three artifact tokens with different names')"
+                },
                 "tambem": {
                   "type": "object",
                   "additionalProperties": false,
@@ -2776,6 +2780,10 @@
           "type": "boolean",
           "description": "jogar com dura e em todos: escolhe UMA das cartas na resolução (\"choose an exiled card … you may play it this turn\": Dauthi Voidwalker)"
         },
+        "seJogar": {
+          "$ref": "#/$defs/cond",
+          "description": "jogar com dura: a permissão só vale enquanto a condição é verdadeira na hora de jogar (Neyali: \"during any turn you attacked with a token, you may play that card\")"
+        },
         "pagarVida": {
           "const": true,
           "description": "jogar com dura: a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Nashi, Moon Sage's Scion; 118.9, 119.4)"
@@ -2884,6 +2892,10 @@
         "lados": {
           "type": "integer",
           "description": "rolarDado: quantos lados tem o dado (d6 = 6)"
+        },
+        "escolheUm": {
+          "const": true,
+          "description": "rolarDado com qtd ≥ 2: \"roll two d12 and choose one result\" (Reckless Endeavor, 706.3): você escolhe um dos resultados → {conta:{de:'dado'}}; a soma dos outros → {conta:{de:'dadoOutro'}}"
         },
         "moeda": {
           "const": true
@@ -3220,6 +3232,10 @@
             "quem": { "const": "oponente" }
           },
           "description": "f: filtro sobre a fonte como estava ao causar o dano (\"an opponent was dealt combat damage by a legendary creature this turn\", Blitzball); quem 'oponente': só dano em oponente; sub ou f obrigatório. Um jogador levou dano de combate neste turno de uma criatura com um destes subtipos (\"if a player was dealt combat damage by a Zombie this turn\", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava"
+        },
+        "atacouCom": {
+          "$ref": "#/$defs/filtro",
+          "description": "você atacou neste turno com uma criatura que bate no filtro (Neyali: \"during any turn you attacked with a token\"; ficha/tipo pela foto do ataque)"
         },
         "atacadoPor": {
           "$ref": "#/$defs/filtro",
@@ -3861,6 +3877,10 @@
         "primeiraNoTurno": {
           "type": "boolean",
           "description": "ev conjura: só a primeira mágica daquele jogador no turno que bate o quem (Esper Sentinel: \"their first noncreature spell each turn\")"
+        },
+        "sozinha": {
+          "type": "boolean",
+          "description": "ev ataca: só quando ela ataca sozinha (a única atacante declarada no combate, 506.5: \"attacks alone\", Squall)"
         },
         "de": {
           "$ref": "#/$defs/zona",
@@ -4707,6 +4727,7 @@
                 "X",
                 "resultado",
                 "dado",
+                "dadoOutro",
                 "escolhido",
                 "lembradas",
                 "evento",
