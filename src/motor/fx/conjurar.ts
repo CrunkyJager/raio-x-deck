@@ -14,7 +14,8 @@ Object.assign(H, {
   // uma carta por vez e na ordem que escolher; terreno "agora" fica de fora. gratis: sem pagar o custo de mana (o
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b). quem 'controlador': o do evento; 'dono': o de cada; custoJogar: 118.9.
   jogar: {
-    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um', 'umDoGrupo', 'umPorTipo', 'custoJogar'],
+    campos: ['dura', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um',
+      'umDoGrupo', 'umPorTipo', 'custoJogar', 'pagarVida'],   // pagarVida: "pay life equal to its mana value rather than paying its mana cost" (Nashi)
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
       && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || (f.qualquerCor === true && !!f.dura)) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoJogar === undefined || (!!f.dura && !f.gratis)),
@@ -24,7 +25,7 @@ Object.assign(H, {
         : f.f ? M.objetosQue(e, { ...f.f, zona: f.f.zona || 'mao' }, ctx) : objsDeQualquer(e, f, ctx);
       if (f.dura) {   // fx/temporario.ts; Inti: "until your next end step"; ateOutra: "until you exile another card with this" (Unstable Amulet)
         const fim: any = f.dura === 'ateOutra' ? { de: ctx.este + ':' + (e.objs[ctx.este] || {}).ts } : M.fimPermissao(e, f.dura, j);
-        if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo || f.umPorTipo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1, ...(f.umPorTipo ? { porTipo: [] } : {}) } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j: f.quem === 'dono' ? o.dono : j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.custoJogar ? { custo: f.custoJogar } : {}), ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
+        if (fim && fim.de) e.permJogar = (e.permJogar || []).filter((p: any) => !(p.fim && p.fim.de === fim.de)); const grupo = f.umDoGrupo || f.umPorTipo ? { grupo: e.permGrupo = (e.permGrupo || 0) + 1, ...(f.umPorTipo ? { porTipo: [] } : {}) } : {}; for (const o of M.soUm(cand(), f, ask, j)) (e.permJogar || (e.permJogar = [])).push({ j: f.quem === 'dono' ? o.dono : j, id: o.id, ts: o.ts, gratis: !!f.gratis, soConjurar: !!f.soConjurar, fim, ...grupo, ...(f.custoJogar ? { custo: f.custoJogar } : {}), ...(f.pagarVida ? { pagarVida: true } : {}), ...(f.qualquerCor ? { qualquerCor: true } : {}), ...(f.exilaAoSair ? { exilaAoSair: true } : {}) });
         return;
       }
       if (f.talvez) ctx.pagou = false;                              // "if you don't cast it" (Descendants' Path): {se:{pagou:false}} no efeito seguinte

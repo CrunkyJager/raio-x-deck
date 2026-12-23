@@ -2563,6 +2563,10 @@
           "type": "boolean",
           "description": "jogar com dura e em todos: escolhe UMA das cartas na resolução (\"choose an exiled card … you may play it this turn\": Dauthi Voidwalker)"
         },
+        "pagarVida": {
+          "const": true,
+          "description": "jogar com dura: a mágica conjurada por esta permissão paga vida igual ao valor de mana em vez do custo de mana (Nashi, Moon Sage's Scion; 118.9, 119.4)"
+        },
         "custoJogar": {
           "$ref": "#/$defs/mana",
           "description": "jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: \"its owner may cast it for {2} rather than its mana cost\"; com quem 'dono')"

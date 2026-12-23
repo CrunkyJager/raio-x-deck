@@ -82,8 +82,8 @@ export const permDe = (e: Estado, j: number, o: Obj, terreno = false) => ((o.zon
 M.podeJogarDe = (e: Estado, j: number, o: Obj, terreno = false) => (p => !!p && !(terreno && p.soConjurar))(M.permJogar(e, j, o)) || !!permDe(e, j, o, terreno);
 // "If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost" (Valgavoth; 118.9, 119.4):
 // a permissão do exílio com pagarVida troca o custo de mana por vida = valor de mana (só quando não há outra permissão por cima)
-export const permVida = (e: Estado, j: number, o: Obj) => { if (o.zona !== 'exilio' || M.permJogar(e, j, o)) return null; const p = permDe(e, j, o); return p && p.s.pagarVida ? p : null; };
-
+export const permVida = (e: Estado, j: number, o: Obj) => { const q = M.permJogar(e, j, o);   // q: permissão do op jogar com pagarVida (Nashi)
+  if (q || o.zona !== 'exilio') return q?.pagarVida ? { s: q, ctx: { este: o.id } } : null; const p = permDe(e, j, o); return p && p.s.pagarVida ? p : null; };
 // ---------- o que pode ser conjurado ----------
 // Faces que dá para anunciar (a escolha vem antes de ir para a pilha: 709.3, 712.8b, 716.3, 702.102a):
 // modal, as duas; aventura, a criatura ou a Aventura (do exílio da aventura, só a criatura: 716.3d);

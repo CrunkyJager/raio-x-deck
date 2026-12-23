@@ -78,3 +78,19 @@ prova('regra: copiarMagica pressaSac só pesa em mágica de permanente', 'sem pr
   ok(M.fxSuportado([{ op: 'copiarMagica', em: 'doEvento', pressaSac: true }]), 'aceito');
 });
 
+// ── família "conjurar pela permissão pagando vida = valor de mana" (op jogar pagarVida; a peça do podeJogar pagarVida do Valgavoth) ──
+const NS = "Nashi, Moon Sage's Scion";
+const nashi = (e: any) => { const F = objN(e, 0, NS), ctx = { voce: 0, este: F.id, alvos: [], ilegal: {}, lki: {} };
+  for (const fx of M.dadoDe(e, F).gat[0].fx) M.executar(e, fx, ctx, (j: number, t: string, ops: any[]) => ops.find((o: any) => o.id !== undefined && e.objs[o.id]?.n === URSO) || ops.find((o: any) => o.a === 'sim') || ops[0]); };
+prova(NS, 'dano de combate a jogador: exila o topo de cada grimório; pode conjurar uma delas neste turno pagando vida igual ao valor de mana em vez do custo', () => {
+  const e = cena({ campo: [[0, NS]] }); e.perg = null; e.por(1, URSO, { zona: 'grimorio' }); const v0 = e.jogs[0].vida;
+  nashi(e); ok(e.jogs[1].zonas.exilio.some((id: number) => e.objs[id].n === URSO), 'o urso do oponente foi exilado');
+  M.avancar(e); ok(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO), 'sem terreno, dá para conjurar o urso');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO); resolveTudo(e);
+  igual([noCampo(e, 0).includes(URSO), e.jogs[0].vida], [true, v0 - 2], 'pagou 2 de vida (valor de mana 2)');
+});
+prova('regra: jogar pagarVida não vale fora da permissão (118.9)', 'a mesma carta na mão segue pedindo mana: sem terreno não conjura', () => {
+  ok(M.fxSuportado([{ op: 'jogar', em: { todos: { lembrada: true, zona: 'exilio' } }, dura: 'fimDoTurno', pagarVida: true }]), 'aceito');
+  const e = cena({ campo: [[0, NS]], mao: [[0, URSO]] }); M.avancar(e);
+  ok(!(e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === URSO)), 'da mão não');
+});
