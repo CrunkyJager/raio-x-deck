@@ -53,3 +53,36 @@ prova('Repulsive Mutation', 'X=2: Urso 4/4; o oponente tem {3} e não paga 4 (ma
 prova('Repulsive Mutation', 'controle: X=1, Urso 3/3: com {3} o oponente paga e o Storm Crow entra', () => {
   const e = mutacao(1, true); igual(mais1(objN(e, 0, BEARS)), 1); ok(noCampo(e, 1).includes(CROW), 'pagou 3 e entrou');
 });
+
+// ---------- família: alvo "como se não tivesse antimagia" e resguardo que não dispara (est comoSemAntimagia, estado/sem-antimagia.ts) ----------
+// Nowhere to Run: "Creatures your opponents control can be the targets of spells and abilities as though they didn't have
+// hexproof. Ward abilities of those creatures don't trigger."
+const NR = 'Nowhere to Run', BOLT = 'Lightning Bolt', BOGLE = 'Slippery Bogle', THOP = 'Adrix and Nev, Twincasters';
+const alvosDoRaio = (com: boolean, quem: string) => {
+  const e = cena({ campo: [...(com ? [[0, NR]] : []), [1, quem], [0, 'Mountain']] as [number, string][], mao: [[0, BOLT]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === BOLT);
+  const nomes: string[] = []; if (e.perg && e.perg.tipo === 'alvo') nomes.push(...e.perg.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : ''));
+  return { e, nomes };
+};
+test('regra (702.11b): est comoSemAntimagia — o objeto de afeta com antimagia fica alcançável; o de fora, não', () => {
+  const e = cena({ campo: [[0, NR], [1, BOGLE], [0, BOGLE]] });
+  ok(M.alcancavel(e, objN(e, 1, BOGLE), 0), 'a do oponente: alcançável'); ok(M.ignoraAntimagia(e, objN(e, 1, BOGLE)));
+  ok(!M.ignoraAntimagia(e, objN(e, 0, BOGLE)), 'a minha não está em afeta (para o oponente, segue com antimagia)');
+  ok(!M.alcancavel(e, objN(e, 0, BOGLE), 1), 'o oponente não mira a minha');
+});
+prova('Nowhere to Run', 'criatura do oponente com antimagia (Slippery Bogle) pode ser alvo do meu Lightning Bolt', () => {
+  const { e, nomes } = alvosDoRaio(true, BOGLE); ok(nomes.includes(BOGLE), 'alvos: ' + nomes);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === BOGLE) : -1);
+  ok(naZona(e, 1, 'cemiterio').includes(BOGLE), 'o Bogle morreu');
+});
+prova('Nowhere to Run', 'controle: sem o encantamento, o Bogle não é alvo', () => { ok(!alvosDoRaio(false, BOGLE).nomes.includes(BOGLE)); });
+prova('Nowhere to Run', 'resguardo {2} do oponente não dispara: o Bolt (sem mana sobrando) mata Adrix and Nev', () => {
+  const { e } = alvosDoRaio(true, THOP);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === THOP) : -1);
+  ok(naZona(e, 1, 'cemiterio').includes(THOP), 'morreu (o resguardo não anulou)');
+});
+prova('Nowhere to Run', 'controle: sem ele, o resguardo anula o Bolt (não tenho {2})', () => {
+  const { e } = alvosDoRaio(false, THOP);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === THOP) : -1);
+  ok(noCampo(e, 1).includes(THOP), 'Adrix and Nev ficou');
+});

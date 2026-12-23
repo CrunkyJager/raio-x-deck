@@ -3749,6 +3749,10 @@
           "type": "boolean",
           "description": "conjura: também quando copia"
         },
+        "semResguardo": {
+          "const": true,
+          "description": "comoSemAntimagia: o resguardo dos objetos de afeta também não dispara (\"Ward abilities of those creatures don't trigger\", Nowhere to Run)"
+        },
         "primeiraNoTurno": {
           "type": "boolean",
           "description": "ev conjura: só a primeira mágica daquele jogador no turno que bate o quem (Esper Sentinel: \"their first noncreature spell each turn\")"
@@ -3868,6 +3872,7 @@
             "naoPodeSerSacrificada",
             "conjurarComLampejo",
             "desviraNoTurnoDeOutro",
+            "comoSemAntimagia",
             "vidaNaoMuda",
             "naoPerdeVida",
             "naoPerdeJogo",

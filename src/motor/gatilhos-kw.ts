@@ -12,7 +12,7 @@ M.resguardoGat = function resguardo(e: Estado, ev: Evento) {
   const o = e.objs[ev.id], P = e.objs[ev.por];
   if (!o || o.zona !== 'campo' || !P || P.zona !== 'pilha') return;
   const quem = P.pil ? P.pil.ctrl : P.ctrl;
-  if (quem === o.ctrl) return;
+  if (quem === o.ctrl || M.ignoraResguardo(e, o)) return;   // "Ward abilities of those creatures don't trigger" (sem-antimagia.ts)
   for (const k of M.kwDe(e, o)) {
     if (k.k !== 'resguardo') continue;
     const custo = custoResg(k); if (!custo) continue;
