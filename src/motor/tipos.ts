@@ -94,8 +94,9 @@ export type FonteDano = { kw: PalavraChave[]; ctrl: number; o?: Obj };
 /** uma habilidade de mana que pode ser ativada: os pacotes que ela dá (dep: a parte restrita, lida com cada 'para') */
 // uso: a 2ª, 3ª… vez da mesma fonte sem {T} (mana.ts varreFontes)
 export type FonteMana = { id: number; k: number; pacotes?: Mana[]; sac: number; dep?: boolean; o?: Obj; a?: Ativada; uso?: string };
+// hq: paga qualquer habilidade (Karn, Legacy Reforged)
 // J.restrita: só paga a mágica que bate f (CR 106.6); h: também paga habilidade de quem bate f (Castle Garenbrig)
-export type ManaRestrita = { m: Mana; f: Filtro; fica?: number; h?: boolean; soH?: boolean };   // soH: só habilidade (The Enigma Jewel)
+export type ManaRestrita = { m: Mana; f: Filtro; fica?: number; h?: boolean; soH?: boolean; hq?: boolean };   // soH: só habilidade (The Enigma Jewel)
 export type ManaMarcada = { m: Mana; g: Aberto; fonte: number; fts: number; ctrl: number; n: string };   // J.marcada
 export type Reducoes = { g: number; p: string[]; lim: { g: number, min: number }[] };
 export type PassoMana = { id: number; k: number; escolha: number; para: Obj | null };

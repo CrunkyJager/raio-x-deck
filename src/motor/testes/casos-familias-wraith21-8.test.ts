@@ -36,3 +36,13 @@ test('402.2 — maoMax com soma: −7 sobre 7 dá 0, sobre 20 (Twenty-Toed Toad)
   const t = objN(e, 0, 'Twenty-Toed Toad'); const est = M.dadoDe(e, t).est; est.push({ modo: 'maoMax', afeta: 'voce', soma: -7 });
   expect(M.maoMax(e, 0)).toBe(13); est.pop(); est.push({ modo: 'maoMax', afeta: 'voce', soma: -30 }); expect(M.maoMax(e, 0)).toBe(0); est.pop();
 });
+
+// 106.6: mana restrita com so.qualquerHabilidade: o filtro vale só para mágica; habilidade ativada de qualquer fonte pode gastar
+test('106.6 — restrita {tipo Artifact, qualquerHabilidade}: paga mágica de artefato e habilidade de não-artefato, não mágica não-artefato', () => {
+  const e: any = cena({ mao: [[0, 'Grizzly Bears'], [0, 'Sol Ring']] });
+  const r = { m: M.zeroMana(), f: { tipo: ['Artifact'] }, ...M.flagsSo({ tipo: ['Artifact'], qualquerHabilidade: true } as any) };
+  const [urso, anel] = e.jogs[0].zonas.mao.map((id: number) => e.objs[id]);
+  expect([M.restritaPaga(e, r, urso, 0), M.restritaPaga(e, r, anel, 0), M.restritaPaga(e, r, { ...urso, hab: { fonte: urso.id } }, 0)]).toEqual([false, true, true]);
+  const s = { ...r, ...M.flagsSo({ tipo: ['Artifact'], ouHabilidade: true } as any), hq: undefined };   // controle: ouHabilidade (Power Depot) só de artefato
+  expect(M.restritaPaga(e, s, { ...urso, hab: { fonte: urso.id } }, 0)).toBe(false);
+});

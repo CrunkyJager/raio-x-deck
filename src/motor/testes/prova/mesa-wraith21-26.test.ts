@@ -15,3 +15,17 @@ prova(JG, 'a redução soma com outro número: Twenty-Toed Toad do oponente (mã
 prova(JG, 'controle: oponente sem máximo (Reliquary Tower) continua sem máximo', () => {
   const e = cena({ campo: [[0, JG], [1, 'Reliquary Tower']] }); igual(M.maoMax(e, 1), Infinity);
 });
+
+// ── família mana que paga mágica filtrada OU qualquer habilidade (so.qualquerHabilidade) ──
+const KR = 'Karn, Legacy Reforged';
+const manaKarn = (e: any) => { const k = objN(e, 0, KR); M.executar(e, M.dadoDe(e, k).gat[0].fx[0], ctxDe(e, k), undefined as any); return e.jogs[0].restrita; };
+prova(KR, "This mana can't be spent to cast nonartifact spells: paga Sol Ring, não paga Grizzly Bears", () => {
+  const e = cena({ campo: [[0, KR], [0, 'Ornithopter']], mao: [[0, 'Sol Ring'], [0, 'Grizzly Bears']] }); manaKarn(e);
+  const mao = e.jogs[0].zonas.mao.map((id: number) => e.objs[id]);
+  igual(mao.map((o: any) => M.restritaPara(e, 0, o).length), [1, 0], 'artefato sim, criatura não-artefato não');
+});
+prova(KR, 'a mesma mana paga habilidade de fonte não-artefato: Mutavault virado ganha a ativada de {1}', () => {
+  const e = cena({ campo: [[0, KR], [0, 'Ornithopter'], [0, 'Mutavault']] }); objN(e, 0, 'Mutavault').virada = true;
+  const n0 = nAtv(e, 'Mutavault'); (e as any).perg = null; manaKarn(e); M.avancar(e);
+  ok(nAtv(e, 'Mutavault') > n0, 'com a mana do Karn o {1}: vira 2/2 fica disponível');
+});

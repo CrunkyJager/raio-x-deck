@@ -45,7 +45,7 @@ M.coresDeProd = (e: Estado, o: Obj, prod: Efeito['prod']) => {
 // 'escolhido' = o tipo escolhido ao entrar (Cavern of Souls, Unclaimed Territory); 'Legendary' veio como sub
 M.filtroSo = (o: Obj, so: Filtro) => {
   const k = Object.keys(so);
-  if (!k.length || k.some(x => !['tipo', 'sub', 'super', 'ouHabilidade', 'habilidade', 'cor', 'nCores'].includes(x) && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
+  if (!k.length || k.some(x => !['tipo', 'sub', 'super', 'ouHabilidade', 'habilidade', 'qualquerHabilidade', 'cor', 'nCores'].includes(x) && !(x === 'zona' && so.zona === 'pilha'))) return null;   // zona pilha: "só para conjurar"
   const f: any = {}; if (so.cor) f.cor = so.cor === 'escolhida' ? o.escolha?.cor || '-' : so.cor; if (so.nCores !== undefined) f.nCores = so.nCores;
   if (so.tipo) { if (so.tipo.includes('Card')) return null; f.tipo = so.tipo; } if (so.super) f.super = so.super;   // super: Plaza of Heroes
   if (so.sub) {
@@ -93,7 +93,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
     if (f.so) {                                    // mana restrita (CR 106.6): só no plano de quem paga 'para', e se bater
       const fs = M.filtroSo(o, f.so);              // comSo: a ativação com escolha guarda a restrita à parte
       if (!fs) return null;
-      if (!ctx.comSo && (!ctx.para || !M.soPaga(M.flagsSo(f.so), !!ctx.para.hab) || !M.bate(e, ctx.para, fs, { voce: o.ctrl }))) continue;
+      if (!ctx.comSo && (!ctx.para || !M.restritaPaga(e, { f: fs, ...M.flagsSo(f.so) }, ctx.para, o.ctrl))) continue;
     }
     if (f.se && !M.condicao(e, f.se, { voce: o.ctrl, este: o.id })) continue;
     if (f.prod === 'cadaCorSuas') {                // "para cada cor entre as permanentes que você controla, adicione uma daquela cor" (Faeburrow Elder): um pacote só
@@ -253,7 +253,7 @@ M.gastaMarcada = (e: Estado, j: number, para: Obj | null, antes: Mana, depois: M
     else e.pend.push({ fonte: r.fonte, ts: r.fts, ctrl: r.ctrl, k: 'aoGastar', g: { ev: 'conjura', fx: r.g.fx || [] }, n: r.n, face: null, ficha: null, lki: null, ev });   // gatilho (603.2: Path of Ancestry)
   }
 };
-M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter((r: any) => M.soPaga(r, !!para.hab) && M.bate(e, para, r.f, { voce: j })) : [];
+M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter((r: any) => M.restritaPaga(e, r, para, j)) : [];
 M.reservaCom = (e: Estado, j: number, para: Obj | null) => {
   const R = { ...e.jogs[j].reserva };
   for (const r of M.restritaPara(e, j, para)) for (const c of TIPOS) R[c] += r.m[c];

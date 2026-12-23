@@ -990,6 +990,10 @@
           "const": true,
           "description": "só no 'so' da mana: também paga habilidades ativadas de quem bate no filtro (\"…to cast creature spells or activate abilities of creatures\": Castle Garenbrig)"
         },
+        "qualquerHabilidade": {
+          "const": true,
+          "description": "só no 'so' da mana: paga habilidade ativada de QUALQUER fonte; o filtro vale só para mágica (\"This mana can't be spent to cast nonartifact spells\": Karn, Legacy Reforged)"
+        },
         "habilidade": {
           "const": true,
           "description": "só no 'so' da mana: SÓ paga habilidade ativada (não mágica); com outras chaves, a habilidade de quem bate no filtro (\"Spend this mana only to activate abilities\": The Enigma Jewel)"
