@@ -154,6 +154,8 @@ Object.assign(H, {
 });
 const escolhidoPor = (F: Obj | undefined, o: Obj) => !!F && !!F.escolha && !!F.escolha.obj && F.escolha.obj.id === o.id && F.escolha.obj.ts === o.ts;
 M.filtroExtra = (e: Estado, o: Obj, f: any, ctx: any) => {
+  // "transformed permanent" (712.8d): dupla face de transformar com o verso para cima; modal (712.8c) e ficha não (Gargantuan Slabhorn)
+  if (f.transformada !== undefined && (o.face != null && !o.ficha && M.carta(o.n)?.forma === 'duplaFace') !== !!f.transformada) return true;
   if (f.compradaNoTurno !== undefined && M.compradaNoTurno(e, o) !== !!f.compradaNoTurno) return true;
   if (f.moidaNoTurno !== undefined && moida(e, o) !== !!f.moidaNoTurno) return true;   // "put there from their library this turn"
   if (f.exiladaNoTurno !== undefined && (o.zona === 'exilio' && o.exPor?.t === e.turno.n) !== !!f.exiladaNoTurno) return true;   // Maralen (exPor.t)

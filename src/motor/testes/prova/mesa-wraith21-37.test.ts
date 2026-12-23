@@ -61,3 +61,28 @@ prova('regra: reflexa sem alvo (603.12, "up to one")', 'sem criatura do oponente
   const { e } = nunchaku([]); igual(objN(e, 0, NN).anexo?.id, objN(e, 0, 'Hill Giant').id); igual(objN(e, 0, 'Hill Giant').dano, 0);
 });
 
+// ── família filtro "transformed permanent" (712.8d: transformar com o verso para cima; modal e ficha não) ──
+const IP = 'Invasion of Pyrulea', BK = 'Bloodline Keeper';
+const slab = (comSlab: boolean) => {
+  const e = cena({ campo: [] });
+  const vira = (o: any) => { M.executar(e, { op: 'transformar', em: 'este' }, { voce: o.ctrl, este: o.id, alvos: [], lki: {} } as any, null); return o; };
+  if (comSlab) vira(e.por(0, IP));
+  const k = vira(e.por(0, BK)), k2 = e.por(0, BK), urso = e.por(0, 'Grizzly Bears'), op = vira(e.por(1, BK));
+  const bala = e.por(0, 'Bala Ged Recovery', { zona: 'mao' }); M.mover(e, bala.id, 'campo', { face: 0 } as any); if (bala.face == null) bala.face = 0;
+  const tem = (o: any) => M.temKw(e, o, 'atropelar') && M.temKw(e, o, 'resguardo');
+  return { e, tem, k, k2, bala, urso, op };
+};
+prova(IP, 'Gargantuan Slabhorn: o Bloodline Keeper transformado (Lord of Lineage) ganha atropelar e resguardo; o não transformado, o modal (Bala Ged Sanctuary), o Urso e o do oponente não', () => {
+  const { e, tem, k, k2, bala, urso, op } = slab(true);
+  igual([tem(k), tem(k2), tem(bala), tem(urso), tem(op)], [true, false, false, false, false]);
+  const s = objN(e, 0, 'Gargantuan Slabhorn') || e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === IP);
+  ok(M.temKw(e, s, 'atropelar'), 'o próprio Slabhorn tem atropelar (dele)');
+});
+prova('regra: controle sem Slabhorn', 'o Lord of Lineage sozinho não tem atropelar', () => {
+  const { tem, k } = slab(false); ok(!tem(k));
+});
+prova('regra: filtro transformada (712.8d)', 'bate só no verso de carta de transformar', () => {
+  const { e, k, k2, bala } = slab(false);
+  igual([k, k2, bala].map(o => M.bate(e, o, { transformada: true }, { voce: 0 })), [true, false, false]);
+});
+
