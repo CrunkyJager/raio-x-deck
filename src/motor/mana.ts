@@ -101,7 +101,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
       pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += 1; return n; }); continue;
     }
     if (M.corNaHora(atv, f)) { const n = M.pacCorNaHora(e, o, f, pac); if (!n) return null; pac = n; continue; }   // Nykthos (mana-plano.ts)
-    const cs = M.coresDeProd(e, o, f.prod), q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, x: ctx.x, tirados: ctx.tirados });   // tirados: Mana Battery
+    const cs = M.coresDeProd(e, o, f.prod), q = M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, ...M.ctxPago(ctx) });   // tirados: Mana Battery
     if (!cs || q === null) return null;
     if (!cs.length || q <= 0) continue;
     if (f.prod && f.prod.cadaCor) { pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += q; return n; }); continue; }

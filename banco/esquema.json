@@ -2631,6 +2631,11 @@
           "pattern": "^W?U?B?R?G?$",
           "description": "cópia (707.9b): \"except it's black\" — as cores da cópia passam a ser só estas (Lazotep Convert)"
         },
+        "kwSeFalta": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/kw"},
+          "description": "cópia (707.9b): palavra-chave a mais só se a original não tem a mesma (k): \"has vanishing 3 if that creature doesn't have vanishing\" (Flesh Duplicate)"
+        },
         "marcExtra": {
           "type": "boolean",
           "description": "entrar como cópia: com um marcador +1/+1 a mais se for criatura, de lealdade se for planeswalker (Spark Double)"
@@ -3464,6 +3469,7 @@
             "estado",
             "rolaDado",
             "destranca",
+            "destrancaTotal",
             "cicla",
             "desvira",
             "jogaTerreno",
@@ -4503,6 +4509,7 @@
                 "lembradas",
                 "evento",
                 "sacrificadas",
+                "exiladasCusto",
                 "desanexadas",
                 "cada",
                 "tipoMaisComum",
@@ -4573,6 +4580,7 @@
             "oponentesAtacadosNoTurno",
             "oponentesDanoCombate",
             "sacrificadas",
+            "exiladasCusto",
             "manaGasta",
             "entraram",
             "atacantes",
