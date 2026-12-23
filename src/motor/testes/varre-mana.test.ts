@@ -41,6 +41,7 @@ const SEM_CENA: Record<string, string> = {
   'Power Depot': 'a cor é só para mágica ou habilidade de artefato (cena com artefato abaixo)',
   'Phyrexian Altar': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
   'Phyrexian Tower': 'sacrificar criatura: escolha de quem joga (ação manaEsc), fora do plano automático',
+  'Aether Hub': 'a cor custa {E}: sem energia na cena só {C}; com energia é escolha de quem joga (ação manaEsc), fora do plano automático (prova em mesa-spirit23-47)',
   'Solar Transformer': 'a cor custa {E}: sem energia na cena só {C}; com energia é escolha de quem joga (ação manaEsc), fora do plano automático (prova em mesa-spirit23-32)',
 };
 const ehFonte = (d: any) => (d.tipos || []).some((t: string) => ['Artifact', 'Land', 'Enchantment'].includes(t)) && !(d.tipos || []).includes('Creature');
