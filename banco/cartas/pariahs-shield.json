@@ -1,0 +1,1 @@
+{"v":2,"n":"Pariah's Shield","id":"f2103ab8-a183-4db8-98dd-4146217b5125","oracleHash":"2c1eefd4","custo":{"g":5},"vm":5,"ci":"","cores":"","tipos":["Artifact"],"sub":["Equipment"],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit23-67.test.ts"},"kw":[{"k":"equipar","custo":{"g":3}}],"subst":[{"ev":"dano","jog":"voce","muda":{"redirecionar":"encantada"}}]}
