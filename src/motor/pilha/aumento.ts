@@ -24,6 +24,13 @@ export const aumentoMag = (e: Estado, j: number, o: Obj): number => {
       g += s.qtd;
     }
   }
+  // "noncreature spells your opponents cast cost {2} more until your next turn" (Elspeth Conquers Death II): efeito temporário (611.2a)
+  for (const t of M.efTempVivos(e)) for (const s of t.est || []) {
+    if (!M.estAumentaMagOk(s) || s.foraDoTurno || s.deZonas) continue;
+    const { zona, ctrl, ...f } = s.afeta;
+    if (ctrl === 'encantado' || (ctrl && ctrl !== 'qualquer' && (ctrl === 'voce') !== (j === t.ctrl))) continue;
+    if (zona === 'pilha' && M.bate(e, o, f, { voce: t.ctrl, este: -1 })) g += s.qtd;
+  }
   return g;
 };
 M.aumentoMag = aumentoMag;

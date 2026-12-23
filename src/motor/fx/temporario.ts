@@ -60,6 +60,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'naoPodeConjurar': return s.afeta === 'voce' ? so()                                      // M.naoConjura
       : (s.afeta === 'cadaOponente' || s.afeta === 'cadaJogador') && so('f') && (!s.f || M.filtroOk(s.f));
     // "spells that player casts cost {2} less until your next turn" (Will Kenrith −2): mana-reducao.ts
+    // aumento de custo até o fim do turno / seu próximo turno (Elspeth Conquers Death II): pilha/aumento.ts
+    case 'aumentaCusto': return f.em === undefined && ehFiltro(s.afeta) && M.estAumentaMagOk(s) && !s.foraDoTurno && !s.deZonas && s.afeta.ctrl !== 'encantado';
     case 'reduzCusto': return f.em === undefined && ehFiltro(s.afeta) && !s.deHabil && !s.se && !s.de && M.estReduzOk(s);
     case 'conjurarComLampejo': return s.afeta === 'voce' && so('f') && (!s.f || M.filtroOk(s.f));     // pilha.ts (M.lampejoDado)
     // emblema do Sorin: lido nas camadas; com habil: emblema da Liliana of the Dark Realms (M.temHabil olha o e.efTemp)
@@ -72,7 +74,9 @@ function tempEstOk(s: Estatica, f: Efeito) {
 }
 
 // quem 'alvoJogador': o efeito é do jogador alvo (o 'voce' das estáticas dele = esse jogador; Orim's Chant)
-const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (f.quem === 'alvoJogador' && f.em === undefined
+// 'controladorDoAlvo': de quem controla o objeto alvo 0 (LKI se saiu da pilha; Render Silent: "its controller can't cast spells this turn")
+const QUEM_JOG = ['alvoJogador', 'controladorDoAlvo'];
+const quemOk = (f: Efeito) => f.quem === undefined || f.quem === 'voce' || (QUEM_JOG.includes(f.quem) && f.em === undefined
   && !(f.subst || []).length && (!(f.gat || []).length || (f.emblema === true && f.dura === 'sempre'))   // gat: só emblema (Ob Nixilis Reignited)
   && (f.est || []).every((s: Estatica) => s.afeta === 'voce' || (ehFiltro(s.afeta) && s.afeta.ctrl === 'voce')));   // filtro 'voce': Bigger on the Inside
 // substituição: dano, ficha (Kaya, Geist Hunter −2; substsDe lê o e.efTemp), "a próxima mágica anulada" (proximaMagica)
@@ -175,7 +179,7 @@ Object.assign(H, {
           : { ...x, _presos: M.objetosQue(e, x.afeta, ctx).map(o => ({ id: o.id, ts: o.ts })) });
       for (let i = 0; i < est.length; i++) est[i] = M.fixarNome(e, est[i], ctx);   // nome 'escolhido' fica gravado (nomear.ts)
       if (!est.length && !subst.length && !(f.gat || []).length) return;
-      const ctrl = f.quem === 'alvoJogador' ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
+      const ctrl = QUEM_JOG.includes(f.quem) ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)
         : f.dura === 'fimProximoTurnoSeu' ? M.fimDe(e, ctx.voce) : ctx.voce;
       const prox = f.proximaMagica ? { proxMag: true, mag: null } : {};

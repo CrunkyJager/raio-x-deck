@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Pergun
   type Efeito, type Pendente, type Atacante, type Ref, type ZonaJog, type FonteGat } from './nucleo';
 import './gatilhos-kw';
 
-const EV_OK = new Set(['estado', 'rolaDado', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
+const EV_OK = new Set(['estado', 'rolaDado', 'videncia', 'vigia', 'videnciaOuVigia', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'crime', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura', 'bloqueada', 'anula', 'vaiExilio']);
 const CAMPOS_OK = new Set(['herdaAlvos', 'cadaBloqueada', 'naoJogado', 'deLealdade', 'defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porFonte', 'porOponente', 'resolveSemAlvo', 'excesso']);
 const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado', 'desanexa']);   // sacrificado/desanexa saem do campo: olha para trás (603.10a)
@@ -82,7 +82,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'jogaTerreno': return ev.ev === 'jogaTerreno' && rj(g.jog || 'voce', ev.j) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && q(e.objs[ev.id]);
     case 'marcadorPosto': return ev.ev === 'marcadorPosto' && (!g.marc || g.marc === ev.t) && (!g.jog || rj(g.jog, ev.j))   // jog: quem pôs ("whenever you put", All Will Be One)
       && (ev.jog !== undefined ? !g.quem : !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]));   // 122.6: o evento já é o lote (grupo); em jogador (122.1) só sem 'quem' ("on a permanent or player")
-    case 'prolifera': return ev.ev === 'prolifera' && rj(g.jog || 'voce', ev.j);                       // 701.34
+    case 'prolifera': return ev.ev === 'prolifera' && rj(g.jog || 'voce', ev.j);
     case 'danoPrevenido': return ev.ev === 'danoPrevenido' && rj(g.jog || 'qualquer', ev.jog);   // 615: o dano a um jogador foi prevenido (ev.q = quanto)
     case 'rolaDado': return ev.ev === 'rolaDado' && ev.v >= g.n && rj(g.jog || 'voce', ev.j);   // "whenever you roll a N or higher" (Mr. House; 706)
     case 'gasta': return ev.ev === 'gasta' && ev.n === g.n && rj(g.jog || 'qualquer', ev.j);   // expend N (gastar): a N-ésima mana gasta em mágicas no turno
@@ -101,13 +101,13 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'moe': return g.grupo                         // CR 701.13: "whenever a player mills a nonland card" (uma por carta) ou "one or more" (o lote)
       ? ev.ev === 'moeGrupo' && ev.ids.some((id: number) => rj(g.jog || 'qualquer', e.objs[id].dono) && q(e.objs[id]))
       : ev.ev === 'moe' && rj(g.jog || 'qualquer', ev.j) && q(e.objs[ev.id]);
-    // 119.9/119.10; perdeJogo: 800.4a (Curse of Vengeance); crime: 700.13 (Magda, the Hoardmaster)
-    case 'ganhaVida': case 'perdeVida': case 'perdeJogo': case 'crime': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);
+    // 119.9/119.10; perdeJogo: 800.4a (Curse of Vengeance); crime: 700.13 (Magda); vidência/vigiar: 701.22b/701.25c (Planetarium)
+    case 'ganhaVida': case 'perdeVida': case 'perdeJogo': case 'crime': case 'videncia': case 'vigia': case 'videnciaOuVigia':
+      return (ev.ev === g.ev || (g.ev === 'videnciaOuVigia' && (ev.ev === 'videncia' || ev.ev === 'vigia'))) && rj(g.jog || 'voce', ev.j);
     case 'alvoDe': {                                   // CR 115.1, 603.2: "becomes the target of" (ao conjurar/ativar/pôr na pilha)
       if (ev.ev !== 'alvoDe' || !q(e.objs[ev.id])) return false;
       if (g.porAtivada) { const H = e.objs[ev.por]; if (!H || !H.hab || H.hab.k === undefined || H.hab.gat !== undefined) return false; }   // habilidade ativada (602), não gatilho nem mágica
-      if (!g.por) return true;
-      const P = e.objs[ev.por];                        // habilidade na pilha não tem tipo (CR 113.1): filtro de tipo não pega
+      if (!g.por) return true; const P = e.objs[ev.por];                        // habilidade na pilha não tem tipo (CR 113.1): filtro de tipo não pega
       return !!P && !(P.hab && g.por.tipo) && bate(e, P, g.por, ctx);
     }
   }

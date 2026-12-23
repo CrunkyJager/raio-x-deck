@@ -297,7 +297,7 @@ Object.assign(H, {
       for (const j of jogsDe(e, f, ctx)) {
         const g = e.jogs[j].zonas.grimorio, topo = topoDe(g, q), dec = f.decide === 'voce' ? ctx.voce : j;
         fundo.push(...topo.filter(id => ask!(dec, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
-      }
+        if (q > 0) M.evento(e, { ev: 'videncia', j }); }   // 701.22b: vidência 0 não dispara (o gatilho espera em pend)
       for (const id of fundo) M.mover(e, id, 'grimorio', { topo: false });
     },
   },
@@ -309,7 +309,7 @@ Object.assign(H, {
         const cem = topo.filter(id => ask!(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
         for (const id of cem) M.mover(e, id, 'cemiterio'); ctx.movidos = movidos(e, cem);   // lembrada: Chandra; o resto fica no topo, na mesma ordem
         M.log(e, e.jogs[j].nome, 'vigia', q, cem.length ? '(' + cem.length + ' ao cemitério)' : '');
-      }
+        if (q > 0) M.evento(e, { ev: 'vigia', j }); }   // 701.25c: vigiar 0 não dispara
     },
   },
   // esconderijo N (CR 702.75a): gatilho de entrar da palavra-chave (gatilhos.ts). Olha os N do topo, exila um virado

@@ -745,9 +745,9 @@ export interface RxAlvo {
     fonte?: RxFiltro;
   };
   /**
-   * 'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento ("choose another target player": The Lord of Pain) · "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
+   * 'este': não a própria fonte ("any other target": Phyrexian Vindicator) · 'doEvento' (alvo jogador/oponente de gatilho): não o jogador do evento ("choose another target player": The Lord of Pain) · "any other target" numa Aura/Equipamento: o alvo não pode ser a criatura/permanente preso a esta (Pain for All) · 'encantado' (alvo jogador/oponente): não o jogador que esta Aura encanta ("target players other than that player": Curse of Surveillance)
    */
-  exceto?: 'equipada' | 'encantado' | 'doEvento';
+  exceto?: 'equipada' | 'encantado' | 'doEvento' | 'este';
   /**
    * magicaOuHab: só mágica/habilidade com um alvo só ("with a single target": Redirect Lightning, Bolt Bend; 115.7) · vale também com f filtro de mágica na pilha (Hydroelectric Specimen: instantânea/feitiço com um alvo só) · 'permOuJog': e esse alvo é um permanente ou jogador ("targets only a single permanent or player": Chef's Kiss)
    */
@@ -2360,6 +2360,9 @@ export interface RxGat {
   ev:
     | 'estado'
     | 'rolaDado'
+    | 'videncia'
+    | 'vigia'
+    | 'videnciaOuVigia'
     | 'destranca'
     | 'destrancaTotal'
     | 'cicla'
