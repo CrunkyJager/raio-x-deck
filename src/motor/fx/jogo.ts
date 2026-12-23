@@ -162,8 +162,8 @@ Object.assign(H, {
   faseExtra: {                                                      // CR 500.8: "after this phase, there is an additional combat phase [followed by an additional main phase]"
     campos: ['fase'],
     qtd: q => q === undefined,
-    ok: f => f.fase === 'combate' || f.fase === 'principal' || f.fase === 'inicial',   // inicial: desvirar, manutenção, compra (500.8)
-    fx(e: Estado, f: Efeito, ctx: Ctx) {
+    ok: f => ['combate', 'principal', 'inicial', 'manutencao'].includes(f.fase),   // inicial: desvirar, manutenção, compra (500.8)
+    fx(e: Estado, f: Efeito, ctx: Ctx) { if (f.fase === 'manutencao') return M.etapaExtra(e);   // etapa, não fase: etapa-extra.ts
       ctx._faseX = ctx._faseX || ++e.ts;                              // o mesmo efeito põe as fases em ordem (combate, depois principal)
       M.faseExtra(e, f.fase, ctx._faseX);
       M.log(e, 'fase extra depois desta:', f.fase);

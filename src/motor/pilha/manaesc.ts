@@ -17,8 +17,10 @@ M.manaEscSuportada = (a: Ativada) => {
 // depois da mana, só "sacrifique-a" (Peat Bog: "If there are no depletion counters on this land, sacrifice it"; 605.3b: na mesma habilidade)
 export const ehExtraEsc = (f: Efeito) => f.op === 'sacrificar' && f.em === 'este';
 // a da mão (Simian Spirit Guide: exilar da mão) fica aqui: o plano só olha o campo
+// descartar N (fixo) é escolha de quem paga (Skirge Familiar: "Discard a card: Add {B}"): aqui, nunca no plano automático
 const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && (!M.custoManaOk(a.custo) || a.zona === 'mao') && M.custoSuportado(a.custo)
-  && !a.custo.descartar && !a.custo.devolver && !a.custo.descartarMao && (a.fx || []).some((f: Efeito) => f.op === 'mana')
+  && (a.custo.descartar === undefined || Number.isInteger(a.custo.descartar))
+  && !a.custo.devolver && !a.custo.descartarMao && (a.fx || []).some((f: Efeito) => f.op === 'mana')
   && (a.fx || []).every((f: Efeito) => f.op === 'mana' ? !f.so || M.filtroSo({}, f.so) : ehExtraEsc(f) && M.fxSuportado([f])));
 M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
   const a = M.atvDe(e, o)[k];

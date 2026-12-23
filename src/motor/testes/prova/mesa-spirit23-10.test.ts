@@ -115,7 +115,7 @@ prova(VP, 'resguardo pago: o oponente sacrifica o Urso; Urso e Ripper morrem e c
 
 // ── Repulsive Mutation ──
 const RM = 'Repulsive Mutation';
-prova(RM, 'X=3: três +1/+1 na criatura alvo minha (a parte de anular está em falta)', () => {
+prova(RM, 'X=3: três +1/+1 na criatura alvo minha (o anular: mesa-wraith23-6)', () => {
   const e = cena({ campo: [[0, GB], [1, HG], ...terrenos(3, 0, 'Wastes'), [0, 'Forest'], [0, 'Island']], mao: [[0, RM]] }); e.perg = null!; M.avancar(e);
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === RM && (o.x === undefined || o.x === 3));
   const l: string[] = [];

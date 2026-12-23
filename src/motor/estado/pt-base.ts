@@ -12,3 +12,9 @@ export const ptFiltroOk = (s: Estatica) => s.modo === 'ptDefinido' && ptAfetaOk(
   && (s.pBase !== undefined || s.rBase !== undefined) && Object.keys(s).every(k => PT_K.includes(k));
 /** [P, R] base da estática ptDefinido (número fixo ou contagem lida agora) */
 export const ptBase = (e: Estado, s: Estatica, ctx: Ctx) => [ptValor(e, s.pBase, ctx), ptValor(e, s.rBase, ctx)];
+// conta junta 'ultimo' (poder/resist de {f}): o do objeto de ts mais novo, o último que chegou à zona ("the last creature
+// card exiled with it", Duplicant); nenhum = 0
+M.contarUltimo = (e: Estado, o: string, os: any[]) => {
+  const U = os.reduce((u: any, x: any) => !u || (x.ts || 0) > (u.ts || 0) ? x : u, null);
+  return !U ? 0 : o === 'resist' ? M.resistencia(e, U) : M.poder(e, U);
+};

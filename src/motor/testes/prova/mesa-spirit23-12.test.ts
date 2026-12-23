@@ -101,7 +101,7 @@ prova(ES, 'oponente perde vida: posso conjurar instantânea do meu cemitério, q
 // ── Skirge Familiar ──
 const SF = 'Skirge Familiar';
 prova(SF, 'Flying', () => { ok(M.temKw(cena({ campo: [[0, SF]] }), objN(cena({ campo: [[0, SF]] }), 0, SF), 'voar')); });
-// "Discard a card: Add {B}" fica em falta (motor: mana com custo descartar não entra, CUSTO_OK em src/motor/mana.ts)
+// "Discard a card: Add {B}": mana com custo descartar (manaEsc) — prova em mesa-wraith23-6.test.ts
 
 // ── Eye of Ugin ──
 const EU = 'Eye of Ugin';

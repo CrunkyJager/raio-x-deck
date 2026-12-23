@@ -19,8 +19,9 @@ type Agente = (e: Estado, p: Pergunta) => number;
 /** o que pode ser sacrificado pelo custo: do jogador, bate o filtro, não é o comandante e vale pouco (ficha ou valor de mana ≤ 2) */
 function forragem(e: Estado, j: number, o: Obj, k: number): number {
   const a = M.atvDe(e, o)[k], sac = a && a.custo && a.custo.sacrificar;
-  if (!sac) return MAX_SAC;   // sem sacrifício (tirar marcador, exilar da mão): o limite é o MAX_SAC
+  if (!sac && !a.custo.descartar) return MAX_SAC;   // sem sacrifício (tirar marcador, exilar da mão): o limite é o MAX_SAC
   if (sac === 'este') return 1;
+  if (a.custo.descartar) return Math.min(MAX_SAC, Math.floor((e.jogs[j].zonas.mao.length - 1) / a.custo.descartar));   // a mágica fica na mão
   return e.campo.map(id => e.objs[id]).filter(x => x.ctrl === j && !x.cmd && M.bate(e, x, { ...(sac.f || {}), zona: 'campo' }, { voce: j })
     && (x.ficha || (M.dadoDe(e, x).vm || 0) <= 2)).length;
 }
