@@ -243,3 +243,144 @@ prova('Gix, Yawgmoth Praetor', 'criatura do jogador 1 fere o jogador 2 (oponente
 prova('Gix, Yawgmoth Praetor', 'dano a MIM (o dono do Gix) não dispara: não é um dos meus oponentes sendo ferido', () => {
   const r = gixDano(null, 1, 0, true); igual([r[0][0], r[1][0]], [0, 0], 'ninguém compra');
 });
+
+// =====================================================================================================
+// EXARCH nuvem 23/12 — reprova das cartas consertadas no wraith-faltas21-36/37 (ângulos que faltavam)
+// =====================================================================================================
+const semId = (p: any) => p.ops.findIndex((o: any) => o.id === undefined && o.o === undefined);
+
+// ---------- Ellywick Tumblestrum ----------
+const EWX = 'Ellywick Tumblestrum';
+const ellywick = (topo: string[]) => { const e = cena({ campo: [[0, EWX]] }); for (const n of topo) e.por(0, n, { zona: 'grimorio' }); return e; };
+prova(EWX, '−2: "You may reveal": recusar a lendária (não pega, não ganha vida) e ela volta ao grimório', () => {
+  const e = ellywick(['Krenko, Mob Boss']); const v = e.jogs[0].vida, g = e.jogs[0].zonas.grimorio.length;
+  M.avancar(e); ativa(e, EWX, 1); resolveTudo(e, (p: any) => p.tipo === 'cavar' || p.tipo === 'escolher' ? semId(p) : -1);
+  ok(!naZona(e, 0, 'mao').includes('Krenko, Mob Boss'), 'não deveria estar na mão'); igual(e.jogs[0].vida - v, 0, 'sem vida'); igual(e.jogs[0].zonas.grimorio.length, g, 'grimório inteiro');
+});
+prova(EWX, '−2: sem criatura nos seis do topo (só mágica): nada na mão, sem vida', () => {
+  const e = ellywick(['Lightning Bolt']); const v = e.jogs[0].vida; M.avancar(e); ativa(e, EWX, 1); resolveTudo(e);
+  igual([naZona(e, 0, 'mao').length, e.jogs[0].vida - v], [0, 0]);
+});
+prova(EWX, '−2: a vida só olha a carta PEGA: lendária que fica no grimório ao lado de um Urso pego não dá vida', () => {
+  const e = ellywick(['Krenko, Mob Boss', 'Grizzly Bears']); const v = e.jogs[0].vida; M.avancar(e); ativa(e, EWX, 1); resolveTudo(e, pegaN2(e, 'Grizzly Bears'));
+  ok(naZona(e, 0, 'mao').includes('Grizzly Bears'), 'Urso na mão'); igual(e.jogs[0].vida - v, 0);
+});
+function pegaN2(e: any, n: string) { return (p: any) => p.tipo === 'cavar' || p.tipo === 'escolher' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === n) : -1; }
+prova(EWX, '−7 sem masmorra completada: criaturas só ganham atropelar e ímpeto (+0/+0)', () => {
+  const e = cena({ campo: [[0, EWX], [0, URSO]] }); objN(e, 0, EWX).marc.loyalty = 7; M.avancar(e); ativa(e, EWX, 2); resolveTudo(e); const u = objN(e, 0, URSO);
+  igual([M.poder(e, u), M.resistencia(e, u), M.temKw(e, u, 'atropelar'), M.temKw(e, u, 'pressa')], [2, 2, true, true]);
+});
+
+// ---------- Sarkhan, the Dragonspeaker ----------
+prova('Sarkhan, the Dragonspeaker', '+1: vira Dragão só até o fim do turno: no turno seguinte é planeswalker de novo (não criatura) e a lealdade subiu 1', () => {
+  const e = cena({ campo: [[0, 'Sarkhan, the Dragonspeaker']] }); const o = objN(e, 0, 'Sarkhan, the Dragonspeaker'); const l0 = o.marc.loyalty;
+  M.avancar(e); ativa(e, 'Sarkhan, the Dragonspeaker', 0); resolveTudo(e);
+  igual([M.temTipo(e, o, 'Creature'), o.marc.loyalty], [true, l0 + 1], 'virou criatura');
+  igual([M.temKw(e, o, 'voar'), M.temKw(e, o, 'pressa'), M.temKw(e, o, 'indestrutivel'), M.poder(e, o), M.resistencia(e, o)], [true, true, true, 4, 4]);
+  chega(e, 1, 'principal1');
+  igual([M.temTipo(e, o, 'Creature'), M.temTipo(e, o, 'Planeswalker'), M.poder(e, o) === 4], [false, true, false], 'voltou a planeswalker');
+  ok(e.campo.includes(o.id), 'segue no campo');
+});
+prova('Sarkhan, the Dragonspeaker', '+1: como Dragão ele ataca no mesmo turno (pressa) e o dano de uma criatura do oponente NÃO tira lealdade', () => {
+  const e = cena({ campo: [[0, 'Sarkhan, the Dragonspeaker']] }); const o = objN(e, 0, 'Sarkhan, the Dragonspeaker'); M.avancar(e); ativa(e, 'Sarkhan, the Dragonspeaker', 0); resolveTudo(e);
+  const l = o.marc.loyalty; ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((x: any) => x.a === 'pronto') : -1);
+  igual([e.jogs[1].vida, o.marc.loyalty], [36, l], '4 de dano no oponente, lealdade intacta');
+});
+
+// ---------- Brudiclad, Telchor Engineer ----------
+const brudi2 = (escolhe: string, extra: any[] = []) => {
+  const e = cena({ campo: [[0, 'Brudiclad, Telchor Engineer'], ...extra] }); const c = { voce: 0, este: objN(e, 0, 'Brudiclad, Telchor Engineer').id, alvos: [], lki: {} } as any;
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { n: 'Angel', pt: [4, 4], cores: 'W', tipos: ['Creature'], sub: ['Angel'], kw: [{ k: 'voar' }] } } as any, c, null);
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], cores: 'W', tipos: ['Creature'], sub: ['Soldier'] } } as any, c, null);
+  const cOp = { voce: 1, este: c.este, alvos: [], lki: {} } as any;
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [3, 3], cores: 'G', tipos: ['Creature'], sub: ['Beast'] } } as any, cOp, null);
+  andaAte(e, 'inicioCombate'); M.avancar(e);
+  resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'um' ? p.ops.findIndex((o: any) => M.bate(e, e.objs[o.id], { sub: [escolhe] }, { voce: 0 })) : -1);
+  return e;
+};
+const fichasDe = (e: any, j: number) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === j);
+prova('Brudiclad, Telchor Engineer', 'escolher o próprio Myr recém-criado (2/1 artefato): Angel e Soldier viram Myr 2/1; a ficha do OPONENTE não muda', () => {
+  const e = brudi2('Myr'); const meus = fichasDe(e, 0);
+  igual(meus.length, 3); igual(meus.map((o: any) => [M.poder(e, o), M.resistencia(e, o), M.temKw(e, o, 'voar'), M.temTipo(e, o, 'Artifact')]), [[2, 1, false, true], [2, 1, false, true], [2, 1, false, true]]);
+  const dele = fichasDe(e, 1); igual(dele.map((o: any) => M.poder(e, o)), [3], 'ficha do oponente segue 3/3');
+});
+prova('Brudiclad, Telchor Engineer', 'só no combate do DONO: no combate do oponente não cria o Myr', () => {
+  const e = cena({ campo: [[0, 'Brudiclad, Telchor Engineer']] }); chega(e, 1, 'principal1'); const antes = fichasDe(e, 0).length; chega(e, 1, 'inicioCombate', e.turno.n - 1); M.avancar(e); resolveTudo(e);
+  igual(fichasDe(e, 0).length - antes, 0);
+});
+
+// ---------- Coercive Portal (3 e 4 jogadores) ----------
+const portalN = (njog: number, votos: number[]) => {
+  const e = cena({ jogs: njog, campo: [[0, 'Coercive Portal'], [0, 'Forest'], [0, URSO], [1, 'Hill Giant']] }); const vota = (p: any) => p.tipo === 'voto' ? p.ops.findIndex((o: any) => o.k === votos[e.perg!.j]) : -1;
+  const mao0 = e.jogs[0].zonas.mao.length; const n0 = e.turno.n;
+  for (let g = 0; g < 12 && !(e.turno.ativo === 0 && e.turno.n > n0 && e.turno.passo === 'principal1'); g++) { andaAte(e, 'compra', vota); andaAte(e, 'principal1', vota); }
+  return { e, comprou: e.jogs[0].zonas.mao.length - mao0, campo: noCampo(e).sort() };
+};
+prova('Coercive Portal', '3 jogadores, carnificina 2 × 1: a maioria de 3 votos vence — sacrifica e destrói os não-terrenos (de todos)', () => {
+  const r = portalN(3, [0, 0, 1]); igual(r.campo, ['Forest']);
+});
+prova('Coercive Portal', '3 jogadores, homenagem 2 × 1 (o dono votou carnificina): nada destruído e o Portal compra 1 a mais', () => {
+  const car = portalN(3, [0, 0, 0]), r = portalN(3, [0, 1, 1]);
+  igual(r.campo, ['Coercive Portal', 'Forest', URSO, 'Hill Giant'].sort()); igual(r.comprou - car.comprou, 1);
+});
+prova('Coercive Portal', '4 jogadores, empate 2 × 2: vale homenagem (compra, nada destruído)', () => {
+  const car = portalN(4, [0, 0, 0, 0]), r = portalN(4, [0, 1, 0, 1]);
+  igual(r.campo, ['Coercive Portal', 'Forest', URSO, 'Hill Giant'].sort()); igual(r.comprou - car.comprou, 1);
+});
+
+// ---------- Novel Nunchaku ----------
+prova('Novel Nunchaku', 'o +1/+1 vem ANTES da luta: Urso vira 3/3, mata o Hill Giant escolhido entre DOIS do oponente; o outro não é tocado', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], [0, 'Forest'], [0, URSO], [1, 'Hill Giant'], [1, 'Llanowar Elves']], mao: [[0, 'Novel Nunchaku']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Novel Nunchaku');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && ['Grizzly Bears', 'Hill Giant'].includes(e.objs[o.o].n)) : -1);
+  igual(noCampo(e, 1), ['Llanowar Elves'], 'Giant morreu (3 de dano), Elfo ficou');
+  igual(noCampo(e, 0).sort(), ['Forest', 'Forest', 'Forest', 'Novel Nunchaku'], 'o Urso 3/3 também morre (3 de dano do Giant); o Equipamento fica');
+});
+
+// ---------- Teferi's Isle ----------
+prova("Teferi's Isle", 'entra virada (jogada da mão) e, desvirada, faz {U}{U}', () => {
+  const e = cena({ mao: [[0, "Teferi's Isle"]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno');
+  ok(objN(e, 0, "Teferi's Isle").virada, 'entrou virada');
+  const i = objN(e, 0, "Teferi's Isle"); i.virada = false; const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === i.id).flatMap((x: any) => x.pacotes);
+  ok(ps.some((p: any) => (Array.isArray(p) ? p.filter((c: string) => c === 'U').length : p.U) === 2), 'UU: ' + JSON.stringify(ps));
+});
+prova("Teferi's Isle", '3 jogadores: a ilha sai no desvirar DO DONO e fica fora durante os turnos dos outros dois (volta só no desvirar seguinte dele)', () => {
+  const e = cena({ jogs: 3, campo: [[0, "Teferi's Isle"]] }); const ilha = objN(e, 0, "Teferi's Isle"); const vis: string[] = [];
+  for (let t = 0; t < 6; t++) { andaAte(e, 'compra'); andaAte(e, 'principal1'); vis.push(e.turno.ativo + ':' + ilha.zona); }
+  igual(vis, ['1:campo', '2:campo', '0:faseado', '1:faseado', '2:faseado', '0:campo']);
+});
+
+// ---------- Liliana, the Necromancer ----------
+prova('Liliana, the Necromancer', '−7 sem criatura alvo: ainda põe duas criaturas do cemitério do OPONENTE sob meu controle (não a não-criatura)', () => {
+  const e = cena({ campo: [[0, 'Liliana, the Necromancer']] }); objN(e, 0, 'Liliana, the Necromancer').marc.loyalty = 7;
+  for (const n of ['Hill Giant', 'Llanowar Elves', 'Grizzly Bears', 'Lightning Bolt']) e.por(1, n, { zona: 'cemiterio' });
+  M.avancar(e); ativa(e, 'Liliana, the Necromancer', 1);
+  resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') return p.ops.findIndex((o: any) => o.a === 'pronto'); const k = p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.zona === 'cemiterio' && ['Hill Giant', 'Grizzly Bears'].includes(e.objs[o.id].n)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nao'); });
+  igual(noCampo(e, 0).sort(), ['Grizzly Bears', 'Hill Giant'], 'Liliana foi a 0 e saiu');
+  ok(naZona(e, 1, 'cemiterio').includes('Lightning Bolt') && naZona(e, 1, 'cemiterio').includes('Llanowar Elves'), 'o resto ficou');
+});
+prova('Liliana, the Necromancer', '−7: "up to two" — nunca mais que duas, mesmo com três criaturas nos cemitérios', () => {
+  const e = cena({ campo: [[0, 'Liliana, the Necromancer']] }); objN(e, 0, 'Liliana, the Necromancer').marc.loyalty = 7;
+  for (const n of ['Hill Giant', 'Llanowar Elves', 'Grizzly Bears']) e.por(0, n, { zona: 'cemiterio' });
+  M.avancar(e); ativa(e, 'Liliana, the Necromancer', 2);
+  resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') return p.ops.findIndex((o: any) => o.a === 'pronto'); const k = p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.zona === 'cemiterio' && e.objs[o.id].tipos?.includes?.('Creature')); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nao'); });
+  igual(noCampo(e, 0).length, 2, 'só duas entram (Liliana saiu com 0)');
+});
+
+// ---------- Bag of Tricks ----------
+const bolsa2 = (v: number, topo: string[]) => {
+  const e = cena({ campo: [[0, 'Bag of Tricks'], ...Array(5).fill([0, 'Forest'])] }); for (const n of topo) e.por(0, n, { zona: 'grimorio' });
+  const orig = M.aleat; M.aleat = () => (v - 1) / 8 + 0.01;
+  try { M.avancar(e); ativa(e, 'Bag of Tricks'); resolveTudo(e); } finally { M.aleat = orig; }
+  return e;
+};
+prova('Bag of Tricks', 'd8 = 1: Lightning Bolt tem VM 1 mas NÃO é criatura — não entra; sem criatura de VM 1 a biblioteca inteira é revelada e nada entra', () => {
+  const e = bolsa2(1, ['Grizzly Bears', 'Lightning Bolt']); ok(!noCampo(e, 0).includes('Lightning Bolt'), 'Bolt no campo'); ok(!noCampo(e, 0).includes('Grizzly Bears'), 'Urso no campo');
+});
+prova('Bag of Tricks', 'd8 = 6 sem nenhuma criatura de VM 6: nada entra; as cartas reveladas voltam ao grimório (nada se perde)', () => {
+  const e = cena({ campo: [[0, 'Bag of Tricks'], ...Array(5).fill([0, 'Forest'])] }); for (const n of ['Grizzly Bears', 'Hill Giant']) e.por(0, n, { zona: 'grimorio' });
+  const g0 = e.jogs[0].zonas.grimorio.length; const orig = M.aleat; M.aleat = () => 5 / 8 + 0.01;
+  try { M.avancar(e); ativa(e, 'Bag of Tricks'); resolveTudo(e); } finally { M.aleat = orig; }
+  igual([noCampo(e, 0).filter(n => n !== 'Bag of Tricks' && n !== 'Forest'), e.jogs[0].zonas.grimorio.length], [[], g0]);
+});
