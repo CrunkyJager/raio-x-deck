@@ -64,3 +64,49 @@ prova(ABS, 'anula a mágica alvo e eu ganho 3 de vida', () => {
   ok(naZona(e, 1, 'cemiterio').includes('Hill Giant'), 'anulada'); ok(!noCampo(e, 1).includes('Hill Giant')); igual(vida(e, 0), 43, '+3');
 });
 
+// ── Saruman, the White Hand ──
+const SAR = 'Saruman, the White Hand';
+const exercito = (e: any) => fichas(e, 0).filter((o: any) => (M.dadoDe(e, o).sub || []).includes('Army'));
+const noOponente = (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
+prova(SAR, 'conjuro mágica não-criatura (Lightning Bolt, vm 1): amass Orcs 1 (cria Exército Orc 0/0 preto com 1 marcador); Murder (vm 3) põe mais 3', () => {
+  const e = cena({ campo: [[0, SAR], [1, GB], ...terrenos(1, 0, 'Mountain'), ...terrenos(3, 0, 'Swamp')], mao: [[0, 'Lightning Bolt'], [0, 'Murder']] });
+  joga(e, 'Lightning Bolt', noOponente); const a = exercito(e); igual(a.length, 1, 'um Exército'); igual(mais1(a[0]), 1);
+  ok((M.dadoDe(e, a[0]).sub || []).includes('Orc'), 'é Orc'); ok(M.coresEntre(e, [a[0]]).includes('B'), 'preto');
+  joga(e, 'Murder', alvoN(e, GB, 1)); igual(exercito(e).length, 1, 'o mesmo Exército'); igual(mais1(exercito(e)[0]), 4, '1 + 3');
+});
+prova(SAR, 'controle: mágica de criatura (Grizzly Bears) não faz amass', () => {
+  const e = cena({ campo: [[0, SAR], ...terrenos(2, 0, 'Forest')], mao: [[0, GB]] }); joga(e, GB); igual(exercito(e).length, 0);
+});
+prova(SAR, 'Goblins e Orcs que eu controlo têm resguardo {2} (Goblin Guide sim, Grizzly Bears não, Goblin do oponente não)', () => {
+  const e = cena({ campo: [[0, SAR], [0, 'Goblin Guide'], [0, GB], [1, 'Goblin Guide']] });
+  ok(M.temKw(e, objN(e, 0, 'Goblin Guide'), 'resguardo'), 'meu Goblin'); ok(!M.temKw(e, objN(e, 0, GB), 'resguardo'), 'Urso não'); ok(!M.temKw(e, objN(e, 1, 'Goblin Guide'), 'resguardo'), 'o do oponente não');
+});
+
+// ── Bloodgift Demon ──
+const BGD = 'Bloodgift Demon';
+prova(BGD, 'voa; na MINHA manutenção o jogador alvo (o oponente) compra 1 e perde 1; na manutenção dele nada', () => {
+  const e = cena({ campo: [[0, BGD]] }); ok(M.temKw(e, objN(e, 0, BGD), 'voar'));
+  andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); const v1 = vida(e, 1), h1 = mao(e, 1); andaAte(e, 'compra'); igual([vida(e, 1), mao(e, 1)], [v1, h1], 'na manutenção dele nada');
+  andaAte(e, 'principal1'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 0); const m1 = mao(e, 1), v2 = vida(e, 1);
+  andaAte(e, 'compra', noOponente); igual(mao(e, 1), m1 + 1, 'ele comprou'); igual(vida(e, 1), v2 - 1, 'e perdeu 1');
+});
+prova(BGD, 'posso mirar a mim mesmo: compro 1 e perco 1', () => {
+  const e = cena({ campo: [[0, BGD]] }); andaAte(e, 'compra'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 0);
+  const m0 = mao(e); andaAte(e, 'compra', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 0) : -1); igual(mao(e), m0 + 1); igual(vida(e, 0), 39);
+});
+
+// ── War of the Last Alliance ──
+const WLA = 'War of the Last Alliance', YU = "Yuriko, the Tiger's Shadow";
+const lendaria = (e: any, n: string) => (p: any) => p.ops ? p.ops.findIndex((o: any) => (o.o !== undefined && e.objs[o.o]?.n === n) || (o.id !== undefined && e.objs[o.id]?.n === n)) : -1;
+prova(WLA, 'I: busca criatura lendária (Yuriko) e põe na mão; Grizzly Bears não é opção', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Plains'), mao: [[0, WLA]] }); e.por(0, YU, { zona: 'grimorio' }); e.por(0, GB, { zona: 'grimorio' });
+  let viuUrso = false;
+  joga(e, WLA, (p: any) => { if (p.ops?.some((o: any) => e.objs[o.o ?? o.id]?.n === GB)) viuUrso = true; return lendaria(e, YU)(p); });
+  ok(naZona(e, 0, 'mao').includes(YU), 'Yuriko na mão'); ok(!viuUrso, 'não-lendária não é opção');
+});
+prova(WLA, 'III: minhas criaturas ganham golpe duplo até o fim do turno e o Anel me tenta', () => {
+  const e = cena({ campo: [[0, WLA], [0, GB], [1, GB]] }); const o = objN(e, 0, WLA); ok(!e.jogs[0].anel, 'controle: sem Anel antes'); (o.marc as any).lore = 2; M.porHistoria(e, o, 1); M.avancar(e); resolveTudo(e);
+  ok(M.temKw(e, objN(e, 0, GB), 'golpeDuplo'), 'meu Urso'); ok(!M.temKw(e, objN(e, 1, GB), 'golpeDuplo'), 'o dele não');
+  ok(e.jogs[0].anel, 'o Anel me tentou'); andaAte(e, 'manutencao'); ok(!M.temKw(e, objN(e, 0, GB), 'golpeDuplo'), 'acaba no fim do turno');
+});
+
