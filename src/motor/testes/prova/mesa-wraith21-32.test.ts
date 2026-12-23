@@ -37,3 +37,24 @@ for (const n of ['Swamp', 'Wastes'])
     ate(e, 'atacar'); atacaCom(e, t); fecha(e, 'atacar'); resolveTudo(e);
     ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso conjurado sob meu controle: ' + noCampo(e, 0).join(','));
   });
+
+// ---------- família 4: a mágica que está na pilha muda (op dobrarX; est copiaMais lida no copiarMagica) ----------
+const xis = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
+prova('Unbound Flourishing', 'Whenever you cast a permanent spell with {X}, double the value of X: Walking Ballista com X=2 entra com 4 marcadores', () => {
+  const e = cena({ campo: [[0, 'Unbound Flourishing'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, 'Walking Ballista']] }); e.pend = [];
+  M.avancar(e); conj(e, 'Walking Ballista'); resolveTudo(e, xis(2));
+  const b = objN(e, 0, 'Walking Ballista'); ok(b, 'Ballista no campo'); igual(b.marc['+1/+1'] || 0, 4, 'X dobrado');
+});
+prova('Unbound Flourishing', 'controle: sem o encantamento, Walking Ballista com X=2 entra com 2 (o op dobrarX só vale com X na pilha)', () => {
+  const e = cena({ campo: [[0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes']], mao: [[0, 'Walking Ballista']] }); e.pend = [];
+  M.avancar(e); conj(e, 'Walking Ballista'); resolveTudo(e, xis(2));
+  igual(objN(e, 0, 'Walking Ballista').marc['+1/+1'] || 0, 2);
+  ok(M.fxSuportado([{ op: 'dobrarX', em: 'doEvento' }]) && !M.fxSuportado([{ op: 'dobrarX', em: 'este', mult: 1 }]), 'regra do op');
+});
+
+for (const comStaff of [true, false])
+  prova('Twinning Staff', (comStaff ? '' : 'controle: ') + 'If you would copy a spell one or more times, copy it that many times plus an additional time: Exsanguinate X=1 copiado pela Unbound Flourishing faz o oponente perder ' + (comStaff ? '3 (original + 2 cópias)' : '2 sem o Staff'), () => {
+    const e = cena({ campo: [[0, 'Unbound Flourishing'], ...(comStaff ? [[0, 'Twinning Staff']] : []), [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Exsanguinate']] }); e.pend = [];
+    const v1 = e.jogs[1].vida; M.avancar(e); conj(e, 'Exsanguinate'); resolveTudo(e, xis(1));
+    igual(v1 - e.jogs[1].vida, comStaff ? 3 : 2);
+  });

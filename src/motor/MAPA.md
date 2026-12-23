@@ -52,6 +52,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `substeventos.ts` | substituições de ações sem zona nem dano: proliferar N vezes (registra no `SUBST` de efeitos.ts) | 614.1a, 616.5 |
 | `entrada.ts` | entrar no campo: `M.decidirEntrada` (pergunta) e `M.aplicarEntrada` (mexe) | 110.2, 614.1c, 614.12 |
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
+| `fx/magia-pilha.ts` | a mágica que já está na pilha muda: op dobrarX (Unbound Flourishing) e est copiaMais, a cópia a mais lida no copiarMagica (Twinning Staff) | 107.3, 614.1a |
 | `fx/proliferar.ts` | op proliferar (N vezes, Tekuthal): a fila e a rodada ficam no ctx e cada rodada fecha uma etapa, senão a escolha de uma rodada se repete na seguinte | 701.34 |
 | `fx/dobrar-marcadores.ts` | op dobrarMarcadores: cada tipo de marcador de permanentes (em) ou de um jogador (quem) dobra (Deepglow Skate, Aetheric Amplifier) | 701.10e |
 | `pilha/alvos-par.ts` | viabilidade das restrições ENTRE alvos (ctrlDiferentes, porJogador/porOponente, vmDiferentes, mesmoJogador) com mínimo ≥ 2: o temAlvos conta os que dá para escolher juntos | 601.2c, 115.3 |

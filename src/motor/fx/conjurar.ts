@@ -173,7 +173,7 @@ Object.assign(H, {
       }
       const n = f.qtd === undefined ? 1 : Math.max(0, qtdDe(e, f.qtd, ctx)), planos: any[] = [];
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : f.quem ? jogsDe(e, f, ctx)[0] : ctx.voce; if (j === undefined) return;
-      for (let k = 0; k < n; k++) planos.push(M.alvosDaCopia(e, o, j, !!f.novoAlvo, ask));   // pergunta tudo antes de mexer
+      for (let k = 0, mais = n > 0 ? M.copiasMais(e, j) : 0; k < n + mais; k++) planos.push(M.alvosDaCopia(e, o, j, !!f.novoAlvo || k >= n, ask));
       for (const x of [...planos.map(pl => M.criarCopia(e, o, j, pl)), f.sortear && o]) if (x && f.sortear) M.sortearAlvos(e, x, j);
     },
   },
