@@ -2009,6 +2009,7 @@ export interface RxKw {
     | 'aftermath'
     | 'intimidar'
     | 'furtividade'
+    | 'faseamento'
     | 'decaida'
     | 'infectar'
     | 'definhar'

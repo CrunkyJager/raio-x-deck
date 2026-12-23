@@ -205,12 +205,13 @@ Object.assign(H, {
         // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
         const cand = [...(bloq ? [] : M.soNoTopo(e, j, dono, M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono }))),
           ...(['cemiterio', 'foraDoJogo'] as const).filter(z => z === 'cemiterio' ? f.ouCemiterio : f.ouForaDoJogo)   // ouForaDoJogo: 400.11
-            .flatMap(z => M.objetosQue(e, { ...f.f, zona: z, dono: 'voce' }, { ...ctx, voce: dono }))].map(o => o.id); let pegou: number[];
+            .flatMap(z => M.objetosQue(e, { ...f.f, zona: z, dono: 'voce' }, { ...ctx, voce: dono }))].map(o => o.id);
+        let pegou: number[];
         if (f.tipoTerrenoComum) {                                   // "that share a land type" (Myriad Landscape): as seguintes têm um tipo de terreno da 1ª
           const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, quemEscolhe, 'buscar', cand, Math.min(1, n), { podeMenos: true });
           const tt = p1.length ? (M.dadoDe(e, e.objs[p1[0]]).sub || []).filter((x: string) => SUB_TERRENO.has(x)) : [];
           pegou = p1.concat(p1.length ? escolherN(ask, quemEscolhe, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
-        } else if (typeof f.vmTotal === 'number') pegou = M.porVmTotal(e, ask, quemEscolhe, cand, qtdDe(e, f.qtd, ctx), f.vmTotal, 'buscar', undefined);
+        } else if (f.vmTotal !== undefined) pegou = M.porVmTotal(e, ask, quemEscolhe, cand, qtdDe(e, f.qtd, ctx), f, ctx, 'buscar');
         else pegou = escolherN(ask, quemEscolhe, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
         if (agente !== undefined) for (const id of pegou) plano.push({ id, j, para: 'exilio', agente }); else if (f.destinos) {   // Cultivate
           let resto = pegou.slice();

@@ -21,3 +21,10 @@ M.faseLivre = (e: Estado, o: Obj) => {
   const ult = e.jogs[t.fimDe].turnoN || 0;
   return ult > t.n && !(e.turno.ativo === t.fimDe && e.turno.n === ult);
 };
+// palavra-chave faseamento (702.26a, Teferi's Isle): ao começar o desvirar de j, as dele com faseamento saem de fase e, ao
+// mesmo tempo, as que saíram sob o controle dele voltam (quem volta agora não sai de novo: a lista é tirada antes)
+M.fasesDoDesvirar = (e: Estado, j: number) => {
+  const sai = e.campo.filter(id => e.objs[id].ctrl === j && M.temKw(e, e.objs[id], 'faseamento'));
+  if (e.faseados && e.faseados.length) M.fasearDentro(e, j);
+  for (const id of sai) M.fasearFora(e, id);
+};

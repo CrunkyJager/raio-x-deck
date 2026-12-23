@@ -477,7 +477,7 @@ M.PROC.gatilhos = (e, P, ask) => {
       const op = ask(j, 'ordemGatilho', ops);
       const p = e.pend[op.i], g = M.gatilhoDe(p);
       const F0 = e.objs[p.fonte], xg = g.ev === 'entra' && F0 && F0.ts === p.ts ? F0.xConj || 0 : p.ev?.xPago || p.mem?.x || 0;   // 107.3m: o X da mágica; xPago: do custo que disparou (ciclar {X})
-      const ctx = { voce: j, este: p.fonte, ev: p.ev, x: xg };          // ev: "up to X targets" com X do evento (Mothman); x: CR 107.3m
+      const ctx = { voce: j, este: p.fonte, ev: p.ev, x: xg, dado: p.mem?.dado };   // ev: Mothman; x: 107.3m; dado: d20 do reflexo (Brass Dragon)
       const dg = { alvos: g.alvos || [], fx: g.fx };
       const modal = g.fx.length === 1 && g.fx[0].op === 'modal';
       const modos = modal ? M.escolherModos(e, j, dg, g.fx[0], ask, p.fonte, ctx) : null;              // 603.3c
