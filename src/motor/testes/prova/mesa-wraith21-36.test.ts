@@ -27,3 +27,21 @@ prova('regra: masmorrasCompletas (309.7)', 'conta os nomes diferentes das masmor
   const e = cena({}); e.jogs[0].completas = ['A', 'B', 'A'];
   igual(M.qtdDe(e, { conta: { de: 'voce', o: 'masmorrasCompletas' } }, { voce: 0 }), 2);
 });
+
+// ── família face de trás com gatilho ao conjurar mágica de N cores (quem nCores no ev conjura; cavar f nCores) ──
+const IR = 'Invasion of Ravnica';
+const paragon = (mao: string, topo: string[]) => {
+  const e = cena({ campo: [[0, IR, { obj: { face: 0 } }], [0, 'Mountain'], [0, 'Plains']], mao: [[0, mao]] }); e.vCamada = (e.vCamada || 0) + 1;
+  for (const n of topo) e.por(0, n, { zona: 'grimorio' }); return e;
+};
+const conjurarRW = (e: any, n: string) => { M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); ok(k >= 0, 'conjura ' + n); M.responder(e, k); };
+prova(IR, 'Guildpact Paragon: conjurar mágica de exatamente duas cores olha 6 e põe na mão uma de duas cores', () => {
+  const e = paragon('Boros Swiftblade', ['Grizzly Bears', 'Izzet Charm']); const g0 = e.jogs[0].zonas.grimorio.length;
+  conjurarRW(e, 'Boros Swiftblade'); resolveTudo(e, pegaN(e, 'Izzet Charm'));
+  ok(naZona(e, 0, 'mao').includes('Izzet Charm'), 'Izzet Charm na mão'); ok(!naZona(e, 0, 'mao').includes('Grizzly Bears'), 'o Urso (uma cor) não');
+  igual(e.jogs[0].zonas.grimorio.length, g0 - 1, 'o resto voltou ao grimório');
+});
+prova(IR, 'Guildpact Paragon (controle): mágica de uma cor não dispara', () => {
+  const e = paragon('Lightning Bolt', ['Izzet Charm']); conjurarRW(e, 'Lightning Bolt'); resolveTudo(e);
+  ok(!naZona(e, 0, 'mao').includes('Izzet Charm'), 'não olhou');
+});
