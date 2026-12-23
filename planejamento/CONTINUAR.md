@@ -7,6 +7,11 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 23/12 ~11h45 — ramo v345-junta (v0.345.0 a caminho)
+- Juntos: exarch-reprova44..47, spirit23-13..18, wraith-faltas21-40. Na nuvem: wraith-faltas23-1..4 e spirit23-19..24.
+- Ordens prontas: ~/oficina/ordem-nuvem-wraith-faltas23-5..8.md (31 cartas com falta; o 5 traz Rowan Kenrith + Gideon Jura, "efeito com início adiado").
+- Decidi sem você (revisar): sem cartas pedidas por jogadores, as 60 do SPIRITSEER são as mais jogadas do EDHREC que faltam no banco.
+
 ## 21/12 ~18h40 — main = v0.342.0 (PC desliga às 19h)
 - v0.342.0 publicada: banco de 30 run 50893946657 passou (30 decks, +1,37 ±0,48, 7 melhoram, 1 piora; Cloud +5,5 sem travar). Conserto do Cloud em mana-plano.ts (ordemPassos só reordena com vida curta).
 - Na nuvem, base v346 (juntar amanhã, num ramo novo a partir da main): WRAITHSEER 21-14..24 (8 cartas cada; ordens em ~/oficina/ordem-nuvem-wraith-faltas21-NN.md; ramos origin/wraith-faltas21-14..24). Conferir com `gh run list --workflow adepto.yml`.
