@@ -102,3 +102,25 @@ prova('regra: custo de equipar por cor da alvo (menosPorCor)', 'reducaoAlvo dá 
   const hab = { _equipar: true, _menosCores: true } as any;
   igual(M.reducaoAlvo(e, 0, [[{ o: w.id }]], hab).g, 2);
 });
+
+// ── família permissão de conjurar "from any graveyard" (601.3: podeJogar de cemiterio sem dono 'voce' olha todos os cemitérios) ──
+const URA = 'Urabrask', LB = 'Lightning Bolt';
+const capIII = () => M.carta(URA).faces[0].gat.find((g: any) => g.n === 3).fx[0];
+const comBoltAlheio = (comEfeito: boolean) => {
+  const e = cena({ campo: [[0, 'Mountain']] }); const b = e.por(1, LB, { zona: 'cemiterio' }); e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
+  if (comEfeito) M.executar(e, capIII(), { voce: 0, este: -1 } as any, null as any);
+  (e as any).perg = null; M.avancar(e); return { e, b };
+};
+prova(URA, 'III: conjura o Lightning Bolt do cemitério do oponente; ao resolver ele vai para o exílio, não para o cemitério', () => {
+  const { e, b } = comBoltAlheio(true);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'), 'criatura não');
+  respE(e, (o: any) => o.a === 'conjurar' && o.id === b.id); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual([e.jogs[1].vida, e.objs[b.id].zona], [37, 'exilio']);
+});
+prova(URA, 'controle: sem o capítulo III o Bolt do oponente não é conjurável', () => {
+  const { e, b } = comBoltAlheio(false); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && o.id === b.id), 'não oferece');
+});
+prova('regra: permissão "from any graveyard" (601.3, permCemAlheio)', 'com dono voce (Kess) só o seu cemitério conta', () => {
+  const e = cena({ campo: [[0, 'Kess, Dissident Mage']] }); igual(M.permCemAlheio(e, 0), false);
+  M.executar(e, capIII(), { voce: 0, este: -1 } as any, null as any); igual(M.permCemAlheio(e, 0), true);
+});
