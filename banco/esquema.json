@@ -2008,6 +2008,7 @@
         "o": {
           "enum": [
             "tipoCriatura",
+            "tipoTerreno",
             "cor",
             "jogador",
             "numero",
@@ -2019,7 +2020,7 @@
             "direcao",
             "oponente"
           ],
-          "description": "escolher: o quê; jogador/oponente ao entrar = \"As this enters, choose a player / an opponent\" (o.escolha.jog, lido por quem 'escolhido' e gatilho jog 'escolhido': Stuffy Doll); tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']"
+          "description": "escolher: o quê; jogador/oponente ao entrar = \"As this enters, choose a player / an opponent\" (o.escolha.jog, lido por quem 'escolhido' e gatilho jog 'escolhido': Stuffy Doll); tipoCarta = um tipo de card, ao entrar (subst emVez; opções em 'tipos', padrão artefato/criatura/encantamento/instantânea/feitiço: Cloud Key), lido no filtro tipo ['escolhido']; tipoTerreno = \"choose a basic land type\" ao entrar (opções em 'tipos', padrão os 5 básicos), lido no sub ['escolhido'] da estática continuo afeta 'este', que dá a mana intrínseca (305.6: Multiversal Passage)"
         },
         "escolhe": {
           "type": "object",
@@ -3407,6 +3408,10 @@
         "menosPoder": {
           "const": true,
           "description": "equipar: custa {X} a menos, X = o poder da criatura alvo (Belt of Giant Strength)"
+        },
+        "menosPorCor": {
+          "const": true,
+          "description": "equipar: custa {1} a menos por cor da criatura alvo (Dragonfire Blade; 601.2f lê o alvo já escolhido)"
         }
       }
     },

@@ -72,6 +72,8 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
           if (!ops.length) continue;
         } else if (fz.o === 'tipoCarta') {        // "choose a card type" (Cloud Key: artifact, creature, enchantment, instant ou sorcery)
           ops = (fz.tipos || ['Artifact', 'Creature', 'Enchantment', 'Instant', 'Sorcery']).map((v: string) => ({ a: 'tipoCarta', v }));
+        } else if (fz.o === 'tipoTerreno') {      // "choose a basic land type" (205.3i; Multiversal Passage): lido no sub 'escolhido' (o.escolha.tipo)
+          ops = (fz.tipos || ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']).map((v: string) => ({ a: 'tipoTerreno', v }));
         } else if (fz.o === 'modo') {             // "As this enters, choose X or Y" (Mirrodin Besieged, Sieges): os modos são os nomes que as habilidades leem
           ops = M.modosDe(d).map((v: string) => ({ a: 'modo', v }));
           if (!ops.length) continue;

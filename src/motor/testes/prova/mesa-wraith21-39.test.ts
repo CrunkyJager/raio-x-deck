@@ -127,3 +127,66 @@ prova('regra: destruir com exceto {qtd} ("choose up to N, then destroy the rest"
   igual([M.fxSuportado([{ op: 'destruir', em: { todos: { tipo: ['Creature'] } }, exceto: { qtd: 2 } }]),
     M.fxSuportado([{ op: 'destruir', em: { todos: { tipo: ['Creature'] } }, exceto: { qtd: 1, porTipo: ['Creature'] } }])], [true, false]);
 });
+
+// ── família escolher tipo de terreno básico ao entrar (205.3i, 305.6: o 'escolher' o 'tipoTerreno' + sub ['escolhido'] dá a mana intrínseca) ──
+const MP = 'Multiversal Passage';
+const passagem = (tipo: string, vida: boolean) => {
+  const e = cena({ mao: [[0, MP]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MP);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === tipo) : p.ops.findIndex((o: any) => o.a === (vida ? 'pagar' : 'naoPagar')));
+  return { e, o: objN(e, 0, MP) };
+};
+const manaDe = (e: any, o: any) => M.dadoDe(e, o).atv.filter((a: any) => a.deMana).flatMap((a: any) => a.fx.flatMap((f: any) => f.prod));
+prova(MP, 'escolhe Swamp e paga 2 de vida: é Land — Swamp, entra desvirada e produz B', () => {
+  const { e, o } = passagem('Swamp', true);
+  igual([M.dadoDe(e, o).sub, manaDe(e, o), o.virada, e.jogs[0].vida], [['Swamp'], ['B'], false, 38]);
+});
+prova(MP, 'controle: escolhe Island e não paga: Island virada, produz U, vida igual', () => {
+  const { e, o } = passagem('Island', false);
+  igual([M.dadoDe(e, o).sub, manaDe(e, o), o.virada, e.jogs[0].vida], [['Island'], ['U'], true, 40]);
+});
+prova('regra: escolher tipo de terreno básico (205.3i, tipoTerreno)', 'as opções são os 5 tipos básicos de terreno', () => {
+  const e = cena({ mao: [[0, MP]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MP);
+  respE(e, (o: any) => o.a === 'pagar'); ok(e.perg && e.perg.tipo === 'escolha', 'perguntou'); igual(e.perg.ops.map((o: any) => o.v), ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
+});
+
+// ── família custo que depende do alvo (601.2c antes de 601.2f: equipar com menosPorCor lê as cores da criatura alvo, como o menosPoder) ──
+const DB = 'Dragonfire Blade';
+const opsLamina = (e: any) => { e.perg = null; M.avancar(e); return e.perg ? e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === DB) : []; };
+const forests = (n: number) => Array(n).fill(0).map(() => [0, 'Forest']);
+prova(DB, 'equipar {4} com {1} a menos por cor: o Urso (verde) equipa com 3 terrenos e paga os 3', () => {
+  const e = cena({ campo: [[0, DB], [0, 'Grizzly Bears'], ...forests(3)] }); const ops = opsLamina(e); ok(ops.length > 0, 'equipar oferecido');
+  M.responder(e, e.perg.ops.indexOf(ops[0])); resolveTudo(e);
+  igual([objN(e, 0, DB).anexo?.id === objN(e, 0, 'Grizzly Bears').id, M.poder(e, objN(e, 0, 'Grizzly Bears'))], [true, 4]);
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Forest' && e.objs[id].virada).length, 3, 'pagou {3}');
+});
+prova(DB, 'controle: criatura incolor (Ornithopter) paga {4}; com 3 terrenos não dá', () => {
+  igual(opsLamina(cena({ campo: [[0, DB], [0, 'Ornithopter'], ...forests(3)] })).length, 0, 'sem desconto');
+  ok(opsLamina(cena({ campo: [[0, DB], [0, 'Ornithopter'], ...forests(4)] })).length > 0, 'com 4 dá');
+});
+prova('regra: custo de equipar por cor da alvo (menosPorCor)', 'reducaoAlvo dá 2 para uma alvo de duas cores', () => {
+  const e = cena({ campo: [[0, DB], [0, 'Baleful Strix']] }); const w = objN(e, 0, 'Baleful Strix');
+  const hab = { _equipar: true, _menosCores: true } as any;
+  igual(M.reducaoAlvo(e, 0, [[{ o: w.id }]], hab).g, 2);
+});
+
+// ── família permissão de conjurar "from any graveyard" (601.3: podeJogar de cemiterio sem dono 'voce' olha todos os cemitérios) ──
+const URA = 'Urabrask', LB = 'Lightning Bolt';
+const capIII = () => M.carta(URA).faces[0].gat.find((g: any) => g.n === 3).fx[0];
+const comBoltAlheio = (comEfeito: boolean) => {
+  const e = cena({ campo: [[0, 'Mountain']] }); const b = e.por(1, LB, { zona: 'cemiterio' }); e.por(1, 'Grizzly Bears', { zona: 'cemiterio' });
+  if (comEfeito) M.executar(e, capIII(), { voce: 0, este: -1 } as any, null as any);
+  (e as any).perg = null; M.avancar(e); return { e, b };
+};
+prova(URA, 'III: conjura o Lightning Bolt do cemitério do oponente; ao resolver ele vai para o exílio, não para o cemitério', () => {
+  const { e, b } = comBoltAlheio(true);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'), 'criatura não');
+  respE(e, (o: any) => o.a === 'conjurar' && o.id === b.id); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual([e.jogs[1].vida, e.objs[b.id].zona], [37, 'exilio']);
+});
+prova(URA, 'controle: sem o capítulo III o Bolt do oponente não é conjurável', () => {
+  const { e, b } = comBoltAlheio(false); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && o.id === b.id), 'não oferece');
+});
+prova('regra: permissão "from any graveyard" (601.3, permCemAlheio)', 'com dono voce (Kess) só o seu cemitério conta', () => {
+  const e = cena({ campo: [[0, 'Kess, Dissident Mage']] }); igual(M.permCemAlheio(e, 0), false);
+  M.executar(e, capIII(), { voce: 0, este: -1 } as any, null as any); igual(M.permCemAlheio(e, 0), true);
+});

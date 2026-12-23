@@ -23,6 +23,10 @@ export function permissoes(e: Estado, j: number): { s: Estatica; ctx: Ctx }[] {
   return r;
 }
 M.temPermissaoCemiterio = (e: Estado, j: number) => permissoes(e, j).some(p => p.s.de === 'cemiterio');
+// "from any graveyard" (Urabrask, 601.3): permissão do cemitério cujo filtro não fica só no seu (sem dono 'voce' nem este)
+M.permCemAlheio = (e: Estado, j: number) => permissoes(e, j).some(p => p.s.de === 'cemiterio' && !p.s.afeta.este && p.s.afeta.dono !== 'voce');
+M.cemiteriosComPermissao = (e: Estado, j: number): number[] => !M.temPermissaoCemiterio(e, j) ? []
+  : M.permCemAlheio(e, j) ? M.vivos(e).flatMap((x: number) => e.jogs[x].zonas.cemiterio) : e.jogs[j].zonas.cemiterio;
 export const permTopo = (e: Estado, j: number) => permissoes(e, j).some(p => p.s.de === 'grimorio');
 // 401.5, fonte no campo: est podeOlhar (só você olha o topo do seu grimório) e est revelaTopo (Conspicuous Snoop: todos veem)
 M.topoRevelado = (e: Estado, j: number) => e.campo.some(id => {

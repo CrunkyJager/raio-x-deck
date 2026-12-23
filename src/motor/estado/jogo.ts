@@ -133,7 +133,7 @@ const EQUIPAR = new WeakMap<object, any>();
 export const equiparDe = (kw: PalavraChave) => {
   let a = EQUIPAR.get(kw);
   if (!a) EQUIPAR.set(kw, (a = { custo: { mana: kw.custo || {}, ...(kw.pagar || {}) }, vel: 'feitico', _equipar: true, limite: kw.limite,
-    ...(kw.menosPoder ? { _menosPoder: true } : {}),   // Belt of Giant Strength; pagar: vida (My Precious)
+    ...(kw.menosPoder ? { _menosPoder: true } : {}), ...(kw.menosPorCor ? { _menosCores: true } : {}),   // Belt; Dragonfire Blade; pagar: vida (My Precious)
     alvos: [{ f: { ...(kw.f || {}), tipo: ['Creature'], ctrl: 'voce', zona: 'campo' } }], fx: [{ op: 'anexar', em: 'este', a: { alvo: 0 } }] }));
   return a;
 };

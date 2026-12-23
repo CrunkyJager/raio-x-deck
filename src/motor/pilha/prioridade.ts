@@ -76,7 +76,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
       if (M.temTipo(e, e.objs[id], 'Land')) ops.push({ a: 'terreno', id });
       if (M.faceTerreno(e, e.objs[id])) ops.push({ a: 'terreno', id, face: 0 });   // modal: joga a face de terreno (712.9)
     }
-  const doCem = M.temPermissaoCemiterio(e, j) ? J.zonas.cemiterio : [];
+  const doCem: number[] = M.cemiteriosComPermissao(e, j);   // o seu; "from any graveyard": todos (pilha/permissoes.ts)
   const G = J.zonas.grimorio, doTopo = G.length && permTopo(e, j) && M.podeJogarDe(e, j, e.objs[G[G.length - 1]]) ? [G[G.length - 1]] : [];   // Courser, Oracle of Mul Daya
   for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });   // 702.143a: no seu turno, com prioridade
   for (const id of J.zonas.mao) if (M.podeTramar(e, j, e.objs[id])) ops.push({ a: 'tramar', id });   // 702.170a: como feitiço
