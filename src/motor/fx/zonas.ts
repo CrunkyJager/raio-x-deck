@@ -49,7 +49,6 @@ Object.assign(H, {
       }
     },
   },
-  fasear: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) M.fasearFora(e, o.id); } },   // CR 702.26
   // semRegenerar ("can't be regenerated", 701.15c: Terminate, Putrefy): o escudo de regeneração não vale
   destruir: { campos: ['semRegenerar', 'semFichas'], fx(e, f, ctx) { M.destruirGuardando(e, objsDe(e, f, ctx), !!f.semRegenerar, ctx, f.semFichas); } },
   regenerar: { fx(e, f, ctx) { for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo') M.porRegen(e, o); } },   // CR 701.15a

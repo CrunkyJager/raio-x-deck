@@ -780,6 +780,10 @@
           "type": "boolean",
           "description": "artefato, lendário ou Saga (Excalibur)"
         },
+        "duplaFace": {
+          "type": "boolean",
+          "description": "é carta de dupla face (712.1: transformável ou modal; ficha não): \"if it's a land or double-faced card\" (Invasion of Pyrulea)"
+        },
         "entrouNoTurno": {
           "type": "boolean",
           "description": "o objeto entrou no campo neste turno (Motivated Pony, Ocelot Pride; ficha criada neste turno = ficha + entrouNoTurno, Idol of Oblivion)"
