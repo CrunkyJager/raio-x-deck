@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-39.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, respE, resolveTudo } from './ajuda';
+import { prova, cena, M, ok, igual, objN, respE, resolveTudo, alvoJog } from './ajuda';
 
 // ── família exceção condicional na cópia (707.9b: kwSeFalta = "has [kw] if that creature doesn't have [kw]") ──
 const FD = 'Flesh Duplicate';
@@ -96,4 +96,33 @@ prova('regra: {E} no "a menos que pague" (107.14, aMenosQue energia)', 'paga tir
   igual([e.jogs[0].marc.energy, e.jogs[0].zonas.mao.length - m0], [1, 0]);
   e.jogs[0].marc = { energy: 1 }; M.executar(e, f, ctx, (_j: number, _t: string, ops: any[]) => ops.find((o: any) => o.a === 'pagar') || ops[0]);
   igual([e.jogs[0].marc.energy, e.jogs[0].zonas.mao.length - m0], [1, 1]);
+});
+
+// ── família "escolha até N entre as afetadas desta vez" (virar todos → anterior = as viradas; escolherObjeto em anterior qtd {ate}) ──
+const SR = 'Suppression Ray';
+const raio = (energia: number, jaVirada = false) => {
+  const e = cena({ campo: [...Array(5).fill(0).map(() => [0, 'Plains']), [1, 'Hill Giant'], [1, 'Llanowar Elves'], [1, 'Grizzly Bears', { virada: jaVirada }]], mao: [[0, SR]] });
+  e.jogs[0].marc = { energy: energia }; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SR && !o.face);
+  const xDe = (p: any) => p.ctx?.op === 'pagarX' ? p.ops.findIndex((o: any) => o.v === Math.min(2, energia)) : -1;
+  alvoJog(e, 1); resolveTudo(e, xDe);
+  const st = (n: string) => objN(e, 1, n).marc.stun || 0, vir = (n: string) => objN(e, 1, n).virada;
+  return { e, st, vir };
+};
+prova(SR, 'vira as 3 criaturas do alvo; paga {E}{E} e põe marcador de atordoamento em 2 delas', () => {
+  const { e, st, vir } = raio(2);
+  igual([vir('Hill Giant'), vir('Llanowar Elves'), vir('Grizzly Bears'), st('Hill Giant') + st('Llanowar Elves') + st('Grizzly Bears'), e.jogs[0].marc.energy], [true, true, true, 2, 0]);
+});
+prova(SR, 'controle: sem energia, vira todas e nenhuma ganha atordoamento', () => {
+  const { st, vir } = raio(0);
+  igual([vir('Hill Giant'), st('Hill Giant') + st('Llanowar Elves') + st('Grizzly Bears')], [true, 0]);
+});
+prova(SR, 'a que já estava virada não foi "virada desta maneira": com {E}x3 (paga 2) só as outras 2 ganham atordoamento', () => {
+  const { e, st } = raio(3, true);
+  igual([st('Grizzly Bears'), st('Hill Giant') + st('Llanowar Elves'), e.jogs[0].marc.energy], [0, 2, 1]);
+});
+prova('regra: virar todas guarda as viradas desta vez em anterior', 'escolherObjeto em anterior escolhe até N delas', () => {
+  const e = cena({ campo: [[0, 'Island'], [1, 'Hill Giant'], [1, 'Grizzly Bears', { virada: true }]] }); const ctx = { voce: 0, este: e.campo[0] } as any;
+  M.executar(e, { op: 'virar', em: { todos: { tipo: ['Creature'], zona: 'campo' } } } as any, ctx);
+  igual(ctx.movidos.map((m: any) => e.objs[m.id].n), ['Hill Giant']);
+  igual([M.fxSuportado([{ op: 'escolherObjeto', em: 'anterior', qtd: { ate: 1 } }]), M.fxSuportado([{ op: 'escolherObjeto', em: 'anterior' }])], [true, false]);
 });
