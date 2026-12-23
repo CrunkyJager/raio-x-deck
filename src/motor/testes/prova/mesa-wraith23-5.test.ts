@@ -45,3 +45,34 @@ prova('regra 305.1', 'terrenosJogados: conta os terrenos jogados por você só n
   (e.jogs[0] as any).terrJT = { t: e.turno.n - 1, n: 1 }; ok(!tem(), 'do turno passado não conta'); ok(M.contaOk(q.conta, 'cond'), 'formato aceito');
 });
 
+// ---------- família: "enters with an additional counter" no efeito que põe no campo (fx entraMarc no mover, lista por tipo; fx/entra-marc.ts) ----------
+// Semester's End: "Exile any number of target creatures and/or planeswalkers you control. At the beginning of the next end step,
+// return each of them to the battlefield under its owner's control. Each of them enters with an additional +1/+1 counter on it
+// if it's a creature and an additional loyalty counter on it if it's a planeswalker."
+const SE = "Semester's End";
+const semestre = (alvos: string[]) => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Plains'), [0, 'Grizzly Bears'], [0, 'Ajani Goldmane']] as [number, string][], mao: [[0, SE], [0, 'Forest']] });
+  objN(e, 0, 'Ajani Goldmane').marc.loyalty = 4; M.avancar(e); conj(e, SE); const usados: string[] = [];
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1;
+    const k = p.ops.findIndex((o: any) => o.o !== undefined && alvos.includes(e.objs[o.o].n) && !usados.includes(e.objs[o.o].n));
+    if (k >= 0) { usados.push(e.objs[p.ops[k].o].n); return k; } return p.ops.findIndex((o: any) => o.a === 'pronto' || (o.o === undefined && o.jog === undefined)); });
+  return e;
+};
+prova(SE, 'exila o Urso e o Ajani; no final voltam: o Urso com +1/+1, o Ajani com um de lealdade a mais (5)', () => {
+  const e = semestre(['Grizzly Bears', 'Ajani Goldmane']); ok(naZona(e, 0, 'exilio').includes('Grizzly Bears'), 'exilado');
+  andaAte(e, 'final'); resolveTudo(e); andaAte(e, 'limpeza');
+  ok(noCampo(e, 0).includes('Grizzly Bears') && noCampo(e, 0).includes('Ajani Goldmane'), 'voltaram');
+  igual(mais1(objN(e, 0, 'Grizzly Bears')), 1, 'Urso +1/+1'); igual(objN(e, 0, 'Ajani Goldmane').marc.loyalty, 5, 'lealdade inicial 4 + 1');
+  igual((objN(e, 0, 'Grizzly Bears').marc as any).loyalty || 0, 0, 'criatura não ganha lealdade'); igual(mais1(objN(e, 0, 'Ajani Goldmane')), 0, 'planeswalker não ganha +1/+1');
+});
+prova('regra 614.1c', 'entraMarc: objeto ou lista; cada item com f soma só no que bate', () => {
+  ok(M.entraMarcOk({ marcadores: { '+1/+1': 1 } }), 'objeto'); ok(M.entraMarcOk([{ marcadores: { '+1/+1': 1 }, f: { tipo: ['Creature'] } }]), 'lista');
+  ok(!M.entraMarcOk([]), 'lista vazia não'); ok(!M.entraMarcOk({ marcadores: { '+1/+1': 0 } }), 'zero não');
+  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const id = objN(e, 0, 'Grizzly Bears').id;
+  igual(M.marcEntrando(e, [{ marcadores: { '+1/+1': 1 }, f: { tipo: ['Creature'] } }, { marcadores: { loyalty: 1 }, f: { tipo: ['Planeswalker'] } }], id, { voce: 0 }), { marc: { '+1/+1': 1 } });
+});
+prova(SE, 'controle: o Ajani que não foi alvo fica com a lealdade que tinha (4)', () => {
+  const e = semestre(['Grizzly Bears']); andaAte(e, 'final'); resolveTudo(e); andaAte(e, 'limpeza');
+  igual(mais1(objN(e, 0, 'Grizzly Bears')), 1, 'Urso +1/+1'); igual(objN(e, 0, 'Ajani Goldmane').marc.loyalty, 4, 'Ajani igual');
+});
+

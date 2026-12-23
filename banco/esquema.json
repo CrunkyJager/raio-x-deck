@@ -2519,23 +2519,27 @@
           "description": "cavar: no máximo uma carta de cada subtipo do f.sub (\"an Angel card, a Demon card, and/or a Dragon card\": Kaalia, Zenith Seeker) ou, sem f.sub, de cada tipo do f.tipo (\"for each card type, a card of that type\": Atraxa, Grand Unifier)"
         },
         "entraMarc": {
-          "type": "object",
-          "required": [
-            "marcadores"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "marcadores": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "integer"
-              }
-            },
-            "f": {
-              "$ref": "#/$defs/filtro"
+          "oneOf": [
+            {
+            "type": "object",
+            "required": ["marcadores"],
+            "additionalProperties": false,
+            "properties": {
+              "marcadores": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "f": {"$ref": "#/$defs/filtro"}
             }
           },
-          "description": "cavar para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver (\"If it has mana value 3 or less, it enters with three additional +1/+1 counters\": Turntimber Symbiosis)"
+            {"type": "array", "minItems": 1, "items": {
+            "type": "object",
+            "required": ["marcadores"],
+            "additionalProperties": false,
+            "properties": {
+              "marcadores": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "f": {"$ref": "#/$defs/filtro"}
+            }
+          }}
+          ],
+          "description": "cavar ou mover para o campo: a carta já entra com estes marcadores (614.1c), só a que bate com f se houver (\"If it has mana value 3 or less, it enters with three additional +1/+1 counters\": Turntimber Symbiosis); lista = cada item que bate soma (\"an additional +1/+1 counter on it if it's a creature and an additional loyalty counter on it if it's a planeswalker\": Semester's End)"
         },
         "nomesDiferentes": {
           "type": "boolean",
