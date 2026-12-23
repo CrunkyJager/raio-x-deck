@@ -257,14 +257,14 @@ const basico = (e: Estado, p: Pergunta) => {
       const k = p.ops.findIndex(op => op.a === 'proliferar' && (op.jog !== undefined ? op.jog !== p.j
         : (o(op.id).ctrl === p.j) === !((o(op.id).marc['-1/-1'] || 0) > 0))); return k >= 0 ? k : 0;
     }
-    case 'escolha': {   // numero (Expel the Interlopers: destrói poder ≥ N): um acima do maior poder seu
-      if (p.ctx && p.ctx.o === 'trocaTexto') return 0;   // 612: as opções vêm do tipo mais citado no texto dele (o que mais muda)
+    case 'escolha': { if (p.ctx && p.ctx.o === 'trocaTexto') return 0;   // 612: as opções vêm do tipo mais citado no texto dele (o que mais muda)
+      if (p.ops.some(op => op.a === 'tipoTerreno')) return melhorOp(p.ops, op => M.pesarTipoTerreno(e, p.j, op.v));   // ia/terreno-basico.ts
       if (p.ops.some(op => op.a === 'tipoCarta')) {   // "choose a card type": redução (Cloud Key) → o tipo mais comum nas suas mágicas; proteção (Serra's Emissary) → o mais comum nos oponentes
         const F = p.ctx && o(p.ctx.id), red = !!F && (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'reduzCusto');
         return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (!x.hab && (red ? x.dono === p.j && x.zona !== 'campo' : x.dono !== p.j) && M.temTipo(e, x, op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       }
       if (p.ctx?.o === 'nome') return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.n !== op.v ? 0 : x.cmd ? 9 : 1), 0));
-      if (p.ops[0].a === 'numero')
+      if (p.ops[0].a === 'numero')   // Expel the Interlopers (destrói poder ≥ N): um acima do maior poder seu
         return Math.min(10, Math.max(0, ...M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce' }, { voce: p.j }).map(x => M.poder(e, x) + 1)));
       if (p.ops.some(op => op.a === 'tipo')) return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.dono === p.j && !x.hab && M.temTipo(e, x, 'Creature') && (M.dadoDe(e, x).sub || []).includes(op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       const k = p.ops.findIndex(op => op.a === 'cor' && J.ci.includes(op.v)); return k >= 0 ? k : p.ops[0].a === 'jogador' ? M.oponenteFraco(e, p) : 0;

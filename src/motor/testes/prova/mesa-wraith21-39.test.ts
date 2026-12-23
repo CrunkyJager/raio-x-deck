@@ -61,3 +61,24 @@ prova('regra: destrancar totalmente (709.5, destrancaTotal)', 'só com as duas p
   const { e, fr } = comSala(); const o = e.objs[fr], ev = { ev: 'destranca', id: fr, ts: o.ts, porta: 'e', j: 0 };
   igual(M.destrancouTotal(e, ev, 0), false); o.portas = { e: true, d: true }; igual([M.destrancouTotal(e, ev, 0), M.destrancouTotal(e, ev, 1)], [true, false]);
 });
+
+// ── família escolher tipo de terreno básico ao entrar (205.3i, 305.6: o 'escolher' o 'tipoTerreno' + sub ['escolhido'] dá a mana intrínseca) ──
+const MP = 'Multiversal Passage';
+const passagem = (tipo: string, vida: boolean) => {
+  const e = cena({ mao: [[0, MP]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MP);
+  resolveTudo(e, (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.v === tipo) : p.ops.findIndex((o: any) => o.a === (vida ? 'pagar' : 'naoPagar')));
+  return { e, o: objN(e, 0, MP) };
+};
+const manaDe = (e: any, o: any) => M.dadoDe(e, o).atv.filter((a: any) => a.deMana).flatMap((a: any) => a.fx.flatMap((f: any) => f.prod));
+prova(MP, 'escolhe Swamp e paga 2 de vida: é Land — Swamp, entra desvirada e produz B', () => {
+  const { e, o } = passagem('Swamp', true);
+  igual([M.dadoDe(e, o).sub, manaDe(e, o), o.virada, e.jogs[0].vida], [['Swamp'], ['B'], false, 38]);
+});
+prova(MP, 'controle: escolhe Island e não paga: Island virada, produz U, vida igual', () => {
+  const { e, o } = passagem('Island', false);
+  igual([M.dadoDe(e, o).sub, manaDe(e, o), o.virada, e.jogs[0].vida], [['Island'], ['U'], true, 40]);
+});
+prova('regra: escolher tipo de terreno básico (205.3i, tipoTerreno)', 'as opções são os 5 tipos básicos de terreno', () => {
+  const e = cena({ mao: [[0, MP]] }); M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === MP);
+  respE(e, (o: any) => o.a === 'pagar'); ok(e.perg && e.perg.tipo === 'escolha', 'perguntou'); igual(e.perg.ops.map((o: any) => o.v), ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest']);
+});
