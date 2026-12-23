@@ -26,3 +26,19 @@ prova('regra: excedente com dano já marcado (120.10)', 'Urso 2/2 com 1 de dano:
   const e = cena({ campo: [...terrenos(4, 0, 'Mountain'), [1, GB]], mao: [[0, HP]] }); objN(e, 1, GB).dano = 1;
   conjura(e, HP, ou(comX(3), alvoN(e, GB, 1))); igual(tesouros(e).length, 2);
 });
+
+// ── família filtro "toughness greater than its power" (resistAcimaPoder) ──
+const FG = 'Fecund Greenshell';
+const greenshell = (entra: string, topo: string) => {
+  const e = cena({ campo: [[0, FG], ...terrenos(4, 0, 'Forest')], mao: [[0, entra]] }); const t = e.por(0, topo, { zona: 'grimorio' });
+  conjura(e, entra, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1); return { e, t };
+};
+prova(FG, 'outra criatura minha com resistência maior que o poder entra (Sylvan Caryatid 0/3): olha o topo; terreno entra virado', () => {
+  const { e, t } = greenshell('Sylvan Caryatid', 'Forest'); igual(e.objs[t.id].zona, 'campo', 'a Floresta do topo entrou'); ok(e.objs[t.id].virada, 'virada');
+});
+prova(FG, 'Sylvan Caryatid entra com o Urso no topo: o Urso vai para a mão (não terreno)', () => {
+  const { e, t } = greenshell('Sylvan Caryatid', GB); igual(e.objs[t.id].zona, 'mao');
+});
+prova('regra: resistAcimaPoder', 'controle: Urso 2/2 (resistência igual ao poder) não dispara; a Floresta fica no grimório', () => {
+  const { e, t } = greenshell(GB, 'Forest'); igual(e.objs[t.id].zona, 'grimorio'); ok(noCampo(e, 0).includes(GB));
+});

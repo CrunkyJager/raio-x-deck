@@ -807,6 +807,10 @@
           "type": "boolean",
           "description": "poder maior que o poder base"
         },
+        "resistAcimaPoder": {
+          "type": "boolean",
+          "description": "criatura com resistência maior que o poder (\"creature you control with toughness greater than its power\": Fecund Greenshell)"
+        },
         "historico": {
           "type": "boolean",
           "description": "artefato, lendário ou Saga (Excalibur)"

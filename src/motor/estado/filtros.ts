@@ -6,7 +6,7 @@ import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { bateNome, ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
 const FILTRO_OK = new Set(['duplaFace', 'transformada', 'alheia', 'comHabMana', 'convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
-  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'ehAlvo', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'manaDe', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
+  'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'ehAlvo', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'manaDe', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resistAcimaPoder', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const ehEquipada = (e: Estado, o: Obj, ctx: Ctx) => { const F = e.objs[ctx.este!], A = F && F.zona === 'campo' && F.anexo; return !!A && A.id === o.id && A.ts === o.ts; };   // "other commanders" do Equipamento (Dancer's Chakrams)
 const COR_NOME: Record<string, string> = { White: 'W', Blue: 'U', Black: 'B', Red: 'R', Green: 'G' };
@@ -95,12 +95,12 @@ M.bate = (e, o, f, ctx: any = {}) => {
   if (f.encantada !== undefined && M.anexosDe(e, o).some((x: Obj) => M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && (f.encantada !== 'voce' || x.ctrl === ctx.voce)) !== !!f.encantada) return false;
   if (f.topo !== undefined) { const g = e.jogs[o.dono].zonas.grimorio; if ((o.zona === 'grimorio' && g[g.length - 1] === o.id) !== !!f.topo) return false; }   // a carta do topo do grimório (o fim da lista)
   // CR 700.9: modificada = com marcador, equipada, ou encantada por Aura que o controlador dela controla
-  // "power greater than its base power" (Kutzil): base = o P do dado (impresso ou fixado na 7b), sem 7c–d
-  // maiorPoder: true = estritamente maior que cada outra criatura do campo (Selvala); 'empate' = maior ou empatada no campo todo
-  // (Summon: Fenrir "or tied for the greatest power"); 'doCtrl' = maior ou empatada entre as criaturas do MESMO controlador
-  // ("a creature with the greatest power among creatures that player controls": Crackling Doom, Professor Onyx, Will of the Abzan)
+  // maiorPoder: true = estritamente maior que cada outra criatura do campo (Selvala); 'empate' = maior ou empatada no campo todo (Fenrir);
+  // 'doCtrl' = maior ou empatada entre as do MESMO controlador ("greatest power among creatures that player controls": Crackling Doom)
   if (f.maiorPoder && !(M.temTipo(e, o, 'Creature') && e.campo.every(id => { const x = e.objs[id]; if (id === o.id || !M.temTipo(e, x, 'Creature') || (f.maiorPoder === 'doCtrl' && x.ctrl !== o.ctrl)) return true; return f.maiorPoder === true ? M.poder(e, x) < M.poder(e, o) : M.poder(e, x) <= M.poder(e, o); }))) return false;
+  // poderAcimaBase "power greater than its base power" (Kutzil; base = P do dado, 7b, sem 7c–d) · resistAcimaPoder: R > P (Fecund Greenshell)
   if (f.poderAcimaBase && !(M.temTipo(e, o, 'Creature') && M.poder(e, o) > ((d.pt || [0])[0] || 0))) return false;
+  if (f.resistAcimaPoder && !(M.temTipo(e, o, 'Creature') && M.resistencia(e, o) > M.poder(e, o))) return false;
   // nome único: true = "doesn't have the same name as another permanent you control" (Yenna); 'criaturaOuCemiterio' =
   // "… as another creature you control or a creature card in your graveyard" (Guardian Project)
   if (f.nomeUnico) {
