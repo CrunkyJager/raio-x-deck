@@ -190,7 +190,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (o === 'vezesDoComando') { const S = e.objs[ev.id]; return S ? e.jogs[S.dono].imposto[S.id] || 0 : 0; }   if (o === 'valorX') return ev.ev === 'conjura' ? (ev.x ?? e.objs[ev.id]?.pil?.x) || 0 : 0;   if (o === 'manaGasta') return ev.ev === 'conjura' ? (e.objs[ev.id] || {}).manaGasta || 0 : ev.ev === 'ativa' ? ev.manaGasta || 0 : 0;   // vezesDoComando: Opal Palace (903.8)   // "the amount of mana spent to cast that spell" (Liberator): o pagarMana grava na mágica (paga depois do evento, 601.2h)   // "that many" (Shalai and Hallar)
       if (o === 'poder' && c.junta === 'soma') return (ev.loteP || []).reduce((s: number, n: number) => s + Math.max(0, n), 0);   // "the total power of those creatures" (LKI, 603.10a)
       if (o === 'mao') return JJ ? JJ.zonas.mao.length : 0;   // "if that player has four or more cards in hand" (Fevered Visions)
-      const ob = e.objs[ev.id];
+      const ob = e.objs[ev.ev === 'dano' && ev.id === undefined ? ev.fonte : ev.id];   // dano a jogador: "that creature" é a fonte (Ikra Shidiqi)
       if ((o === 'poder' || o === 'resist') && ev.ptLki && !(ob && ob.zona === 'campo')) return ev.ptLki[o === 'poder' ? 0 : 1];   // P/R ao sair (603.10a)
       if (o === 'poder') return !ob ? 0 : ob.zona === 'campo' || !ev.snap ? M.poder(e, ob) : M.poder(e, ev.snap);   // "that creature's power" (Terror of the Peaks); saiu: a de quando estava no campo (608.2h)
       if (o === 'resist') return ob && ob.zona === 'campo' ? M.resistencia(e, ob) : ev.snap ? M.resistencia(e, ev.snap) : 0;   // Verdant Sun's Avatar
