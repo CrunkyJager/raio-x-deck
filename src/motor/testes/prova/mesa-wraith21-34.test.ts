@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-34.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena, M, ok, igual, objN, ativa, ate, atacaCom, fecha, andaAte, resolveTudo, naZona, terrenos } from './ajuda';
+import { prova, cena, M, ok, igual, objN, ativa, ate, atacaCom, fecha, andaAte, resolveTudo, naZona, terrenos, respE } from './ajuda';
 const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
 
 // ── família "a vida que AQUELE jogador perdeu neste turno" (contagem turno/vidaPerdida com quem 'doEvento') ──
@@ -70,7 +70,7 @@ prova('regra: reduzCusto seAlvo (custa a menos conforme o alvo escolhido)', 'con
 const EM = 'Encroaching Mycosynth', ML = 'Mycosynth Lattice';
 const artefato = (e: any, o: any) => M.temTipo(e, o, 'Artifact');
 prova(EM, 'criatura na mão, no cemitério e mágica de criatura na pilha são artefato; terreno na mão não', () => {
-  const e = cena({ campo: [[0, EM], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Forest']], cemiterio: [[0, 'Hill Giant']] });
+  const e = cena({ campo: [[0, EM], [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Forest']] });
   const mao = (n: string) => e.por(0, n, { zona: 'mao' });
   ok(artefato(e, mao('Grizzly Bears')), 'na mão'); ok(!artefato(e, mao('Forest')), 'terreno não');
   ok(artefato(e, e.por(0, 'Hill Giant', { zona: 'cemiterio' })), 'no cemitério');
@@ -89,4 +89,33 @@ prova(ML, 'cartas fora do campo de qualquer jogador são incolores', () => {
 prova('regra: controle tipo/cor fora do campo', 'sem Mycosynth/Lattice, o urso na mão é verde e não é artefato', () => {
   const e = cena({ campo: [[0, 'Forest']], mao: [[0, 'Grizzly Bears']] }); const u = e.por(0, 'Grizzly Bears', { zona: 'mao' });
   ok(!artefato(e, u)); igual(M.dadoDe(e, u).cores, 'G');
+});
+
+// ── família "reescolher quem a criatura atacante ataca" (op mudarAtacado; 506.2, 508.1b) ──
+const MS = 'Misleading Signpost';
+// 3 jogadores: o Urso ataca J2 (1); na declaração de atacantes conjuro o Signpost ({2}{U}, lampejo) e escolho `para`
+const comPlaca = (para: any) => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears'], [0, 'Island'], [0, 'Island'], [0, 'Island']], mao: [[0, MS]] }); const u = objN(e, 0, 'Grizzly Bears');
+  let feito = false, mudou = false;
+  for (let g = 0; g < 120 && e.turno.passo !== 'principal2' && !e.fim; g++) {
+    if (!e.perg) { M.avancar(e, (x: any) => !!x.perg); if (!e.perg) break; }
+    const p = e.perg, achar = (f: (o: any) => boolean) => p.ops.findIndex(f);
+    if (p.tipo === 'atacar') { const k = achar((o: any) => o.a === 'atacar' && o.id === u.id && o.jog === 1); M.responder(e, k >= 0 ? k : achar((o: any) => o.a === 'pronto')); continue; }
+    if (p.j === 0 && p.tipo === 'acao' && !feito && e.turno.passo === 'atacantes') {
+      const k = achar((o: any) => o.a === 'conjurar' && e.objs[o.id].n === MS); if (k >= 0) { feito = true; M.responder(e, k); continue; }
+    }
+    if (p.tipo === 'alvo') { M.responder(e, achar((o: any) => o.o === u.id)); continue; }
+    if (p.tipo === 'escolha' && p.ctx && p.ctx.o === 'mudarAtacado') { mudou = true; M.responder(e, achar((o: any) => (para.jog !== undefined ? o.jog === para.jog : o.o === para.o))); continue; }
+    const k = p.tipo === 'acao' ? achar((o: any) => o.a === 'passar') : p.tipo === 'bloquear' ? achar((o: any) => o.a === 'pronto') : M.agenteBasico()(e, p); M.responder(e, k);
+  }
+  ok(feito && mudou, 'conjurei o Signpost na declaração de atacantes e escolhi'); return e;
+};
+prova(MS, 'ao entrar: o Urso que atacava J2 passa a atacar J3; o dano vai para J3', () => {
+  const e = comPlaca({ jog: 2 }); igual([e.jogs[1].vida, e.jogs[2].vida], [40, 38]);
+});
+prova(MS, '"you may": deixando como está, o dano segue para J2', () => {
+  const e = comPlaca({ jog: 1 }); igual([e.jogs[1].vida, e.jogs[2].vida], [38, 40]);
+});
+prova('regra: reescolher o atacado (mudarAtacado)', 'não pode atacar o próprio controlador: você não está entre as opções', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Grizzly Bears']] }); ok(!M.alvosAtaque(e, 0).some((x: any) => x.jog === 0));
 });

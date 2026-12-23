@@ -71,6 +71,7 @@ import './fx/mover-se';   // mover com paraSe (Deadbridge Chant)
 import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada primeira principal sua
 import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
+import './fx/mudar-atacado';   // op mudarAtacado: reescolher quem a criatura atacante ataca (Misleading Signpost)
 import './fx/preparar';   // op preparar (Grave Researcher, Emeritus of Woe) e palavra corrupted (Skrelv's Hive)
 import './pilha/desanexar'; import './pilha/tirar-marcadores';   // custo 'desanexar um Equipamento desta' (Captain America)
 import './pilha/mayhem'; import './pilha/descarte-vm'; import './pilha/desconto-alvo';
