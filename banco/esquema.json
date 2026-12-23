@@ -892,6 +892,10 @@
           ],
           "description": "tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); \"sacrificada\" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)"
         },
+        "ehAlvo": {
+          "type": "integer",
+          "description": "é o objeto escolhido como alvo N desta mágica/habilidade (\"creatures blocking or blocked by target creature\" = combateCom {ehAlvo:0}: Trial)"
+        },
         "naoAlvo": {
           "type": "integer",
           "description": "não é o objeto escolhido como alvo N desta mágica/habilidade (\"each other creature\" depois de mirar uma: Chandra's Ignition)"
@@ -1524,16 +1528,19 @@
           }
         },
         "energia": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "integer",
               "minimum": 1
             },
             {
               "const": "X"
+            },
+            {
+              "$ref": "#/$defs/qtd"
             }
           ],
-          "description": "pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus); 'X' = \"Pay X {E}\", o X é anunciado ao ativar (Chthonian Nightmare)"
+          "description": "pagar N {E}: tirar N marcadores de energia de você (CR 107.14; Salvation Colossus); 'X' = \"Pay X {E}\", o X é anunciado ao ativar (Chthonian Nightmare); em aMenosQue/pagando também quantidade contada (\"unless you pay {E} equal to its mana value\": Volatile Stormdrake) e N (\"unless you pay {E}{E}\": Rush of Inspiration)"
         },
         "porMarcador": {
           "type": "object",
