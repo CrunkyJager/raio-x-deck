@@ -2000,6 +2000,7 @@ export interface RxKw {
     | 'fusao'
     | 'aftermath'
     | 'intimidar'
+    | 'furtividade'
     | 'decaida'
     | 'infectar'
     | 'definhar'
