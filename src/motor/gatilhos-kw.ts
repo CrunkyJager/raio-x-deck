@@ -72,3 +72,6 @@ M.suspensoEvento = (e: Estado, j: number) => {
   }
 };
 M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atras.filter(A => !(A.g.nesteTurno && A.t !== e.turno.n)); };
+// "fully unlock a Room" (709.5): destrancar a última porta trancada; o evento destranca do quem destrancou (j) deixou as duas abertas
+M.destrancouTotal = (e: Estado, ev: any, j: number) => { const R = ev.ev === 'destranca' ? e.objs[ev.id] : null;
+  return !!R && R.ts === ev.ts && !!R.portas && !!R.portas.e && !!R.portas.d && ev.j === j; };

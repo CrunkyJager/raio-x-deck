@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Pergun
   type Efeito, type Pendente, type Atacante, type Ref, type ZonaJog, type FonteGat } from './nucleo';
 import './gatilhos-kw';
 
-const EV_OK = new Set(['rolaDado', 'viraParaMana', 'tripulada', 'danoPrevenido', 'gasta', 'destranca', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
+const EV_OK = new Set(['rolaDado', 'viraParaMana', 'tripulada', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'crime', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura', 'bloqueada', 'anula', 'vaiExilio']);
 const CAMPOS_OK = new Set(['cadaBloqueada', 'naoJogado', 'deLealdade', 'defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porFonte', 'porOponente', 'resolveSemAlvo', 'excesso']);
 const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado']);   // sacrificado sai do campo: olha para trás (603.10a)
@@ -51,9 +51,9 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'viradaParaCima': return ev.ev === 'viradaParaCima' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && (g.quem ? q(e.objs[ev.id]) : ev.id === F.id);   // 708.8: "when this is turned face up" (quem: de outra)
     case 'destranca': {                                                                // 709.5h: "when you unlock this door": o gatilho é o da porta destrancada
       if (ev.ev !== 'destranca' || ev.id !== F.id || ev.ts !== F.ts || F.ficha) return false;
-      const lado = M.dadoFace(M.carta(F.n), ev.porta === 'e' ? 'esq' : 0);
-      return (lado.gat || []).includes(g);
+      return (M.dadoFace(M.carta(F.n), ev.porta === 'e' ? 'esq' : 0).gat || []).includes(g);
     }
+    case 'destrancaTotal': return M.destrancouTotal(e, ev, F.ctrl) && q(e.objs[ev.id]);   // "whenever you fully unlock a Room" (gatilhos-kw.ts)
     case 'ficaMonstruosa': return ev.ev === 'ficaMonstruosa' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 701.37b
     case 'vira': return ev.ev === 'vira' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]) && (!g.porVoce || e.viraPor === F.ctrl);
     case 'viraParaMana': return ev.ev === 'vira' && e.viraMana === ev.id && !M.gatManaOk(g) && e.objs[ev.id]?.ts === ev.ts && q(e.objs[ev.id]);   // 605.5a

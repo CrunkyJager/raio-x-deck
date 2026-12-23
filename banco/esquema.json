@@ -3387,6 +3387,7 @@
           "enum": [
             "rolaDado",
             "destranca",
+            "destrancaTotal",
             "cicla",
             "desvira",
             "jogaTerreno",
