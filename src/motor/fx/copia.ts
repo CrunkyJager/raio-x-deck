@@ -57,13 +57,18 @@ Object.assign(H, {
   // ("becomes a copy of target permanent card in your graveyard", Shifting Woodland). mantemGat: Sunfrill Imitator.
   copiarPermanente: {
     campos: ['fonte', 'mantemNome', 'mantemGat', 'super', 'dura', ...EXCETO],
-    ok: (f: Efeito) => (f.em === 'este' || (!!f.em && typeof f.em.alvo === 'number')) && f.fonte !== undefined && emOk(f.fonte)
+    // em {todos}: "each other token you control becomes a copy of that token" (Brudiclad): a fonte não vira cópia de si
+    ok: (f: Efeito) => (f.em === 'este' || (!!f.em && (typeof f.em.alvo === 'number' || (!!f.em.todos && emOk(f.em)))))
+      && f.fonte !== undefined && emOk(f.fonte)
       && (f.dura === undefined || f.dura === 'fimDoTurno') && excetoOk(f)
       && (f.super === undefined || (Array.isArray(f.super) && f.super.every((x: unknown) => typeof x === 'string'))),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
-      const O: Obj | undefined = f.em === 'este' ? e.objs[ctx.este] : objsDe(e, f, ctx)[0];
-      if (!O || O.zona !== 'campo' || (f.em === 'este' && ctx.lki && ctx.lki.este && O.ts !== ctx.lki.este.ts)) return;
-      const S = objsDe(e, { em: f.fonte }, ctx).find(x => (x.zona === 'campo' || x.zona === 'cemiterio') && x.id !== O.id);
+      const S0 = f.em.todos ? objsDe(e, { op: 'copiarPermanente', em: f.fonte }, ctx)[0] : null;   // fonte {um}: escolhida antes
+      const Os: Obj[] = f.em === 'este' ? [e.objs[ctx.este]]
+        : f.em.todos ? objsDe(e, f, ctx).filter(o => !S0 || o.id !== S0.id) : objsDe(e, f, ctx).slice(0, 1);
+      for (const O of Os) {
+      if (!O || O.zona !== 'campo' || (f.em === 'este' && ctx.lki && ctx.lki.este && O.ts !== ctx.lki.este.ts)) continue;
+      const S = S0 || objsDe(e, { em: f.fonte }, ctx).find(x => (x.zona === 'campo' || x.zona === 'cemiterio') && x.id !== O.id);
       if (!S) return;
       const { faces, forma, ...base } = M.dadoBase(e, S), meu = O.ficha || M.carta(O.n);
       const clone = M.comExceto({ ...base, n: f.mantemNome ? O.n : base.n || S.n,
@@ -73,6 +78,7 @@ Object.assign(H, {
       else { if (O.cloneFim !== 'turno') O.clone0 = O.clone || null; O.cloneFim = 'turno'; }
       O.clone = clone; e.vCamada = (e.vCamada || 0) + 1;
       M.log(e, e.jogs[O.ctrl].nome, O.n, 'vira cópia de', S.n, f.dura === 'fimDoTurno' ? '(até o fim do turno)' : '');
+      }
     },
   },
 });

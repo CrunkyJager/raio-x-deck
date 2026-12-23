@@ -103,3 +103,27 @@ prova('regra: controle faseamento de outro jogador (702.26a)', 'a do oponente fa
   const e = cena({ campo: [[1, TI]] }); const ilha = objN(e, 1, TI); proximoTurno(e); igual([e.turno.ativo, ilha.zona], [1, 'faseado']);
 });
 
+// ── família "cada outra vira cópia da escolhida" (copiarPermanente em {todos} + fonte {um} escolhida ao resolver, 707.2) ──
+const BT = 'Brudiclad, Telchor Engineer';
+const brudi = (quer: boolean) => {
+  const e = cena({ campo: [[0, BT], [1, 'Grizzly Bears']] }); const c = { voce: 0, este: objN(e, 0, BT).id, alvos: [], lki: {} } as any;
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { n: 'Angel', pt: [4, 4], cores: 'W', tipos: ['Creature'], sub: ['Angel'], kw: [{ k: 'voar' }] } } as any, c, null);
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], cores: 'W', tipos: ['Creature'], sub: ['Soldier'] } } as any, c, null);
+  andaAte(e, 'inicioCombate'); M.avancar(e);
+  resolveTudo(e, (p: any) => {
+    if (p.tipo === 'talvez') return p.ops.findIndex((o: any) => o.a === (quer ? 'sim' : 'nao'));
+    if (p.tipo === 'um') return p.ops.findIndex((o: any) => M.bate(e, e.objs[o.id], { sub: ['Angel'] }, { voce: 0 }));
+    return -1; });
+  return { e, fichas: e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === 0) };
+};
+prova(BT, 'início do combate: cria o Myr 2/1 e, escolhendo a Angel 4/4, o Soldier e o Myr viram cópias dela (4/4 voar; pressa pelo Brudiclad)', () => {
+  const { e, fichas } = brudi(true);
+  igual(fichas.length, 3, 'Angel, Soldier, Myr');
+  igual(fichas.map((o: any) => [M.poder(e, o), M.temKw(e, o, 'voar'), M.temKw(e, o, 'pressa')]), [[4, true, true], [4, true, true], [4, true, true]]);
+  igual(M.poder(e, objN(e, 0, BT)), 4); ok(!M.bate(e, objN(e, 0, BT), { sub: ['Angel'] }, { voce: 0 }), 'o Brudiclad (não ficha) não vira cópia');
+  igual(M.poder(e, objN(e, 1, 'Grizzly Bears')), 2, 'a criatura do oponente fica');
+});
+prova('regra: "you may choose" recusado', 'sem escolher, cada ficha fica como era (Soldier 1/1, Myr 2/1)', () => {
+  const { e, fichas } = brudi(false); igual(fichas.map((o: any) => M.poder(e, o)).sort(), [1, 2, 4]);
+});
+
