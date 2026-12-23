@@ -16,7 +16,7 @@ export const comCada = <T>(fn: () => T): T => { dentroCada++; try { return fn();
 export const comObj = <T>(fn: () => T): T => { dentroObj++; try { return fn(); } finally { dentroObj--; } };
 // contagens: formato único em contagem.ts (M.contaOk / M.contar); nome velho entra traduzido por M.qn
 const vidaEv = (ev: Evento) => ev.ev === 'ganhaVida' || ev.ev === 'perdeVida';
-const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'primeiraManutencao', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor']);
+const COND_OK = new Set(['eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'primeiraManutencao', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor', 'danoCombateCom']);
 
 // ---------- suporte (estático, olhando só o dado) ----------
 // quem: {alvo: N} = o jogador escolhido no alvo N ("target player discards", Kolaghan's Command)

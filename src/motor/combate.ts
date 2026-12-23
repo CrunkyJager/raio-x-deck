@@ -392,7 +392,7 @@ function aplicarGolpes(e: Estado, golpes: Golpe[]) {
       const J = e.jogs[g.alvo.jog];
       M.danoJogador(e, g.alvo.jog, g.q, M.kwDe(e, g.fonte), true, g.fonte.ctrl);                         // 120.3a (infectar: veneno, 702.90b; tóxico 702.164c)
       if (g.fonte.cmd) J.danoCmd[g.fonte.id] = (J.danoCmd[g.fonte.id] || 0) + g.q;          // 903.10a
-      { const C = e.jogs[g.fonte.ctrl], s = M.dadoDe(e, g.fonte).sub || []; const D0 = C.danoCombT && C.danoCombT.t === e.turno.n ? C.danoCombT : null; C.danoCombT = { t: e.turno.n, sub: [...new Set([...(D0 ? D0.sub : []), ...s])], cmd: !!(D0 && D0.cmd) || !!g.fonte.cmd }; }   // rondar (702.76) e freerunning (702.173): tipos de quem causou dano de combate a um jogador, e se foi o comandante
+      { const C = e.jogs[g.fonte.ctrl], s = M.dadoDe(e, g.fonte).sub || []; const D0 = C.danoCombT && C.danoCombT.t === e.turno.n ? C.danoCombT : null; C.danoCombT = { t: e.turno.n, sub: [...new Set([...(D0 ? D0.sub : []), ...s])], cmd: !!(D0 && D0.cmd) || !!g.fonte.cmd }; } M.anotarFerido(e, g.alvo.jog, g.fonte);   // rondar (702.76) e freerunning (702.173): tipos de quem causou dano de combate a um jogador, e se foi o comandante
     } else {
       const o = e.objs[g.alvo.o];
       if (M.protegeDe(e, o, fd, g.fonte) && !M.danoNaoPrevenivel(e, true, g.fonte)) continue;   // 702.16e

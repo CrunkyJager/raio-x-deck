@@ -745,6 +745,10 @@
           "type": "boolean",
           "description": "equipada, encantada ou com marcador"
         },
+        "conjuradaComMana": {
+          "type": "boolean",
+          "description": "permanente que entrou conjurada e com mana gasta (false: \"if none of them were cast or no mana was spent to cast them\", Satoru, the Infiltrator)"
+        },
         "conjurada": {
           "anyOf": [
             {
@@ -1261,6 +1265,10 @@
           },
           "description": "f 'habilidade': \"ability you control from an enchantment source\" (Weaver of Harmony); com f filtro de mágica, o alvo também pode ser a habilidade que bate isto (Spider-Sense: \"instant spell, sorcery spell, or triggered ability\")"
         },
+        "feridoPor": {
+          "const": "este",
+          "description": "alvo jogador: só quem levou dano de combate desta fonte neste turno (\"target player who was dealt combat damage by Hope of Ghirapur this turn\")"
+        },
         "exceto": {
           "enum": [
             "equipada",
@@ -1437,6 +1445,10 @@
                 "xMin": {
                   "type": "integer",
                   "description": "qtd 'X': o menor X (\"X can't be 0\" = 1)"
+                },
+                "xMax": {
+                  "type": "integer",
+                  "description": "qtd 'X' no custoAd: o maior X (casualty N = sacrificar até 1 criatura de poder N+, 702.153a: Cut Your Losses)"
                 },
                 "e": {
                   "type": "array",
@@ -3200,13 +3212,14 @@
         },
         "danoCombateCom": {
           "type": "object",
-          "required": ["sub"],
           "additionalProperties": false,
           "properties": {
             "sub": { "type": "array", "items": { "type": "string" } },
-            "ctrl": { "const": "voce" }
+            "ctrl": { "const": "voce" },
+            "f": { "$ref": "#/$defs/filtro" },
+            "quem": { "const": "oponente" }
           },
-          "description": "um jogador levou dano de combate neste turno de uma criatura com um destes subtipos (\"if a player was dealt combat damage by a Zombie this turn\", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava"
+          "description": "f: filtro sobre a fonte como estava ao causar o dano (\"an opponent was dealt combat damage by a legendary creature this turn\", Blitzball); quem 'oponente': só dano em oponente; sub ou f obrigatório. Um jogador levou dano de combate neste turno de uma criatura com um destes subtipos (\"if a player was dealt combat damage by a Zombie this turn\", Lost Monarch of Ifnir); ctrl 'voce': só das criaturas que você controlava"
         },
         "atacadoPor": {
           "$ref": "#/$defs/filtro",
@@ -4336,6 +4349,10 @@
         "soHab": {
           "enum": ["equipar", "ninjutsu"],
           "description": "reduzCusto deHabil: só as habilidades dessa palavra-chave (\"ninjutsu abilities you activate cost {1} less to activate\", Silver-Fur Master; equipar = soEquipar)"
+        },
+        "semMana": {
+          "const": true,
+          "description": "reduzCusto deHabil: não vale para habilidade de mana (605.1a): \"abilities you activate that aren't mana abilities cost {2} less\" (Zirda, the Dawnwaker)"
         },
         "soEquipar": {
           "const": true,
