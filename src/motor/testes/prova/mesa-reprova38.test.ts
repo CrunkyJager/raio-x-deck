@@ -335,21 +335,21 @@ const capitulo2F = (e: any) => { const F = objN(e, 0, 'Summon: Fenrir'); e.perg 
 // ---------- EXARCH nuvem 23/12: cartas de wraith21-31 ----------
 const grimN = (e: any, j: number) => e.jogs[j].zonas.grimorio.length;
 prova('The Mindskinner', '3 jogadores: dano de OUTRA fonte minha a um oponente é prevenido e OS DOIS oponentes moem (inclusive o que não foi ferido)', () => {
-  const e = cena({ jogs: 3, campo: [[0, 'The Mindskinner'], [0, URSO]] }); e.perg = null;
+  const e = cena({ jogs: 3, campo: [[0, 'The Mindskinner'], [0, URSO]] }); e.perg = null!;
   for (let k = 0; k < 6; k++) for (const j of [0, 1, 2]) e.por(j, 'Forest', { zona: 'grimorio' });
   const g = [0, 1, 2].map(j => grimN(e, j)), v = [0, 1, 2].map(j => e.jogs[j].vida);
   igual(M.substDano(e, 2, { fonte: objN(e, 0, URSO), jog: 1, combate: true }), 0, 'prevenido');
   igual([0, 1, 2].map(j => g[j] - grimN(e, j)), [0, 2, 2], 'só os oponentes moem 2'); igual([0, 1, 2].map(j => v[j] - e.jogs[j].vida), [0, 0, 0], 'ninguém perde vida');
 });
 prova('The Mindskinner', 'dano de fonte MINHA em MIM mesmo não é prevenido (só em oponente)', () => {
-  const e = cena({ campo: [[0, 'The Mindskinner'], [0, URSO]] }); e.perg = null; igual(M.substDano(e, 2, { fonte: objN(e, 0, URSO), jog: 0 }), 2);
+  const e = cena({ campo: [[0, 'The Mindskinner'], [0, URSO]] }); e.perg = null!; igual(M.substDano(e, 2, { fonte: objN(e, 0, URSO), jog: 0 }), 2);
 });
 const TTW = "Teferi's Time Twist";
 prova(TTW, 'permanente do oponente que eu controlo: volta ao campo sob o controle do DONO (Oracle "under its owner\'s control"), com o +1/+1', () => {
   const e = cena({ campo: [[1, URSO], ...terrenos(2, 0, 'Island')], mao: [[0, TTW]] }); const b = objN(e, 1, URSO); b.ctrl = 0;
   M.avancar(e); respE(e, (x: any) => x.a === 'conjurar' && e.objs[x.id].n === TTW); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((x: any) => x.o === b.id) : -1);
   ok(!noCampo(e).includes(URSO), 'exilado'); andaAte(e, 'limpeza');
-  const v = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === URSO); ok(v, 'voltou'); igual([v.ctrl, mais1(v)], [1, 1], 'sob o dono (1), com marcador');
+  const v: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === URSO); ok(v, 'voltou'); igual([v.ctrl, mais1(v)], [1, 1], 'sob o dono (1), com marcador');
 });
 const LPD = 'The Lord of Pain';
 prova(LPD, '3 jogadores: o OPONENTE 1 conjura a 1ª mágica do turno — o dano (VM 2) vai a outro jogador (0 ou 2), nunca a ele; a 2ª mágica dele não dispara', () => {
