@@ -201,12 +201,15 @@ Object.assign(H, {
   },
   // "Repeat the following process X times. Each opponent loses 3 life unless that player sacrifices a nonland permanent of
   // their choice or discards a card" (Torment of Hailfire): vezes = quantas repetições; a cada uma, cada um escolhe (evitarPerda)
+  // qtd contada uma vez ao resolver, do ponto de vista de quem controla
+  // ("2 life for each instant and sorcery card in your graveyard", Fandaniel)
   perderAMenosQue: {
     campos: ['vezes', 'descartar', 'sacrificar'],
-    ok: (f: Efeito) => typeof f.qtd === 'number' && (f.descartar === undefined || f.descartar === true)
+    ok: (f: Efeito) => f.qtd !== undefined && (f.descartar === undefined || f.descartar === true)
       && (f.sacrificar === undefined || M.filtroOk(f.sacrificar)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: any) {   // muda o estado entre as perguntas: o progresso fica no ctx e cada passo é uma etapa (pilha.ts rodarProc)
-      const R = ctx.perdeAMQ || (ctx.perdeAMQ = { i: 0, k: 0, vezes: f.vezes === undefined ? 1 : qtdDe(e, f.vezes, ctx), js: jogsDe(e, f, ctx) }), q = f.qtd;
+      const R = ctx.perdeAMQ || (ctx.perdeAMQ = { i: 0, k: 0, vezes: f.vezes === undefined ? 1 : qtdDe(e, f.vezes, ctx), js: jogsDe(e, f, ctx),
+        q: Math.max(0, qtdDe(e, f.qtd, ctx)) }), q = R.q;
       for (; R.i < R.vezes; R.i++, R.k = 0) for (; R.k < R.js.length; R.k++) {
         const j = R.js[R.k], J = e.jogs[j]; if (J.saiu) continue;
         const ops: any[] = [{ a: 'perder', q }];

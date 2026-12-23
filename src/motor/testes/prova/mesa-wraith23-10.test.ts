@@ -4,6 +4,7 @@ const cena = (cfg?: any): any => cenaBase(cfg);
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const pega = (e: any, n: string) => (p: any) => p.tipo === 'opcao' || p.tipo === 'sim' ? 0 : (p.ops || []).findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n));
+const quieto = (f: (p: any) => number) => (p: any) => p.tipo === 'atacar' || p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);   // sem combate
 const GB = 'Grizzly Bears', SA = 'Serra Angel', OR = 'Ornithopter';
 const A: any = [0, OR];
 void naZona; void mais1;
@@ -45,4 +46,33 @@ prova(OV, 'atropelar só para quem ataca um oponente DA OVIYA: atacando o dono d
 prova('regra 205.3', "filtro: 'tipo' só aceita tipo de carta; subtipo (Vehicle) recusado, vai em 'sub'", () => {
   ok(!M.filtroOk({ tipo: ['Creature', 'Vehicle'] } as any), 'Vehicle em tipo: não'); ok(M.filtroOk({ ou: [{ tipo: ['Creature'] }, { sub: ['Vehicle'] }] } as any), 'ou com sub: sim');
   ok(M.filtroOk({ tipo: ['Permanent', 'Card'] } as any), 'palavras do motor: sim'); ok(!M.filtroOk({ tipoTodos: ['Equipment'] } as any), 'tipoTodos também');
+});
+
+// ---------- família: perderAMenosQue com quantidade contada (antes só número fixo) ----------
+// Fandaniel: "At the beginning of your end step, each opponent may sacrifice a nontoken creature of their choice. Each opponent
+// who doesn't loses 2 life for each instant and sorcery card in your graveyard."
+const FA = 'Fandaniel, Telophoroi Ascian';
+const fimFandaniel = (resp: string, campoOp: any[] = [[1, GB]]) => {
+  const e = cena({ campo: [[0, FA], ...campoOp] }); for (const n of ['Lightning Bolt', 'Shock', 'Forest']) e.por(0, n, { zona: 'cemiterio' });
+  let viu: any = null;
+  andaAte(e, 'limpeza', quieto((p: any) => { if (p.tipo !== 'evitarPerda') return -1; viu = p; return p.ops.findIndex((o: any) => o.a === resp); })); return { e, viu };
+};
+prova(FA, 'o oponente não sacrifica: perde 2 × (instantâneas e feitiços no meu cemitério: 2) = 4', () => {
+  const { e, viu } = fimFandaniel('perder'); ok(viu, 'perguntou'); igual(vida(e, 1), 36); ok(noCampo(e, 1).includes(GB), 'Urso ficou'); igual(vida(e, 0), 40);
+});
+prova(FA, 'o oponente sacrifica o Urso: não perde vida', () => {
+  const { e } = fimFandaniel('sacrificar'); igual(vida(e, 1), 40); ok(naZona(e, 1, 'cemiterio').includes(GB), 'sacrificado');
+});
+prova(FA, 'controle: ficha não serve para sacrificar; sem criatura não-ficha, perde direto', () => {
+  const e = cena({ campo: [[0, FA]] }); e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); let viu = false;
+  M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [2, 2], cores: '', tipos: ['Creature'], sub: ['Bear'] } } as any, { voce: 1, este: -1 } as any, null as any);
+  igual(e.campo.filter((i: number) => e.objs[i].ctrl === 1 && e.objs[i].ficha).length, 1, 'o oponente tem uma ficha');
+  andaAte(e, 'limpeza', quieto((p: any) => { if (p.tipo === 'evitarPerda') viu = true; return -1; })); ok(!viu, 'sem escolha'); igual(vida(e, 1), 38);
+});
+prova('regra 608.2h', 'perderAMenosQue aceita qtd contada; conta uma vez, do controlador', () => {
+  const e = cena({ campo: [[1, GB]] }); for (const n of ['Lightning Bolt', 'Shock']) e.por(0, n, { zona: 'cemiterio' }); e.por(1, 'Shock', { zona: 'cemiterio' });
+  const fx: any = { op: 'perderAMenosQue', quem: 'cadaOponente', qtd: { conta: { de: { f: { tipo: ['Instant'], dono: 'voce', zona: 'cemiterio' } }, o: 'quantos' }, mult: 3 } };
+  ok(M.fxSuportado([fx]), 'aceita qtd contada'); ok(!M.fxSuportado([{ ...fx, qtd: { conta: { de: 'nada' } } }]), 'conta inválida não');
+  M.executar(e, fx, { voce: 0, este: -1 } as any, ((_j: number, _t: string, ops: any[]) => ops.find(o => o.a === 'perder')) as any);
+  igual(vida(e, 1), 34, '3 × 2 (só o meu cemitério)');
 });
