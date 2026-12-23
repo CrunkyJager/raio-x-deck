@@ -65,7 +65,7 @@ export function motivosCarta(carta: any, citado?: Set<string>): string[] {
         if (s.habil) ve(s.habil);                                                  // a habilidade dada passa pelo mesmo teste
         return;
       }
-      const extra = Object.keys(s).filter(k => !['modo', 'afeta', 'p', 'r', 'kw', 'se'].includes(k) && !k.startsWith('_'));
+      const extra = Object.keys(s).filter(k => !['modo', 'afeta', 'p', 'r', 'kw', 'se', 'doComandante'].includes(k) && !k.startsWith('_'));
       for (const m of porque(s, x => M.estContOk({ modo: 'continuo', ...x }), 'est continuo'))
         anota(m !== 'est continuo' ? m : s.afeta && typeof s.afeta !== 'object' && s.afeta !== 'este' ? `est continuo afeta ${s.afeta}`
           : extra.length ? `est continuo ${extra.join('+')}` : m);

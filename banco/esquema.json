@@ -3645,6 +3645,10 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "doComandante": {
+          "const": true,
+          "description": "continuo: a estática é dada a cada comandante-criatura que quem controla a fonte possui (\"Commander creatures you own have '…'\", as Backgrounds) e vale como estática DELE: 'voce' do afeta é quem controla o comandante, e dois comandantes valem duas vezes (Inspiring Leader). Gatilho/ativada dados ao comandante continuam em afeta comandante + habil"
+        },
         "soma": {
           "type": "integer",
           "description": "maoMax: soma ao tamanho máximo de mão em vez de fixar (402.2: \"maximum hand size is increased/reduced by N\"), aplicada depois dos números fixos e sem passar de 0 (Jin-Gitaxias, Core Augur: -7 a cada oponente). Não mexe em quem não tem máximo"

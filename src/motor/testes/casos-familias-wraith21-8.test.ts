@@ -64,3 +64,13 @@ test('601.2f — exilaParaPagar: {X}{U} com X = 1 e uma Island: uma azul exilada
   for (let g = 0; g < 6 && e.perg && e.perg.tipo !== 'acao'; g++) M.responder(e, e.perg.tipo === 'x' ? e.perg.ops.findIndex((o: any) => o.v === 1) : Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'alvo')));
   expect([e.jogs[0].zonas.exilio.length, e.jogs[0].zonas.mao.length, (e.faseados || []).length]).toEqual([1, 1, 1]);
 });
+
+// 113.6/613.1: est continuo com doComandante (estado/do-comandante.ts) vale como estática de cada comandante-criatura do dono:
+// o 'voce' do afeta é quem controla o comandante. Estática genérica (todas as suas criaturas voam) presa num Ornithopter
+test('613.1 — doComandante: com o meu comandante roubado, as criaturas DO OPONENTE ganham a estática, as minhas não', () => {
+  const e: any = cena({ campo: [[0, 'Ornithopter'], [1, 'Grizzly Bears', { obj: { cmd: true, dono: 0 } }], [0, 'Llanowar Elves'], [1, 'Llanowar Elves']] });
+  const est = M.dadoDe(e, objN(e, 0, 'Ornithopter')).est || (M.dadoDe(e, objN(e, 0, 'Ornithopter')).est = []);
+  est.push({ modo: 'continuo', afeta: { tipo: ['Creature'], ctrl: 'voce', zona: 'campo' }, p: 1, r: 1, doComandante: true }); e.vCamada = (e.vCamada || 0) + 1;
+  const r = [M.poder(e, objN(e, 0, 'Llanowar Elves')), M.poder(e, objN(e, 1, 'Llanowar Elves'))]; est.pop(); e.vCamada++;
+  expect(r).toEqual([1, 2]);
+});

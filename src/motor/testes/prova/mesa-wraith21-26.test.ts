@@ -65,3 +65,23 @@ prova(MS, 'controle: sem carta azul na mão, uma Island só paga X = 0', () => {
   const o = e.objs[e.jogs[0].zonas.mao.find((id: number) => e.objs[id].n === MS)!];
   igual([manaMax(e, 0, null, o), e.jogs[0].zonas.exilio.length], [1, 0]);
 });
+
+// ── família habilidade dada ao comandante (est doComandante: a fonte é cada comandante-criatura seu) ──
+const IL = 'Inspiring Leader';
+const ficha = (e: any, j: number) => { M.executar(e, { op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], tipos: ['Creature'], sub: ['Soldier'], cores: 'W' } } as any,
+  { voce: j, este: -1, lki: {} } as any, null as any); return e.objs[e.campo.filter((id: number) => e.objs[id].ficha && e.objs[id].ctrl === j).pop()]; };
+prova(IL, "Commander creatures you own have 'Creature tokens you control get +2/+2': com o meu comandante, a minha ficha 3/3", () => {
+  const e = cena({ campo: [[0, IL], [0, 'Grizzly Bears', { obj: { cmd: true } }]] }); (e as any).pend = [];
+  const f = ficha(e, 0); igual([M.poder(e, f), M.resistencia(e, f)], [3, 3]);
+});
+prova(IL, 'o meu comandante sob controle do oponente: a ficha DELE ganha +2/+2, a minha não', () => {
+  const e = cena({ campo: [[0, IL], [1, 'Grizzly Bears', { obj: { cmd: true, dono: 0 } }]] }); (e as any).pend = [];
+  const minha = ficha(e, 0), dele = ficha(e, 1); igual([M.poder(e, minha), M.poder(e, dele)], [1, 3]);
+});
+prova(IL, 'dois comandantes-criatura meus: cada um tem a habilidade, a ficha ganha +4/+4', () => {
+  const e = cena({ campo: [[0, IL], [0, 'Grizzly Bears', { obj: { cmd: true } }], [0, 'Ornithopter', { obj: { cmd: true } }]] }); (e as any).pend = [];
+  igual(M.poder(e, ficha(e, 0)), 5);
+});
+prova(IL, 'controle: sem comandante no campo, a ficha fica 1/1', () => {
+  const e = cena({ campo: [[0, IL], [0, 'Grizzly Bears']] }); (e as any).pend = []; igual(M.poder(e, ficha(e, 0)), 1);
+});
