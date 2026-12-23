@@ -800,4 +800,228 @@ prova(TER, 'zero alvos (até três): nenhum Elefante', () => {
   const e = cena({ campo: [...terrenos(8, 0, 'Forest'), [1, 'Mind Stone']], mao: [[0, TER]] });
   M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TER); resolveTudo(e, ouT(pick(e, []), simT));
   igual(e.campo.filter((id: number) => /Elephant/.test(e.objs[id].n) && e.objs[id].n !== TER).length, 0); ok(noCampo(e, 1).includes('Mind Stone'), 'intacto');
+// ================= EXARCH nuvem 23/12: reprova das 15 cartas consertadas (wraith21-31..34) — ângulos novos =================
+const magiasT = (e: any, j: number, ns: string[], t = e.turno.n) => { e.jogs[j].conjH = { t, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; };
+
+// ---------- The Chain Veil ----------
+prova('The Chain Veil', 'etapa final do OPONENTE: não perco vida (o gatilho é "your end step")', () => {
+  const e = cena({ campo: [[0, 'The Chain Veil']] }); const v = e.jogs[0].vida;
+  andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2, 'meu turno: perdi 2');
+  andaAte(e, 'principal1'); andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2, 'turno do oponente: nada a mais');
+});
+prova('The Chain Veil', 'ativar habilidade que NÃO é de lealdade (Urza\'s Bauble) não livra dos 2 de vida', () => {
+  const e = cena({ campo: [[0, 'The Chain Veil'], [0, "Urza's Bauble"], [0, 'Jace, Reality Sculptor']] }); e.perg = null!; const v = e.jogs[0].vida;
+  ativa(e, "Urza's Bauble"); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  andaAte(e, 'limpeza'); igual(e.jogs[0].vida, v - 2);
+});
+prova('The Chain Veil', 'com 3 jogadores: planeswalker ativado por MIM livra; só eu perco, os outros não', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'The Chain Veil'], [0, 'Jace, Reality Sculptor']] }); e.perg = null!; const v = e.jogs.map((j: any) => j.vida);
+  ativa(e, 'Jace, Reality Sculptor', 0); resolveTudo(e); andaAte(e, 'limpeza'); igual(e.jogs.map((j: any) => j.vida), v);
+});
+
+// ---------- Toxrill ----------
+prova('Toxrill, the Corrosive', 'com 3 jogadores: criaturas dos DOIS oponentes encolhem, e saindo o Toxrill o −1/−1 some', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Toxrill, the Corrosive'], [1, 'Hill Giant', { obj: { marc: { slime: 1 } } }], [2, 'Hill Giant', { obj: { marc: { slime: 2 } } }]] });
+  const pt = (j: number) => M.poder(e, objN(e, j, 'Hill Giant'));
+  igual([pt(1), pt(2)], [2, 1], 'Gigante 3/3: −1 e −2');
+  M.mover(e, objN(e, 0, 'Toxrill, the Corrosive').id, 'cemiterio'); igual([pt(1), pt(2)], [3, 3], 'sem Toxrill, normal');
+});
+prova('Toxrill, the Corrosive', 'a etapa final de cada jogador põe um slime em cada criatura que não é minha (e nenhum nas minhas)', () => {
+  const e = cena({ campo: [[0, 'Toxrill, the Corrosive'], [0, 'Grizzly Bears'], [1, 'Hill Giant']] });
+  andaAte(e, 'limpeza'); const sl = (j: number, n: string) => (objN(e, j, n).marc as any).slime || 0;
+  igual([sl(1, 'Hill Giant'), sl(0, 'Grizzly Bears')], [1, 0]);
+});
+
+// ---------- Urabrask ----------
+prova('Urabrask', 'mágicas conjuradas em turno ANTERIOR não contam para as três deste turno', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); const u = objN(e, 0, 'Urabrask'), a = M.carta('Urabrask').atv[0];
+  magiasT(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt'], e.turno.n - 1); ok(!M.atvSeOk(e, a, u), 'turno passado não vale');
+  magiasT(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt']); ok(M.atvSeOk(e, a, u), 'neste turno vale');
+});
+prova('Urabrask', 'três mágicas do OPONENTE no turno não liberam (são "you\'ve cast")', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); const u = objN(e, 0, 'Urabrask'), a = M.carta('Urabrask').atv[0];
+  magiasT(e, 1, ['Lightning Bolt', 'Divination', 'Lightning Bolt']); ok(!M.atvSeOk(e, a, u), 'do oponente não conta');
+});
+prova('Urabrask', '{R} de verdade com 3 mágicas: Urabrask é exilado e volta transformado (The Great Work)', () => {
+  const e = cena({ campo: [[0, 'Urabrask'], [0, 'Mountain']] }); magiasT(e, 0, ['Lightning Bolt', 'Divination', 'Lightning Bolt']);
+  ativa(e, 'Urabrask'); resolveTudo(e);
+  const o = e.campo.map((id: number) => e.objs[id]).find((x: any) => x.dono === 0 && x.zona === 'campo' && x.n !== 'Mountain');
+  ok(o && o.n === 'Urabrask' && o.face === 0, 'voltou transformado: ' + JSON.stringify(o && { n: o.n, face: o.face }));
+});
+
+// ---------- Twilight Diviner ----------
+prova('Twilight Diviner', 'criatura REANIMADA do cemitério (entrou de lá, sem conjurar) gera a cópia', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Twilight Diviner']], mao: [[0, 'Reanimate']] }); e.pend = [];
+  e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); M.avancar(e); conj(e, 'Reanimate');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === 'Grizzly Bears') : -1);
+  igual(noCampo(e, 0).filter(n => n === 'Grizzly Bears').length, 2, 'urso + cópia');
+});
+prova('Twilight Diviner', 'só UMA vez por turno: duas reanimações no mesmo turno dão uma cópia só', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], [0, 'Twilight Diviner']], mao: [[0, 'Reanimate'], [0, 'Reanimate']] }); e.pend = [];
+  e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); e.por(0, 'Hill Giant', { zona: 'cemiterio' });
+  for (const alvo of ['Grizzly Bears', 'Hill Giant']) { M.avancar(e); conj(e, 'Reanimate');
+    resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === alvo) : -1); }
+  igual(noCampo(e, 0).filter(n => n === 'Grizzly Bears' || n === 'Hill Giant').length, 3, '2 reanimadas + 1 cópia');
+});
+prova('Twilight Diviner', 'criatura do OPONENTE reanimada pelo oponente não me dá cópia ("you control")', () => {
+  const e = cena({ campo: [[0, 'Twilight Diviner'], [1, 'Swamp']], mao: [[1, 'Reanimate']] }); e.pend = [];
+  e.por(1, 'Grizzly Bears', { zona: 'cemiterio' }); e.turno.ativo = 1; M.avancar(e); conj(e, 'Reanimate');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'alvo' && e.objs[o.o]?.n === 'Grizzly Bears') : -1);
+  igual([noCampo(e, 0).filter(n => n === 'Grizzly Bears').length, noCampo(e, 1).filter(n => n === 'Grizzly Bears').length], [0, 1]);
+});
+
+// ---------- Tinybones ----------
+const tinyAtaca = (e: any) => { const t = objN(e, 0, 'Tinybones, the Pickpocket'); ate(e, 'atacar'); atacaCom(e, t); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e); };
+prova('Tinybones, the Pickpocket', 'terreno no cemitério do jogador ferido NÃO pode ser conjurado (nonland)', () => {
+  const e = cena({ campo: [[0, 'Tinybones, the Pickpocket'], [0, 'Forest'], [0, 'Forest']] }); e.pend = []; e.por(1, 'Forest', { zona: 'cemiterio' });
+  tinyAtaca(e); igual(noCampo(e, 0).includes('Forest') && noCampo(e, 0).filter(n => n === 'Forest').length, 2, 'só os meus 2 Forests');
+  ok(naZona(e, 1, 'cemiterio').includes('Forest'), 'o Forest continua no cemitério dele');
+});
+prova('Tinybones, the Pickpocket', 'com 3 jogadores: só o cemitério de QUEM FOI FERIDO vale, não o do outro oponente', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Tinybones, the Pickpocket'], [0, 'Forest'], [0, 'Forest']] }); e.pend = []; e.por(2, 'Grizzly Bears', { zona: 'cemiterio' });
+  const t = objN(e, 0, 'Tinybones, the Pickpocket'); ate(e, 'atacar'); atacaCom(e, t, { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e);
+  ok(!noCampo(e, 0).includes('Grizzly Bears'), 'o Urso do jogador 2 não pode ser conjurado'); ok(naZona(e, 2, 'cemiterio').includes('Grizzly Bears'));
+});
+prova('Tinybones, the Pickpocket', 'com 3 jogadores: ferindo o jogador 2, o Urso do cemitério dele É conjurado', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Tinybones, the Pickpocket'], [0, 'Swamp'], [0, 'Swamp']] }); e.pend = []; e.por(2, 'Grizzly Bears', { zona: 'cemiterio' });
+  const t = objN(e, 0, 'Tinybones, the Pickpocket'); ate(e, 'atacar'); atacaCom(e, t, { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'conjurado sob meu controle');
+});
+
+// ---------- Unbound Flourishing / Twinning Staff ----------
+const xis38 = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === n) : -1;
+prova('Unbound Flourishing', 'X=0: dobrar zero continua zero (Walking Ballista entra sem marcadores e morre)', () => {
+  const e = cena({ campo: [[0, 'Unbound Flourishing'], [0, 'Wastes']], mao: [[0, 'Walking Ballista']] }); e.pend = [];
+  M.avancar(e); conj(e, 'Walking Ballista'); resolveTudo(e, xis38(0));
+  ok(!noCampo(e, 0).includes('Walking Ballista'), 'X=0 dobrado = 0: não fica');
+});
+prova('Unbound Flourishing', 'permanente SEM {X} no custo (Grizzly Bears) não é afetada; Lightning Bolt (sem X) não é copiado', () => {
+  const e = cena({ campo: [[0, 'Unbound Flourishing'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Forest']], mao: [[0, 'Lightning Bolt'], [0, 'Grizzly Bears']] }); e.pend = [];
+  const v = e.jogs[1].vida; M.avancar(e); conj(e, 'Lightning Bolt');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); igual(v - e.jogs[1].vida, 3, 'um Bolt só');
+  M.avancar(e); conj(e, 'Grizzly Bears'); resolveTudo(e); ok(noCampo(e, 0).filter(n => n === 'Grizzly Bears').length === 1, 'um urso');
+});
+prova('Twinning Staff', 'a ativada {7},{T} sobre Lightning Bolt: o Staff faz a cópia + 1 extra (duas cópias): três Bolts = 9 de dano', () => {
+  const e = cena({ campo: [[0, 'Twinning Staff'], ...terrenos(7, 0, 'Wastes'), [0, 'Mountain']], mao: [[0, 'Lightning Bolt']] }); e.pend = [];
+  const v = e.jogs[1].vida; M.avancar(e); conj(e, 'Lightning Bolt'); respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
+  ativa(e, 'Twinning Staff'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? (p.ops.some((o: any) => o.o !== undefined && e.objs[o.o]?.n === 'Lightning Bolt') ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === 'Lightning Bolt') : p.ops.findIndex((o: any) => o.jog === 1)) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1);
+  igual(v - e.jogs[1].vida, 9, 'original + 2 cópias');
+});
+prova('Twinning Staff', 'controle: sem o Staff na mesa a mesma ativada não existe; com Flourishing + Exsanguinate X=1 e Staff: 3 de perda', () => {
+  const e = cena({ campo: [[0, 'Unbound Flourishing'], [0, 'Twinning Staff'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp']], mao: [[0, 'Exsanguinate']] }); e.pend = [];
+  const v = e.jogs[1].vida; M.avancar(e); conj(e, 'Exsanguinate'); resolveTudo(e, xis38(1)); igual(v - e.jogs[1].vida, 3);
+});
+
+// ---------- Thunderclap Drake: comandante de verdade ----------
+prova('Thunderclap Drake', 'comandante conjurado UMA vez da zona de comando (de verdade): a próxima mágica é copiada 1 vez (Divination compra 4); a segunda não é copiada', () => {
+  const e = cena({ cmd: ['Grizzly Bears'], campo: [[0, 'Thunderclap Drake'], ...Array(14).fill([0, 'Island']), [0, 'Forest'], [0, 'Forest']], mao: [[0, 'Divination'], [0, 'Divination']] }); e.pend = [];
+  M.avancar(e); conj(e, 'Grizzly Bears'); resolveTudo(e); ok(noCampo(e, 0).includes('Grizzly Bears'), 'comandante conjurado');
+  igual(M.qtd(e, { conta: { de: 'voce', o: 'comandanteConjurado' } }, { voce: 0 }), 1, 'a conta lê a conjuração real');
+  ativa(e, 'Thunderclap Drake'); resolveTudo(e);
+  const m0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, 'Divination'); resolveTudo(e); igual(e.jogs[0].zonas.mao.length - m0 + 1, 4, 'original + 1 cópia: 4 cartas');
+  const m1 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, 'Divination'); resolveTudo(e); igual(e.jogs[0].zonas.mao.length - m1 + 1, 2, 'a 2ª não é copiada ("next")');
+});
+prova('Thunderclap Drake', 'comandante ainda não conjurado (0 vezes): a cópia é zero, só compra 2', () => {
+  const e = cena({ cmd: ['Grizzly Bears'], campo: [[0, 'Thunderclap Drake'], ...Array(6).fill([0, 'Island']), [0, 'Forest']], mao: [[0, 'Divination']] }); e.pend = [];
+  ativa(e, 'Thunderclap Drake'); resolveTudo(e); const m0 = e.jogs[0].zonas.mao.length; M.avancar(e); conj(e, 'Divination'); resolveTudo(e);
+  igual(e.jogs[0].zonas.mao.length - m0 + 1, 2);
+});
+
+// ---------- Uro: conjurado do cemitério SEM fuga ----------
+prova("Uro, Titan of Nature's Wrath", 'conjurado do cemitério por Yawgmoth\'s Will (custo normal, SEM fuga): é sacrificado', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Forest'), ...terrenos(4, 0, 'Island'), ...terrenos(3, 0, 'Swamp')], mao: [[0, "Yawgmoth's Will"]] }); e.pend = [];
+  const u = e.por(0, "Uro, Titan of Nature's Wrath", { zona: 'cemiterio' }); M.avancar(e); conj(e, "Yawgmoth's Will"); resolveTudo(e);
+  M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && o.id === u.id && !o.fuga && !(o.via && /fuga/.test(String(o.via)))); ok(k >= 0, 'oferece conjurar do cemitério: ' + JSON.stringify(e.perg.ops.filter((o: any) => o.id === u.id)));
+  const { passo, n } = e.turno; M.responder(e, k, (x: any) => x.turno.passo !== passo || x.turno.n !== n); resolveTudo(e);
+  ok(!noCampo(e, 0).includes("Uro, Titan of Nature's Wrath"), 'sem fuga: não fica');
+});
+prova("Uro, Titan of Nature's Wrath", 'fuga com cemitério curto (só 4 outras): não pode escapar', () => {
+  const e = cena({ campo: [...terrenos(2, 0, 'Forest'), ...terrenos(2, 0, 'Island')] }); const u = e.por(0, "Uro, Titan of Nature's Wrath", { zona: 'cemiterio' });
+  for (let i = 0; i < 4; i++) M.mover(e, e.jogs[0].zonas.grimorio[0], 'cemiterio'); ok(!M.podeConjurar(e, 0, u), 'não pode');
+});
+
+// ---------- Zenos ----------
+prova('Zenos yae Galvus', 'com 3 jogadores escolhendo o jogador 2: quando o 2 perde você vence; quando o 1 perde, não', () => {
+  for (const [quem, vence] of [[2, true], [1, false]] as const) {
+    const e = cena({ jogs: 3, campo: terrenos(5, 0, 'Swamp'), mao: [[0, 'Zenos yae Galvus']] }); const urso = e.por(2, 'Grizzly Bears');
+    M.avancar(e); conj(e, 'Zenos yae Galvus');
+    const f = (p: any) => p.tipo === 'escolha' && p.ctx && p.ctx.o === 'objeto' ? p.ops.findIndex((o: any) => o.id === urso.id) : p.tipo === 'escolha' && p.ctx && p.ctx.o === 'jogador' ? p.ops.findIndex((o: any) => o.jog === 2) : -1;
+    resolveTudo(e, f); M.mover(e, urso.id, 'cemiterio'); M.avancar(e); resolveTudo(e, f);
+    e.jogs[quem].vida = 0; M.avancar(e); resolveTudo(e);
+    igual(!!(e.fim && e.fim.vencedor === 0), vence, 'perdeu o jogador ' + quem);
+  }
+});
+prova('Zenos yae Galvus', 'a criatura escolhida NÃO sai: Zenos segue sem transformar', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Swamp'), mao: [[0, 'Zenos yae Galvus']] }); e.por(1, 'Grizzly Bears'); e.por(1, 'Hill Giant');
+  M.avancar(e); conj(e, 'Zenos yae Galvus'); resolveTudo(e, (p: any) => p.tipo === 'escolha' && p.ctx && p.ctx.o === 'objeto' ? p.ops.findIndex((o: any) => e.objs[o.id]?.n === 'Grizzly Bears') : -1);
+  const outra = e.campo.find((id: number) => e.objs[id].n === "Hill Giant")!; M.mover(e, outra, 'cemiterio'); M.avancar(e); resolveTudo(e);
+  const z = e.objs[e.campo.find((id: number) => e.objs[id].n === "Zenos yae Galvus")!]; ok(z && !z.face, 'segue frente');
+});
+
+// ---------- Urza's Bauble ----------
+prova("Urza's Bauble", 'compra a carta na PRÓXIMA manutenção (a do oponente) e só uma; mão alvo vazia não quebra', () => {
+  const e = cena({ campo: [[0, "Urza's Bauble"]] }); e.perg = null!; const m0 = e.jogs[0].zonas.mao.length;
+  ativa(e, "Urza's Bauble"); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual(e.jogs[0].zonas.mao.length, m0, 'ainda não comprou');
+  andaAte(e, 'manutencao'); const r = e.turno.n; andaAte(e, 'compra'); igual(e.turno.ativo, 1, 'turno do oponente');
+  ok(e.jogs[0].zonas.mao.length === m0 + 1, 'comprei na manutenção seguinte: ' + (e.jogs[0].zonas.mao.length - m0));
+});
+prova("Urza's Bauble", 'alvo é a MÃO de outro jogador, 3 jogadores: olha só do jogador escolhido (jogador 2)', () => {
+  const e = cena({ jogs: 3, campo: [[0, "Urza's Bauble"]] }); e.cfg.log = true; e.por(1, 'Forest', { zona: 'mao' }); e.por(2, 'Island', { zona: 'mao' }); e.perg = null!;
+  ativa(e, "Urza's Bauble"); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 2) : -1);
+  const l = e.log.map((x: any) => typeof x === 'string' ? x : JSON.stringify(x)).filter((x: string) => x.includes('ao acaso na mão de'));
+  igual([l.length, l[0].includes('Island'), l[0].includes('Forest')], [1, true, false]);
+});
+
+// ---------- Yawgmoth's Will / Walk-In Closet ----------
+prova("Yawgmoth's Will", 'terreno do cemitério jogável; criatura que MORRE no campo vai ao exílio; no turno seguinte volta ao normal', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), ...terrenos(1, 0, 'Mountain'), [0, 'Grizzly Bears']], mao: [[0, "Yawgmoth's Will"]] }); e.pend = [];
+  const t = e.por(0, 'Forest', { zona: 'cemiterio' }); M.avancar(e); conj(e, "Yawgmoth's Will"); resolveTudo(e);
+  ok(M.podeConjurar(e, 0, t) || (e.perg && e.perg.ops.some((o: any) => o.id === t.id)), 'Forest do cemitério oferecido');
+  const urso = objN(e, 0, 'Grizzly Bears'); M.mover(e, urso.id, 'cemiterio'); igual(urso.zona, 'exilio', 'morreu no campo: exílio');
+  chega(e, 1, 'principal1'); igual(e.turno.ativo, 1, 'turno do oponente'); const dele = e.por(0, 'Hill Giant', { zona: 'mao' }); M.mover(e, dele.id, 'cemiterio'); igual(dele.zona, 'cemiterio', 'efeito acabou');
+});
+prova('Walk-In Closet', 'Forgotten Cellar destrancada: mágica NÃO-terreno do cemitério passa a ser conjurável neste turno, e só neste', () => {
+  const e = cena({ campo: terrenos(8, 0, 'Forest'), mao: [[0, 'Walk-In Closet']] });
+  const urso = e.por(0, 'Grizzly Bears', { zona: 'cemiterio' }); ok(!M.podeConjurar(e, 0, urso), 'antes: não');
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Walk-In Closet' && o.face === 0); resolveTudo(e);
+  ok(M.podeConjurar(e, 0, urso), 'depois: pode conjurar do cemitério');
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && o.id === urso.id); resolveTudo(e); ok(noCampo(e, 0).includes('Grizzly Bears'), 'urso conjurado do cemitério');
+});
+
+// ---------- Lolth ----------
+prova('Lolth, Spider Queen', '−8 e o oponente já perdeu EXATAMENTE 8 neste turno: não perde nada a mais', () => {
+  const e = cena({ campo: [[0, 'Lolth, Spider Queen'], [0, 'Grizzly Bears']] }); const l = objN(e, 0, 'Lolth, Spider Queen'); (l.marc as any).loyalty = 8;
+  M.avancar(e); ativa(e, 'Lolth, Spider Queen', 2); resolveTudo(e); M.perderVida(e, 1, 8);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e);
+  igual(e.jogs[1].vida, 40 - 8 - 2, 'só o dano do urso');
+});
+prova('Lolth, Spider Queen', '−8 com 3 jogadores: o emblema vale para QUALQUER oponente atacado (jogador 2 perde até 8 no total)', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Lolth, Spider Queen'], [0, 'Grizzly Bears']] }); const l = objN(e, 0, 'Lolth, Spider Queen'); (l.marc as any).loyalty = 8;
+  M.avancar(e); ativa(e, 'Lolth, Spider Queen', 2); resolveTudo(e); const v = e.jogs.map((j: any) => j.vida);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears'), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloq); resolveTudo(e);
+  igual([v[1] - e.jogs[1].vida, v[2] - e.jogs[2].vida], [0, 8]);
+});
+
+// ---------- Not of This World ----------
+const boltFoi38 = (x: any) => x.jogs[1].zonas.cemiterio.some((id: number) => x.objs[id].n === 'Lightning Bolt');
+const boltContra = (e: any, alvo: (o: any) => boolean) => {
+  e.por(1, 'Lightning Bolt', { zona: 'mao' }); e.por(1, 'Mountain'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; e.perg && g < 30 && !(e.pilha.length && e.perg.j === 0) && !boltFoi38(e); g++) {
+    const p = e.perg; let k = -1;
+    if (p.j === 1 && p.tipo === 'alvo') k = p.ops.findIndex(alvo);
+    else if (p.j === 1 && !e.pilha.length) k = p.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+    if (k < 0) k = p.ops.findIndex((o: any) => o.a === 'passar'); M.responder(e, k >= 0 ? k : 0, (x: any) => (x.perg && x.perg.j === 0 && x.pilha.length > 0) || boltFoi38(x));
+  }
+};
+const nwtOferecida = (e: any) => !!e.perg && e.perg.j === 0 && e.pilha.length > 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Not of This World');
+prova('Not of This World', 'fronteira: criatura minha de poder 6 sendo mirada NÃO dá o desconto (7 ou mais)', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Wastes'), [0, 'Grizzly Bears', { doente: true, obj: { marc: { '+1/+1': 4 } } }]], mao: [[0, 'Not of This World']] });
+  boltContra(e, (o: any) => o.o === objN(e, 0, 'Grizzly Bears').id); ok(!nwtOferecida(e), 'poder 6: custa {7}, só tenho 6');
+  igual([objN(e, 0, 'Grizzly Bears').dano, naZona(e, 1, 'cemiterio')], [3, ['Lightning Bolt']], 'o Bolt resolveu no urso de poder 6');
+});
+prova('Not of This World', 'Bolt mirando a MIM (jogador, não permanente): não há desconto nem anula (só mira permanente minha)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears', { doente: true, obj: { marc: { '+1/+1': 5 } } }]], mao: [[0, 'Not of This World']] });
+  boltContra(e, (o: any) => o.jog === 0); ok(!nwtOferecida(e), 'sem alvo permanente meu: não oferece');
+  igual([e.jogs[0].vida, naZona(e, 1, 'cemiterio')], [37, ['Lightning Bolt']], 'o Bolt resolveu em mim');
 });
