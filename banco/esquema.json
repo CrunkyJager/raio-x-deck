@@ -4229,6 +4229,10 @@
           "enum": ["tramar", "destrancar"],
           "description": "reduzCusto: só o custo da ação especial (116.2), não de mágica: \"plotting cards from your hand costs {2} less\" (Doc Aurlock, tramar), \"unlock costs you pay cost {1} less\" (Inquisitive Glimmer, destrancar)"
         },
+        "soHab": {
+          "enum": ["equipar", "ninjutsu"],
+          "description": "reduzCusto deHabil: só as habilidades dessa palavra-chave (\"ninjutsu abilities you activate cost {1} less to activate\", Silver-Fur Master; equipar = soEquipar)"
+        },
         "soEquipar": {
           "const": true,
           "description": "reduzCusto deHabil aoMirar: só as habilidades de equipar (\"equip abilities you activate that target enchanted creature cost {3} less\", Strong Back)"

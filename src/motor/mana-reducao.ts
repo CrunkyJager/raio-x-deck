@@ -26,3 +26,10 @@ M.custoAcao = (e: Estado, j: number, o: Obj, acao: string, c: any) => {
     } }
   return g && c.g ? { ...c, g: Math.max(0, c.g - g) } : c;
 };
+
+// soHab: a redução deHabil só vale para habilidades de uma palavra-chave (602.1 + 601.2f): "ninjutsu abilities you activate cost
+// {1} less to activate" (Silver-Fur Master: 'ninjutsu', 702.49), "equip abilities you activate cost {1} less" ('equipar', 702.6;
+// o soEquipar antigo é o mesmo). A habilidade vem marcada pela palavra-chave que a gerou (_ninjutsu, _equipar).
+const SO_HAB = ['equipar', 'ninjutsu'];
+M.soHabOk = (s: Estatica) => s.soHab === undefined || (SO_HAB.includes(s.soHab) && s.deHabil === true);
+M.ehHabDe = (s: Estatica, hab?: any) => (!s.soEquipar || !!(hab && hab._equipar)) && (!s.soHab || !!(hab && hab['_' + s.soHab]));

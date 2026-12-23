@@ -1,0 +1,40 @@
+// src/motor/testes/prova/mesa-wraith23-8.test.ts — WRAITHSEER nuvem 23/12: famílias de "falta" consertadas pela causa. Esperado: Oracle.
+import { prova, cena as cenaBase, M, ok, igual, ativa, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, mais1, ate, atacaCom, fecha } from './ajuda';
+const cena = (cfg?: any): any => cenaBase(cfg);
+const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+const pega = (e: any, n: string) => (p: any) => (p.ops || []).findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n));
+const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
+const segue = (e: any) => { const { passo, n } = e.turno; e.perg = null; M.avancar(e, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
+const ataca = (e: any, quem: string[], f = (_p: any) => -1) => { ate(e, 'atacar'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(f)); };
+const comBloqueio = (e: any, quem: string[], f = (_p: any) => -1) => { let n = 0; ate(e, 'atacar'); for (const a of quem) atacaCom(e, objN(e, 0, a)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => { if (p.tipo !== 'bloquear') return f(p); const k = p.ops.findIndex((o: any) => o.a === 'bloquear'); return k >= 0 && n++ === 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }); };
+/** ataco com `quem`; depois dos bloqueadores (sem bloqueio) ativo o ninjutsu de `ninja`, devolvendo `volta` à mão */
+const comNinjutsu = (e: any, ninja: string, quem: string[], volta: string, f = (_p: any) => -1) => {
+  ate(e, 'atacar'); for (const n of quem) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); let onde = '';
+  for (let g = 0; g < 30 && e.perg && !onde && e.turno.passo !== 'principal2'; g++) { const k = e.perg.tipo === 'acao' ? e.perg.ops.findIndex((q: any) => q.a === 'ativar' && e.objs[q.id].n === ninja) : -1; if (k >= 0) { onde = e.turno.passo; M.responder(e, k, (x: any) => !!x.perg); } else M.responder(e, e.perg.tipo === 'bloquear' ? e.perg.ops.findIndex((q: any) => q.a === 'pronto') : Math.max(0, e.perg.ops.findIndex((q: any) => q.a === 'passar')), (x: any) => !!x.perg); }
+  if (onde) resolveTudo(e, ou(pega(e, volta), f)); return onde; };
+const GB = 'Grizzly Bears', HG = 'Hill Giant', LB = 'Lightning Bolt', OR = 'Ornithopter';
+const A: any = [0, OR];
+
+// ---------- família: redução de custo só de habilidade de uma palavra-chave (reduzCusto deHabil soHab, mana-reducao.ts) ----------
+// Silver-Fur Master: "Ninjutsu abilities you activate cost {1} less to activate." (Ninja of the Deep Hours: Ninjutsu {1}{U})
+const SF = 'Silver-Fur Master', ND = 'Ninja of the Deep Hours';
+const ninjaCom = (mestre: boolean) => {
+  const e = cena({ campo: [[0, GB, { obj: { doente: false } }], [0, 'Island'], ...(mestre ? [[0, SF]] : [])], mao: [[0, ND], A] }); segue(e);
+  return { e, onde: comNinjutsu(e, ND, [GB], GB) };
+};
+prova(SF, 'ninjutsu custa {1} a menos: com uma Ilha só, o Ninja of the Deep Hours (Ninjutsu {1}{U}) entra virado e atacando', () => {
+  const { e, onde } = ninjaCom(true); ok(onde, 'ninjutsu oferecido'); const o = objN(e, 0, ND); ok(o && o.virada, 'entrou virado'); ok(naZona(e, 0, 'mao').includes(GB), 'o Urso voltou');
+});
+prova(SF, 'controle: sem o Mestre, uma Ilha não paga o Ninjutsu {1}{U}', () => { ok(!ninjaCom(false).onde, 'não oferece'); });
+prova(SF, 'controle: a redução não vale para conjurar o Ninja da mão nem para outra ativada', () => {
+  const e = cena({ campo: [[0, SF], ...terrenos(3, 0, 'Island')], mao: [[0, ND]] }); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === ND), '{3}{U} com 3 Ilhas: não');
+});
+prova('regra 602.1', 'reduzCusto soHab: só com deHabil e palavra-chave conhecida; só a habilidade marcada', () => {
+  const s = { modo: 'reduzCusto', deHabil: true, soHab: 'ninjutsu', afeta: { ctrl: 'voce', zona: 'qualquer' }, qtd: 1 } as any;
+  ok(M.estReduzOk(s), 'aceita'); ok(!M.estReduzOk({ ...s, soHab: 'voar' }), 'palavra desconhecida não'); ok(!M.estReduzOk({ ...s, deHabil: undefined }), 'sem deHabil não');
+  ok(M.ehHabDe(s, { _ninjutsu: true }), 'a de ninjutsu'); ok(!M.ehHabDe(s, { _equipar: true }), 'a de equipar não'); ok(!M.ehHabDe(s, undefined), 'mágica não');
+});
