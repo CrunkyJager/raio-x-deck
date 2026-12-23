@@ -29,3 +29,7 @@ M.pagarTirarMarcs = (e: Estado, l: Tirado[]) => {
     o.marc[t.tipo] -= 1; e.vCamada = (e.vCamada || 0) + 1; }   // porta-ok: custo: tirar marcador (122.8)
   if (l.length) M.log(e, 'tira', l.length, 'marcadores (custo):', l.map(t => e.objs[t.id].n + ' ' + t.tipo).join(', '));
 };
+// no custo de mágica (fonte null: custo adicional, "by removing six counters from among creatures you control", Quilled Greatwurm,
+// 601.2b/601.2h): escolhido junto dos outros custos físicos (pagar.ts) e pago no pagarFisico; na habilidade ativada o pilha.ts escolhe à parte
+M.tirarMarcsMagica = (e: Estado, j: number, c: Custo, fonte: number | null, daMao: number | null, ask: Responder): Tirado[] =>
+  c.tirarMarcadores && fonte === null && daMao !== null ? M.escolherTirarMarcs(e, j, c, e.objs[daMao], ask) : [];

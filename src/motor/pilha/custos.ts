@@ -54,7 +54,7 @@ export const candDesc = (e: Estado, j: number, fora: Id, f?: Filtro) => e.jogs[j
 // custo fora da mana dá para pagar agora? (antes da mana: o que sai daqui não paga mana)
 const nSac = (c: Custo) => c.sacrificar.qtd === 'X' ? c.sacrificar.xMin || 0 : c.sacrificar.qtd || 1;   // "Sacrifice X artifacts": o mínimo do X
 export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { daMao }: any = {}) {
-  if (!c) return true; const J = e.jogs[j];
+  if (!c) return true; const J = e.jogs[j]; if (!M.podeTirarMarcs(e, j, c, o)) return false;   // tirar-marcadores.ts
   if ((c.virar || c.desvirar) && o) {                              // CR 302.6: criatura sem pressa não usa {T}/{Q}
     if (c.virar && o.virada) return false; if (c.desvirar && !o.virada) return false;
     if (M.enjooAtv(e, o)) return false;

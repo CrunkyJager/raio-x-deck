@@ -79,12 +79,12 @@ export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, d
       r.desc.push(ask(j, 'custo', ops, { o: 'descartar' }).id);
     }
   }
-  return r;
+  return { ...r, tirM: M.tirarMarcsMagica(e, j, c, fonte, daMao, ask) as { id: number; ts: number; tipo: string }[] };   // tirar-marcadores.ts
 }
 export function pagarFisico(e: Estado, j: number, o: Obj, c: Custo, esc: Esc0) {
   const J = e.jogs[j]; if (c.virar) M.virarObj(e, o);
   if (c.exercer && o) o.naoDesv = o.ts;                             // exercer (CR 701.43a): não desvira no seu próximo passo de desvirar
-  if (c.desvirar) M.desvirarObj(e, o);
+  if (c.desvirar) M.desvirarObj(e, o); if (esc.tirM) M.pagarTirarMarcs(e, esc.tirM);   // custo de mágica (Quilled Greatwurm)
   for (const id of esc.vir || []) M.virarObj(e, e.objs[id]);          // virarOutros
   for (const id of esc.desv || []) M.desvirarObj(e, e.objs[id]);     // desvirarOutros (Halo Fountain)
   for (const id of esc.exi || []) { const x = M.mover(e, id, 'exilio');   // exilarDe (CR 406)
