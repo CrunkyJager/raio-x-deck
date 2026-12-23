@@ -28,7 +28,7 @@ prova(GS, 'Spells you cast of the chosen type cost {1} less: Grizzly Bears {1}{G
 });
 prova(GS, 'controle: carta do topo que não é do tipo escolhido fica no topo', () => {
   const e = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, GS]] }); const t = noTopo(e, 'Lightning Bolt');
-  conjura(e, GS, ou(escolheTexto('"Bear"'), sim)); igual(e.objs[t].zona, 'grimorio', 'Bolt continua no grimório');
+  conjura(e, GS, ou(escolheTexto('"Bear"'), (p: any) => p.tipo === 'talvez' && p.ctx?.para === 'cemiterio' ? 1 : -1, sim)); igual(e.objs[t].zona, 'grimorio', 'Bolt continua no grimório (não quis pô-lo no cemitério)');
   const g = e.jogs[0].zonas.grimorio; igual(g[g.length - 1], t, 'no topo');
 });
 prova(GS, 'at the beginning of your upkeep: olha o topo de novo (Urso posto no topo vem à mão)', () => {

@@ -661,3 +661,14 @@ export function montagemPermite(cmds: string[], carta: string, ehBasico: boolean
 }
 /** T78: Rulebreaker sem número máximo de cartas (Whtz, the Bibliophile) */
 export const montagemSemMaximo = (cmds: string[]) => { const B = bancoProprio(); return cmds.some(n => !!((B[n] || B[n.split(' // ')[0]]) as any)?.montagem?.semMaximo); };
+/** campo `copias` do banco: até N cópias com este nome (Nazgûl 9) ou 'qualquer'; undefined = regra normal (ou carta fora do banco) */
+export const bancoCopias = (nome: string): number | 'qualquer' | undefined => { const B = bancoProprio(); return ((B[nome] || B[nome.split(' // ')[0]]) as any)?.copias; };
+export const temBanco = (nome: string) => { const B = bancoProprio(); return !!(B[nome] || B[nome.split(' // ')[0]]); };
+/** quantas cópias da carta o deck pode ter: básico sem limite; a do banco pelo campo `copias` (Nazgûl 9); sem banco, o Oracle de reserva */
+export function limiteCopias(c: { name: string; t: string; o?: string }): number {
+  if (/Basic Land/.test(c.t)) return Infinity;
+  const b = bancoCopias(c.name); if (b !== undefined) return b === 'qualquer' ? Infinity : b;
+  if (temBanco(c.name)) return 1;
+  const m = /A deck can have up to (\w+) cards named/.exec(c.o || ''); if (m) return ({ two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 } as Record<string, number>)[m[1]] || Infinity;
+  return /A deck can have any number of cards named/.test(c.o || '') ? Infinity : 1;
+}

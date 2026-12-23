@@ -39,7 +39,7 @@ const toque = () => { D().t = Date.now(); salva(); };
 
 // ---------- regras de cópia e identidade ----------
 const isBasic = (c: Carta) => /Basic/.test(c.t) && isLand(c);
-const multiOk = (c: Carta) => isBasic(c) || R.ANY_NUMBER.test(c.o || '');
+const multiOk = (c: Carta, q = 1) => q < R.limiteCopias(c);   // cabe mais uma além das q (banco `copias`: Nazgûl até 9)
 const ident = () => new Set(D().cmds.map(n => (C(n) || {}).ci || '').join('').split('').filter(Boolean));
 const cabeCor = (c: Carta, I: Set<string>) => (c.ci || '').split('').every(x => !x || I.has(x));
 const temPar = (c: Carta) => /Partner|Choose a Background|Friends forever|Doctor's companion/.test(c.o || '') || /Background/.test(c.t);
@@ -150,7 +150,7 @@ const rolaPara = (s: string, folga: number) => { const t = $(s); if (t) window.s
 const msg = (t: string, id = 'mt-msg') => { const el = $('#' + id); if (el) el.textContent = t; };
 function poe(n: string) {
   const c = C(n); if (!c) return; const d = D();
-  if (d.cartas[n] && !multiOk(c)) return;
+  if (d.cartas[n] && !multiOk(c, d.cartas[n])) return;
   d.cartas[n] = (d.cartas[n] || 0) + 1; toque(); atualiza();
 }
 let BT: any = null;

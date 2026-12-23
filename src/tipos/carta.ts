@@ -63,6 +63,10 @@ export interface Carta {
    */
   forma?: 'normal' | 'duplaFace' | 'aventura' | 'split' | 'modal' | 'flip' | 'fundir' | 'preparar';
   /**
+   * regra de montagem da própria carta: o deck pode ter até N cópias com este nome ("A deck can have up to nine cards named Nazgûl") ou qualquer número ('qualquer': Relentless Rats); a análise lê, o motor não usa
+   */
+  copias?: number | 'qualquer';
+  /**
    * Rulebreaker: regra de montagem do deck que este comandante muda (a análise lê; o motor não usa)
    */
   montagem?: {
@@ -550,7 +554,7 @@ export interface RxFiltro {
     min?: number;
   };
   /**
-   * não tem nenhuma destas palavras-chave ("if it didn't have decayed": Wilhelt)
+   * não tem nenhuma destas palavras-chave ("if it didn't have decayed": Wilhelt); com parâmetro: 'caminhadaTerreno:Island' (Stormtide: "without flying or islandwalk")
    */
   semKw?: string[];
   /**
@@ -1189,6 +1193,10 @@ export interface RxFx {
   pegaAoAcaso?: boolean;
   resto?: RxZona;
   /**
+   * cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona ("If you don't put the card into your hand, you may put it into your graveyard": Gathering Stone)
+   */
+  restoOu?: RxZona;
+  /**
    * buscar com divisão (Cultivate: 1 no campo virado, 1 na mão); também no cavar (Expressive Iteration: 1 na mão, 1 no fundo, 1 no exílio jogável)
    */
   destinos?: {
@@ -1346,7 +1354,7 @@ export interface RxFx {
    */
   tirar?: boolean;
   /**
-   * marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters')
+   * marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters') · modificar com kw em mágica de permanente na pilha (em doEvento): a mágica ganha a palavra-chave sem prazo e a permanente em que ela vira continua com ela (Hall of the Bandit Lord: 'it gains haste')
    */
   aoEntrar?: true;
   /**

@@ -149,6 +149,18 @@
       ],
       "description": "fundir: faces[0] é a carta fundida (meld, 712.4): Gisela → Brisela; preparar: faces[0] é a mágica de preparo (layout prepare); a criatura preparada deixa conjurar uma cópia dela do exílio"
     },
+    "copias": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 2
+        },
+        {
+          "const": "qualquer"
+        }
+      ],
+      "description": "regra de montagem da própria carta: o deck pode ter até N cópias com este nome (\"A deck can have up to nine cards named Nazgûl\") ou qualquer número ('qualquer': Relentless Rats); a análise lê, o motor não usa"
+    },
     "montagem": {
       "type": "object",
       "additionalProperties": false,
@@ -955,7 +967,7 @@
           "items": {
             "type": "string"
           },
-          "description": "não tem nenhuma destas palavras-chave (\"if it didn't have decayed\": Wilhelt)"
+          "description": "não tem nenhuma destas palavras-chave (\"if it didn't have decayed\": Wilhelt); com parâmetro: 'caminhadaTerreno:Island' (Stormtide: \"without flying or islandwalk\")"
         },
         "miraUm": {
           "$ref": "#/$defs/filtro",
@@ -1979,6 +1991,10 @@
         "resto": {
           "$ref": "#/$defs/zona"
         },
+        "restoOu": {
+          "$ref": "#/$defs/zona",
+          "description": "cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona (\"If you don't put the card into your hand, you may put it into your graveyard\": Gathering Stone)"
+        },
         "destinos": {
           "type": "array",
           "items": {
@@ -2250,7 +2266,7 @@
         },
         "aoEntrar": {
           "const": true,
-          "description": "marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters')"
+          "description": "marcador em mágica de permanente na pilha (em doEvento): em vez de pôr agora, ela entra com esses marcadores a mais (614.1c; Opal Palace: 'it enters with additional +1/+1 counters') · modificar com kw em mágica de permanente na pilha (em doEvento): a mágica ganha a palavra-chave sem prazo e a permanente em que ela vira continua com ela (Hall of the Bandit Lord: 'it gains haste')"
         },
         "cadaCor": {
           "const": true,

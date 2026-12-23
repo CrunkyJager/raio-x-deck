@@ -35,10 +35,10 @@ M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any
 M.continuarProc = (e: Estado, k: number) => { e.proc.resp.push(k); rodarProc(e); };
 // ---------- leitura ----------
 // T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
-M.temKw = (e, o, k) => {
+M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia do kwTira; Stormtide)
+  const dois = k.indexOf(':'); if (dois > 0) return M.temKw(e, o, k.slice(0, dois)) && M.kwDe(e, o).some(x => !!x.tipo && M.kwTirada(k, x));
   if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === k) && !M.kwCamadaPode(e, k)) return false;
-  return M.kwDe(e, o).some(x => x.k === k);   // com as palavras-chave dadas pelas camadas (estado.ts)
-};
+  return M.kwDe(e, o).some(x => x.k === k); };   // com as palavras-chave dadas pelas camadas (estado.ts)
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
 const lampejoOk = (e: Estado, j: number, o: Obj, s: Estatica, ctx: Ctx) => s.modo === 'conjurarComLampejo' && (!s.f || M.bate(e, o, s.f, ctx));
@@ -300,13 +300,13 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
     const baixo = o.faceBaixo ? o.viradaComo || 'metamorfose' : null;   // 708.4: a mágica virada entra virada
     const conc = c0 && M.alvoLegal(e, ALVO_CONC, c0, { voce: o.pil.ctrl, este: o.id }) ? c0 : null;   // 702.103e: alvo ilegal → resolve como criatura
     if (c0 && !conc) M.log(e, o.n, 'alvo da concessão ilegal: entra como criatura (702.103e)');
-    const encJ = o.pil.encJog;
+    const encJ = o.pil.encJog, kwE = o.pil.kwEntra;   // kwEntra: modificar aoEntrar (Hall of the Bandit Lord)
     if (encJ !== undefined && !M.vivos(e).includes(encJ)) { o.pil = null; M.mover(e, o.id, 'cemiterio'); M.log(e, o.n, 'alvo ilegal: não resolve (608.2b)'); return; }   // o jogador saiu do jogo
     const anexo = M.auraAoResolver(e, o); if (anexo === false) return;   // Aura: entra presa ao alvo (608.3a) ou não resolve (608.3b)
     o.pil = null;
     const ent = M.aplicarEntrada(e, { ...plano, ...(me ? { marc: Object.fromEntries([...new Set([...Object.keys(me), ...Object.keys(plano.marc || {})])].map(t => [t, (me[t] || 0) + ((plano.marc || {})[t] || 0)])) } : {}), conj, x, conjDe: deZ || 'mao', conjurada: true, conc, anexo, baixo });   // conjurada já na entrada: o "if you cast it" do gatilho de entrar é lido aí (603.4)
     if (ent && encJ !== undefined) { ent.encJog = encJ; M.log(e, ent.n, 'encanta', e.jogs[encJ].nome); }   // 303.4a
-    if (ent) { ent.conjurada = true; ent.conjDe = deZ || 'mao'; ent.xConj = x; }   // xConj: o X da mágica para o gatilho de entrada (CR 107.3m);     // conjDe: de que zona ("if you cast it from your hand", Cyclone Summoner); filtro conjurada: The One Ring, Tiamat, Zacama ("when you cast it" / "if you cast it")
+    if (ent && kwE) { (ent.anim || (ent.anim = [])).push({ ts: ent.ts, kw: kwE, fim: null, tE: ++e.ts }); e.vCamada = (e.vCamada || 0) + 1; } if (ent) { ent.conjurada = true; ent.conjDe = deZ || 'mao'; ent.xConj = x; }   // xConj: o X da mágica para o gatilho de entrada (CR 107.3m);     // conjDe: de que zona ("if you cast it from your hand", Cyclone Summoner); filtro conjurada: The One Ring, Tiamat, Zacama ("when you cast it" / "if you cast it")
     if (conj && conj.iminente && ent) { const k = iminenteDe(M.dadoBase(e, ent)); if (k) M.porMarcadores(e, ent, 'time', k.n); }   // 702.176a: entra com N marcadores de tempo
     if (conj && (conj.blitz || conj.pressaSac) && ent) M.entrouBlitz(e, ent, !conj.blitz);   // 702.152a (pilha/blitz.ts); pressaSac: sem o compra (Nalfeshnee)
     if (conj && conj.investida && ent) {   // 702.109a: pressa enquanto estiver no campo; no começo do próximo passo final volta à mão do dono

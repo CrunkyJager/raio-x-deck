@@ -31,7 +31,7 @@ exports[`análise e trocas (T60) > Krenko, Mob Boss 1`] = `
   "trocas": [
     "Blood Moon → Herald's Horn",
     "Sting, the Glinting Dagger → The Fire Crystal",
-    "Goblin Bombardment → Sword of Fire and Ice",
+    "Goblin Bombardment → Gathering Stone",
   ],
 }
 `;
@@ -193,7 +193,7 @@ exports[`análise e trocas (T60) > eowyn-shieldmaiden/humans 1`] = `
   "trocas": [
     "Akroma's Will → Sunset Strikemaster",
     "Flawless Maneuver → Dismissive Pyromancer",
-    "Taunt from the Rampart → Professional Face-Breaker",
+    "Taunt from the Rampart → Gathering Stone",
   ],
 }
 `;
@@ -264,8 +264,8 @@ exports[`análise e trocas (T60) > hakbal-of-the-surging-soul/merfolk 1`] = `
   "total": 100,
   "trocas": [
     "Wave Goodbye → Urza's Incubator",
-    "Aetherize → Exotic Orchard",
-    "Swiftfoot Boots → Sword of Fire and Ice",
+    "Aetherize → Herald's Horn",
+    "Counterspell → Exotic Orchard",
   ],
 }
 `;
@@ -409,7 +409,7 @@ exports[`análise e trocas (T60) > rin-and-seri-inseparable/cats 1`] = `
   "trocas": [
     "Heroic Intervention → Boxing Ring",
     "Prowling Serpopard → Minsc & Boo, Timeless Heroes",
-    "Cultivate → Bugenhagen, Wise Elder",
+    "White Sun's Zenith → Gathering Stone",
   ],
 }
 `;
@@ -463,7 +463,7 @@ exports[`análise e trocas (T60) > the-first-sliver/slivers 1`] = `
   "trocas": [
     "Heroic Intervention → Sword of Fire and Ice",
     "Hatchery Sliver → Aurelia, the Law Above",
-    "Constricting Sliver → Chandra, Torch of Defiance",
+    "Thrumming Hivepool → Gathering Stone",
   ],
 }
 `;
@@ -553,7 +553,7 @@ exports[`análise e trocas (T60) > voja-jaws-of-the-conclave/elves 1`] = `
   "trocas": [
     "Lightning Greaves → Aurelia, the Law Above",
     "Swiftfoot Boots → Herald's Horn",
-    "Akroma's Will → Minsc & Boo, Timeless Heroes",
+    "Akroma's Will → Gathering Stone",
   ],
 }
 `;
