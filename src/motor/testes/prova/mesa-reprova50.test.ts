@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-reprova50.test.ts — EXARCH nuvem 23/12: ângulos que as provas dos conserta-dores não cobriam. Esperado: Oracle.
-import { prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, objN, respE, resolveTudo, terrenos, opsDe, conj, alvoObj, alvoJog, ativa, naZona, noCampo, andaAte, ate, atacaCom, fecha, podeConjurar } from './ajuda';
 
 const energia = (e: any, j = 0) => (e.jogs[j].marc || {}).energy || 0;
 
@@ -316,4 +316,87 @@ prova('Render Silent', '3 jogadores: anulo a mágica do J1; o J1 não conjura, o
   ok(e.pilha.length, 'J1 conjurou'); for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
   conj(e, 'Render Silent'); resolveTudo(e);
   ok(naZona(e, 1, 'cemiterio').includes('Brainstorm'), 'anulada'); igual([M.naoConjura(e, 0), M.naoConjura(e, 1), M.naoConjura(e, 2)], [false, true, false]);
+});
+
+// ====== EXARCH nuvem 23/12: reprova dos consertos wraith-faltas23-13..16 (ângulos novos: 3 jogadores, alvo do oponente, expiração, zero) ======
+const semBloqX = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+
+// Lurking Predators — "Whenever an OPPONENT casts a spell, reveal the top card of your library. If it's a creature card, put it onto the battlefield."
+prova('Lurking Predators', 'mágica conjurada por você mesmo não dispara: a criatura do topo fica no grimório', () => {
+  const e = cena({ campo: [[0, 'Lurking Predators'], ...terrenos(1, 0, 'Island')], mao: [[0, 'Brainstorm']] }); e.por(0, 'Hill Giant', { zona: 'grimorio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Brainstorm'); resolveTudo(e);
+  ok(!noCampo(e, 0).includes('Hill Giant'), 'o Gigante não entrou');
+});
+
+// Tenuous Truce — "when they attack you or a planeswalker you control" (o encantado ataca você) e atacar um terceiro não conta
+const TTX = 'Tenuous Truce';
+const tregua2 = (atacaVoce: boolean | 'pw') => {
+  const e = cena({ jogs: 3, campo: [[0, 'Plains'], [0, 'Wastes'], [0, 'Jace Reawakened'], [1, 'Grizzly Bears', { obj: { doente: false } }], [2, 'Wastes']], mao: [[0, TTX]] });
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === TTX);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); ok(noCampo(e, 0).includes(TTX), 'Aura no campo');
+  e.turno.ativo = 1; ate(e, 'atacar'); const alvo = atacaVoce === 'pw' ? { o: objN(e, 0, 'Jace Reawakened').id } : { jog: atacaVoce ? 0 : 2 };
+  atacaCom(e, objN(e, 1, 'Grizzly Bears'), alvo); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqX); return e;
+};
+prova(TTX, 'o encantado ataca você: a Aura é sacrificada', () => { ok(naZona(tregua2(true), 0, 'cemiterio').includes(TTX), 'sacrificada'); });
+prova(TTX, 'o encantado ataca um planeswalker seu: a Aura é sacrificada', () => { ok(naZona(tregua2('pw'), 0, 'cemiterio').includes(TTX), 'sacrificada'); });
+prova(TTX, 'controle (3 jogadores): o encantado ataca o terceiro jogador: a Aura fica', () => { ok(noCampo(tregua2(false), 0).includes(TTX), 'continua'); });
+
+// Lulu — "Whenever an opponent attacks you, choose target creature attacking you": no gatilho de verdade, com um atacante em você e outro no terceiro jogador
+prova('Lulu, Stern Guardian', '3 jogadores, ataque real: o stun cai só no atacante em você, não no que ataca o terceiro jogador', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Lulu, Stern Guardian'], [1, 'Grizzly Bears', { obj: { doente: false } }], [1, 'Ornithopter', { obj: { doente: false } }]] });
+  e.turno.ativo = 1; ate(e, 'atacar'); atacaCom(e, objN(e, 1, 'Grizzly Bears'), { jog: 0 }); atacaCom(e, objN(e, 1, 'Ornithopter'), { jog: 2 }); fecha(e, 'atacar');
+  andaAte(e, 'bloqueadores', (p: any) => p.tipo === 'alvo' ? (ok(!p.ops.some((o: any) => o.o !== undefined && e.objs[o.o].n === 'Ornithopter'), 'o Ornitóptero não é alvo legal'), p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears')) : -1);
+  igual([(objN(e, 1, 'Grizzly Bears').marc as any).stun || 0, (objN(e, 1, 'Ornithopter').marc as any).stun || 0], [1, 0]);
+});
+prova('Lulu, Stern Guardian', 'ataque só ao terceiro jogador: não é "atacar você", nenhum stun', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Lulu, Stern Guardian'], [1, 'Grizzly Bears', { obj: { doente: false } }]] });
+  e.turno.ativo = 1; ate(e, 'atacar'); atacaCom(e, objN(e, 1, 'Grizzly Bears'), { jog: 2 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqX);
+  igual((objN(e, 1, 'Grizzly Bears').marc as any).stun || 0, 0);
+});
+
+// Killian — "Spells YOU cast": o oponente não ganha o desconto; e o mínimo é só o genérico ({1}{B}{B} → {B}{B}, nunca abaixo da cor)
+prova('Killian, Ink Duelist', 'o oponente mirando criatura (sem Killian dele) paga cheio: duas Swamps não pagam Murder', () => {
+  const e = cena({ campo: [[0, 'Killian, Ink Duelist'], [0, 'Grizzly Bears'], ...terrenos(2, 1, 'Swamp')], mao: [[1, 'Murder']] }); e.turno.ativo = 1;
+  ok(!podeConjurar(e, 'Murder'), 'sem desconto para o oponente');
+});
+prova('Killian, Ink Duelist', 'mágica que não mira (Lightning Bolt sem alvo de criatura mirando jogador) não ganha desconto; Doom Blade ({1}{B}) mirando criatura custa só {B}', () => {
+  const a = cena({ campo: [[0, 'Killian, Ink Duelist'], [1, 'Grizzly Bears'], [0, 'Swamp']], mao: [[0, 'Doom Blade']] }); ok(podeConjurar(a, 'Doom Blade'), 'um Pântano basta');
+  const b = cena({ campo: [[0, 'Killian, Ink Duelist'], [0, 'Mountain']], mao: [[0, 'Sign in Blood']] }); ok(!podeConjurar(b, 'Sign in Blood'), 'Sign in Blood ({B}{B}) mirando só jogador: sem desconto, uma Montanha não paga');
+});
+
+// Hope of Ghirapur — atacante bloqueado não fere o jogador; o efeito acaba no próximo turno de quem sacrificou
+prova('Hope of Ghirapur', 'o Hope só feriu criatura (bloqueado): nenhum jogador é alvo legal', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Hope of Ghirapur', { obj: { doente: false } }], [1, 'Ornithopter']] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Hope of Ghirapur'), { jog: 1 }); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' || o.a === 'bloqueia') : -1);
+  const h = e.objs[Object.keys(e.objs).map(Number).find(i => e.objs[i].n === 'Hope of Ghirapur')!];
+  igual(h.zona, 'campo', 'o Hope sobreviveu ao 0/2'); igual(e.jogs[1].vida, 40, 'o jogador não levou dano'); igual(M.alvosPossiveis(e, M.carta('Hope of Ghirapur').atv[0].alvos[0], { voce: 0, este: h.id }), [], 'sem jogador ferido');
+});
+prova('Hope of Ghirapur', 'a restrição acaba quando começa o próximo turno de quem sacrificou: o Bolt volta a poder ser conjurado', () => {
+  const e = cena({ jogs: 3, campo: [[0, 'Hope of Ghirapur', { obj: { doente: false } }]] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Hope of Ghirapur'), { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqX);
+  ativa(e, 'Hope of Ghirapur'); if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1); resolveTudo(e);
+  const bolt = e.por(1, 'Lightning Bolt', { zona: 'mao' }); ok(M.naoConjura(e, 1, bolt), 'travado neste turno');
+  for (let g = 0; g < 900 && !(e.turno.ativo === 1) && !e.fim; g++) { if (!e.perg) { M.avancar(e); continue; } M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'passar'))); }
+  ok(M.naoConjura(e, 1, bolt), 'ainda travado no turno do jogador 1 (antes do próximo turno de quem sacrificou)');
+  for (let g = 0; g < 1500 && !(e.turno.ativo === 0 && e.turno.n > 2) && !e.fim; g++) { if (!e.perg) { M.avancar(e); continue; } M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'passar'))); }
+  ok(!M.naoConjura(e, 1, bolt), 'depois que o turno do 0 começa, liberado');
+});
+
+// Bloomvine Regent — Claim Territory "up to two": com zero Florestas no grimório a carta ainda é embaralhada; e não dispara o ganho de 3 (não entrou)
+prova('Bloomvine Regent // Claim Territory', 'sem Floresta no grimório: Claim Territory ainda embaralha a carta no grimório e não dá os 3 de vida do Dragão', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Forest')], mao: [[0, 'Bloomvine Regent']] }); const v = e.jogs[0].vida;
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Bloomvine Regent' && o.face === 0); resolveTudo(e);
+  ok(naZona(e, 0, 'grimorio').includes('Bloomvine Regent'), 'no grimório'); ok(!naZona(e, 0, 'exilio').includes('Bloomvine Regent'), 'não exilada'); igual(e.jogs[0].vida, v, 'sem vida (não entrou)');
+});
+
+// Shai-Hulud — só conta quem teve permanente DESTRUÍDO: indestrutível não conta; só artefato seu = 1 terreno
+prova('Shai-Hulud', 'artefato indestrutível do jogador 2 não é destruído: ele não conta; o jogador 1 e você contam (2 terrenos)', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(9, 0, 'Forest'), [0, 'Ornithopter'], [1, 'Sol Ring'], [2, 'Darksteel Relic']], mao: [[0, 'Shai-Hulud']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Shai-Hulud'); resolveTudo(e);
+  ok(noCampo(e, 2).includes('Darksteel Relic'), 'a Relic sobrevive'); ok(!noCampo(e, 1).includes('Sol Ring'), 'o Sol Ring morreu');
+  const v = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.virada && o.n !== 'Forest' && M.temTipo(e, o, 'Land')).length; igual(v, 2);
+});
+prova('Shai-Hulud', 'só um artefato seu destruído, ninguém mais: um único terreno', () => {
+  const e = cena({ jogs: 3, campo: [...terrenos(9, 0, 'Forest'), [0, 'Ornithopter'], [0, 'Sol Ring']], mao: [[0, 'Shai-Hulud']] });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Shai-Hulud'); resolveTudo(e);
+  const v = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.virada && o.n !== 'Forest' && M.temTipo(e, o, 'Land')).length; igual(v, 1);
 });
