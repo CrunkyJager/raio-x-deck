@@ -117,19 +117,11 @@ M.prever = (e: Estado, j: number, id: number) => {
   M.log(e, e.jogs[j].nome, 'prevê uma carta (exila virada)'); M.agiu(e, j);
 };
 // Aura mira ao conjurar o que vai encantar (303.4a): jogador (Curse) ou objeto (estado/auras.ts); sem alvo, não conjura
-const auraNaoConjura = (e: Estado, j: number, o: Obj, d: Dado) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar'))
+export const auraNaoConjura = (e: Estado, j: number, o: Obj, d: Dado) => ((d.sub || []).includes('Aura') || M.temKw(e, o, 'encantar'))
   && (M.encantarJog(d) ? !jogsEncantaveis(e, j, d).length : M.auraSemAlvo(e, j, o, d));
 // tramar (plot, 702.170): ação especial (116.2k) na sua principal e pilha vazia: pague o custo e exile da mão face para cima;
 // num turno seguinte, conjure de graça, só como feitiço (702.170d). "It becomes plotted" (efeito, sem a palavra-chave): M.ficaTramada (estado/lembrancas.ts)
-M.tramaDe = (e: Estado, o: Obj) => { const k = kwsDe(e, o).find(x => x.k === 'tramar' && x.custo); return k ? k.custo : null; };
 export const porTrama: Teste = (e, j, o) => o.zona === 'exilio' && o.tramado != null && o.tramado < e.turno.n && o.dono === j && !M.temTipo(e, o, 'Land');
-M.podeTramar = (e: Estado, j: number, o: Obj) => o.zona === 'mao' && o.dono === j && M.velFeitico(e, j) && !!M.tramaDe(e, o) && !auraNaoConjura(e, j, o, M.dadoDe(e, o)) && !!plano(e, j, M.tramaDe(e, o), 0, null, o);
-M.tramar = (e: Estado, j: number, id: number) => {
-  const o = e.objs[id], c = M.tramaDe(e, o), pl = M.podeTramar(e, j, o) && plano(e, j, c, 0, null, o); if (!pl) return;
-  pagarMana(e, j, pl, c, 0);
-  M.mover(e, id, 'exilio'); o.tramado = e.turno.n;   // face para cima (702.170b)
-  M.log(e, e.jogs[j].nome, 'trama', o.n); M.agiu(e, j);
-};
 // suspender (702.62): ação especial (116.2f) quando você poderia começar a conjurar a carta da mão (velocidade dela, 702.62a):
 // pague o custo de suspender e exile-a com N marcadores de tempo. Ela fica "suspensa" (702.62b) enquanto estiver no exílio
 // com marcador de tempo; os dois gatilhos (tirar na manutenção, conjurar ao tirar o último) estão em M.suspensoEvento.
@@ -147,11 +139,12 @@ M.suspender = (e: Estado, j: number, id: number) => {
 };
 // destrancar (116.2m, 709.5e): ação especial de quem controla a Room, com prioridade, pilha vazia, na fase principal do
 // próprio turno: paga o custo de mana da porta trancada e ela fica destrancada (gatilho "when you unlock this door", 709.5h)
-M.custoPorta = (o: Obj, k: string) => { const c = M.carta(o.n); return (k === 'e' ? c.custo : c.faces[0].custo) || {}; };
-M.podeDestrancar = (e: Estado, j: number, o: Obj, k: string) => !!o && o.zona === 'campo' && o.ctrl === j && !!o.portas && !o.portas[k] && M.velFeitico(e, j) && !!plano(e, j, M.custoPorta(o, k), 0, null, o);
+M.custoPorta = (o: Obj, k: string, e?: Estado) => { const c = M.carta(o.n), b = (k === 'e' ? c.custo : c.faces[0].custo) || {};
+  return e ? M.custoAcao(e, o.ctrl, o, 'destrancar', b) : b; };   // menos a redução (Inquisitive Glimmer)
+M.podeDestrancar = (e: Estado, j: number, o: Obj, k: string) => !!o && o.zona === 'campo' && o.ctrl === j && !!o.portas && !o.portas[k] && M.velFeitico(e, j) && !!plano(e, j, M.custoPorta(o, k, e), 0, null, o);
 M.destrancar = (e: Estado, j: number, id: number, k: string) => {
   const o = e.objs[id]; if (!M.podeDestrancar(e, j, o, k)) return;
-  const custo = M.custoPorta(o, k), pl = plano(e, j, custo, 0, null, o); if (!pl) return;
+  const custo = M.custoPorta(o, k, e), pl = plano(e, j, custo, 0, null, o); if (!pl) return;
   pagarMana(e, j, pl, custo, 0); M.porPorta(e, o, k, true);
   M.agiu(e, j);
 };

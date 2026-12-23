@@ -30,7 +30,7 @@ const BASE: Record<string, [number, number]> = {
   'masmorras.ts': [327, 24],   // 21/12: +1 (energia perdida conta como paga)
   'pilha.ts': [380, 64],   // 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
-  'pilha/conjurar.ts': [312, 19],
+  'pilha/conjurar.ts': [305, 17],   // 23/12 (WRAITHSEER): tramar foi para pilha/tramar.ts
   'pilha/custos.ts': [170, 24],   // 21/12: +3 (custo de energia X: Aether Refinery)   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
   'pilha/escolher.ts': [84, 11],   // 16/12: dividir foi para pilha/dividir.ts; os modos para pilha/modos.ts
   'pilha/opcoes.ts': [79, 17],

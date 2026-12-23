@@ -337,14 +337,14 @@ M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.c
 // Fontes: as estáticas do campo (afeta filtro: a mágica que você conjura, ou o permanente dono da habilidade) e a da
 // própria carta (afeta 'este', de 'mao' = só da mão: Ghalta, Otawara). O filtro com zona 'pilha' fala da mágica que
 // está sendo conjurada (ainda na mão quando o custo é calculado). A redução de genérico que sobra abate do X (redX).
-const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar', 'seAlvo',
-  'primeiraNoTurno']);   // primeiraNoTurno: pilha/mira.ts   // soEquipar: só equipar (702.6a; War-Whip)
+const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar', 'seAlvo', 'acao', 'primeiraNoTurno']);
 M.estReduzOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
   && (!s.seAlvo || M.estReduzAlvoOk(s)) && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.de === undefined || ['mao', 'cemiterio', 'exilio'].includes(s.de))   // de: só conjurada de lá (Visions of Glory; Doc Aurlock)
   && (s.custo === undefined ? s.qtd !== undefined && M.qtdEstOk(s.qtd)
     : s.qtd === undefined && Object.keys(s.custo).every(k => k === 'p') && Array.isArray(s.custo.p))
   && (!s.se || M.seOk(s.se)) && (s.soEquipar === undefined || (s.soEquipar === true && s.deHabil === true))
+  && (!s.acao || (['tramar', 'destrancar'].includes(s.acao) && !s.deHabil && !s.custo))   // acao: mana-reducao.ts (M.custoAcao)
   && (s.primeiraNoTurno === undefined || (s.primeiraNoTurno === true && s.deHabil === true && typeof s.afeta === 'object'));
 function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada) {
   const r: Reducoes = { g: 0, p: [], lim: [] };   // lim: reduções de genérico com mínimo, cada uma com o seu
@@ -356,7 +356,7 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada)
   if (!deHabil) for (const k of M.dadoDe(e, o).kw || []) if (k.k === 'afinidade' && k.tipo)   // CR 702.41: {1} a menos por [tipo] seu (ou subtipo: Food)
     r.g += M.objetosQue(e, { ou: [{ tipo: [k.tipo] }, { sub: [k.tipo] }], ctrl: 'voce', zona: 'campo' }, { voce: j, este: o.id }).length;
   for (const F of fontes) for (const s of M.dadoDe(e, F).est || []) {
-    if (s.modo !== 'reduzCusto' || s.seAlvo || !!s.deHabil !== deHabil || !M.estReduzOk(s) || (s.soEquipar && !(hab && hab._equipar))) continue;
+    if (s.modo !== 'reduzCusto' || s.seAlvo || s.acao || !!s.deHabil !== deHabil || !M.estReduzOk(s) || (s.soEquipar && !(hab && hab._equipar))) continue;
     const ctx = { voce: F.ctrl, este: F.id };
     if (s.afeta === 'este') { if (F.id !== o.id || (s.de && o.zona !== s.de)) continue; }
     else {
