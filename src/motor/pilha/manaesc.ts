@@ -29,16 +29,34 @@ M.podeManaEsc = (e: Estado, j: number, o: Obj, k: number) => {
   return custoFisicoOk(e, j, o, a.custo);
 };
 const soMana = (a: Ativada) => a.fx && a.fx.some(ehExtraEsc) ? { ...a, fx: a.fx.filter((f: Efeito) => f.op === 'mana') } : a;
-export const pacotesEsc = (e: Estado, o: Obj, a: Ativada, tirados = 0): Mana[] =>   // tirados: Mana Battery
-  (M.pacotesDe(e, o, soMana(a), { comSo: true, tirados }) || []).filter((p: Mana) => M.somaMana(p) > 0);
+// pago: {sac, exi} = LKI do que o custo sacrificou/exilou ("X is 1 plus the exiled creature's mana value", Food Chain, 608.2h);
+// antes de pagar (lista de opções) conta como uma de VM/poder 0: as cores são as mesmas, o total sai depois de pagar (pilha.ts manaEsc)
+const DO_PAGO = { vm: 0, poder: 0, resist: 0 };
+const pagoMin = (a: Ativada) => ({ sac: a.custo.sacrificar ? [DO_PAGO] : [], exi: a.custo.exilarDe ? [DO_PAGO] : [] });
+export const pacotesEsc = (e: Estado, o: Obj, a: Ativada, tirados = 0, pago?: { sac: any[]; exi: any[] }): Mana[] =>   // tirados: Mana Battery
+  (M.pacotesDe(e, o, soMana(a), { comSo: true, tirados, ...(pago || pagoMin(a)) }) || []).filter((p: Mana) => M.somaMana(p) > 0);
+// depois de pagar: o pacote de mesma(s) cor(es) que o escolhido, contado com o que foi pago (sem leitura do custo, é o mesmo)
+const coresDe = (p: Mana) => Object.keys(p).filter(c => (p as any)[c] > 0).join('');
+const lkis = (e: Estado, ids: number[] = []) => ids.map(id => M.lkiDe(e, e.objs[id]));
+M.ctxPago = (c: any) => ({ x: c.x, tirados: c.tirados, sac: c.sac, exi: c.exi });   // o que a qtd da mana lê (Mana Battery; Food Chain)
+M.pagoLki = (e: Estado, fis: any) => ({ sac: lkis(e, fis.sac), exi: lkis(e, fis.exi) });
+M.pacotesDoPago = (e: Estado, o: Obj, a: Ativada, tir: number, pago: { sac: any[]; exi: any[] }, pac0: Mana): Mana => {
+  if (!pago.sac.length && !pago.exi.length) return pac0;
+  const ps = pacotesEsc(e, o, a, tir, pago), igual = (p: Mana) => M.fmtMana(p) === M.fmtMana(pac0);
+  return ps.some(igual) ? pac0 : ps.find(p => coresDe(p) === coresDe(pac0)) || pac0;   // Orcish Lumberjack: não lê o custo, fica o escolhido
+};
 // h: também paga habilidade (ouHabilidade, Castle Garenbrig); soH: SÓ paga habilidade ativada (so.habilidade, The Enigma Jewel)
 M.soPaga = (r: { h?: boolean; soH?: boolean }, hab: boolean) => hab ? !!r.h : !r.soH;   // a restrita paga esta mágica/habilidade?
 M.flagsSo = (so: Filtro) => ({ ...(so.ouHabilidade || so.habilidade ? { h: true } : {}), ...(so.habilidade ? { soH: true } : {}) });
 // a parte restrita (so) de uma habilidade de mana com escolha: {m, f}; uma restrição só por habilidade (Master of Dark Rites)
-export const restritaEsc = (e: Estado, o: Obj, a: Ativada) => {
+// pac: o pacote escolhido; toda a mana da habilidade restrita (Food Chain: "any one color … only to cast creature spells") = ele inteiro
+export const restritaEsc = (e: Estado, o: Obj, a: Ativada, pago: any = {}, pac?: Mana) => {
   const fs = (a.fx || []).filter((f: Efeito) => f.so); if (!fs.length) return null;
   const m = M.zeroMana();
-  for (const f of fs) { const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id }) || 0; }
+  if (pac && (a.fx || []).every((f: Efeito) => f.op !== 'mana' || f.so)) return { m: { ...pac }, f: M.filtroSo(o, fs[0].so), ...M.flagsSo(fs[0].so) };
+  for (const f of fs) {
+    const cs = M.coresDeProd(e, o, f.prod) || []; if (cs.length === 1) m[cs[0]] += M.qtd(e, f.qtd, { voce: o.ctrl, este: o.id, ...pago }) || 0;
+  }
   return { m, f: M.filtroSo(o, fs[0].so), ...M.flagsSo(fs[0].so) };
 };
 // "remove X storage counters: add X mana" (Sand Silos; Calciform Pools: em qualquer combinação de {W} e {U}): a lista mostra o
