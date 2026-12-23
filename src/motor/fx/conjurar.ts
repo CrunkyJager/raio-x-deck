@@ -212,7 +212,7 @@ Object.assign(H, {
   // estiver no campo (613.1f; o.anim semHab com src, lido no M.dadoDe). Fonte que já saiu, ou esta que já saiu: nada.
   anular: {
     campos: ['perdeFonte', 'para', 'suspender'],   // suspender N: pilha/suspender-ganho.ts (Delay)
-    ok: f => (f.para === undefined || f.para === 'exilio') && M.perdeFonteOk(f.perdeFonte) && M.suspAnuladaOk(f),
+    ok: f => (f.para === undefined || ['exilio', 'topo', 'fundo'].includes(f.para)) && M.perdeFonteOk(f.perdeFonte) && M.suspAnuladaOk(f),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       for (const o of objsDe(e, f, ctx)) {
         if (o.zona !== 'pilha') continue;

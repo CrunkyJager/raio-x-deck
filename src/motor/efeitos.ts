@@ -93,9 +93,9 @@ export const SUBST: Record<string, (s: Subst) => boolean> = {   // outros módul
   moer: s => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.soma ?? s.muda.mult) && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && [undefined, 'voce', 'oponente', 'qualquer'].includes(s.jog),   // efeitos.ts moer (The Water Crystal)
   compra: s => !!s.muda !== !!s.emVez && Object.keys(s).every(k => ['ev', 'jog', 'muda', 'naoPrimeira', 'emVez', 'se'].includes(k)) && (s.muda ? Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && !s.se : Array.isArray(s.emVez) && s.emVez.length > 0 && M.fxSuportado(s.emVez)),   // estado/compras.ts (Bard: mult; Laboratory Maniac: emVez)
   // "entra com N marcadores" (614.1c): a própria (quem.este) ou outras (quem filtro); N = número, X, conta; virada junto só a própria (Vivid)
-  entraMarc: s => !!s.muda && Object.keys(s.muda).every(k => k === 'marcadores' || (k === 'virada' && s.muda.virada === true && !!s.quem && !!s.quem.este))
-    && !!s.muda.marcadores && typeof s.muda.marcadores === 'object'
-    && Object.values<any>(s.muda.marcadores).every((q: any) => qtdOk(q === 'X' ? q : M.qn(q) && typeof q === 'object' && M.qn(q).conta && M.qn(q).conta.de === 'X' ? 'X' : q)),
+  entraMarc: s => !!s.muda && Object.keys(s.muda).every(k => k === 'marcadores' || k === 'sub' || (k === 'virada' && s.muda.virada === true && !!s.quem?.este))
+    && M.subEntraOk(s.muda.sub) && (!!s.muda.marcadores || !!s.muda.sub) && typeof (s.muda.marcadores || {}) === 'object'   // sub: estado/entra-sub.ts
+    && Object.values<any>(s.muda.marcadores || {}).every((q: any) => qtdOk(q === 'X' ? q : M.qn(q) && typeof q === 'object' && M.qn(q).conta && M.qn(q).conta.de === 'X' ? 'X' : q)),
   ficha: s => !!s.muda && Object.keys(s.muda).length === 1 && (Number.isInteger(s.muda.mult) || (!!s.muda.maisFicha && typeof s.muda.maisFicha === 'object')
     || (Array.isArray(s.muda.trocaPor) && s.muda.trocaPor.length > 0 && s.muda.trocaPor.every((t: Ficha) => !!t && typeof t === 'object')))
     && (s.talvez === undefined || (s.talvez === true && !!s.muda.trocaPor)),
@@ -131,7 +131,7 @@ function saidaOk(s: Subst) {
   if (a.op === 'mover' && a.em === 'este' && a.para === 'grimorio' && Object.keys(a).length === 3) return !!b && b.op === 'embaralhar' && b.quem === 'dono' && Object.keys(b).length === 2 && !!s.quem && s.quem.este;
   return false;
 }
-export const tipoSubst = (s: Subst) => s.ev === 'entra' && s.muda && s.muda.marcadores ? 'entraMarc' : s.ev;
+export const tipoSubst = (s: Subst) => s.ev === 'entra' && s.muda && (s.muda.marcadores || s.muda.sub) ? 'entraMarc' : s.ev;
 M.substOk = (s: Subst) => !!s && !!SUBST[tipoSubst(s)] && SUBST[tipoSubst(s)](s) && (!s.se || seOk(s.se)) && (!s.quem || typeof s.quem !== 'object' || M.filtroOk(s.quem));
 // as substituições de um tipo que estão no campo, com a permanente que as tem (F)
 export function substsDe(e: Estado, tipo: string): SubstNoCampo[] {
@@ -177,8 +177,8 @@ export function entraComMarcadores(e: Estado, o: Obj, x?: number) {
   const d = M.dadoDe(e, o), lista: any[] = (d.subst || []).filter((s: Subst) => tipoSubst(s) === 'entraMarc' && s.quem && s.quem.este && M.substOk(s) && (s.quem.conjurada === undefined || !!o.conjurada === !!s.quem.conjurada)).map((s: Subst) => ({ F: o, s }));
   for (const r of substsDe(e, 'entraMarc')) if (r.F.id !== o.id && !(r.s.quem && r.s.quem.este)) lista.push(r);
   for (const { F, s } of lista) {
-    if (!substQuem(e, F, s, o) || !substSe(e, F, s)) continue;
-    for (const t in s.muda.marcadores) {
+    if (!substQuem(e, F, s, o) || !substSe(e, F, s)) continue; M.porSubEntrada(e, o, s.muda.sub);   // 614.1c: subtipo a mais
+    for (const t in s.muda.marcadores || {}) {
       let v = s.muda.marcadores[t];
       const cx = { voce: F.ctrl, este: F.id, x: F.id === o.id ? x || 0 : 0, lki: {}, alvos: [], ilegal: {} };
       if (v && typeof v === 'object' && M.qn(v).conta && M.qn(v).conta.de === 'X') v = (cx.x) * (v.mult || 1) + (v.soma || 0);

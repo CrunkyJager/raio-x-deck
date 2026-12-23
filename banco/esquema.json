@@ -699,6 +699,10 @@
           "$ref": "#/$defs/filtro",
           "description": "presa (Aura/Equipamento) a um objeto que bate no filtro (\"each Aura you control that's attached to a creature\": Sage's Reverie)"
         },
+        "portador": {
+          "type": "boolean",
+          "description": "true = é o Portador do Anel de quem o controla (701.54; \"your Ring-bearer's power\": One Ring to Rule Them All com ctrl voce)"
+        },
         "alheia": {
           "type": "boolean",
           "description": "true = quem controla (na pilha: quem conjura) não é o dono (\"a spell they don't own\": Gonti, Night Minister; \"creature you control but don't own\"); false = é o dono"
@@ -1949,7 +1953,7 @@
           "$ref": "#/$defs/zona"
         },
         "para": {
-          "$ref": "#/$defs/zona"
+          "oneOf": [{ "$ref": "#/$defs/zona" }, { "enum": ["topo", "fundo"], "description": "anular: a mágica anulada vai para o topo/fundo do grimório do dono em vez do cemitério (\"put it on top of its owner's library instead\", Memory Lapse)" }]
         },
         "f": {
           "$ref": "#/$defs/filtro",
@@ -1998,8 +2002,8 @@
           "$ref": "#/$defs/zona"
         },
         "restoOu": {
-          "$ref": "#/$defs/zona",
-          "description": "cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona (\"If you don't put the card into your hand, you may put it into your graveyard\": Gathering Stone)"
+          "oneOf": [{ "$ref": "#/$defs/zona" }, { "const": "fundo" }],
+          "description": "cavar: cada carta do resto vai para `resto` ou, se você quiser, para esta zona (\"If you don't put the card into your hand, you may put it into your graveyard\": Gathering Stone; \"fundo\" com resto grimorio = pôr no fundo do grimório: Lurking Predators)"
         },
         "destinos": {
           "type": "array",
@@ -3545,6 +3549,10 @@
           ],
           "description": "umaSo = Exhaust (702.177a): uma vez só enquanto for o mesmo objeto (Rocketeer Boostbuggy) | vangloriar = Boast (702.142a): só se esta criatura atacou neste turno e uma vez por turno (duas no seu turno com est vangloriarDuas, Birgi)"
         },
+        "naoCopiavel": {
+          "const": true,
+          "description": "habilidade ativada: \"This ability can't be copied\" — nenhuma cópia dela é criada (Gogo, Master of Mimicry; pilha/copia.ts)"
+        },
         "deMana": {
           "type": "boolean",
           "description": "habilidade de mana: não usa a pilha (CR 605)"
@@ -3763,9 +3771,10 @@
           "enum": [
             "voce",
             "voceOuPw",
-            "encantado"
+            "encantado",
+            "encantadoOuPw"
           ],
-          "description": "no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence)"
+          "description": "no atacaJogador: quem foi atacado (voce; voceOuPw = você e/ou um planeswalker seu, Cunning Rhetoric; encantado = o jogador que esta Aura encanta, Curse of Opulence; encantadoOuPw = ele e/ou um planeswalker dele, Tenuous Truce)"
         },
         "aOponente": {
           "type": "boolean",
@@ -4331,6 +4340,11 @@
           "type": "boolean",
           "description": "naoPodeAtivar: \"unless they're mana abilities\" — as habilidades de mana continuam ativando (Pithing Needle)"
         },
+        "kwConj": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "podeJogar: a mágica conjurada por esta permissão ganha estas palavras-chave até o fim do turno, na permanente em que virar (\"If you cast a creature spell this way, it gains haste until end of turn\", Thundermane Dragon)"
+        },
         "soConjurar": {
           "const": true,
           "description": "podeJogar: só conjurar (\"you may cast … spells from\"): terreno não é jogado por esta permissão (305.9; Exploration Broodship, Muldrotha nos tipos não terreno)"
@@ -4388,6 +4402,11 @@
                 "$ref": "#/$defs/qtd"
               },
               "description": "entra com estes marcadores a mais: {tipo: qtd}"
+            },
+            "sub": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "ev entra: entra também com estes subtipos, além dos seus (\"and as a Mutant in addition to its other types\", Master Biomancer)"
             },
             "para": {
               "$ref": "#/$defs/zona"

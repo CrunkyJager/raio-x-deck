@@ -145,7 +145,7 @@ const PROC = {
     if (o.copiaPrep) { const cr = e.objs[o.copiaPrep.id]; if (cr) cr.preparada = false; }   // conjurar a cópia desprepara
     M.mover(e, o.id, 'pilha'); o.ctrl = j; o.face = P.face ?? null; if (flash) o.flash = true; if (pjU) { const F = e.objs[pjU.ctx.este], T = (pjU.ctx as any).temp; if (pjU.s.limite && T) T.pjUso = e.turno.n; else if (pjU.s.limite && F) F.pjUso = { t: e.turno.n, ts: F.ts }; if (pjU.s.exilaAoSair) o.exPerm = true; } if (pjP && pjP.exilaAoSair) o.exPerm = true; if (de === 'cemiterio' && P.face === 0 && temAftermath(M.carta(o.n))) o.exPerm = true; o.conjDe = de; o.conjPrinc = e.turno.ativo === j && ['principal1', 'principal2'].includes(e.turno.passo);   // CR 601.2a (o mover zera a face); conjDe: de que zona foi conjurada · porta-ok: conjurar põe na pilha sob quem conjura (601.2a)
     o.conjForaFeit = !(e.turno.ativo === j && PRINCIPAL.has(e.turno.passo) && e.pilha.length === 1);   // 307.1: "any time a sorcery couldn't have been cast"
-    o.pil = { x, alvos, modos, ctrl: j, opc: fuga ? { ...opc, fuga: true } : opc, de, ...(conc ? { conc } : {}), ...(encO ? { encObj: encO } : {}), ...(encJ !== undefined ? { encJog: encJ } : {}), ...(sacLki.length ? { sac: sacLki } : {}), ...(fis.rev && fis.rev.length ? { rev: fis.rev } : {}), ...(fuga ? { fuga: fuga.comMarc || true } : {}), ...(P.suspensa ? { susp: true } : {}) }; (o.pil as any).manaDe = M.origemGasta(e, j, pl, custo, x, o);   // antes do conjH e do evento
+    o.pil = { x, alvos, modos, ctrl: j, opc: fuga ? { ...opc, fuga: true } : opc, de, ...(pjU && pjU.s.kwConj ? { kwTurno: pjU.s.kwConj } : {}), ...(conc ? { conc } : {}), ...(encO ? { encObj: encO } : {}), ...(encJ !== undefined ? { encJog: encJ } : {}), ...(sacLki.length ? { sac: sacLki } : {}), ...(fis.rev && fis.rev.length ? { rev: fis.rev } : {}), ...(fuga ? { fuga: fuga.comMarc || true } : {}), ...(P.suspensa ? { susp: true } : {}) }; (o.pil as any).manaDe = M.origemGasta(e, j, pl, custo, x, o);   // antes do conjH e do evento
     if (doComando) e.jogs[j].imposto[o.id] = (e.jogs[j].imposto[o.id] || 0) + 1;      // CR 903.8 (antes de pagar: Opal Palace conta esta vez)
     { const J = e.jogs[j]; J.conjT = { t: e.turno.n, n: (J.conjT && J.conjT.t === e.turno.n ? J.conjT.n : 0) + 1 }; M.contaNome(J, o.n);
       J.conjH = { t: e.turno.n, l: [...(J.conjH && J.conjH.t === e.turno.n ? J.conjH.l : []), { ...o }] }; }   // as mágicas do turno (cópia rasa na pilha): "a primeira mágica não-criatura" (Esper Sentinel)   // conta magiasNoTurno (Aetherflux, Dreamtide Whale)
@@ -202,7 +202,7 @@ const PROC = {
     // a habilidade vai para a pilha independente da fonte (CR 113.7a): leva o texto e o que sabia da fonte
     const id = e.prox++;
     const h = { id, n: o.n, dono: j, ctrl: j, zona: 'pilha' as const, ts: ++e.ts, virada: false, dano: 0, marc: {} as any, doente: false, cmd: false,
-      hab: { fonte: o.id, fonteTs: o.ts, k: P.k, fx: a.fx, alvos: a.alvos || [], ficha: o.ficha || null },
+      hab: { fonte: o.id, fonteTs: o.ts, k: P.k, fx: a.fx, alvos: a.alvos || [], ficha: o.ficha || null, ...(a.naoCopiavel ? { naoCopia: true } : {}) },
       pil: { x, alvos, modos, ctrl: j, lki: { este: lkiDe(e, o) }, ...(tir ? { tirados: tir } : {}), ...(fis.sac.length ? { sac: fis.sac.map(id => lkiDe(e, e.objs[id])) } : {}), ...((fis.vir || []).length ? { vir: fis.vir.map(id => lkiDe(e, e.objs[id])) } : {}), ...(desan.length ? { mem: { desan } } : {}) } };   // "a sacrificada" / "a virada" (custo, LKI 608.2h)
     e.objs[id] = h; e.pilha.push(id); M.eventosAlvo(e, alvos, id, true); M.anotarTripulou(e, o, c, fis.vir || []);   // crewed (702.122)
     if (mana) { (h.pil as any).tesouros = M.origemGasta(e, j, pl, mana, x, pa).Treasure || 0; pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
@@ -292,7 +292,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
   }
   if (o.copia && !o.hab) { o.ficha = { ...M.dadoBase(e, o), n: o.n }; delete o.copia; }   // 608.3f: a cópia de permanente entra como ficha
   if (o.flash && !o.hab) { delete o.flash; o.pil = null; M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (recapitular/harmonizar)'); return; }   // 702.34a (resolvida ou anulada)
-  if (o.exPerm && !o.hab && !(resolveu && M.ehPermanente(e, o))) { delete o.exPerm; o.pil = null; M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (conjurada assim)'); return; }   // "If a spell cast this way would be put into your graveyard, exile it instead" (Kess)
+  if (!o.hab && M.desviarDaPilha(e, o, resolveu)) return;   // exílio (Kess, exPerm) ou grimório (Memory Lapse, anulaGrim): estado/substzona.ts
   if (o.hab) { const k = e.pilha.indexOf(o.id); if (k >= 0) e.pilha.splice(k, 1); delete e.objs[o.id]; return; }
   if (resolveu && M.ehPermanente(e, o)) {
     const plano = M.decidirEntrada(e, o.id, o.pil.ctrl, o.pil.opc && o.pil.opc.converter ? { face: 0 } : {}, ask);   // pergunta antes de mexer; convertida entra transformada (702.162b)
@@ -300,13 +300,13 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
     const baixo = o.faceBaixo ? o.viradaComo || 'metamorfose' : null;   // 708.4: a mágica virada entra virada
     const conc = c0 && M.alvoLegal(e, ALVO_CONC, c0, { voce: o.pil.ctrl, este: o.id }) ? c0 : null;   // 702.103e: alvo ilegal → resolve como criatura
     if (c0 && !conc) M.log(e, o.n, 'alvo da concessão ilegal: entra como criatura (702.103e)');
-    const encJ = o.pil.encJog, kwE = o.pil.kwEntra;   // kwEntra: modificar aoEntrar (Hall of the Bandit Lord)
+    const encJ = o.pil.encJog, kwE = o.pil.kwEntra, kwT = o.pil.kwTurno;   // kwEntra: Hall of the Bandit Lord; kwTurno: kwConj
     if (encJ !== undefined && !M.vivos(e).includes(encJ)) { o.pil = null; M.mover(e, o.id, 'cemiterio'); M.log(e, o.n, 'alvo ilegal: não resolve (608.2b)'); return; }   // o jogador saiu do jogo
     const anexo = M.auraAoResolver(e, o); if (anexo === false) return;   // Aura: entra presa ao alvo (608.3a) ou não resolve (608.3b)
     o.pil = null;
     const ent = M.aplicarEntrada(e, { ...plano, ...(me ? { marc: Object.fromEntries([...new Set([...Object.keys(me), ...Object.keys(plano.marc || {})])].map(t => [t, (me[t] || 0) + ((plano.marc || {})[t] || 0)])) } : {}), conj, x, conjDe: deZ || 'mao', conjurada: true, conc, anexo, baixo });   // conjurada já na entrada: o "if you cast it" do gatilho de entrar é lido aí (603.4)
     if (ent && encJ !== undefined) { ent.encJog = encJ; M.log(e, ent.n, 'encanta', e.jogs[encJ].nome); }   // 303.4a
-    if (ent && kwE) { (ent.anim || (ent.anim = [])).push({ ts: ent.ts, kw: kwE, fim: null, tE: ++e.ts }); e.vCamada = (e.vCamada || 0) + 1; } if (ent) { ent.conjurada = true; ent.conjDe = deZ || 'mao'; ent.xConj = x; }   // xConj: o X da mágica para o gatilho de entrada (CR 107.3m);     // conjDe: de que zona ("if you cast it from your hand", Cyclone Summoner); filtro conjurada: The One Ring, Tiamat, Zacama ("when you cast it" / "if you cast it")
+    if (ent && kwE) { (ent.anim || (ent.anim = [])).push({ ts: ent.ts, kw: kwE, fim: null, tE: ++e.ts }); e.vCamada = (e.vCamada || 0) + 1; } if (ent && kwT) { (ent.anim || (ent.anim = [])).push({ ts: ent.ts, kw: kwT, fim: 'turno', tE: ++e.ts }); e.vCamada = (e.vCamada || 0) + 1; } if (ent) { ent.conjurada = true; ent.conjDe = deZ || 'mao'; ent.xConj = x; }   // xConj: o X da mágica para o gatilho de entrada (CR 107.3m);     // conjDe: de que zona ("if you cast it from your hand", Cyclone Summoner); filtro conjurada: The One Ring, Tiamat, Zacama ("when you cast it" / "if you cast it")
     if (conj && conj.iminente && ent) { const k = iminenteDe(M.dadoBase(e, ent)); if (k) M.porMarcadores(e, ent, 'time', k.n); }   // 702.176a: entra com N marcadores de tempo
     if (conj && (conj.blitz || conj.pressaSac) && ent) M.entrouBlitz(e, ent, !conj.blitz);   // 702.152a (pilha/blitz.ts); pressaSac: sem o compra (Nalfeshnee)
     if (conj && conj.investida && ent) {   // 702.109a: pressa enquanto estiver no campo; no começo do próximo passo final volta à mão do dono
