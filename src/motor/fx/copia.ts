@@ -11,10 +11,11 @@ import { H, emOk, objsDe } from '../efeitos';
 //   soTipos             "it's a [tipo] and loses all other card types" (Imposter Mech, Machine God's Effigy)
 //   kw, atv, gat        palavras-chave / habilidades a mais (Cursed Mirror "has haste", Effigy "{T}: Add {U}")
 //   naoLendaria         "it isn't legendary" (Spark Double, Helm of the Host)
+//   maisSuper           "it's legendary in addition to its other types" (Sakashima the Impostor; op e entrada: campo super)
 //   mantemNome          "except its name is [o próprio]" (Chameleon, Master of Disguise)
 //   mantemHabil         true = "has [this]'s other abilities" (Sakashima); 'esta' = "has this ability" (Thespian's Stage)
 //   ptMetade            "power and toughness are half that creature's, rounded up" (Saw in Half)
-const EXCETO = ['maisTipos', 'maisSub', 'maisCores', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade',
+const EXCETO = ['maisTipos', 'maisSub', 'maisSuper', 'maisCores', 'soTipos', 'kw', 'atv', 'gat', 'naoLendaria', 'mantemNome', 'mantemHabil', 'ptMetade',
   'ptCopia', 'soCores'];
 const un = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...new Set([...(a || []), ...b])] : a;
 const soma = (a: unknown[] | undefined, b: unknown[] | undefined) => b && b.length ? [...(a || []), ...b] : a;
@@ -24,7 +25,7 @@ const ehCopia = (a: any) => (a.fx || []).some((f: Efeito) => f.op === 'copiarPer
 M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   const r: any = { ...base };
   if (x.soTipos) r.tipos = x.soTipos;   // o P/R impresso continua copiável (707.2) e vale se ela virar criatura (Imposter Mech tripulado)
-  r.tipos = un(r.tipos, x.maisTipos); r.sub = un(r.sub, x.maisSub);
+  r.tipos = un(r.tipos, x.maisTipos); r.sub = un(r.sub, x.maisSub); r.super = un(r.super, x.maisSuper);
   if (x.maisCores) r.cores = 'WUBRG'.split('').filter(c => (r.cores || '').includes(c) || x.maisCores.includes(c)).join('');
   r.kw = soma(r.kw, x.kw); r.atv = soma(r.atv, x.atv); r.gat = soma(r.gat, x.gat);
   if (x.naoLendaria) r.super = (r.super || []).filter((s: string) => s !== 'Legendary');
@@ -33,22 +34,24 @@ M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   if (meu && x.mantemNome) r.n = meu.n;
   if (meu && x.mantemHabil === true) for (const k of ['kw', 'est', 'atv', 'gat']) r[k] = soma(r[k], meu[k]);
   if (meu && x.mantemHabil === 'esta') r.atv = soma(r.atv, (meu.atv || []).filter(ehCopia));
-  for (const k of ['tipos', 'sub', 'kw', 'atv', 'gat', 'pt']) if (r[k] === undefined) delete r[k];
+  for (const k of ['tipos', 'sub', 'super', 'kw', 'atv', 'gat', 'pt']) if (r[k] === undefined) delete r[k];
   return r;
 };
 const excetoOk = (f: any) => (f.mantemHabil === undefined || f.mantemHabil === true || f.mantemHabil === 'esta')
   && [f.maisCores, f.soCores].every(c => c === undefined || /^W?U?B?R?G?$/.test(c))
   && (f.ptCopia === undefined || (Array.isArray(f.ptCopia) && f.ptCopia.length === 2 && f.ptCopia.every(Number.isInteger)))
-  && ['maisTipos', 'maisSub', 'soTipos'].every(k => f[k] === undefined || (Array.isArray(f[k]) && f[k].every((t: unknown) => typeof t === 'string')))
+  && ['maisTipos', 'maisSub', 'maisSuper', 'soTipos'].every(k => f[k] === undefined
+    || (Array.isArray(f[k]) && f[k].every((t: unknown) => typeof t === 'string')))
   && M.kwListaOk(f.kw) && (f.gat || []).every((g: any) => M.gatOk(g));
 M.excetoOk = excetoOk;
 // subst "você pode fazer esta entrar como cópia de [f] no campo, exceto …" (CR 707.5, 707.9b, 614.1c; entrada.ts):
 // tipos/sub/kw aqui SOMAM (são "além dos outros"); virada (Vesuva), dura (Cursed Mirror), marcExtra (Spark Double)
 // gat: Estrid's Invocation; ptCopia/soCores: Lazotep Convert
-const ENTRA_K = ['op', 'f', 'virada', 'marcExtra', 'naoLendaria', 'mantemNome', 'mantemHabil', 'soTipos', 'atv', 'gat', 'ptCopia', 'soCores'];
+const ENTRA_K = ['op', 'f', 'super', 'virada', 'marcExtra', 'naoLendaria', 'mantemNome', 'mantemHabil', 'soTipos', 'atv', 'gat', 'ptCopia', 'soCores'];
 M.entraCopiaOk = (s: any) => !!s.emVez && s.emVez.length === 1 && s.emVez[0].op === 'copiarPermanente' && !!s.quem && s.quem.este
   && M.filtroOk(s.emVez[0].f || {}) && M.excetoOk(s.emVez[0]) && Object.entries(s.emVez[0]).every(([k, v]) => ENTRA_K.includes(k)
-    || (['tipos', 'sub', 'kw'].includes(k) && Array.isArray(v)) || (k === 'dura' && v === 'fimDoTurno'));
+    || (['tipos', 'sub', 'kw'].includes(k) && Array.isArray(v))
+    || (k === 'super' && Array.isArray(v) && v.every(x => typeof x === 'string')) || (k === 'dura' && v === 'fimDoTurno'));
 
 Object.assign(H, {
   // "you may have this become a copy of [fonte] (until end of turn), except …" e "target artifact becomes a copy of another
@@ -67,8 +70,7 @@ Object.assign(H, {
       if (!S) return;
       const { faces, forma, ...base } = M.dadoBase(e, S), meu = O.ficha || M.carta(O.n);
       const clone = M.comExceto({ ...base, n: f.mantemNome ? O.n : base.n || S.n,
-        ...(f.super ? { super: [...new Set([...(base.super || []), ...f.super])] } : {}),
-        ...(f.mantemGat ? { gat: [...(base.gat || []), ...(meu.gat || [])] } : {}) }, f, meu);
+        ...(f.mantemGat ? { gat: [...(base.gat || []), ...(meu.gat || [])] } : {}) }, { ...f, maisSuper: f.super }, meu);   // super: legendary in addition
       if (f.dura !== 'fimDoTurno') { O.clone0 = null; O.cloneFim = null; }
       else { if (O.cloneFim !== 'turno') O.clone0 = O.clone || null; O.cloneFim = 'turno'; }
       O.clone = clone; e.vCamada = (e.vCamada || 0) + 1;

@@ -192,7 +192,7 @@ Object.assign(H, {
   buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
     // fica: acha e deixa no grimório para o efeito seguinte (em 'anterior') conjurar de lá ("search … and cast that card", Sunforger)
     campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio',
-      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe'],
+      'ouForaDoJogo', 'faceBaixo', 'fica', 'paraSe', 'vmTotal'],   // vmTotal: "any number of … with total mana value 6 or less" (Protean Hulk)
     qtd: q => qtdOk(q) || (ateOk(q) && q.ate !== 'X') || ateContaOk(q),   // "any number of" (Ugin −11): {ate:'qualquer'}
     ok: f => M.paraSeBuscaOk(f) && (f.fica === undefined || (f.fica === true && !f.para && !f.destinos)) && (f.faceBaixo === undefined || (f.faceBaixo === true && f.para === 'exilio')) && (f.nomesDiferentes === undefined || f.nomesDiferentes === true) && ['mao', 'campo', 'cemiterio', 'grimorio', 'exilio', undefined].includes(f.para) && (!f.destinos || f.destinos.every((d: { para: string }) => ['mao', 'campo', 'cemiterio', 'grimorio'].includes(d.para))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
@@ -205,13 +205,13 @@ Object.assign(H, {
         // ouCemiterio: "search your library and/or graveyard" (Sanctum of All): as do cemitério do dono também valem
         const cand = [...(bloq ? [] : M.soNoTopo(e, j, dono, M.objetosQue(e, { ...f.f, zona: 'grimorio', dono: 'voce' }, { ...ctx, voce: dono }))),
           ...(['cemiterio', 'foraDoJogo'] as const).filter(z => z === 'cemiterio' ? f.ouCemiterio : f.ouForaDoJogo)   // ouForaDoJogo: 400.11
-            .flatMap(z => M.objetosQue(e, { ...f.f, zona: z, dono: 'voce' }, { ...ctx, voce: dono }))].map(o => o.id);
-        let pegou;
+            .flatMap(z => M.objetosQue(e, { ...f.f, zona: z, dono: 'voce' }, { ...ctx, voce: dono }))].map(o => o.id); let pegou: number[];
         if (f.tipoTerrenoComum) {                                   // "that share a land type" (Myriad Landscape): as seguintes têm um tipo de terreno da 1ª
           const n = qtdDe(e, f.qtd, ctx), p1 = escolherN(ask, quemEscolhe, 'buscar', cand, Math.min(1, n), { podeMenos: true });
           const tt = p1.length ? (M.dadoDe(e, e.objs[p1[0]]).sub || []).filter((x: string) => SUB_TERRENO.has(x)) : [];
           pegou = p1.concat(p1.length ? escolherN(ask, quemEscolhe, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
-        } else pegou = escolherN(ask, quemEscolhe, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
+        } else if (typeof f.vmTotal === 'number') pegou = M.porVmTotal(e, ask, quemEscolhe, cand, qtdDe(e, f.qtd, ctx), f.vmTotal, 'buscar', undefined);
+        else pegou = escolherN(ask, quemEscolhe, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
         if (agente !== undefined) for (const id of pegou) plano.push({ id, j, para: 'exilio', agente }); else if (f.destinos) {   // Cultivate
           let resto = pegou.slice();
           for (const d of f.destinos) {

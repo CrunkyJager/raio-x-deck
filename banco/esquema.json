@@ -4018,6 +4018,10 @@
           "type": "boolean",
           "description": "aumentaCusto/reduzCusto: vale para habilidades, não mágicas (Forensic Gadgeteer)"
         },
+        "combate": {
+          "const": true,
+          "description": "danoNaoPrevenivel: só o dano de combate (\"combat damage can't be prevented\": Frenzied Baloth; com afeta = filtro da fonte: Questing Beast)"
+        },
         "por": {
           "$ref": "#/$defs/filtro",
           "description": "naoPodeSerBloqueada / naoPodeBloquear: filtro de QUEM bloqueia (Amrou Kithkin)"
