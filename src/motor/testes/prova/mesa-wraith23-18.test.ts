@@ -81,3 +81,31 @@ test("regra: naoGanhaVida afeta 'encantado' só barra o jogador que a Aura encan
   ok(M.contaOk({ de: 'atacado', o: 'vida' }), 'a vida do jogador que levou o dano é contável no efeito');
 });
 
+// ── família Foretell: a palavra já existia como 'prever' (702.143, pilha/conjurar.ts M.prever/porPrevisao); a anotação dizia
+//    "pressagiar" (o nome do Omen) e as cartas ficaram sem kw ──
+const SC = "Sozin's Comet";
+const proximoMeu = (e: any) => { andaAte(e, 'manutencao'); andaAte(e, 'principal1'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); };
+const viradas = (e: any, n: string) => e.campo.filter((i: number) => e.objs[i].n === n && e.objs[i].ctrl === 0 && e.objs[i].virada).length;
+const ofereceDe = (e: any, n: string, zona: string) => { e.perg = null; M.avancar(e); return e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && e.objs[o.id].zona === zona); };
+prova(SC, 'Foretell {2}{R}: no seu turno paga {2} e exila virada; no mesmo turno não conjura; no turno seguinte conjura do exílio por {2}{R}', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, SC], [0, 'Ornithopter']] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'prever' && e.objs[o.id].n === SC);
+  ok(naZona(e, 0, 'exilio').includes(SC), 'exilada'); igual(viradas(e, 'Mountain'), 2, 'pagou {2}');
+  const X = e.jogs[0].zonas.exilio.map((i: number) => e.objs[i]).find((x: any) => x.n === SC); ok(X.faceBaixo, 'virada para baixo');
+  ok(!ofereceDe(e, SC, 'exilio'), 'no mesmo turno não');
+  proximoMeu(e); ok(ofereceDe(e, SC, 'exilio'), 'no turno seguinte pode');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SC && e.objs[o.id].zona === 'exilio'); resolveTudo(e);
+  igual(viradas(e, 'Mountain'), 3, 'custo de prever {2}{R}'); ok(naZona(e, 0, 'cemiterio').includes(SC), 'resolveu');
+});
+prova(SC, 'controle: da mão continua {3}{R}{R}, e sem {2} não prevê', () => {
+  const e = cena({ campo: terrenos(1, 0, 'Mountain'), mao: [[0, SC], [0, 'Ornithopter']] }); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'prever'), 'sem {2} não prevê');
+  const f = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, SC], [0, 'Ornithopter']] }); f.perg = null; M.avancar(f);
+  respE(f, (o: any) => o.a === 'conjurar' && f.objs[o.id].n === SC); resolveTudo(f); igual(viradas(f, 'Mountain'), 5);
+});
+test('regra: nenhuma carta deixa Foretell no falta, e toda kw prever tem custo', () => {
+  const todas = cartas();
+  igual(todas.filter(d => [d, ...(d.faces || [])].some((f: any) => (f.falta || []).some((t: string) => /^Foretell/.test(t)))).map(d => d.n), []);
+  igual(todas.filter(d => (d.kw || []).some((k: any) => k.k === 'prever' && !k.custo)).map(d => d.n), []);
+  ok(todas.find(d => d.n === 'Saw It Coming').kw.some((k: any) => k.k === 'prever'), 'Saw It Coming também');
+});
