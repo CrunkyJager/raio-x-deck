@@ -489,10 +489,11 @@ export interface RxFiltro {
    */
   corEmComum?: RxFiltro;
   /**
-   * tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)
+   * doEvento = o objeto do evento do gatilho, nunca ele mesmo ("another permanent you control that shares a permanent type with it", Cloudstone Curio); tem um tipo de card (CR 205.2a) em comum com este objeto ou com algum que bate no filtro (Semblance Anvil: com a carta exilada por este); "sacrificada" = a primeira permanente sacrificada por este efeito (Braids, Arisen Nightmare); {alvo:N} = os tipos que o alvo N tinha (Wild Magic Surge)
    */
   tipoCartaEmComum?:
     | 'este'
+    | 'doEvento'
     | 'sacrificada'
     | {
         alvo: number;

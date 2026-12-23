@@ -153,3 +153,30 @@ prova('Boseiju, Who Shelters All', 'controle: Impulse paga com duas Ilhas é anu
   const { e } = contraBoseiju('Impulse', 'Island', 'Island'); igual(e.jogs[0].zonas.mao.length, 0, 'anulada: nada na mão');
   ok(naZona(e, 1, 'cemiterio').includes('Counterspell'), 'o oponente anulou');
 });
+
+// ---------- família: "shares a permanent type with it" no gatilho de entrar (filtro tipoCartaEmComum 'doEvento', estado/tipos-comum.ts) ----------
+// Cloudstone Curio: "Whenever a nonartifact permanent you control enters, you may return another permanent you control that
+// shares a permanent type with it to its owner's hand."
+const CC = 'Cloudstone Curio';
+const curio = (magia: string, terreno: string) => {
+  const e = cena({ campo: [[0, CC], [0, 'Grizzly Bears'], [0, 'Forest'], [0, terreno]], mao: [[0, magia]] });
+  M.avancar(e); conj(e, magia); const vistos: string[] = [];
+  resolveTudo(e, (p: any) => { if (p.tipo === 'talvez') return 0;
+    const k = p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id] && e.objs[o.id].zona === 'campo' && o.a !== 'ativar' && o.a !== 'mana');
+    if (k >= 0) { p.ops.forEach((o: any) => o.id !== undefined && e.objs[o.id] && vistos.push(e.objs[o.id].n)); return k; } return -1; });
+  return { e, vistos };
+};
+prova(CC, 'entra uma criatura não artefato (Llanowar Elves): pode devolver outra criatura sua (o Urso) à mão', () => {
+  const { e, vistos } = curio('Llanowar Elves', 'Forest');
+  ok(naZona(e, 0, 'mao').includes('Grizzly Bears'), 'Urso voltou à mão'); ok(noCampo(e, 0).includes('Llanowar Elves'), 'o Elfo fica');
+  ok(!vistos.includes('Forest') && !vistos.includes(CC), 'terreno e o Curio não compartilham tipo com a criatura: ' + vistos);
+});
+prova(CC, 'controle: artefato entrando (Sol Ring) não dispara; o Urso fica', () => {
+  const { e } = curio('Sol Ring', 'Wastes'); ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso no campo'); ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring entrou');
+});
+prova('regra 205.2a', "tipoCartaEmComum 'doEvento': compara com o objeto do evento e nunca o aceita a ele mesmo", () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Llanowar Elves'], [0, 'Forest']] });
+  const [u, l, f] = ['Grizzly Bears', 'Llanowar Elves', 'Forest'].map(n => objN(e, 0, n)); const ctx = { voce: 0, ev: { ev: 'zona', id: l.id } } as any;
+  const q = { tipoCartaEmComum: 'doEvento' } as any;
+  ok(M.bate(e, u, q, ctx), 'o Urso é criatura como o Elfo'); ok(!M.bate(e, f, q, ctx), 'a Floresta não'); ok(!M.bate(e, l, q, ctx), 'o próprio Elfo não');
+});
