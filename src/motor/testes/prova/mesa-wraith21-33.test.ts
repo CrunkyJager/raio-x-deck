@@ -89,3 +89,23 @@ prova(SD, 'ao entrar escolhe um jogador; sempre que leva dano, causa esse tanto 
   d.doente = false; const [v1, v2] = [e.jogs[1].vida, e.jogs[2].vida]; ativa(e, SD, 0); resolveTudo(e);
   igual([e.jogs[1].vida, e.jogs[2].vida], [v1, v2 - 1], '{T}: 1 nela, 1 no escolhido');
 });
+
+// ── família "olhar uma carta ao acaso da mão" (olharMao aleatorio + qtd 1: o RNG da partida, só informação) ──
+const UB = "Urza's Bauble";
+const olhadas = (e: any) => e.log.map((l: any) => typeof l === 'string' ? l : JSON.stringify(l)).filter((l: string) => l.includes('ao acaso na mão de'));
+prova(UB, '{T}, sacrifique: olha UMA carta ao acaso da mão do jogador alvo; compra uma na próxima manutenção', () => {
+  const e = cena({ campo: [[0, UB]] }); e.cfg.log = true; for (const n of ['Forest', 'Island', 'Swamp']) e.por(1, n, { zona: 'mao' });
+  M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === UB);
+  if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
+  resolveTudo(e); const l = olhadas(e); igual(l.length, 1, 'olhou ao acaso uma vez');
+  igual(['Forest', 'Island', 'Swamp'].filter(n => l[0].includes(n)).length, 1, 'só uma carta: ' + l[0]);
+  ok(naZona(e, 0, 'cemiterio').includes(UB), 'sacrificado');
+});
+prova('regra: olhar a mão inteira x ao acaso (olharMao)', 'aleatorio exige qtd 1; sem aleatorio a mão inteira aparece', () => {
+  ok(M.fxSuportado([{ op: 'olharMao', quem: 'oponente', aleatorio: true, qtd: 1 }]), 'ao acaso'); ok(!M.fxSuportado([{ op: 'olharMao', quem: 'oponente', qtd: 2 }]), 'qtd sem aleatorio');
+  const e = cena({}); e.cfg.log = true; for (const n of ['Forest', 'Island']) e.por(1, n, { zona: 'mao' });
+  M.executar(e, { op: 'olharMao', quem: 'oponente' }, { voce: 0, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
+  const l = e.log.map((x: any) => typeof x === 'string' ? x : JSON.stringify(x)).filter((x: string) => x.includes('a mão de')).pop();
+  ok(l && l.includes('Forest') && l.includes('Island'), 'as duas: ' + l);
+});

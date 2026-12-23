@@ -2273,7 +2273,7 @@
         },
         "aleatorio": {
           "type": "boolean",
-          "description": "descartar ao acaso (Gamble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
+          "description": "descartar ao acaso (Gamble) · olharMao com qtd 1: olha uma carta ao acaso da mão (Urza's Bauble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
         },
         "combinar": {
           "type": "boolean",
