@@ -18,3 +18,16 @@ prova('regra: "mesmo nome" conta só as outras e só as do filtro', 'a do oponen
   igual(pr(e, objN(e, 0, URSO)), [2, 2], 'as do oponente não contam');
 });
 
+// ── família "artefato com habilidade de mana" (filtro comHabMana: tem atv deMana, 605.1a) ──
+const MK = 'Moonsilver Key';
+prova(MK, '{1}, {T}, sacrifique: busque um artefato COM habilidade de mana ou um terreno básico (artefato sem mana não serve)', () => {
+  const e = cena({ campo: [[0, MK], [0, 'Forest']] }); e.perg = null;
+  for (const n of ['Sol Ring', MB, 'Island', 'Command Tower']) e.por(0, n, { zona: 'grimorio' });
+  ativa(e, MK, 0); let vistos: string[] = [];
+  resolveTudo(e, (p: any) => { if (p.tipo === 'buscar') { vistos = p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n).filter((n: string) => n !== 'Wastes').sort(); } return -1; });
+  igual(vistos, ['Island', 'Sol Ring'], 'só o Sol Ring e a básica');
+});
+prova('regra: comHabMana (605.1a)', 'habilidade de mana é a ativada que produz mana sem alvo (deMana); a de lealdade e a com alvo não', () => {
+  const e = cena({ campo: [[0, 'Sol Ring'], [0, MB], [0, 'Llanowar Elves']] });
+  igual(M.objetosQue(e, { comHabMana: true, zona: 'campo' }, { voce: 0 }).map((o: any) => o.n).sort(), ['Llanowar Elves', 'Sol Ring']);
+});

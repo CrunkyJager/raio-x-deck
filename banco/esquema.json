@@ -954,6 +954,10 @@
           "type": "boolean",
           "description": "o de maior valor de mana entre os do mesmo controlador que batem no resto do filtro (Soul Shatter)"
         },
+        "comHabMana": {
+          "type": "boolean",
+          "description": "tem habilidade ativada de mana (deMana, 605.1a): \"artifact card with a mana ability\" (Moonsilver Key)"
+        },
         "vmPar": {
           "type": "boolean",
           "description": "valor de mana par (0 é par; Void Winnower)"
