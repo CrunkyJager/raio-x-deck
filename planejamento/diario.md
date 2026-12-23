@@ -181,3 +181,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 04/12 13h10 v0.191.1: banco de 30 quebrado desde o motor novo (500 partidas × 13 listas > 25 min por deck); banco passa N próprio. Motor ~2,7 partidas/s no CI (T23).
 - 23/12 13h30 v0.346.0: spirit23-19..30 (120 novas), wraith-faltas23-5..8, exarch 48/49; 3919/5011 testadas; testes = base.
 - 23/12 13h50 v0.347.0: spirit23-31..36 (59 novas), exarch-reprova50/51 (13 provadas de novo), fila semanal; 3970/5070 testadas; testes = base.
+- 23/12 15h00 v0.348.0: spirit23-37..49 (129 novas), wraith-faltas23-9..12 (25 consertadas), exarch-reprova55/57; 4081/5199 testadas; testes = base.
