@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith23-12.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const joga = (e: any, n: string, face: any, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && o.face === face); resolveTudo(e, f); };
 const ondeEsta = (e: any, n: string) => (Object.values(e.objs) as any[]).filter((o: any) => o.n === n && !o.ficha).map((o: any) => o.zona);
@@ -99,4 +99,22 @@ prova('regra: subst anulada com por', 'o por filtra quem anula: mágica vermelha
   const cs = e.por(1, 'Counterspell', { zona: 'pilha' }), lb = e.por(1, 'Lightning Bolt', { zona: 'pilha' }), il = objN(e, 0, 'Island');
   const com = (id: number) => { e.fxFonte = id; try { return M.anulaPorOk(e, sb, 0); } finally { e.fxFonte = undefined; } };
   igual([com(cs.id), com(lb.id), com(il.id), M.anulaPorOk(e, sb, 0)], [true, false, false, false]);
+});
+
+// ── família fase extra "after the second main phase this turn" (faseExtra depoisDe principal2) ──
+const WW = 'World at War';
+const fasesVistas = (comWaw: boolean) => {
+  const e = cena({ campo: [...terrenos(5)], mao: comWaw ? [[0, WW]] : [] }); const vistos: string[] = [], ev0 = M.evento;
+  M.avancar(e); M.evento = (x: any, v: any) => { if (v.ev === 'fase') vistos.push(v.passo); return ev0(x, v); };
+  try { if (comWaw) { respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === WW); resolveTudo(e); } andaAte(e, 'final'); } finally { M.evento = ev0; }
+  return ['principal1', ...vistos].filter((p: string) => ['principal1', 'inicioCombate', 'principal2', 'final'].includes(p));
+};
+prova(WW, 'conjurada na 1ª principal: o combate e a principal extras vêm DEPOIS da 2ª principal', () => {
+  igual(fasesVistas(true), ['principal1', 'inicioCombate', 'principal2', 'inicioCombate', 'principal2', 'final']);
+});
+prova(WW, 'controle: sem World at War, um combate só', () => {
+  igual(fasesVistas(false), ['principal1', 'inicioCombate', 'principal2', 'final']);
+});
+prova('regra: faseExtra depoisDe', 'formato: depoisDe só principal2 e não para etapa de manutenção', () => {
+  ok(M.carta(WW).fx.every((f: any) => f.depoisDe === 'principal2'), 'dado');
 });

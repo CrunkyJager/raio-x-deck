@@ -2257,6 +2257,10 @@
           "const": true,
           "description": "marcador com f: para cada cor (W, U, B, R, G), um objeto de f daquela cor recebe o marcador; resultado = quantos objetos distintos receberam (Call the Spirit Dragons)"
         },
+        "depoisDe": {
+          "const": "principal2",
+          "description": "faseExtra: a fase extra vem depois da 2ª fase principal normal do turno, não depois da fase atual (\"After the second main phase this turn, there's an additional combat phase followed by an additional main phase\", World at War)"
+        },
         "fase": {
           "enum": [
             "combate",

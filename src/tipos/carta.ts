@@ -1354,6 +1354,10 @@ export interface RxFx {
    */
   cadaCor?: true;
   /**
+   * faseExtra: a fase extra vem depois da 2ª fase principal normal do turno, não depois da fase atual ("After the second main phase this turn, there's an additional combat phase followed by an additional main phase", World at War)
+   */
+  depoisDe?: 'principal2';
+  /**
    * faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun; manutencao = uma etapa de manutenção extra logo depois desta etapa, 500.8: Paradox Haze)
    */
   fase?: 'combate' | 'principal' | 'inicial' | 'turno' | 'manutencao';
