@@ -264,8 +264,8 @@ const basico = (e: Estado, p: Pergunta) => {
         return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (!x.hab && (red ? x.dono === p.j && x.zona !== 'campo' : x.dono !== p.j) && M.temTipo(e, x, op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       }
       if (p.ctx?.o === 'nome') return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.n !== op.v ? 0 : x.cmd ? 9 : 1), 0));
-      if (p.ops[0].a === 'numero')   // Expel the Interlopers (destrói poder ≥ N): um acima do maior poder seu
-        return Math.min(10, Math.max(0, ...M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce' }, { voce: p.j }).map(x => M.poder(e, x) + 1)));
+      if (p.ops[0].a === 'numero') { const q = Math.max(0, ...M.objetosQue(e, { tipo: ['Creature'], ctrl: 'voce' }, { voce: p.j }).map(x => M.poder(e, x) + 1));
+        return melhorOp(p.ops, op => -Math.abs(op.v - q)); }   // Expel: um acima do maior poder seu; índice do número mais perto (Talion: 1–10)
       if (p.ops.some(op => op.a === 'tipo')) return melhorOp(p.ops, op => Object.values<any>(e.objs).reduce((s, x) => s + (x.dono === p.j && !x.hab && M.temTipo(e, x, 'Creature') && (M.dadoDe(e, x).sub || []).includes(op.v) ? (x.zona === 'campo' ? 2 : 1) : 0), 0));
       const k = p.ops.findIndex(op => op.a === 'cor' && J.ci.includes(op.v)); return k >= 0 ? k : p.ops[0].a === 'jogador' ? M.oponenteFraco(e, p) : 0;
     }
