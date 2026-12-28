@@ -4,6 +4,12 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj } from '../nucleo';
 import { H, jogsDe, objsDe } from '../efeitos';
 
+// marcadores tirados de um objeto (122.8 'removed'): "whenever one or more loyalty counters are removed from" (Chandra,
+// Fire Artisan); um evento por objeto. Chamado pelo dano (efeitos.ts), custo de lealdade (pilha.ts) e tirar (fx/marcadores.ts)
+M.tirouMarcadores = (e: Estado, o: Obj, t: string, n: number) => {
+  if (n > 0 && M.evento) M.evento(e, { ev: 'marcadorTirado', id: o.id, ts: o.ts, t, n, j: e.agente ?? o.ctrl });
+};
+
 Object.assign(H, {
   dobrarMarcadores: {
     ok: f => (f.em === undefined) !== (f.quem === undefined),

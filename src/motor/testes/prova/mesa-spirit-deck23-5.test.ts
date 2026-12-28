@@ -142,7 +142,7 @@ prova("Auntie's Snitch", 'Prowl {1}{B}: com 2 Pântanos só conjura depois que u
     if (rondou) e.jogs[0].danoCombT = { t: e.turno.n, sub: ['Goblin'] };
     const s = e.jogs[0].zonas.mao[0];
     igual(!!M.podeConjurar(e, 0, e.objs[s]), rondou, rondou ? 'pelo rondar' : 'sem dano de Goblin/Ladino');
-    if (rondou) { conjura(e, "Auntie's Snitch"); ok(noCampo(e, 0, "Auntie's Snitch"), 'entrou pelo rondar'); }
+    if (rondou) { conjura(e, "Auntie's Snitch"); ok(noCampo(e, 0).includes("Auntie's Snitch"), 'entrou pelo rondar'); }
   }
 });
 
@@ -152,7 +152,7 @@ prova('Earwig Squad', 'Prowl {2}{B}: pelo rondar entra e exila 3 cartas do grim�
     if (rondou) e.jogs[0].danoCombT = { t: e.turno.n, sub: ['Rogue'] };
     const g = e.jogs[1].zonas.grimorio.length, x = e.jogs[1].zonas.exilio.length;
     conjura(e, 'Earwig Squad', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
-    ok(noCampo(e, 0, 'Earwig Squad'), 'entrou');
+    ok(noCampo(e, 0).includes('Earwig Squad'), 'entrou');
     igual([g - e.jogs[1].zonas.grimorio.length, e.jogs[1].zonas.exilio.length - x], rondou ? [3, 3] : [0, 0], rondou ? 'rondar: 3 exiladas' : 'normal: nada');
   }
 });

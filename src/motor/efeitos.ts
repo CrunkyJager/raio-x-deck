@@ -127,8 +127,7 @@ function saidaOk(s: Subst) {
   if (a.op === 'exilar' && a.em === 'doEvento' && Object.keys(a).every(k => ['op', 'em', 'comEste'].includes(k)) && (a.comEste === undefined || a.comEste === true)) return !b || (b.op === 'marcador' && b.em === 'doEvento' && typeof b.tipoMarc === 'string' && Number.isInteger(b.qtd) && Object.keys(b).length === 4)
     || (b.op === 'ganharVida' && b.quem === 'voce' && Number.isInteger(b.qtd) && Object.keys(b).length === 3);   // "…and you gain 2 life" (Darkness Crystal)
   if (a.op === 'mover' && a.em === 'este' && a.para === 'grimorio' && Object.keys(a).length === 3) return !!b && b.op === 'embaralhar' && b.quem === 'dono' && Object.keys(b).length === 2 && !!s.quem && s.quem.este;
-  return false;
-}
+  return false; }
 export const tipoSubst = (s: Subst) => s.ev === 'entra' && s.muda && (s.muda.marcadores || s.muda.sub) ? 'entraMarc' : s.ev;
 M.substOk = (s: Subst) => !!s && !!SUBST[tipoSubst(s)] && SUBST[tipoSubst(s)](s) && (!s.se || seOk(s.se)) && (!s.quem || typeof s.quem !== 'object' || M.filtroOk(s.quem));
 // as substituições de um tipo que estão no campo, com a permanente que as tem (F)
@@ -160,8 +159,6 @@ M.porMarcadores = (e, o, t, q) => { if (!(q > 0)) return 0;
   if (M.evento) M.evento(e, { ev: 'marcadorPosto', id: o.id, ts: o.ts, t, n: q, j: e.agente ?? o.ctrl });   // "sempre que um ou mais marcadores forem postos" (122.6; um evento por objeto); j = quem pôs (quem resolve o efeito; no custo/entrada, o controlador)
   return q;
 };
-// marcadores tirados de um objeto (122.8 'removed'): "whenever one or more loyalty counters are removed from" (Chandra, Fire Artisan); um evento por objeto
-M.tirouMarcadores = (e: Estado, o: Obj, t: string, n: number) => { if (n > 0 && M.evento) M.evento(e, { ev: 'marcadorTirado', id: o.id, ts: o.ts, t, n, j: e.agente ?? o.ctrl }); };
 // marcador num jogador (122.1): as substituições 'marcador' com jog ("if you would get one or more counters", Winding Constrictor)
 M.qtdMarcadorJogador = (e: Estado, j: number, t: string, q: number) => {
   let soma = 0, mult = 1;
@@ -490,7 +487,8 @@ export function danoEm(e: Estado, alvoObj: Obj, q: number, fonte: FonteDano): nu
   const let0 = cr ? ((fonte.kw || []).some(k => k.k === 'toqueMortifero') ? (alvoObj.dano > 0 ? 0 : 1) : Math.max(0, M.resistencia(e, alvoObj) - alvoObj.dano)) : pw ? Math.max(0, alvoObj.marc.loyalty || 0) : Infinity;
   const exc = (cr || pw) && q > let0 ? q - let0 : 0, J = e.jogs[alvoObj.ctrl];   // devolve QUANTO passou do letal (120.10, Hell to Pay)
   if (exc) J.excT = { t: e.turno.n, n: (J.excT?.t === e.turno.n ? J.excT.n : 0) + 1 };
-  if (M.temTipo(e, alvoObj, 'Planeswalker')) { const l0 = alvoObj.marc.loyalty || 0; alvoObj.marc.loyalty = l0 - q; M.tirouMarcadores(e, alvoObj, 'loyalty', Math.min(q, Math.max(0, l0))); }   // CR 120.3c · porta-ok: dano tira lealdade (120.3c); só os que tinha saem (Chandra, Fire Artisan)
+  if (M.temTipo(e, alvoObj, 'Planeswalker')) { const l0 = alvoObj.marc.loyalty || 0; alvoObj.marc.loyalty = l0 - q;   // porta-ok: dano tira lealdade (120.3c)
+    M.tirouMarcadores(e, alvoObj, 'loyalty', Math.min(q, Math.max(0, l0))); }   // o evento conta só os que tinha (Chandra, Fire Artisan)
   if (M.temTipo(e, alvoObj, 'Creature')) { if (M.danoEmMarcador(fonte.kw)) { const ag = e.agente; e.agente = fonte.o?.ctrl ?? ag; M.porMarcadores(e, alvoObj, '-1/-1', q); e.agente = ag; } else alvoObj.dano += q; if ((fonte.kw || []).some(k => k.k === 'toqueMortifero')) alvoObj.mortal = true; }   // 120.3e (infectar: −1/−1 pelas substituições de marcador, 122.6/614.1: Darksteel Angel), 702.2b · porta-ok: a porta do dano em objeto
   if (M.temTipo(e, alvoObj, 'Battle')) alvoObj.marc.defense = (alvoObj.marc.defense || 0) - q;                // CR 120.3h · porta-ok: dano tira defesa (120.3h)
   if (fonte.o && q > 0) (alvoObj.feridaPor || (alvoObj.feridaPor = [])).push({ id: fonte.o.id, ts: fonte.o.ts, t: e.turno.n }); return exc;   // feridaPor: "dealt damage by this creature this turn" (Markov)

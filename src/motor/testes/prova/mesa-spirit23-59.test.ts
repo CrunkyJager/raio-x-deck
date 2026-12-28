@@ -116,8 +116,20 @@ prova(TP, 'controle: o artefato meu (ou de outro jogador) não serve de alvo', (
 
 // ── Vexing Puzzlebox ──
 const VP = 'Vexing Puzzlebox';
-prova(VP, '{T}: Add one mana of any color (o d20 e os marcadores estão em falta)', () => {
-  const e = cena({ campo: [[0, VP]] }); igual(cores(pacotes(e, objN(e, 0, VP))), 'WUBRG');
+const dadoPend = (e: any) => (e.pend || []).filter((x: any) => x.ev && x.ev.ev === 'rolaDado').map((x: any) => x.ev.v);
+const roda = (e: any, j: number, id: number, lados: number) => M.executar(e, { op: 'rolarDado', lados }, { voce: j, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } }, () => ({ a: 'nao' }));
+prova(VP, '{T}: Add one mana of any color. Roll a d20 → gatilho: marcadores de carga = o resultado', () => {
+  const e = cena({ campo: [[0, VP]] }); const p = objN(e, 0, VP); igual(cores(pacotes(e, p)), 'WUBRG');
+  e.perg = null; M.ativarMana(e, 0, p.id, 0, 0);
+  igual(Object.values(e.jogs[0].reserva).reduce((s: number, v: any) => s + v, 0), 1, 'a mana ficou na reserva');
+  const v = dadoPend(e); igual(v.length, 1, 'rolou um d20 (gatilho esperando)'); ok(v[0] >= 1 && v[0] <= 20, 'd20: ' + v[0]);
+  M.avancar(e); resolveTudo(e); igual((p.marc as any)?.charge || 0, v[0], 'marcadores = o que saiu');
+});
+prova(VP, 'Whenever you roll one or more dice: d6 de outro efeito seu também põe; o do oponente não', () => {
+  const e = cena({ campo: [[0, VP]] }); const p = objN(e, 0, VP); e.perg = null; roda(e, 0, p.id, 6);
+  const v = dadoPend(e)[0]; M.avancar(e); resolveTudo(e); igual((p.marc as any)?.charge || 0, v, 'd6 = ' + v);
+  const o = cena({ campo: [[0, VP], [1, 'Ornithopter']] }); const q = objN(o, 0, VP); o.perg = null; roda(o, 1, objN(o, 1, 'Ornithopter').id, 6);
+  M.avancar(o); resolveTudo(o); igual((q.marc as any)?.charge || 0, 0, 'dado do oponente não conta');
 });
 prova(VP, '{T}, Remove 100 charge counters: busca um artefato para o campo (com 99 não ativa)', () => {
   const e = cena({ campo: [[0, VP]] }); const p = objN(e, 0, VP); p.marc = { charge: 100 }; noGrim(e, 'Sol Ring'); e.perg = null;

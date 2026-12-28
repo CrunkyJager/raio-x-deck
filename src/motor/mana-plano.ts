@@ -10,6 +10,8 @@ const EXTRA = new WeakMap<object, boolean>(), EXTRA_OK = new Set(['op', 'quem', 
 const QUEM_VIDA = new Set(['cadaOponente', 'cadaJogador']);
 M.ehExtraMana = (f: Efeito) => {
   if (M.ehExtraDaFonte(f)) return M.fxSuportado([f]);   // marcador na fonte, sacrificá-la (mana-custo.ts)
+  // rolar dado junto da mana (605.3: resolve na hora; Vexing Puzzlebox "{T}: Add one mana of any color. Roll a d20."): o evento rolaDado dispara os gatilhos
+  if (f && f.op === 'rolarDado') return Object.keys(f).every(k => k === 'op' || k === 'lados') && M.fxSuportado([f]);
   if (!f || !['dano', 'ganharVida', 'efeitoTemporario', 'gatilhoAtrasado'].includes(f.op)) return false;
   let r = EXTRA.get(f);
   // gatilho atrasado deste turno (603.7c, dispara uma vez: Ether "when you cast your next instant or sorcery spell this turn, copy it")
