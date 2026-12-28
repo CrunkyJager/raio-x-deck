@@ -207,3 +207,12 @@ const ataqueAZ = (maos: number[]) => {
 prova(AZ, 'os dois oponentes com carta: descartam, você não compra', () => { const r = ataqueAZ([1, 1]); igual(r.comprou, 0); igual([mao(r.e, 1), mao(r.e, 2)], [0, 0]); });
 prova(AZ, 'um oponente sem mão: você compra 1', () => { const r = ataqueAZ([1, 0]); igual(r.comprou, 1); igual(mao(r.e, 1), 0); });
 prova(AZ, 'nenhum com mão: compra 2', () => { igual(ataqueAZ([0, 0]).comprou, 2); });
+// Temple of the Dead (verso): "{2}{B}, {T}: Transform. Activate only if a player has one or fewer cards in hand and only as a sorcery."
+const templo = (maos: number[]) => {
+  const e = cena({ jogs: 3, campo: [[0, AZ], ...terrenos(3, 0, 'Swamp')], mao: maos.flatMap((n, k) => Array.from({ length: n }, () => [k, GB] as [number, string])) });
+  const az = objN(e, 0, AZ); M.executar(e, { op: 'transformar', em: 'este' } as any, { voce: 0, este: az.id, alvos: [], lki: {} } as any, null);
+  M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === az.id && e.objs[az.id].pil === undefined && o.k === 1);
+};
+prova(AZ, 'Temple of the Dead: transformar só com algum jogador com 1 carta ou menos na mão', () => {
+  igual(templo([2, 2, 2]), false, 'todos com 2: não oferece'); igual(templo([2, 1, 2]), true, 'um oponente com 1: oferece'); igual(templo([0, 2, 2]), true, 'eu sem mão: oferece');
+});

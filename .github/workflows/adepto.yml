@@ -59,6 +59,8 @@ jobs:
           claude -p "$(cat /tmp/ordem.txt)" --model "$MODELO" --permission-mode bypassPermissions --max-turns 400 --tools 'Bash,Read,Edit,Write,Grep,Glob'  --output-format json > /tmp/claude.json 2>/tmp/claude.log || true
           python3 -c "import json;j=json.load(open('/tmp/claude.json'));u=j.get('usage',{});print('TOKENS', 'entrada', u.get('input_tokens'), 'cache_lido', u.get('cache_read_input_tokens'), 'cache_criado', u.get('cache_creation_input_tokens'), 'saida', u.get('output_tokens'), 'turnos', j.get('num_turns'), 'custo_usd', j.get('total_cost_usd'), 'min', round((j.get('duration_ms') or 0)/60000,1))" | tee /tmp/tokens.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
           python3 -c "import json;print(json.load(open('/tmp/claude.json')).get('result','')[-3000:])" | tee -a /tmp/claude.log || true
+          # 28/12: token vencido dava "sucesso" com 0 tokens; agora a rodada fica vermelha
+          python3 -c "import json,sys;j=json.load(open('/tmp/claude.json'));o=(j.get('usage') or {}).get('output_tokens') or 0;print('ERRO: o Claude não trabalhou (0 tokens): token da nuvem vencido?', j.get('result','')[:300]) if not o else None;sys.exit(0 if o else 1)"
       - name: envia
         if: always()
         env: { SAIDA: '${{ inputs.saida }}' }
