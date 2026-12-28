@@ -174,3 +174,24 @@ prova(DB, 'agente: com vida baixa (8) prefere sacrificar', () => {
   M.evento(e, { ev: 'dano', fonte: db.id, combate: true, q: 5, jog: 1 }); if (!e.perg) M.avancar(e); resolveTudo(e);
   igual(vida(e, 1), 8); ok(naZona(e, 1, 'cemiterio').includes(GB));
 });
+
+// ── Lavabrink Floodgates ({3}{R} artefato): manutenção de cada jogador: pode pôr ou tirar 1 marcador de ruína; com 3+, sacrifica; quando fizer, 6 de dano a cada criatura ──
+const LF = 'Lavabrink Floodgates';
+// anda até a manutenção do próximo jogador e responde o talvez (0 = pôr, depois 0/1 = tirar)
+const manutLF = (e: any, resp: (p: any) => number) => { const a = e.turno.ativo; andaAte(e, 'final', resp); while (e.turno.ativo === a) { andaAte(e, 'compra', resp); } };
+prova(LF, 'cada manutenção: quem decide é o jogador do turno; pôr 3 → sacrifica e 6 em cada criatura', () => {
+  const e = cena({ jogs: 2, campo: [[0, LF], [0, 'Hill Giant'], [1, GB]] }); const lf = objN(e, 0, LF); const quem: number[] = [];
+  const sim = (p: any) => { if (p.tipo !== 'talvez') return -1; quem.push(p.j); return 0; };
+  manutLF(e, sim); manutLF(e, sim); igual((lf.marc as any)?.doom, 2); ok(e.campo.includes(lf.id));
+  manutLF(e, sim); igual(lf.zona, 'cemiterio', 'sacrificado com 3');
+  ok(!e.campo.some((id: number) => M.temTipo(e, e.objs[id], 'Creature')), 'todas as criaturas morreram');
+  igual(quem, [1, 0, 1], 'decide o jogador do turno');
+});
+prova(LF, 'não pôr: pode tirar um', () => {
+  const e = cena({ jogs: 2, campo: [[0, LF]] }); const lf = objN(e, 0, LF); lf.marc = { doom: 2 } as any; let n = 0;
+  manutLF(e, (p: any) => p.tipo !== 'talvez' ? -1 : (n++ === 0 ? 1 : 0)); igual((lf.marc as any)?.doom, 1); igual(n, 2);
+});
+prova(LF, 'controle: nem pôr nem tirar fica igual; com 0 nem pergunta tirar', () => {
+  const e = cena({ jogs: 2, campo: [[0, LF]] }); const lf = objN(e, 0, LF); let n = 0;
+  manutLF(e, (p: any) => p.tipo !== 'talvez' ? -1 : (n++, 1)); igual((lf.marc as any)?.doom || 0, 0); igual(n, 1);
+});
