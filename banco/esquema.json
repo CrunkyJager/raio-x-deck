@@ -1852,6 +1852,8 @@
             "votar",
             "terminarTurno",
             "rolarDado",
+            "apostaDano",
+            "jogoDoCaos",
             "numeroSecreto",
             "trocarCaixa",
             "perderAMenosQue",
@@ -2929,6 +2931,10 @@
           "const": true,
           "description": "rolarDado com moeda: \"flip a coin until you lose a flip\" (Okaun, Eye of Chaos, 705): joga até perder; {conta:{de:'resultado'}} = quantas ganhou. Cada moeda ganha dispara o evento ganhaMoeda"
         },
+        "combate": {
+          "const": true,
+          "description": "apostaDano: só o próximo dano DE COMBATE da fonte (Impulsive Maneuvers)"
+        },
         "podeParar": {
           "const": true,
           "description": "com atePerder: \"or choose to stop flipping. If you lose a flip, ~ has no effect\" (Fiery Gambit): perdeu → resultado 0"
@@ -3673,6 +3679,7 @@
             "estado",
             "rolaDado",
             "ganhaMoeda",
+            "perdeMoeda",
             "videncia",
             "vigia",
             "videnciaOuVigia",

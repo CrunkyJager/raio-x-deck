@@ -169,7 +169,6 @@ prova(BS, 'voa; meu comandante criatura ganha +2/+2 e pressa (a outra criatura n
 
 // ── Chance Encounter ({2}{R}{R} encantamento) ──
 // "At the beginning of your upkeep, if this enchantment has ten or more luck counters on it, you win the game."
-// (o "Whenever you win a coin flip, put a luck counter" está em falta)
 const CE = 'Chance Encounter';
 const sorte = (n: number) => {
   const e = cena({ campo: [[0, CE]] }); (objN(e, 0, CE).marc as any) = { luck: n };
@@ -180,5 +179,11 @@ prova(CE, 'na minha manutenção com dez marcadores de sorte: venço o jogo', ()
 });
 prova(CE, 'controle: com nove, nada', () => {
   const e = sorte(9); ok(!(e.fim && e.fim.vencedor === 0) && !e.jogs[1].perdeu, 'não venci');
+});
+prova(CE, '"Whenever you win a coin flip, put a luck counter": ganhei duas → 2 marcadores; o oponente ganhar não conta', () => {
+  const e = cena({ jogs: 2, campo: [[0, CE]] }); const o = objN(e, 0, CE);
+  for (const j of [0, 1, 0]) M.evento(e, { ev: 'ganhaMoeda', j });
+  if (!e.perg) M.avancar(e); resolveTudo(e);
+  igual((o.marc as any)?.luck || 0, 2);
 });
 void [atacaCom, fecha, noCampo];

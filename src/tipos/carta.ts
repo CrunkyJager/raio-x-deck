@@ -1147,6 +1147,8 @@ export interface RxFx {
     | 'votar'
     | 'terminarTurno'
     | 'rolarDado'
+    | 'apostaDano'
+    | 'jogoDoCaos'
     | 'numeroSecreto'
     | 'trocarCaixa'
     | 'perderAMenosQue'
@@ -1922,6 +1924,10 @@ export interface RxFx {
    */
   atePerder?: true;
   /**
+   * apostaDano: só o próximo dano DE COMBATE da fonte (Impulsive Maneuvers)
+   */
+  combate?: true;
+  /**
    * com atePerder: "or choose to stop flipping. If you lose a flip, ~ has no effect" (Fiery Gambit): perdeu → resultado 0
    */
   podeParar?: true;
@@ -2443,6 +2449,7 @@ export interface RxGat {
     | 'estado'
     | 'rolaDado'
     | 'ganhaMoeda'
+    | 'perdeMoeda'
     | 'videncia'
     | 'vigia'
     | 'videnciaOuVigia'
