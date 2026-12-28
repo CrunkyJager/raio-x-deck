@@ -200,3 +200,16 @@ prova('Ajani, Sleeper Agent', '+1: revela o topo; não sendo criatura nem planes
     const g2 = e.jogs[0].zonas.grimorio; igual(fundo ? g2[0] : g2[g2.length - 1], topo, fundo ? 'foi ao fundo' : 'ficou no topo');
   }
 });
+
+prova('Chandra, Fire Artisan', 'quando marcadores de lealdade saem dela (custo −7 ou dano), causa esse tanto de dano ao oponente alvo; o +1 não dispara', () => {
+  const CF = 'Chandra, Fire Artisan', alvoOp = (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
+  { const e = cena({ campo: [[0, CF]] }); ativa(e, CF, 0); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : alvoOp(p));
+    igual([vida(e, 1), objN(e, 0, CF).marc.loyalty], [40, 5], '+1: nenhum marcador saiu, sem dano'); }
+  { const e = cena({ campo: [[0, CF]] }); const o = objN(e, 0, CF); o.marc.loyalty = 7; ativa(e, CF, 1);
+    resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((x: any) => x.a === 'nao') : alvoOp(p));
+    igual(vida(e, 1), 33, '−7: 7 marcadores saíram = 7 de dano'); }
+  const raio = (lea: number) => { const e = cena({ campo: [[0, CF], ...terrenos(1, 0, MT)], mao: [[0, 'Lightning Bolt']] }); const o = objN(e, 0, CF); o.marc.loyalty = lea;
+    let n = 0; conjura(e, 'Lightning Bolt', (p: any) => { if (p.tipo !== 'alvo') return -1; const b = n++ === 0; return p.ops.findIndex((x: any) => b ? x.o === o.id : x.jog === 1); }); return { e, o }; };
+  { const { e, o } = raio(4); igual([vida(e, 1), o.marc.loyalty], [37, 1], 'Raio (3) nela com 4: tirou 3, causou 3'); }
+  { const { e } = raio(2); igual(vida(e, 1), 38, 'Raio (3) nela com 2: só os 2 que tinha saem, causa 2 (mesmo morrendo)'); ok(!noCampo(e, 0).includes(CF), 'morreu'); }
+});

@@ -3709,6 +3709,7 @@
             "crime",
             "sacrificado",
             "marcadorPosto",
+            "marcadorTirado",
             "alvoDe",
             "vira",
             "ficaMonstruosa",
@@ -3911,7 +3912,7 @@
         },
         "marc": {
           "type": "string",
-          "description": "marcadorPosto: tipo do marcador"
+          "description": "marcadorPosto / marcadorTirado: tipo do marcador (marcadorTirado, 122.8: \"whenever one or more loyalty counters are removed from\", Chandra, Fire Artisan; a quantia em {conta:{de:'evento',o:'marcadores'}})"
         },
         "ouCopia": {
           "type": "boolean",

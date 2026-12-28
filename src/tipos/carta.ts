@@ -2479,6 +2479,7 @@ export interface RxGat {
     | 'crime'
     | 'sacrificado'
     | 'marcadorPosto'
+    | 'marcadorTirado'
     | 'alvoDe'
     | 'vira'
     | 'ficaMonstruosa'
@@ -2627,7 +2628,7 @@ export interface RxGat {
    */
   umAlvo?: boolean;
   /**
-   * marcadorPosto: tipo do marcador
+   * marcadorPosto / marcadorTirado: tipo do marcador (marcadorTirado, 122.8: "whenever one or more loyalty counters are removed from", Chandra, Fire Artisan; a quantia em {conta:{de:'evento',o:'marcadores'}})
    */
   marc?: string;
   /**
