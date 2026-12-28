@@ -150,16 +150,16 @@ Object.assign(H, {
 
   // qtd 'tudo' = "sacrifica todas" (Living Death, sem escolha); {ate:N|'qualquer'} = "quantas quiser" (Scapeshift)
   sacrificar: {                                                     // CR 701.21: quem sacrifica escolhe
-    campos: ['f', 'exceto'],
+    campos: ['f', 'exceto', 'doCtrl'],   // doCtrl: "that player sacrifices it" — com em, quem controla o objeto sacrifica (Goblin Welder)
     qtd: q => qtdOk(q) || q === 'tudo' || (ateOk(q) && q.ate !== 'X'),
     // exceto: "sacrifica todas menos N" (Promise of Loyalty, Archfiend) ou "escolhe uma de cada tipo e sacrifica o resto"
     // (porTipo: Ajani; cada escolhida vale para um tipo só). Quem sacrifica escolhe as que ficam (o agente: as de menos valor vão).
-    ok: f => f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra', 'poderMax'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && (Number.isInteger(f.exceto.qtd) !== Number.isInteger(f.exceto.poderMax)) && f.qtd === undefined
-      && (f.exceto.porTipo === undefined || (Array.isArray(f.exceto.porTipo) && f.exceto.porTipo.every((t: unknown) => typeof t === 'string')))),
+    ok: f => (f.doCtrl === undefined || (f.doCtrl === true && f.em !== undefined)) && (f.exceto === undefined || (!!f.exceto && typeof f.exceto === 'object' && Object.keys(f.exceto).every(k => ['qtd', 'porTipo', 'marcaFicam', 'votoContra', 'poderMax'].includes(k)) && (!f.exceto.votoContra || typeof f.exceto.marcaFicam === 'string') && (Number.isInteger(f.exceto.qtd) !== Number.isInteger(f.exceto.poderMax)) && f.qtd === undefined
+      && (f.exceto.porTipo === undefined || (Array.isArray(f.exceto.porTipo) && f.exceto.porTipo.every((t: unknown) => typeof t === 'string'))))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const esc: any[] = [];
       if (f.em !== undefined) {                                     // "sacrifique-o(s)": os objetos ditos, se ainda estão no campo sob o controle de quem resolve (701.21a)
-        for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && o.ctrl === ctx.voce && !M.naoSacrificavel(e, o)) esc.push(o.id);
+        for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && (f.doCtrl || o.ctrl === ctx.voce) && !M.naoSacrificavel(e, o)) esc.push(o.id);
         ctx.resultado = esc.length; ctx.pagou ??= esc.length > 0; for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); return;   // Riveteers
       }
       const ficam: number[] = [];   // cj: "cadaAtual" fora do repetirCada = quem sacrifica agora (Single Combat)

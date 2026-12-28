@@ -1236,6 +1236,10 @@ export interface RxFx {
   novoTipo?: string;
   sobControle?: RxJogador;
   /**
+   * sacrificar com em: quem controla o objeto o sacrifica ('that player sacrifices the artifact': Goblin Welder, CR 701.21a)
+   */
+  doCtrl?: true;
+  /**
    * mover para o grimório: embaixo; "dono" = o dono escolhe topo ou fundo ("its owner puts it on the top or bottom", Moonsnare Prototype)
    */
   fundo?: boolean | 'dono';

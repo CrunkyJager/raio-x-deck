@@ -94,6 +94,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/revela-mao.ts` | mostrar a mão a quem escolhe o descarte (Pelakka Predation) | 701.16, 701.9 |
 | `pilha/presente.ts` | presente: o que o oponente prometido recebe (carta, Peixe, Tesouro, turno extra) | 702.174 |
 | `pilha/escolher.ts` | escolher alvos | 601.2c |
+| `pilha/entre-alvos.ts` | vínculo entre alvos (doJogadorDe, juntoDe: Goblin Welder) | 608.2b |
 | `pilha/modos.ts` | modos: viáveis, custo por modo (Spree, Tiered, Escalate) no podeConjurar, escolha (repetir, pontos) | 700.2, 601.2b, 601.2f |
 | `pilha/dividir.ts` | dividir N entre os alvos ao conjurar; o N é o do efeito cuja condição vale (Shatterskull: X≥6 é 2X) | 601.2d |
 | `pilha/copia.ts` | cifrar e cópia de mágica na pilha | 702.99, 707.10 |

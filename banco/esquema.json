@@ -2023,6 +2023,10 @@
         "sobControle": {
           "$ref": "#/$defs/jogador"
         },
+        "doCtrl": {
+          "const": true,
+          "description": "sacrificar com em: quem controla o objeto o sacrifica ('that player sacrifices the artifact': Goblin Welder, CR 701.21a)"
+        },
         "fundo": {
           "oneOf": [
             {

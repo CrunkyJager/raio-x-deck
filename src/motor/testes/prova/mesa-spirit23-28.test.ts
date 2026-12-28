@@ -139,38 +139,45 @@ prova(EL, 'controle: só a primeira do turno; criatura não; terreno sem marcado
 
 // ── Goblin Welder ──
 const GW = 'Goblin Welder';
-const mira2 = (e: any, a0: [string, number], a1: [string, number]) => (p: any) => p.tipo !== 'alvo' ? -1
-  : p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === (p.i === 0 ? a0 : a1)[0] && (e.objs[o.o].zona === 'campo' ? e.objs[o.o].ctrl : e.objs[o.o].dono) === (p.i === 0 ? a0 : a1)[1]);
+const cenaGW = (cfg: any) => {   // a cena não tem cemitério: entra no campo e vai ao cemitério do dono
+  const e: any = cena({ campo: [...cfg.campo, ...cfg.cemiterio] });
+  for (const [j, n] of cfg.cemiterio) M.mover(e, e.campo.find((i: number) => e.objs[i].n === n && e.objs[i].dono === j), 'cemiterio');
+  return e;
+};
+const mira2 = (e: any, a0: [string, number], a1: [string, number]) => (p: any) => p.tipo !== 'alvo' ? -1   // no campo: a0 (pelo controlador); no cemitério: a1 (pelo dono)
+  : p.ops.findIndex((o: any) => { if (o.o === undefined) return false; const x = e.objs[o.o], [n, j] = x.zona === 'campo' ? a0 : a1; return x.n === n && (x.zona === 'campo' ? x.ctrl : x.dono) === j; });
 const ativaSo = (e: any, mira: (p: any) => number) => {   // ativa e escolhe os alvos, sem resolver
-  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === GW);
+  if (!e.perg) M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === GW), (x: any) => x.pilha.length > 0 || x.perg?.tipo === 'alvo');
   for (let g = 0; !e.pilha.length && e.perg && g < 10; g++) { const k = mira(e.perg); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, e.perg), (x: any) => x.pilha.length > 0); }
   ok(e.pilha.length, 'habilidade na pilha');
 };
+const resolveGW = (e: any) => M.avancar(e, (x: any) => !x.pilha.length);   // ativaSo para sem pergunta aberta: o resolveTudo não andaria
+
 prova(GW, '{T}: troca o artefato do oponente pelo artefato do cemitério dele (o dele sacrifica, o do cemitério volta para ele)', () => {
-  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone'], [0, 'Arcane Signet']] }); M.avancar(e);
-  ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1])); resolveTudo(e);
+  const e = cenaGW({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone'], [0, 'Arcane Signet']] }); M.avancar(e);
+  ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1])); resolveGW(e);
   ok(naZona(e, 1, 'cemiterio').includes('Sol Ring'), 'Sol Ring sacrificado'); ok(noCampo(e, 1).includes('Mind Stone'), 'Mind Stone volta para o oponente');
   ok(naZona(e, 0, 'cemiterio').includes('Arcane Signet'), 'o meu fica');
 });
 prova(GW, 'controle: o 2º alvo tem que estar no cemitério de quem controla o 1º (meu Signet não é opção para o Sol Ring dele)', () => {
-  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[0, 'Arcane Signet'], [1, 'Mind Stone']] }); M.avancar(e);
-  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === GW); let vistos: string[] = [];
+  const e = cenaGW({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[0, 'Arcane Signet'], [1, 'Mind Stone'], [1, 'Fellwar Stone']] }); M.avancar(e);
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === GW), (x: any) => x.pilha.length > 0 || x.perg?.tipo === 'alvo'); let vistos: string[] = [];
   for (let g = 0; !e.pilha.length && e.perg && g < 10; g++) {
-    if (e.perg.tipo === 'alvo' && e.perg.i === 1) vistos = e.perg.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n);
+    if (e.perg.tipo === 'alvo' && e.perg.ops.some((o: any) => o.o !== undefined && e.objs[o.o].zona === 'cemiterio')) vistos = e.perg.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n);
     const k = mira2(e, ['Sol Ring', 1], ['Mind Stone', 1])(e.perg); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, e.perg), (x: any) => x.pilha.length > 0);
   }
   ok(vistos.includes('Mind Stone') && !vistos.includes('Arcane Signet'), 'opções do 2º alvo: ' + vistos.join(','));
 });
 prova(GW, 'controle: só se os dois alvos ainda são válidos — a carta do cemitério some antes e o artefato não é sacrificado', () => {
-  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone']] }); M.avancar(e);
+  const e = cenaGW({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone']] }); M.avancar(e);
   ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1]));
-  M.mover(e, e.jogs[1].zonas.cemiterio.find((i: number) => e.objs[i].n === 'Mind Stone'), 'exilio'); resolveTudo(e);
+  M.mover(e, e.jogs[1].zonas.cemiterio.find((i: number) => e.objs[i].n === 'Mind Stone'), 'exilio'); resolveGW(e);
   ok(noCampo(e, 1).includes('Sol Ring'), 'Sol Ring fica');
 });
 prova(GW, 'controle: o artefato muda de controlador antes de resolver — a carta do cemitério do antigo dono fica ilegal, nada acontece', () => {
-  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone']] }); M.avancar(e);
+  const e = cenaGW({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone']] }); M.avancar(e);
   ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1]));
-  objN(e, 1, 'Sol Ring').ctrl = 0; resolveTudo(e);
+  objN(e, 1, 'Sol Ring').ctrl = 0; resolveGW(e);
   ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring fica comigo'); ok(naZona(e, 1, 'cemiterio').includes('Mind Stone'), 'Mind Stone fica no cemitério');
 });
 

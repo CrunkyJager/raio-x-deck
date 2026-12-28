@@ -26,9 +26,9 @@ const BASE: Record<string, [number, number]> = {
   'estado/jogo.ts': [197, 13],   // 21/12: +1 (equipar menos o poder: Belt of Giant Strength)
   'estado/zonas.ts': [268, 27],
   'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
-  'mana.ts': [388, 19],   // 10/12: o plano de mana (filtros, dor) foi para mana-plano.ts
+  'mana.ts': [393, 21],   // 28/12: +5 (Eluge: reduzCusto com custo×qtd e ouUm "{U} (or {1})") · 10/12: o plano de mana (filtros, dor) foi para mana-plano.ts
   'masmorras.ts': [327, 24],   // 21/12: +1 (energia perdida conta como paga)
-  'pilha.ts': [377, 64],   // 23/12: Aventura/presságio foram para pilha/conjurar.ts (destinoDaFace) · 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
+  'pilha.ts': [379, 64],   // 28/12: +2 (Goblin Welder: doJogadorDe/juntoDe; a lógica foi para pilha/entre-alvos.ts) · 23/12: Aventura/presságio foram para pilha/conjurar.ts (destinoDaFace) · 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
   'pilha/alvos.ts': [115, 7],
   'pilha/conjurar.ts': [311, 17],   // 23/12 (WRAITHSEER): tramar foi para pilha/tramar.ts; +5 destinoDaFace (Aventura/presságio saíram do pilha.ts)
   'pilha/custos.ts': [170, 24],   // 21/12: +3 (custo de energia X: Aether Refinery)   // 17/12: vidaPhy foi para pilha/pagar-vida.ts
