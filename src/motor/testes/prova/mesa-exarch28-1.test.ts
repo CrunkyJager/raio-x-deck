@@ -152,3 +152,25 @@ prova(GC, 'cada moeda ganha é vitória para o Okaun (dobra o poder)', () => {
 prova(GC, 'controle: oponente com 3 de vida — ganha 1 e 2, ele chega a 0 e perde; não há 3ª moeda', () => {
   const r = caos([true, true, true], [true, true, true], [], 3); igual(r.e.jogs[1].vida, 0); igual(r.quem, [0]); ok(M.vivos(r.e).length === 1, 'só eu vivo');
 });
+
+// ── Damocles Base, Sword of Kang (Vehicle 5/5): dano de combate a jogador → escolha vilã do jogador ──
+const DB = 'Damocles Base, Sword of Kang';
+const vila = (perde: boolean, jv = 40) => {
+  const e = cena({ jogs: 2, campo: [[0, DB], [1, GB]] }); e.jogs[1].vida = jv; const db = objN(e, 0, DB); const quem: number[] = [];
+  const m0 = mao(e), v0 = vida(e, 1);
+  M.evento(e, { ev: 'dano', fonte: db.id, combate: true, q: 5, jog: 1 }); if (!e.perg) M.avancar(e);
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'talvez') return -1; quem.push(p.j); return perde ? 0 : 1; });
+  return { e, quem, comprou: mao(e) - m0, perdeu: v0 - vida(e, 1) };
+};
+prova(DB, 'quem escolhe é o jogador atingido', () => { igual(vila(true).quem, [1]); });
+prova(DB, 'escolheu perder 2: perde 2 de vida e você compra 2; o Urso fica', () => {
+  const r = vila(true); igual([r.perdeu, r.comprou], [2, 2]); ok(r.e.campo.some((id: number) => r.e.objs[id].n === GB));
+});
+prova(DB, 'escolheu a outra: sacrifica criatura não-ficha; ninguém perde vida nem compra', () => {
+  const r = vila(false); igual([r.perdeu, r.comprou], [0, 0]); ok(naZona(r.e, 1, 'cemiterio').includes(GB));
+});
+prova(DB, 'agente: com vida baixa (8) prefere sacrificar', () => {
+  const e = cena({ jogs: 2, campo: [[0, DB], [1, GB]] }); e.jogs[1].vida = 8; const db = objN(e, 0, DB);
+  M.evento(e, { ev: 'dano', fonte: db.id, combate: true, q: 5, jog: 1 }); if (!e.perg) M.avancar(e); resolveTudo(e);
+  igual(vida(e, 1), 8); ok(naZona(e, 1, 'cemiterio').includes(GB));
+});
