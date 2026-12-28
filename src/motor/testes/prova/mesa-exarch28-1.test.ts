@@ -195,3 +195,15 @@ prova(LF, 'controle: nem pôr nem tirar fica igual; com 0 nem pergunta tirar', (
   const e = cena({ jogs: 2, campo: [[0, LF]] }); const lf = objN(e, 0, LF); let n = 0;
   manutLF(e, (p: any) => p.tipo !== 'talvez' ? -1 : (n++, 1)); igual((lf.marc as any)?.doom || 0, 0); igual(n, 1);
 });
+
+// ── Aclazotz, Deepest Betrayal: ao atacar, cada oponente descarta 1; para cada um que não puder, você compra 1 ──
+const AZ = 'Aclazotz, Deepest Betrayal';
+const ataqueAZ = (maos: number[]) => {
+  const e = cena({ jogs: 3, campo: [[0, AZ]], mao: maos.flatMap((n, k) => Array.from({ length: n }, () => [k + 1, GB] as [number, string])) });
+  const az = objN(e, 0, AZ); const m0 = mao(e);
+  M.evento(e, { ev: 'ataca', id: az.id }); if (!e.perg) M.avancar(e); resolveTudo(e);
+  return { e, comprou: mao(e) - m0 };
+};
+prova(AZ, 'os dois oponentes com carta: descartam, você não compra', () => { const r = ataqueAZ([1, 1]); igual(r.comprou, 0); igual([mao(r.e, 1), mao(r.e, 2)], [0, 0]); });
+prova(AZ, 'um oponente sem mão: você compra 1', () => { const r = ataqueAZ([1, 0]); igual(r.comprou, 1); igual(mao(r.e, 1), 0); });
+prova(AZ, 'nenhum com mão: compra 2', () => { igual(ataqueAZ([0, 0]).comprou, 2); });
