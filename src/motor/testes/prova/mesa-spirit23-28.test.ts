@@ -129,6 +129,12 @@ prova(AV, 'controle: Beast Within (verde) ainda mira; sem o Veil e no turno segu
   ok(mira(cena({ campo: [[0, GB]] }), 'Murder'), 'sem Veil');
   andaAte(e, 'limpeza'); andaAte(e, 'manutencao'); ok(mira(e, 'Murder'), 'this turn: acabou');
 });
+prova(AV, 'só mágicas do oponente: Royal Assassin (habilidade preta) mira o Urso virado; o meu Murder mira o meu Urso', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, GB], [1, 'Royal Assassin']], mao: [[0, AV]] }); M.avancar(e); conjura(e, AV);
+  const u = objN(e, 0, GB), ra = objN(e, 1, 'Royal Assassin'); u.virada = true;
+  ok(M.alcancavel(e, u, 1, ra), 'habilidade de fonte preta mira (only spells)');
+  const m = e.por(0, 'Murder', { zona: 'mao' }); ok(M.alcancavel(e, u, 0, e.objs[m.id]), 'minha mágica preta mira (your opponents control)');
+});
 
 // ── Crawling Sensation ──
 const CS = 'Crawling Sensation';

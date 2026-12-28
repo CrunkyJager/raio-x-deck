@@ -148,7 +148,7 @@ Object.assign(H, {
   },
   copiarMagica: {                                                   // CR 707.10: "copy that spell" (pilha.ts: M.alvosDaCopia/M.criarCopia)
     campos: ['novoAlvo', 'cadaOutroAlvo', 'miraCriada', 'sortear', 'pressaSac', 'naoLendaria'],   // sortear: M.sortearAlvos (pilha/copia.ts)
-    ok: f => (f.quem === undefined || f.quem === 'controladorDoAlvo' || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
+    ok: f => (f.quem === undefined || f.quem === 'controladorDoAlvo' || f.quem === 'alvoJogador' || (f.quem === 'cadaAtual' && dentroCada > 0)) && (!f.cadaOutroAlvo || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo)) && (!f.miraCriada || (f.em === 'doEvento' && f.qtd === undefined && !f.novoAlvo && !f.cadaOutroAlvo)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       let o: any = null;
       if (f.em === 'doEvento') o = objsDe(e, { em: 'doEvento', de: 'pilha' }, ctx)[0];          // a mágica conjurada (Archmage, Zada)

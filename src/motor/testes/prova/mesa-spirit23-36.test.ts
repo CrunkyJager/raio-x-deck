@@ -75,6 +75,14 @@ prova(CS, 'Target player discards two cards (o oponente descarta 2)', () => {
   const e = cena({ campo: terrenos(2, 0, 'Swamp'), mao: [[0, CS], [1, GB], [1, HG], [1, LB]] }); const m1 = mao(e, 1);
   joga(e, CS, ou(alvoJ(1), paga(false))); igual(mao(e, 1), m1 - 2, 'dois'); igual(naZona(e, 1, 'cemiterio').length, 2); ok(naZona(e, 0, 'cemiterio').includes(CS));
 });
+prova(CS, 'That player may copy this spell and may choose a new target: o oponente copia e mira a mim (descarto 2); recusando, não', () => {
+  const e = cena({ campo: terrenos(2, 0, 'Swamp'), mao: [[0, CS], [0, GB], [0, HG], [1, GB], [1, HG]] });
+  let tv = 0, al = 0; joga(e, CS, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (tv++ < 2 ? 'sim' : 'nao')) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === (al++ === 0 ? 1 : 0)) : -1);
+  igual(mao(e, 1), 0, 'o oponente descartou 2'); igual(mao(e, 0), 0, 'a cópia mirou a mim: descartei 2');
+  const n = cena({ campo: terrenos(2, 0, 'Swamp'), mao: [[0, CS], [0, GB], [1, GB], [1, HG]] });
+  joga(n, CS, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : ou(alvoJ(1), paga(false))(p));
+  igual(mao(n, 1), 0); igual(mao(n, 0), 1, 'controle: recusou, minha mão fica');
+});
 // ── Decisive Denial ──
 const DD = 'Decisive Denial';
 prova(DD, 'modo 1: minha criatura luta com uma que não controlo (Gigante 3/3 mata o Urso, leva 2)', () => {
