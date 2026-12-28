@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.352.0 — 28/12/2026 · cartas de moeda do Okaun jogam certo
+- Fiery Gambit, Desperate Gambit, Impulsive Maneuvers e Karplusan Minotaur provadas em jogo (16 casos): jogar moeda até perder, parar quando quiser, dano dobrado ou cortado pela metade.
+- Motor: aposta de dano (dobra ou divide o próximo dano), "pode parar" no meio das moedas e contagem de moedas ganhas/perdidas.
+- Cartas provadas em jogo: 4385 → 4389 (80,9%). Decks da Mesa 718/719 (falta só Game of Chaos).
+
 ## v0.351.0 — 28/12/2026 · decks Gorbag e Okaun/Zndrsplt na Mesa, 178 cartas provadas a mais
 - Os dois decks mandados pelo Felipe (Gorbag goblins; Okaun e Zndrsplt moedas) estão inteiros no banco e o motor joga todas as cartas. Provadas em jogo: Gorbag 80/80, Okaun 90/95 (as 5 de moeda que faltam já estão sendo provadas).
 - 88 cartas novas no banco (5339 → 5427), muitas de moeda (Krark's Thumb, Stitch in Time, Yusri, Zndrsplt).
