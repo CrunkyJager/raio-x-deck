@@ -1,6 +1,7 @@
 // src/motor/pilha/escolher.ts — parte de pilha.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Alvo, type AlvoEscolhido, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Responder } from '../nucleo';
-import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo, chuteDe } from './opcoes'; import { totalDividir, dividir } from './dividir'; import { jogDoAlvo } from './entre-alvos';
+import { alvosUsados, alvosUsadosDe } from './alvos'; import { alvoAtivo, chuteDe } from './opcoes'; import { totalDividir, dividir } from './dividir';
+import { jogDoAlvo } from './entre-alvos';
 
 // ---------- conjurar (CR 601.2) ----------
 // Ordem da CR: anunciar, modos, X, alvos, custos. Aqui as escolhas vêm antes e a carta só vai à pilha quando tudo fecha.
@@ -27,7 +28,6 @@ const trazDeVolta = (fx: Efeito[], alvos: Alvo[], i: number) => {
   anda(fx);
   return r;
 };
-// de que jogador é o alvo: o próprio jogador; permanente = quem controla; carta fora do campo = o dono (Afterlife from the Loam)
 // mínimo de alvos: 'X' = exatamente X (o X já foi escolhido, 601.2b antes de 601.2c); sem X (viabilidade), 0
 export const minAlvo = (a: Alvo, ctx?: Ctx) => a.min === 'X' ? (ctx && ctx.x) || 0 : a.min === 'max' ? (typeof a.max === 'number' ? a.max : 1) : a.min ?? 1;
 export const tetoXAlvos = M.tetoXAlvos = (e: Estado, d: Dado, ctx: Ctx, mx: number, usados?: number[]) =>   // X ≤ alvos de "exatamente X" (min 'X')
@@ -50,7 +50,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
       let ops: AlvoEscolhido[] = M.alvosPossiveis(e, a, ctx).filter((x: AlvoEscolhido) => !lista.some(y => mesmo(x, y)) && ![a.diferenteDe ?? []].flat().some((n: number) => (esc[n] || []).some(y => mesmo(x, y)))
         && !(a.ctrlDiferentes && x.o !== undefined && lista.some(y => y.o !== undefined && e.objs[y.o] && e.objs[y.o].ctrl === e.objs[x.o!].ctrl))).map((x: AlvoEscolhido) => ({ a: 'alvo', ...x }));   // CR 115.3; diferenteDe: "another target" (Markov Retribution)
       if (a.porJogador || a.porOponente) ops = ops.filter(x => { const jx = jogDoAlvo(e, x); return (!a.porOponente || jx !== ctx.voce) && !lista.some(y => jogDoAlvo(e, y) === jx); }); if (a.mesmoJogador && lista.length) ops = ops.filter(x => jogDoAlvo(e, x) === jogDoAlvo(e, lista[0]));   // "for each player/opponent, up to one target … that player controls/owns" (até 1 de cada); mesmoJogador: "from a single graveyard" (Hearse)
-      const dj = a.doJogadorDe !== undefined && (esc[a.doJogadorDe] || [])[0]; if (dj) ops = ops.filter(x => jogDoAlvo(e, x) === jogDoAlvo(e, dj));   // Goblin Welder
+      const dj = a.doJogadorDe !== undefined && (esc[a.doJogadorDe] || [])[0]; if (dj) ops = ops.filter(x => jogDoAlvo(e, x) === jogDoAlvo(e, dj));   // Welder
       if (a.vmDiferentes) ops = ops.filter(x => x.o === undefined || !lista.some(y => y.o !== undefined && M.dadoDe(e, e.objs[y.o]).vm === M.dadoDe(e, e.objs[x.o!]).vm)); if (a.vmTotal !== undefined) { const lim = M.qtd(e, a.vmTotal, ctx) ?? 0, ja = lista.reduce((t, y) => t + (y.o !== undefined ? M.dadoDe(e, e.objs[y.o]).vm || 0 : 0), 0); ops = ops.filter(x => x.o === undefined || ja + (M.dadoDe(e, e.objs[x.o]).vm || 0) <= lim); } if (a.dividemTipo) ops = ops.filter(x => M.dividemTipo(e, x, lista, ops));   // "total mana value N or less" (601.2c); dividemTipo: Secret Tunnel
       if (lista.length >= min && cabe) ops = ops.filter(x => cabe(total + 1, [...esc.flat().filter(Boolean), ...lista, x]));   // não dá para pagar
       if (lista.length >= min) ops.unshift({ a: 'pronto' });
