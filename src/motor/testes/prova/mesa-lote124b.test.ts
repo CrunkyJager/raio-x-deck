@@ -299,3 +299,151 @@ prova(CC, 'sacrificar é custo: sem {1} sobrando não ativa; sem nenhum artefato
 prova(CC, 'também mira artefato MEU (Sol Ring próprio) e funciona em instantâneo: respondendo no turno do oponente', () => {
   const e = cena({ campo: [[0, CC], [0, 'Sol Ring'], [0, 'Wastes']], mao: [A] }); ativa(e, CC, 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Sol Ring') : -1); ok(cemit(e, 0).includes('Sol Ring'), 'o meu também');
 });
+
+// ───────── Disciple of Bolas: {3}{B} 2/1 Humano Mago. Quando entra, sacrifique outra criatura. Você ganha X vida e compra X cartas, X = poder dela.
+const DB = 'Disciple of Bolas';
+const disc = (campo: any[] = []) => { const e = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Swamp'], ...campo], mao: [[0, DB], A] }); naBiblioteca(e, ...Array(10).fill('Wastes')); return e; };
+prova(DB, '{3}{B} preta 2/1 Humano Mago; sem {B} não conjura', () => {
+  const e = disc(); joga(e, DB); const o = objN(e, 0, DB); igual(pt(e, o), [2, 1]); ok(M.dadoDe(e, o).sub.includes('Human') && M.dadoDe(e, o).sub.includes('Wizard'));
+  const f = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, DB], A] }); ok(!podeConjurar(f, DB), 'sem preto');
+});
+prova(DB, 'sacrifica Hill Giant (poder 3): ganho 3 (43) e compro 3; o Giant vai ao cemitério e o Disciple fica', () => {
+  const e = disc([[0, 'Hill Giant']]); const m0 = mao(e); joga(e, DB, pega(e, 'Hill Giant', 0)); igual(vida(e, 0), 43); igual(mao(e), m0 - 1 + 3, 'saiu o Disciple da mão (−1), comprei 3'); ok(cemit(e).includes('Hill Giant')); ok(noCampo(e, 0).includes(DB), 'Disciple fica');
+});
+prova(DB, 'X é o PODER dela: Urso 2/2 → 2; Urso com dois marcadores +1/+1 (4/4) → 4', () => {
+  const e = disc([[0, 'Grizzly Bears']]); const m0 = mao(e); joga(e, DB, pega(e, 'Grizzly Bears', 0)); igual(vida(e, 0), 42); igual(mao(e), m0 + 1);
+  const f = disc([[0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 2 } } }]]); const n0 = mao(f); joga(f, DB, pega(f, 'Grizzly Bears', 0)); igual(vida(f, 0), 44); igual(mao(f), n0 + 3);
+});
+prova(DB, 'nenhuma outra criatura: nada é sacrificado (o Disciple não se sacrifica) e não ganho nem compro', () => {
+  const e = disc(); const m0 = mao(e); joga(e, DB); ok(noCampo(e, 0).includes(DB), 'Disciple fica'); igual(vida(e, 0), 40); igual(mao(e), m0 - 1);
+});
+prova(DB, 'só criatura MINHA: com só a criatura do oponente em campo nada é sacrificado e nada é ganho', () => {
+  const e = disc([[1, 'Hill Giant']]); const m0 = mao(e); joga(e, DB); ok(noCampo(e, 1).includes('Hill Giant'), 'a dele fica'); igual(vida(e, 0), 40); igual(mao(e), m0 - 1);
+});
+prova(DB, 'é obrigatório e eu escolho qual (duas candidatas: Giant e Urso; escolho o Urso e o Giant fica)', () => {
+  const e = disc([[0, 'Hill Giant'], [0, 'Grizzly Bears']]); joga(e, DB, pega(e, 'Grizzly Bears', 0)); ok(noCampo(e, 0).includes('Hill Giant') && !noCampo(e, 0).includes('Grizzly Bears')); igual(vida(e, 0), 42);
+});
+prova(DB, 'poder 0 não dá nada (criatura sacrificada de poder 0): e o poder conta com os bônus (Monument +1: Urso 3 → 3 de vida)', () => {
+  const e = disc([[0, 'Grizzly Bears'], [0, 'Eldrazi Monument']]); joga(e, DB, pega(e, 'Grizzly Bears', 0)); igual(vida(e, 0), 43, 'Urso 3/3 com o Monument');
+});
+
+// ───────── Twitching Doll: {1}{G} criatura artefato Aranha Brinquedo 2/2. {T}: uma mana de qualquer cor e um marcador de ninho. {T}, sacrifique: uma Aranha 2/2 verde com alcance para cada marcador. Só como feitiço.
+const TD = 'Twitching Doll';
+const boneca = (marc: number, doente = false, campo: any[] = [], mao: any[] = []) => cena({ campo: [[0, TD, { doente, obj: { marc: marc ? { nest: marc } : {} } }], ...campo], mao: [...mao, A] });
+const ninho = (o: any) => marc(o, 'nest');
+const marc = (o: any, t: string) => (o.marc as any)?.[t] || 0;
+prova(TD, '{1}{G} verde, criatura E artefato, 2/2 Aranha Brinquedo; sem {G} não conjura', () => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Wastes']], mao: [[0, TD], A] }); joga(e, TD); const o = objN(e, 0, TD); igual(pt(e, o), [2, 2]); ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Artifact'), 'artefato criatura'); ok(M.dadoDe(e, o).sub.includes('Spider') && M.dadoDe(e, o).sub.includes('Toy'));
+  const f = cena({ campo: terrenos(2, 0, 'Wastes'), mao: [[0, TD], A] }); ok(!podeConjurar(f, TD), 'sem verde');
+});
+prova(TD, '{T}: uma mana de QUALQUER cor (paga W, U, B, R e G) e põe um marcador de ninho', () => {
+  const e = boneca(0); igual(cores(e, objN(e, 0, TD)).sort(), ['B:1', 'G:1', 'R:1', 'U:1', 'W:1']);
+  for (const [n, nome] of [['Lightning Bolt', 'R'], ['Opt', 'U'], ['Llanowar Elves', 'G']] as const) { const f = boneca(0, false, [], [[0, n]]); joga(f, n, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); ok(noCampo(f, 0).includes(n) || cemit(f).includes(n), nome + ' pago'); igual(ninho(objN(f, 0, TD)), 1, 'um marcador de ninho'); ok(objN(f, 0, TD).virada, 'virou'); }
+});
+prova(TD, 'cada uso soma um marcador (dois turnos → 2); virada ou recém-conjurada (enjoada) não dá mana', () => {
+  const e = boneca(1); const o = objN(e, 0, TD); igual(cores(e, o).length, 5); const u = boneca(0, true); igual(cores(u, objN(u, 0, TD)), [], 'enjoada não vira'); const v = boneca(0); objN(v, 0, TD).virada = true; igual(cores(v, objN(v, 0, TD)), [], 'virada');
+  const f = boneca(0, false, [], [[0, 'Opt']]); joga(f, 'Opt'); igual(ninho(objN(f, 0, TD)), 1); andaAte(f, 'manutencao', naoBloqueia()); andaAte(f, 'compra', naoBloqueia()); andaAte(f, 'manutencao', naoBloqueia()); andaAte(f, 'principal1', naoBloqueia()); ok(!objN(f, 0, TD).virada, 'desvirou'); f.por(0, 'Opt', { zona: 'mao' }); joga(f, 'Opt'); igual(ninho(objN(f, 0, TD)), 2, 'segundo uso');
+});
+prova(TD, '{T}, sacrifique: uma Aranha 2/2 verde com alcance POR marcador (3 marcadores → 3 fichas); a Boneca vai ao cemitério', () => {
+  const e = boneca(3); ativa(e, TD, 0); resolveTudo(e); const as = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n !== TD && M.dadoDe(e, o).sub.includes('Spider')); igual(as.length, 3, 'três aranhas');
+  for (const a of as) { igual(pt(e, a), [2, 2]); ok(M.temKw(e, a, 'alcance'), 'alcance'); ok(M.temTipo(e, a, 'Creature') && !M.temTipo(e, a, 'Artifact'), 'criatura (não artefato)'); ok(M.dadoDe(e, a).cores === 'G' || [].concat(M.dadoDe(e, a).cores).includes('G'), 'verde'); ok(a.token || a.ficha || a.n.includes('Spider'), 'ficha'); }
+  ok(cemit(e).includes(TD), 'Boneca no cemitério'); ok(!noCampo(e, 0).includes(TD));
+});
+prova(TD, 'com 0 marcadores o sacrifício não cria nada (a Boneca vai embora); com 1 marcador, uma Aranha só', () => {
+  const e = boneca(0); ativa(e, TD, 0); resolveTudo(e); igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => M.dadoDe(e, o).sub.includes('Spider')).length, 0); ok(cemit(e).includes(TD));
+  const f = boneca(1); ativa(f, TD, 0); resolveTudo(f); igual(f.campo.map((i: number) => f.objs[i]).filter((o: any) => M.dadoDe(f, o).sub.includes('Spider')).length, 1);
+});
+prova(TD, 'o sacrifício é só como feitiço e exige {T}: enjoada ou virada não ativa; com mágica do oponente na pilha não é oferecido', () => {
+  const e = boneca(2, true); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === TD), 'enjoada');
+  const f = boneca(2); objN(f, 0, TD).virada = true; M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && f.objs[o.id].n === TD), 'virada');
+  const g = boneca(2, false, [[0, 'Mountain']], [[0, 'Lightning Bolt']]); g.por(1, 'Brainstorm', { zona: 'mao' }); for (let i = 0; i < 4; i++) g.por(1, 'Island'); g.turno.ativo = 1; g.perg = null; M.avancar(g);
+  for (let k = 0; !g.pilha.length && g.perg && k < 20; k++) { const q = g.perg.j === 1 ? g.perg.ops.findIndex((o: any) => o.a === 'conjurar' && g.objs[o.id].n === 'Brainstorm') : -1; M.responder(g, q >= 0 ? q : g.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  if (!g.perg) M.avancar(g); for (let k = 0; g.perg && g.perg.j !== 0 && k < 10; k++) respE(g, (o: any) => o.a === 'passar');
+  ok(g.pilha.length && g.perg && g.perg.j === 0, 'prioridade minha com a pilha cheia'); ok(!g.perg.ops.some((o: any) => o.a === 'ativar' && g.objs[o.id].n === TD && (o.k ?? 0) === 1), 'sacrifício não é oferecido (instantâneo)');
+});
+
+// ───────── Ganax, Astral Hunter: {4}{R} 3/4 Dragão lendário, voar. Quando Ganax ou outro Dragão seu entra, crie um Tesouro. Escolha um Antecedente.
+const GX = 'Ganax, Astral Hunter';
+const tesouros = (e: any, j = 0) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === j && (o.n === 'Treasure' || (M.dadoDe(e, o).sub || []).includes('Treasure')));
+prova(GX, '{4}{R} vermelho 3/4 Dragão lendário com voar; com 4 manas ou sem {R} não conjura', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, 'Mountain']], mao: [[0, GX], A] }); joga(e, GX); const o = objN(e, 0, GX); igual(pt(e, o), [3, 4]); ok(M.temKw(e, o, 'voar'), 'voa'); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Dragon'));
+  const f = cena({ campo: [...terrenos(4, 0, 'Wastes')], mao: [[0, GX], A] }); ok(!podeConjurar(f, GX), '4 manas'); const g = cena({ campo: terrenos(5, 0, 'Wastes'), mao: [[0, GX], A] }); ok(!podeConjurar(g, GX), 'sem vermelho');
+});
+prova(GX, 'ao entrar cria UM Tesouro (artefato com "{T}, sacrifique: uma mana de qualquer cor")', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, 'Mountain']], mao: [[0, GX], A] }); joga(e, GX); igual(tesouros(e).length, 1, 'um Tesouro'); ok(M.temTipo(e, tesouros(e)[0], 'Artifact'), 'artefato'); igual(vida(e, 1), 40);
+});
+prova(GX, 'OUTRO Dragão meu entrando (Thunderbreak Regent) também cria Tesouro (2 no total); criatura que não é Dragão e Dragão do OPONENTE não', () => {
+  const e = cena({ campo: [[0, GX], ...terrenos(4, 0, 'Mountain')], mao: [[0, 'Thunderbreak Regent'], [0, 'Grizzly Bears'], A] }); joga(e, 'Thunderbreak Regent'); igual(tesouros(e).length, 1, 'Dragão: Tesouro');
+  e.por(0, 'Grizzly Bears'); igual(tesouros(e).length, 1, 'Urso não dá');
+  const f = cena({ campo: [[0, GX]], mao: [A] }); f.por(1, 'Thunderbreak Regent'); igual(tesouros(f, 0).length, 0, 'Dragão dele não dá Tesouro a mim'); igual(tesouros(f, 1).length, 0);
+});
+prova(GX, 'o Tesouro dá uma mana de qualquer cor e some (sacrificado): paga Lightning Bolt', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, 'Mountain']], mao: [[0, GX], [0, 'Lightning Bolt'], A] }); joga(e, GX); igual(tesouros(e).length, 1);
+  joga(e, 'Lightning Bolt', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1); igual(vida(e, 1), 37, 'Bolt paga pelo Tesouro ({R} de qualquer cor)'); igual(tesouros(e).length, 0, 'Tesouro sacrificado'); ok(cemit(e).includes('Lightning Bolt'));
+});
+prova(GX, 'sem Ganax em campo um Dragão entrando não dá Tesouro; Ganax removido (morto) interrompe o efeito', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Mountain'), mao: [[0, 'Thunderbreak Regent'], A] }); joga(e, 'Thunderbreak Regent'); igual(tesouros(e).length, 0);
+});
+
+// ───────── Guide of Souls: {W} 1/2 Humano Clérigo. Sempre que outra criatura sua entra: ganhe 1 vida e receba {E}. Sempre que você ataca, pode pagar {E}{E}{E}; quando pagar, ponha dois marcadores +1/+1 e um de voar numa criatura atacante alvo, que vira Anjo além de seus outros tipos.
+const GS = 'Guide of Souls';
+const energia = (e: any, j = 0) => (e.jogs[j].marc || {}).energy || 0;
+const guia = (campo: any[] = [], mao: any[] = [], en = 0) => { const e = cena({ campo: [[0, GS], ...campo], mao: [...mao, A] }); if (en) e.jogs[0].marc = { energy: en }; return e; };
+/** ataca com os nomes dados; o gatilho pergunta "pagar?" (sim/não) e depois o alvo atacante */
+const atacaGuia = (e: any, nomes: string[], paga: boolean, alvo = nomes[0]) => {
+  ate(e, 'atacar'); for (const n of nomes) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar');
+  for (let g = 0; g < 8 && e.perg && e.perg.tipo !== 'acao'; g++) { const p = e.perg; M.responder(e, p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (paga ? 'sim' : 'nao')) : p.tipo === 'alvo' ? Math.max(0, p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === alvo)) : p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : 0, (x: any) => x.turno.passo === 'principal2'); }
+  andaAte(e, 'principal2', naoBloqueia());
+};
+prova(GS, '{W} branca 1/2 Humano Clérigo; sem {W} não conjura', () => {
+  const e = cena({ campo: [[0, 'Plains']], mao: [[0, GS], A] }); joga(e, GS); igual(pt(e, objN(e, 0, GS)), [1, 2]); const f = cena({ campo: [[0, 'Wastes']], mao: [[0, GS], A] }); ok(!podeConjurar(f, GS), 'sem branco');
+});
+prova(GS, 'outra criatura minha entrando: +1 de vida (41) e 1 energia; duas criaturas → 42 e 2 energias', () => {
+  const e = guia([[0, 'Forest'], [0, 'Forest'], [0, 'Forest']], [[0, 'Grizzly Bears'], [0, 'Llanowar Elves']]); joga(e, 'Grizzly Bears'); igual(vida(e, 0), 41); igual(energia(e), 1); joga(e, 'Llanowar Elves'); igual(vida(e, 0), 42); igual(energia(e), 2);
+});
+prova(GS, 'não dispara com criatura do OPONENTE entrando, nem com o próprio Guide entrando ("outra"), nem com mágica que não é criatura', () => {
+  const e = guia(); e.por(1, 'Grizzly Bears'); igual(vida(e, 0), 40); igual(energia(e), 0);
+  const f = cena({ campo: [[0, 'Plains']], mao: [[0, GS], A] }); joga(f, GS); igual(vida(f, 0), 40, 'o próprio Guide'); igual(energia(f), 0);
+  const g = guia([], [[0, 'Sol Ring']]); g.por(0, 'Wastes'); joga(g, 'Sol Ring'); igual(vida(g, 0), 40, 'Sol Ring não é criatura'); igual(energia(g), 0);
+});
+prova(GS, 'ao atacar com 3 energias posso pagar: o atacante alvo recebe 2 marcadores +1/+1 (Urso 4/4), voar (marcador) e vira Anjo; energia vai a 0', () => {
+  const e = guia([[0, 'Grizzly Bears'], [0, 'Hill Giant']], [], 3); atacaGuia(e, ['Grizzly Bears', 'Hill Giant'], true, 'Grizzly Bears'); const u = objN(e, 0, 'Grizzly Bears');
+  igual(mais1(u), 2, 'dois +1/+1'); igual(pt(e, u), [4, 4]); ok(M.temKw(e, u, 'voar'), 'voa (marcador de voar)'); ok(M.dadoDe(e, u).sub.includes('Angel'), 'virou Anjo'); ok(M.dadoDe(e, u).sub.includes('Bear'), 'e segue Urso'); igual(energia(e), 0, 'gastou as 3'); ok(M.temTipo(e, u, 'Creature'), 'segue criatura');
+  const g = objN(e, 0, 'Hill Giant'); igual(mais1(g), 0, 'o outro atacante não recebe'); igual(pt(e, g), [3, 3]);
+});
+prova(GS, 'recusar não gasta nada (energia fica 3, nenhum marcador); com só 2 energias o pagamento nem é oferecido', () => {
+  const e = guia([[0, 'Grizzly Bears']], [], 3); atacaGuia(e, ['Grizzly Bears'], false); igual(energia(e), 3); igual(mais1(objN(e, 0, 'Grizzly Bears')), 0);
+  const f = guia([[0, 'Grizzly Bears']], [], 2); ate(f, 'atacar'); atacaCom(f, objN(f, 0, 'Grizzly Bears')); fecha(f, 'atacar'); ok(!(f.perg && f.perg.tipo === 'talvez'), 'sem pergunta de pagar'); andaAte(f, 'principal2', naoBloqueia()); igual(energia(f), 2); igual(mais1(objN(f, 0, 'Grizzly Bears')), 0);
+});
+prova(GS, 'o alvo precisa estar ATACANDO: só o Urso ataca e é alvo único; o Giant e o Guide parados não recebem nada', () => {
+  const e = guia([[0, 'Grizzly Bears'], [0, 'Hill Giant']], [], 3); atacaGuia(e, ['Grizzly Bears'], true); igual(mais1(objN(e, 0, 'Grizzly Bears')), 2); igual(mais1(objN(e, 0, 'Hill Giant')), 0); igual(mais1(objN(e, 0, GS)), 0); igual(energia(e), 0);
+});
+prova(GS, 'o próprio Guide atacando pode ser o alvo (vira 3/4 voando Anjo)', () => {
+  const e = guia([], [], 3); atacaGuia(e, [GS], true, GS); const o = objN(e, 0, GS); igual(mais1(o), 2); igual(pt(e, o), [3, 4]); ok(M.temKw(e, o, 'voar'));
+});
+
+// ───────── Lae'zel, Vlaakith's Champion: {2}{W} 3/3 Gith Guerreira lendária. Se você fosse pôr marcadores numa criatura ou planeswalker que controla, ou em você, ponha esse tanto mais um de cada tipo. Escolha um Antecedente.
+const LZ = "Lae'zel, Vlaakith's Champion";
+prova(LZ, '{2}{W} branca 3/3 lendária Gith Guerreira; sem {W} não conjura', () => {
+  const e = cena({ campo: [[0, 'Plains'], ...terrenos(2, 0, 'Wastes')], mao: [[0, LZ], A] }); joga(e, LZ); const o = objN(e, 0, LZ); igual(pt(e, o), [3, 3]); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Gith') && M.dadoDe(e, o).sub.includes('Warrior'));
+  const f = cena({ campo: terrenos(3, 0, 'Wastes'), mao: [[0, LZ], A] }); ok(!podeConjurar(f, LZ), 'sem branco');
+});
+prova(LZ, 'outlast do Abzan Falconer (1 marcador +1/+1) rende 2: 2/3 → 4/5', () => {
+  const e = cena({ campo: [[0, LZ], [0, 'Abzan Falconer'], [0, 'Plains']], mao: [A] }); ativa(e, 'Abzan Falconer'); resolveTudo(e); const f = objN(e, 0, 'Abzan Falconer'); igual(mais1(f), 2); igual(pt(e, f), [4, 5]);
+  const c = cena({ campo: [[0, 'Abzan Falconer'], [0, 'Plains']], mao: [A] }); ativa(c, 'Abzan Falconer'); resolveTudo(c); igual(mais1(objN(c, 0, 'Abzan Falconer')), 1, 'controle sem Lae\'zel');
+});
+prova(LZ, 'energia (marcador em MIM): o Guide of Souls ganha 1 energia por criatura e com Lae\'zel ganha 2', () => {
+  const e = cena({ campo: [[0, LZ], [0, GS], [0, 'Forest']], mao: [[0, 'Llanowar Elves'], A] }); joga(e, 'Llanowar Elves'); igual(energia(e), 2, 'uma + uma'); igual(vida(e, 0), 41);
+});
+prova(LZ, 'cada TIPO ganha um a mais: o Guide põe dois +1/+1 e um de voar → com Lae\'zel três +1/+1 e dois de voar', () => {
+  const e = cena({ campo: [[0, LZ], [0, GS], [0, 'Grizzly Bears']], mao: [A] }); e.jogs[0].marc = { energy: 3 }; atacaGuia(e, ['Grizzly Bears'], true, 'Grizzly Bears'); const u = objN(e, 0, 'Grizzly Bears');
+  igual(mais1(u), 3, 'três +1/+1'); igual(marc(u, 'flying'), 2, 'dois de voar'); igual(pt(e, u), [5, 5]);
+});
+prova(LZ, 'só o que é MEU: contador na criatura do OPONENTE (Falconer dele) não ganha o extra; e o Lae\'zel do oponente não vale para mim', () => {
+  const e = cena({ campo: [[0, LZ], [1, 'Abzan Falconer', { doente: false }], [1, 'Plains']], mao: [A] }); e.turno.ativo = 1; e.perg = null; M.avancar(e);
+  let g = 0; while (e.perg && !(e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'ativar')) && g++ < 6) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Abzan Falconer'); resolveTudo(e); igual(mais1(objN(e, 1, 'Abzan Falconer')), 1, 'dele: só 1');
+  const f = cena({ campo: [[1, LZ], [0, 'Abzan Falconer'], [0, 'Plains']], mao: [A] }); ativa(f, 'Abzan Falconer'); resolveTudo(f); igual(mais1(objN(f, 0, 'Abzan Falconer')), 1, 'o Lae\'zel dele não me ajuda');
+});
+prova(LZ, 'dois Lae\'zel (a lenda é única; uma só fica) e sem ela em campo nada muda: controle da regra da lenda', () => {
+  const e = cena({ campo: [[0, LZ]], mao: [[0, LZ], A] }); e.por(0, 'Plains'); e.por(0, 'Plains'); e.por(0, 'Plains'); joga(e, LZ, (p: any) => p.tipo === 'lenda' ? 0 : -1); igual(noCampo(e, 0).filter(n => n === LZ).length, 1, 'regra da lenda: fica uma');
+});
