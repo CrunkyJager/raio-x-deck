@@ -4,6 +4,7 @@ import { M, type AlvoEscolhido, type Ctx, type Efeito, type Estado, type Filtro,
 import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
 import { topoDe, restoOuOk } from '../estado/topo';
 const noTopo = (e: Estado, id: number, ask: any) => !ask || ask(e.objs[id].dono, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'noTopo', id }).a === 'sim';
+const ctrlEv = (e: Estado, ctx: Ctx) => jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0];   // no dano: quem controla a fonte
 Object.assign(H, {
   // "may draw up to N" (Arcane Denial): cada jogador escolhe quantas, de 0 a N; pergunta a todos antes de comprar
   comprar: {   // revelar: "draw a card and reveal it" (Pact Weapon): as compradas ficam lembradas para o efeito seguinte (lembradas vm)
@@ -245,7 +246,7 @@ Object.assign(H, {
       const plano: any[] = [], resto: any[] = [];
       let pegos = 0;
       for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j }, dec = f.decide === 'voce' ? ctx.voce : f.decide === 'oponente' ? jogsDe(e, { op: 'cavar', quem: 'oponente' }, c2)[0] ?? j : j;   // dec: quem escolhe (Gonti; Karn, Scion of Urza)
+        const g = e.jogs[j].zonas.grimorio, c2 = { ...ctx, voce: j }, dec = f.decide === 'voce' ? ctx.voce : f.decide === 'controlador' ? ctrlEv(e, ctx) ?? j : f.decide === 'oponente' ? jogsDe(e, { op: 'cavar', quem: 'oponente' }, c2)[0] ?? j : j;   // dec: quem escolhe (Gonti; Karn, Scion of Urza)
         const bateEm = (filt: Filtro) => new Set(M.objetosQue(e, { ...filt, zona: 'grimorio', dono: 'voce' }, c2).map(o => o.id));
         let vistos;                                                 // do topo para baixo
         if (f.ateAchar) {                                           // revela até achar qtd que batem (o grimório pode acabar antes)
@@ -279,7 +280,7 @@ Object.assign(H, {
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
         const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });
       ctx.movidos = movidos(e, plano.map(p => p.id)); pegos = plano.length;
-      if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
+      if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [f.decide === 'controlador' ? ctrlEv(e, ctx) ?? ctx.voce : ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts, t: e.turno.n }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
       if (f.resto) {   // de volta ao topo: na mesma ordem (uma das ordens que a regra deixa); restoOu: "you may put it into your graveyard" (Gathering Stone)
         const r = f.resto === 'grimorio' && !f.fundo ? ordR.slice().reverse() : ordR;   // ordR: perguntada antes de mexer

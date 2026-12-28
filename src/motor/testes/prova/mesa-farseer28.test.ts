@@ -73,3 +73,24 @@ prova(TS, 'controle: sem a Thrumming Stone não revela nada', () => {
   const e = ondula(false), G = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n);
   igual(noCampo(e, 0).filter((n: string) => n === GB).length, 1); igual(G[G.length - 1], 'Serra Angel', 'topo intacto');
 });
+
+// ── Gonti, Night Minister ── "Whenever a creature deals combat damage to one of your opponents, its controller looks at the top
+// card of that player's library and exiles it face down. They may play that card for as long as it remains exiled. Mana of any
+// type can be spent to cast that spell." (cavar decide 'controlador' + jogar quem 'controlador': quem controla a fonte do dano)
+const GN = 'Gonti, Night Minister';
+const golpe = (fctrl: number, jog: number) => {
+  const e = cena({ jogs: 3, campo: [[0, GN], [fctrl, 'Hill Giant']] }); e.perg = null;
+  for (const j of [0, 1, 2]) e.por(j, 'Sol Ring', { zona: 'grimorio' });
+  const topo = e.jogs[jog].zonas.grimorio.at(-1), fonte = objN(e, fctrl, 'Hill Giant');
+  M.evento(e, { ev: 'dano', fonte: fonte.id, fctrl, combate: true, q: 3, jog }); M.avancar(e); resolveTudo(e); return { e, x: e.objs[topo] };
+};
+prova(GN, '3 jogadores: a criatura do oponente fere o OUTRO oponente; o controlador dela olha, exila virado e pode jogar (eu não)', () => {
+  const { e, x } = golpe(1, 2);
+  igual([x.zona, !!x.faceBaixo, x.olham], ['exilio', true, [1]], 'exilada virada; só o controlador da criatura vê');
+  igual([!!M.permJogar(e, 1, x), !!M.permJogar(e, 0, x), !!M.permJogar(e, 2, x)], [true, false, false], 'quem pode jogar');
+});
+prova(GN, 'minha criatura fere um oponente: eu olho e jogo; dano no dono do Gonti (não é oponente dele) não dispara', () => {
+  const { e, x } = golpe(0, 1);
+  igual([x.zona, x.olham, !!M.permJogar(e, 0, x), !!M.permJogar(e, 1, x)], ['exilio', [0], true, false]);
+  const c = golpe(1, 0); igual(c.x.zona, 'grimorio', 'o Gonti não olha o dano em mim');
+});

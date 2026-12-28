@@ -568,7 +568,6 @@ prova('Inspiring Leader', 'comandante meu que não é criatura (fora do campo / 
 });
 
 // ---------- Gonti: a 2ª metade segue sem prova verde (o controlador da criatura é quem cava) ----------
-reprovada('Gonti, Night Minister', '3 jogadores: a criatura do oponente fere o outro oponente do dono do Gonti; o CONTROLADOR dela (não o dono do Gonti) olha o topo e exila', 'o JSON ainda lista a cláusula em "falta" e escreve cavar quem:doEvento com gatilho {ctrl:voce}: só vale para criatura de quem controla o Gonti (R40)', () => {});
 
 // ---------- Mirror Box ----------
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];

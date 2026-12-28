@@ -1183,7 +1183,7 @@ export interface RxFx {
   /**
    * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide ("that creature's controller may have this artifact deal 1 damage to it", Requiem Monolith); buscar com quem cadaJogador e decide 'voce': você procura no grimório de cada jogador ("For each player, search that player's library for a nonland card", Jace, Architect of Thought)
    */
-  decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente' | 'controladorDoAlvo';
+  decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente' | 'controladorDoAlvo' | 'controlador';
   /**
    * quem faz · jogar (com dura): 'controlador' = quem controla o objeto do evento ganha a permissão ("that creature's controller may play that card": Curse of Hospitality); 'dono' = o dono de cada carta (airbend)
    */
