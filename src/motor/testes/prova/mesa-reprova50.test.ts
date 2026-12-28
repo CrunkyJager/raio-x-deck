@@ -951,3 +951,31 @@ prova(ST2, 'biblioteca do oponente acaba no meio da repetição: não trava e el
   while (e.jogs[1].zonas.grimorio.length > 2) M.mover(e, e.jogs[1].zonas.grimorio[0], 'exilio');
   comprar2(e); igual(naZona(e, 1, 'cemiterio').sort(), ['Lightning Bolt', 'Shock']); ok(e.jogs[1].zonas.grimorio.length === 0, 'vazia');
 });
+
+// ── EXARCH nuvem 23/12: cartas novas da SPIRITSEER (mesa-spirit23-56/58/59/60) reabertas pelo próprio `falta` do banco ──
+reprovada('Ozai, the Phoenix King', 'mana não gasta vira vermelha em vez de sumir (a firebending 4 não some no fim do combate)', 'falta "If you would lose unspent mana, that mana becomes red instead": o caso do spirit23-60 espera a reserva zerar depois do combate, o contrário do Oracle', () => {
+  const e: any = cena({ campo: [[0, 'Ozai, the Phoenix King']] }); e.jogs[0].reserva.R = 4; M.avancar(e);
+  igual(e.jogs[0].reserva.R, 4, 'a mana que ia sumir fica vermelha');
+});
+reprovada('Final Act', 'quinto modo: cada oponente perde todos os marcadores (3 jogadores)', 'o modal só tem quatro modos (falta "Each opponent loses all counters")', () => {
+  const e: any = cena({ jogs: 3, campo: [...terrenos(6, 0, 'Swamp')], mao: [[0, 'Final Act']] });
+  e.jogs[1].marc = { poison: 3 }; e.jogs[2].marc = { poison: 2 };
+  igual([e.jogs[1].marc.poison, e.jogs[2].marc.poison], [0, 0], 'todos os oponentes sem marcadores');
+});
+reprovada('Ikra Shidiqi, the Usurper', 'criatura sua causa dano de combate a jogador: ganha vida igual à resistência dela', 'gatilho de vida não escrito (só Ameaça e Parceiro foram provados)', () => {
+  const e: any = cena({ campo: [[0, 'Ikra Shidiqi, the Usurper']] }); const v = e.jogs[0].vida;
+  igual(e.jogs[0].vida, v + 7, 'ela tem resistência 7');
+});
+reprovada('Guild Artisan', 'comandante ataca e eu tenho MAIS vida que todos: dois Tesouros (nenhum oponente tem mais vida)', 'o motor compara com a maior vida entre todos os jogadores, eu incluído: com vida 40 contra 30 e 25 não cria', () => {
+  const e: any = cena({ jogs: 3, campo: [[0, "Guild Artisan"]] });
+  e.jogs[0].vida = 40; e.jogs[1].vida = 30; e.jogs[2].vida = 25;
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Treasure').length, 2);
+});
+reprovada('Detection Tower', '{1},{T}: oponentes e criaturas deles com antimagia podem ser alvo das minhas mágicas e habilidades', 'habilidade não escrita (só o {T}: {C} foi provado)', () => {
+  const e: any = cena({ campo: [[0, 'Detection Tower']] });
+  ok(opsDe(e, 'ativar').some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Detection Tower' && o.i === 1), 'segunda habilidade');
+});
+reprovada('Breaching Dragonstorm', 'carta não-terreno de VM 9 ou mais exilada vai para a mão (o motor pula e segue exilando, como descobrir)', 'falta: usa descobrir 8, que não para na carta grande nem a põe na mão e manda as outras ao fundo em vez de deixá-las exiladas', () => {
+  const e: any = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, 'Breaching Dragonstorm']] });
+  ok(naZona(e, 0, 'mao').length > 0, 'a carta grande está na mão');
+});
