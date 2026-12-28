@@ -447,3 +447,99 @@ prova(LZ, 'só o que é MEU: contador na criatura do OPONENTE (Falconer dele) n�
 prova(LZ, 'dois Lae\'zel (a lenda é única; uma só fica) e sem ela em campo nada muda: controle da regra da lenda', () => {
   const e = cena({ campo: [[0, LZ]], mao: [[0, LZ], A] }); e.por(0, 'Plains'); e.por(0, 'Plains'); e.por(0, 'Plains'); joga(e, LZ, (p: any) => p.tipo === 'lenda' ? 0 : -1); igual(noCampo(e, 0).filter(n => n === LZ).length, 1, 'regra da lenda: fica uma');
 });
+
+// ───────── ajudantes do oponente conjurando (turno dele, mágica na pilha, eu respondo)
+const oponenteConjura = (e: any, nome: string, terr = 4, tipoTerr = 'Island') => {
+  e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < terr; i++) e.por(1, tipoTerr); e.turno.ativo = 1; e.perg = null; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) { const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome) : -1; M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'oponente conjurou ' + nome); if (!e.perg) M.avancar(e); for (let g = 0; e.perg && e.perg.j !== 0 && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+};
+const respondeJ = (e: any, n: string, f = (_p: any) => -1) => { ok(e.perg && e.perg.j === 0, 'tenho prioridade: ' + tipos(e)); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
+const naoPaga = (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'naoPagar' || o.a === 'nao') : -1;
+const sim = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
+
+// ───────── Stubborn Denial: {U} instantâneo. Anule mágica não criatura alvo, a menos que seu controlador pague {1}. Feroz — se você controla criatura de poder 4 ou mais, anule-a de qualquer jeito.
+const SD = 'Stubborn Denial';
+prova(SD, 'oponente sem mana sobrando não paga {1}: Brainstorm anulada (vai ao cemitério dele, nada comprado)', () => {
+  const e = cena({ campo: [[0, 'Island']], mao: [[0, SD], A] }); oponenteConjura(e, 'Brainstorm', 1); const m1 = mao(e, 1); respondeJ(e, SD, ou(naoPaga));
+  ok(cemit(e, 1).includes('Brainstorm'), 'anulada'); igual(mao(e, 1), m1, 'não comprou'); ok(cemit(e, 0).includes(SD), 'minha Denial vai ao cemitério');
+});
+prova(SD, 'com {1} sobrando o oponente PAGA e a mágica resolve (Brainstorm compra 3 e devolve 2); recusando, é anulada', () => {
+  const e = cena({ campo: [[0, 'Island']], mao: [[0, SD], A] }); oponenteConjura(e, 'Brainstorm', 2); const m1 = mao(e, 1); respondeJ(e, SD, ou(pagaSim, (p: any) => p.tipo === 'escolherCarta' ? 0 : -1)); igual(mao(e, 1), m1 + 1, 'Brainstorm resolveu: +3 −2 (saiu da mão ao conjurar)'); ok(cemit(e, 1).includes('Brainstorm'), 'resolvida: vai ao cemitério dela mesma');
+  const f = cena({ campo: [[0, 'Island']], mao: [[0, SD], A] }); oponenteConjura(f, 'Brainstorm', 2); respondeJ(f, SD, ou(naoPaga)); ok(cemit(f, 1).includes('Brainstorm'), 'recusou: anulada'); igual(mao(f, 1), 0, 'nada comprado');
+});
+prova(SD, 'só mágica NÃO criatura: com Grizzly Bears do oponente na pilha a Denial não é oferecida (controle: com Brainstorm é)', () => {
+  const e = cena({ campo: [[0, 'Island']], mao: [[0, SD], A] }); oponenteConjura(e, 'Grizzly Bears', 2, 'Forest'); ok(e.perg && !e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === SD), 'criatura não é alvo');
+  const f = cena({ campo: [[0, 'Island']], mao: [[0, SD], A] }); oponenteConjura(f, 'Brainstorm', 2); ok(f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === SD), 'controle');
+});
+prova(SD, 'feroz: com criatura minha de poder 4+ (Urso com dois marcadores) anula MESMO se o oponente tem {1} (não oferece pagar)', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 2 } } }]], mao: [[0, SD], A] }); oponenteConjura(e, 'Brainstorm', 3); let ofereceu = false; respondeJ(e, SD, (p: any) => { if (p.tipo === 'aMenosQuePagar') { ofereceu = true; return pagaSim(p); } return -1; });
+  ok(!ofereceu, 'sem pergunta de pagar'); ok(cemit(e, 1).includes('Brainstorm'), 'anulada');
+});
+prova(SD, 'feroz exige poder 4 ou mais MEU: Hill Giant (3) não vale e a criatura de poder 4 do OPONENTE também não; então ele pode pagar', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Hill Giant']], mao: [[0, SD], A] }); oponenteConjura(e, 'Brainstorm', 3); let ofereceu = false; respondeJ(e, SD, (p: any) => { if (p.tipo === 'aMenosQuePagar') { ofereceu = true; return pagaSim(p); } return p.tipo === 'escolherCarta' ? 0 : -1; }); ok(ofereceu, 'poder 3: ele pode pagar');
+  const f = cena({ campo: [[0, 'Island'], [1, 'Grizzly Bears', { obj: { marc: { '+1/+1': 2 } } }]], mao: [[0, SD], A] }); oponenteConjura(f, 'Brainstorm', 3); let of2 = false; respondeJ(f, SD, (p: any) => { if (p.tipo === 'aMenosQuePagar') { of2 = true; return pagaSim(p); } return p.tipo === 'escolherCarta' ? 0 : -1; }); ok(of2, 'a criatura 4/4 dele não conta');
+});
+prova(SD, 'custa {U} (sem azul não conjura) e é instantânea', () => {
+  const e = cena({ campo: [[0, 'Mountain']], mao: [[0, SD], [0, 'Lightning Bolt'], A] }); oponenteConjura(e, 'Brainstorm', 2); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt'), 'instantânea Bolt (controle de prioridade)'); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === SD), 'sem azul');
+  const f = cena({ campo: [[0, 'Island']], mao: [[0, SD], A] }); oponenteConjura(f, 'Brainstorm', 2); ok(f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === SD), 'com azul: é instantânea e oferecida no turno dele');
+});
+
+// ───────── Flare of Denial: {1}{U}{U} instantâneo. Pode sacrificar uma criatura azul não ficha em vez de pagar o custo. Anule mágica alvo.
+const FD = 'Flare of Denial';
+const conjuraVariantes = (e: any, n: string) => e.perg.ops.filter((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n);
+prova(FD, 'pagando {1}{U}{U} anula qualquer mágica (Brainstorm e também criatura: Grizzly Bears)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, FD], A] }); oponenteConjura(e, 'Brainstorm', 1); respondeJ(e, FD); ok(cemit(e, 1).includes('Brainstorm'), 'anulada'); ok(cemit(e, 0).includes(FD));
+  const f = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, FD], A] }); oponenteConjura(f, 'Grizzly Bears', 2, 'Forest'); respondeJ(f, FD); ok(cemit(f, 1).includes('Grizzly Bears'), 'criatura anulada'); ok(!noCampo(f, 1).includes('Grizzly Bears'));
+});
+prova(FD, 'sem mana, sacrificando criatura AZUL não ficha (Ghostly Pilferer) anula: o Pilferer vai ao cemitério e a mágica é anulada', () => {
+  const e = cena({ campo: [[0, 'Ghostly Pilferer']], mao: [[0, FD], A] }); oponenteConjura(e, 'Brainstorm', 1); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === FD), 'oferecida sem mana: ' + tipos(e));
+  respondeJ(e, FD, ou(pega(e, 'Ghostly Pilferer', 0), sim)); ok(cemit(e, 0).includes('Ghostly Pilferer'), 'sacrificado'); ok(cemit(e, 1).includes('Brainstorm'), 'anulada'); ok(cemit(e, 0).includes(FD));
+});
+prova(FD, 'criatura NÃO azul (Grizzly Bears) e ficha azul não servem de custo: sem mana a Flare não é oferecida', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Mountain']], mao: [[0, FD], [0, 'Lightning Bolt'], A] }); oponenteConjura(e, 'Brainstorm', 1); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === FD), 'Urso verde não vale');
+  const f = cena({ campo: [[0, 'Ghostly Pilferer', { obj: { ficha: { n: 'Ghostly Pilferer', tipos: ['Creature'], cores: 'U', ci: 'U', pt: [2, 1], sub: ['Spirit', 'Rogue'] } } }], [0, 'Mountain']], mao: [[0, FD], [0, 'Lightning Bolt'], A] }); oponenteConjura(f, 'Brainstorm', 1); ok(!f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === FD), 'ficha azul não vale');
+  const g = cena({ campo: [[0, 'Mountain']], mao: [[0, FD], [0, 'Lightning Bolt'], A] }); oponenteConjura(g, 'Brainstorm', 1); ok(!g.perg.ops.some((o: any) => o.a === 'conjurar' && g.objs[o.id].n === FD), 'sem nada: não');
+});
+const opcaoFD = (alt: boolean) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => alt ? o.v && o.v.alt !== undefined : !o.v || o.v.alt === undefined) : -1;
+prova(FD, 'é uma ESCOLHA: com mana e Pilferer azul, pagando o custo normal o Pilferer fica e as Ilhas viram; escolhendo sacrificar, as Ilhas ficam desviradas', () => {
+  const e = cena({ campo: [[0, 'Ghostly Pilferer'], ...terrenos(3, 0, 'Island')], mao: [[0, FD], A] }); oponenteConjura(e, 'Brainstorm', 1); respondeJ(e, FD, opcaoFD(false)); ok(cemit(e, 1).includes('Brainstorm'), 'anulada'); ok(noCampo(e, 0).includes('Ghostly Pilferer'), 'Pilferer fica'); ok(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n === 'Island').every((o: any) => o.virada), 'três Ilhas viradas');
+  const f = cena({ campo: [[0, 'Ghostly Pilferer'], ...terrenos(3, 0, 'Island')], mao: [[0, FD], A] }); oponenteConjura(f, 'Brainstorm', 1); respondeJ(f, FD, ou(opcaoFD(true), pega(f, 'Ghostly Pilferer', 0))); ok(cemit(f, 1).includes('Brainstorm'), 'anulada'); ok(cemit(f, 0).includes('Ghostly Pilferer'), 'sacrificado'); ok(f.campo.map((i: number) => f.objs[i]).filter((o: any) => o.ctrl === 0 && o.n === 'Island').every((o: any) => !o.virada), 'Ilhas intactas');
+});
+prova(FD, 'controle: a ficha azul usada no caso anterior é mesmo azul e criatura', () => {
+  const f = cena({ campo: [[0, 'Ghostly Pilferer', { obj: { ficha: { n: 'Ghostly Pilferer', tipos: ['Creature'], cores: 'U', ci: 'U', pt: [2, 1], sub: ['Spirit', 'Rogue'] } } }]], mao: [A] }); const o = objN(f, 0, 'Ghostly Pilferer'); ok(M.temTipo(f, o, 'Creature') && String(M.dadoDe(f, o).cores).includes('U'), 'ficha azul criatura');
+});
+
+// ───────── Rings of Brighthearth: {3} artefato. Sempre que você ativa uma habilidade que não seja de mana, pode pagar {2}; se pagar, copie-a. Pode escolher novos alvos.
+const RB = 'Rings of Brighthearth';
+const anel = (campo: any[] = [], mao: any[] = [], extra: any[] = []) => cena({ campo: [[0, RB], ...campo, ...extra], mao: [...mao, A] });
+const falcaoMarc = (e: any) => mais1(objN(e, 0, 'Abzan Falconer'));
+prova(RB, 'custa {3} e é artefato; sem Rings o outlast do Falcão põe 1 marcador (controle)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Wastes'), mao: [[0, RB], A] }); joga(e, RB); const o = objN(e, 0, RB); ok(o && M.temTipo(e, o, 'Artifact') && !M.temTipo(e, o, 'Creature'));
+  const c = cena({ campo: [[0, 'Abzan Falconer'], [0, 'Plains'], [0, 'Wastes'], [0, 'Wastes']], mao: [A] }); ativa(c, 'Abzan Falconer'); resolveTudo(c); igual(falcaoMarc(c), 1);
+});
+prova(RB, 'ativei o outlast ({W}) e paguei {2}: a cópia resolve também → DOIS marcadores (3/4 → 4/5)', () => {
+  const e = anel([[0, 'Abzan Falconer'], [0, 'Plains'], [0, 'Wastes'], [0, 'Wastes']]); ativa(e, 'Abzan Falconer'); resolveTudo(e, ou(sim, pagaSim)); igual(falcaoMarc(e), 2, 'original + cópia'); ok(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n === 'Wastes').every((o: any) => o.virada), 'paguei {2}');
+});
+prova(RB, '"pode": recusando pagar {2} não há cópia (1 marcador, Wastes desviradas); com só {1} sobrando não há como pagar (sem cópia)', () => {
+  const e = anel([[0, 'Abzan Falconer'], [0, 'Plains'], [0, 'Wastes'], [0, 'Wastes']]); ativa(e, 'Abzan Falconer'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'naoPagar') : -1); igual(falcaoMarc(e), 1); ok(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n === 'Wastes').every((o: any) => !o.virada), 'Wastes intactas');
+  const f = anel([[0, 'Abzan Falconer'], [0, 'Plains'], [0, 'Wastes']]); ativa(f, 'Abzan Falconer'); resolveTudo(f, ou(sim, pagaSim)); igual(falcaoMarc(f), 1, 'sem {2}: só o original'); ok(!e.fim);
+});
+prova(RB, 'habilidade de MANA não dispara (Sol Ring pagando uma mágica não pergunta nem copia mana)', () => {
+  const e = anel([[0, 'Sol Ring'], [0, 'Wastes'], [0, 'Wastes']], [[0, 'Sol Ring']]); let perguntou = false; M.avancar(e); conj(e, 'Sol Ring'); resolveTudo(e, (p: any) => { if (p.tipo === 'talvez' || p.tipo === 'aMenosQuePagar') perguntou = true; return -1; }); ok(!perguntou, 'mana ou conjurar não pergunta'); ok(noCampo(e, 0).filter(n => n === 'Sol Ring').length === 2);
+});
+prova(RB, 'a cópia pode ter NOVO alvo: Cathar Commando destrói Sol Ring dele e a cópia destrói a Phyrexian Arena dele (ambas morrem)', () => {
+  const e = anel([[0, 'Cathar Commando'], [1, 'Sol Ring'], [1, 'Phyrexian Arena'], ...terrenos(3, 0, 'Wastes')]); let n = 0;
+  ativa(e, 'Cathar Commando', 0); resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') { const nome = n++ === 0 ? 'Sol Ring' : 'Phyrexian Arena'; return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === nome); } return sim(p) >= 0 ? sim(p) : pagaSim(p); });
+  ok(cemit(e, 1).includes('Sol Ring') && cemit(e, 1).includes('Phyrexian Arena'), 'os dois alvos destruídos: ' + cemit(e, 1) + ' / ' + n); ok(cemit(e, 0).includes('Cathar Commando'));
+});
+prova(RB, 'vale para habilidade de planeswalker (Liliana of the Veil +1 copiada: cada jogador descarta DUAS cartas)', () => {
+  const e = anel([[0, 'Liliana of the Veil'], [0, 'Wastes'], [0, 'Wastes']]); for (let i = 0; i < 3; i++) { e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); }
+  const m0 = mao(e), m1 = mao(e, 1); ativa(e, 'Liliana of the Veil', 0); resolveTudo(e, ou(sim, pagaSim)); igual(mao(e, 1), m1 - 2, 'ele descartou duas'); igual(mao(e), m0 - 2, 'eu também duas'); igual(marc(objN(e, 0, 'Liliana of the Veil'), 'loyalty') || objN(e, 0, 'Liliana of the Veil').leal, 4, 'lealdade só subiu 1 (a cópia não paga o custo)');
+});
+prova(RB, 'só MINHAS ativações: habilidade do OPONENTE (Falconer dele) não me dá cópia; e dois Rings dão duas cópias (3 marcadores)', () => {
+  const e = anel([[1, 'Abzan Falconer'], [1, 'Plains'], [1, 'Wastes'], [1, 'Wastes']]); e.turno.ativo = 1; e.perg = null; M.avancar(e); let perguntou = false;
+  for (let g = 0; e.perg && !(e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'ativar')) && g < 6; g++) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Abzan Falconer'); resolveTudo(e, (p: any) => { if (p.tipo === 'talvez' || p.tipo === 'aMenosQuePagar') perguntou = true; return -1; }); igual(mais1(objN(e, 1, 'Abzan Falconer')), 1, 'dele: um só'); ok(!perguntou, 'não pergunta a mim');
+  const f = anel([[0, 'Abzan Falconer'], [0, 'Plains'], ...terrenos(4, 0, 'Wastes')], [], [[0, RB]]); ativa(f, 'Abzan Falconer'); resolveTudo(f, ou(sim, pagaSim)); igual(falcaoMarc(f), 3, 'original + duas cópias');
+});
