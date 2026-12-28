@@ -190,3 +190,13 @@ prova('Narset of the Ancient Way', '−2: compra 1, descarta uma não-terreno de
     : p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Serra Angel'));
   ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'), 'descartou o Serra Angel'); ok(!noCampo(e, 1).includes('Serra Angel'), '4 de dano matou a 4/4');
 });
+
+prova('Ajani, Sleeper Agent', '+1: revela o topo; não sendo criatura nem planeswalker, PODE pôr no fundo (sim → fundo, não → fica no topo)', () => {
+  const AJ = 'Ajani, Sleeper Agent';
+  for (const fundo of [false, true]) {
+    const e = cena({ campo: [[0, AJ]] }); const g = e.jogs[0].zonas.grimorio, topo = g[g.length - 1];
+    ativa(e, AJ, 0);
+    resolveTudo(e, (p: any) => { const k = p.ops.findIndex((o: any) => o.a === (fundo ? 'sim' : 'nao') || o.z === (fundo ? 'fundo' : 'grimorio')); return k; });
+    const g2 = e.jogs[0].zonas.grimorio; igual(fundo ? g2[0] : g2[g2.length - 1], topo, fundo ? 'foi ao fundo' : 'ficou no topo');
+  }
+});
