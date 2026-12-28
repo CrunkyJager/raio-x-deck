@@ -158,3 +158,15 @@ prova('Tevesh Szat, Doom of Fools', '+1: sacrifica outra criatura e compra 2; se
     ok(!noCampo(e, 0).includes(GB), 'sacrificou'); igual(mao(e) - m, cmd ? 3 : 2, cmd ? 'comandante: 3' : 'comum: 2');
   }
 });
+
+prova('Nicol Bolas, Planeswalker', '−9 mirando planeswalker: 7 de dano nele, o controlador descarta 7 e sacrifica 7 permanentes', () => {
+  const NB = 'Nicol Bolas, Planeswalker';
+  const e = cena({ campo: [[0, NB], [1, 'Tevesh Szat, Doom of Fools'], ...Array(8).fill([1, GB])], mao: Array(8).fill([1, GB]) });
+  objN(e, 0, NB).marc = { loyalty: 9 };
+  if (!e.perg) M.avancar(e);
+  const i = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === NB && o.k === 2); ok(i >= 0, '−9 oferecido');
+  M.responder(e, i, (x: any) => x.turno.passo !== 'principal1');
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Tevesh Szat, Doom of Fools') : -1);
+  ok(!noCampo(e, 1).includes('Tevesh Szat, Doom of Fools'), 'planeswalker saiu'); igual([mao(e, 1), noCampo(e, 1).length], [1, 1], 'descartou 7 e sacrificou 7');
+  igual(vida(e, 1), 40, 'o jogador não levou dano');
+});

@@ -278,7 +278,8 @@ function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em ?? M.deQ
 export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
   const vivos = M.vivos(e);
   if (f.em && typeof f.em.alvo === 'number' && !f.quem) { const js = jogsAlvo(e, f.em.alvo, ctx); if (js.length) return js; }
-  if (quemAlvo(f.quem)) return jogsAlvo(e, f.quem.alvo, ctx);
+  if (quemAlvo(f.quem)) { const js = jogsAlvo(e, f.quem.alvo, ctx); if (js.length || !(ctx.alvos[f.quem.alvo] || []).some((a: AlvoEscolhido) => a.jog === undefined)) return js;
+    return [...new Set(lkisDe(e, { em: { alvo: f.quem.alvo } } as Efeito, ctx).map((l: Obj) => l.ctrl))].filter((j: number) => j !== undefined && !e.jogs[j].saiu); }   // "target player or planeswalker ... that player or that planeswalker's controller" (Nicol Bolas, Planeswalker −9): alvo permanente = quem o controlava
   switch (f.quem) {
     case undefined: case 'voce': return vivos.includes(ctx.voce) ? [ctx.voce] : []; case 'controladorDoFerido': return M.jogDaVez(e, f.quem, ctx, vivos);
     case 'cadaOponente': return vivos.filter(j => j !== ctx.voce);
