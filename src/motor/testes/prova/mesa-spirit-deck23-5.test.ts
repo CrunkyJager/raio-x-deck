@@ -127,3 +127,13 @@ prova('Faramir, Prince of Ithilien', 'IA: oponente com menos vida também quando
   igual(M.oponenteFraco(e, { j: 0, ops }), 1);
   igual(M.oponenteFraco(e, { j: 0, ops: [1, 2, 3].map(v => ({ a: 'jogador', v })) }), 1);
 });
+
+prova("Auntie's Snitch", 'Prowl {1}{B}: com 2 Pântanos só conjura depois que um Goblin ou Ladino seu causou dano de combate a jogador; sem isso precisa de 3', () => {
+  for (const rondou of [false, true]) {
+    const e = cena({ campo: [...terrenos(2, 0, 'Swamp')], mao: [[0, "Auntie's Snitch"]] });
+    if (rondou) e.jogs[0].danoCombT = { t: e.turno.n, sub: ['Goblin'] };
+    const s = e.jogs[0].zonas.mao[0];
+    igual(!!M.podeConjurar(e, 0, e.objs[s]), rondou, rondou ? 'pelo rondar' : 'sem dano de Goblin/Ladino');
+    if (rondou) { conjura(e, "Auntie's Snitch"); ok(noCampo(e, 0, "Auntie's Snitch"), 'entrou pelo rondar'); }
+  }
+});
