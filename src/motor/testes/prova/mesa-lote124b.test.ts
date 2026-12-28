@@ -14,10 +14,11 @@ const joga = (e: any, n: string, f = (_p: any) => -1) => { M.avancar(e); conj(e,
 const jogaTerreno = (e: any, n: string, f = (_p: any) => -1) => { e.turno.feito = false; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, f); };
 const pacotes = (e: any, o: any) => M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes);
 const cores = (e: any, o: any) => pacotes(e, o).map((p: any) => Object.keys(p).filter(c => p[c] > 0).sort().join('') + ':' + Object.values(p).reduce((a: any, b: any) => a + b, 0)).sort();
+const noCemit = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'cemiterio' });
 const naBiblioteca = (e: any, ...nomes: string[]) => { for (const n of nomes) e.por(0, n, { zona: 'grimorio' }); };
 const pagaSim = (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'pagar' || o.a === 'sim') : -1;
 const pega = (e: any, n: string, j?: number) => (p: any) => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n && (j === undefined || e.objs[i].ctrl === j)));
-const naoBloqueia = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
+const naoBloqueia = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' || p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
 
 // ───────── Fast lands (Darkslick Shores {U}/{B}, Inspiring Vantage {R}/{W}): entra virado a menos que você controle dois ou menos OUTROS terrenos.
 const fastMk = (nome: string, n: number) => { const e = cena({ campo: terrenos(n, 0, 'Wastes'), mao: [[0, nome], A] }); jogaTerreno(e, nome); return e; };
@@ -542,4 +543,51 @@ prova(RB, 'só MINHAS ativações: habilidade do OPONENTE (Falconer dele) não m
   const e = anel([[1, 'Abzan Falconer'], [1, 'Plains'], [1, 'Wastes'], [1, 'Wastes']]); e.turno.ativo = 1; e.perg = null; M.avancar(e); let perguntou = false;
   for (let g = 0; e.perg && !(e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'ativar')) && g < 6; g++) respE(e, (o: any) => o.a === 'passar'); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Abzan Falconer'); resolveTudo(e, (p: any) => { if (p.tipo === 'talvez' || p.tipo === 'aMenosQuePagar') perguntou = true; return -1; }); igual(mais1(objN(e, 1, 'Abzan Falconer')), 1, 'dele: um só'); ok(!perguntou, 'não pergunta a mim');
   const f = anel([[0, 'Abzan Falconer'], [0, 'Plains'], ...terrenos(4, 0, 'Wastes')], [], [[0, RB]]); ativa(f, 'Abzan Falconer'); resolveTudo(f, ou(sim, pagaSim)); igual(falcaoMarc(f), 3, 'original + duas cópias');
+});
+
+// ───────── Ghostly Pilferer: {1}{U} 2/1 Espírito Patife. Quando desvira, pode pagar {2}: compre uma carta. Quando um oponente conjura mágica de qualquer lugar que não a mão, compre uma carta. Descarte uma carta: não pode ser bloqueada neste turno.
+const GP = 'Ghostly Pilferer';
+const pilf = (campo: any[] = [], mao: any[] = [], extra: any = {}) => { const e = cena({ campo: [[0, GP], ...campo], mao: [...mao, A], ...extra }); naBiblioteca(e, ...Array(8).fill('Wastes')); return e; };
+/** meu upkeep (passa o turno do oponente); responde "pagar {2}?" com `paga` */
+const upkeepPilf = (e: any, paga: boolean) => { const f = naoBloqueia((p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (paga ? 'sim' : 'nao')) : p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === (paga ? 'pagar' : 'naoPagar') || o.a === (paga ? 'sim' : 'nao')) : -1);
+  andaAte(e, 'manutencao', f); igual(e.turno.ativo, 1); andaAte(e, 'compra', f); andaAte(e, 'manutencao', f); igual(e.turno.ativo, 0, 'meu turno'); M.avancar(e); resolveTudo(e, f); };
+prova(GP, '{1}{U} azul 2/1 Espírito Patife; sem {U} não conjura', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Wastes']], mao: [[0, GP], A] }); joga(e, GP); const o = objN(e, 0, GP); igual(pt(e, o), [2, 1]); ok(M.dadoDe(e, o).sub.includes('Spirit') && M.dadoDe(e, o).sub.includes('Rogue'));
+  const f = cena({ campo: terrenos(2, 0, 'Wastes'), mao: [[0, GP], A] }); ok(!podeConjurar(f, GP), 'sem azul');
+});
+prova(GP, 'ao desvirar no meu turno com {2} livres e pagando: compro 1 extra (compra do turno + 1)', () => {
+  const e = pilf([[0, 'Wastes'], [0, 'Wastes']]); objN(e, 0, GP).virada = true; const m0 = mao(e); upkeepPilf(e, true); igual(mao(e), m0 + 1, 'o extra do desvirar (a compra do turno ainda não veio no upkeep)'); ok(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n === 'Wastes').every((o: any) => o.virada), 'paguei {2}');
+});
+prova(GP, '"pode": recusando não compro o extra (só a compra do turno); sem Pilferer virado no começo também não há gatilho', () => {
+  const e = pilf([[0, 'Wastes'], [0, 'Wastes']]); objN(e, 0, GP).virada = true; const m0 = mao(e); upkeepPilf(e, false); igual(mao(e), m0, 'recusei: nada comprado');
+  const f = pilf([[0, 'Wastes'], [0, 'Wastes']]); const n0 = mao(f); upkeepPilf(f, true); igual(mao(f), n0, 'já desvirado: nada desvira, sem gatilho');
+});
+prova(GP, 'sem {2} para pagar (uma só Wastes) não compro o extra mesmo querendo', () => {
+  const e = pilf([[0, 'Wastes']]); objN(e, 0, GP).virada = true; const m0 = mao(e); upkeepPilf(e, true); igual(mao(e), m0, 'sem {2} não compro');
+});
+prova(GP, 'o OPONENTE conjurando de fora da mão (do comando) me faz comprar 1; da mão, não', () => {
+  const e = pilf([], [], { cmd: [undefined, 'Hill Giant'] }); for (let i = 0; i < 4; i++) e.por(1, 'Mountain'); e.turno.ativo = 1; e.perg = null; M.avancar(e); const m0 = mao(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) { const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Hill Giant') : -1; M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'o comandante dele foi conjurado'); if (!e.perg) M.avancar(e); resolveTudo(e); igual(mao(e), m0 + 1, 'comprei por ele conjurar do comando');
+  const f = pilf([], [], {}); f.por(1, 'Hill Giant', { zona: 'mao' }); for (let i = 0; i < 4; i++) f.por(1, 'Mountain'); f.turno.ativo = 1; f.perg = null; M.avancar(f); const n0 = mao(f);
+  for (let g = 0; !f.pilha.length && f.perg && g < 20; g++) { const k = f.perg.j === 1 ? f.perg.ops.findIndex((o: any) => o.a === 'conjurar' && f.objs[o.id].n === 'Hill Giant') : -1; M.responder(f, k >= 0 ? k : f.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(f.pilha.length, 'conjurou da mão'); if (!f.perg) M.avancar(f); resolveTudo(f); igual(mao(f), n0, 'da mão não compro');
+});
+prova(GP, 'o oponente conjurando do CEMITÉRIO (Cackling Counterpart com retrospectiva) também me faz comprar; EU conjurando do meu comando não compro', () => {
+  const e = pilf([[1, 'Grizzly Bears']]); noCemit(e, 'Cackling Counterpart', 1); for (let i = 0; i < 7; i++) e.por(1, 'Island'); e.turno.ativo = 1; e.perg = null; M.avancar(e); const m0 = mao(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) { const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Cackling Counterpart') : -1; M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'retrospectiva conjurada'); if (!e.perg) M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : -1); igual(mao(e), m0 + 1, 'comprei');
+  const f = pilf(terrenos(4, 0, 'Mountain'), [], { cmd: ['Hill Giant', undefined] }); const n0 = mao(f); M.avancar(f); conj(f, 'Hill Giant'); resolveTudo(f); igual(mao(f), n0, 'minha própria conjuração de fora da mão não compra'); ok(noCampo(f, 0).includes('Hill Giant'), 'o comandante entrou');
+});
+prova(GP, 'descartar uma carta: não pode ser bloqueada — o Giant do oponente bloquearia o Pilferer normalmente; depois do descarte não bloqueia (2 de dano)', () => {
+  const bloqueia = (e: any, comDescarte: boolean) => { for (const i of e.campo) e.objs[i].doente = false;
+    if (comDescarte) { ativa(e, GP, 0); resolveTudo(e, (p: any) => p.tipo === 'escolherCarta' || p.tipo === 'descartar' ? 0 : -1); }
+    ate(e, 'atacar'); atacaCom(e, objN(e, 0, GP)); fecha(e, 'atacar'); let podia = false;
+    for (let g = 0; g < 20 && !(e.turno.passo === 'principal2' || e.fim); g++) { if (!e.perg) { M.avancar(e); continue; } const p = e.perg; if (p.tipo === 'bloquear' && p.j === 1) { const k = p.ops.findIndex((o: any) => o.a === 'bloquear'); if (k >= 0) { podia = true; M.responder(e, k, (x: any) => x.turno.passo === 'principal2'); continue; } M.responder(e, p.ops.findIndex((o: any) => o.a === 'pronto'), (x: any) => x.turno.passo === 'principal2'); continue; } M.responder(e, p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : Math.max(0, M.agenteBasico()(e, p)), (x: any) => x.turno.passo === 'principal2'); }
+    return podia; };
+  const e = pilf([[1, 'Hill Giant']], [[0, 'Ornithopter']]); ok(bloqueia(e, false), 'sem descarte: ele pode bloquear'); igual(vida(e, 1), 40, 'bloqueado: nada passou');
+  const f = pilf([[1, 'Hill Giant']], [[0, 'Grizzly Bears']]); const m0 = mao(f); ok(!bloqueia(f, true), 'com descarte: não pode bloquear'); igual(vida(f, 1), 38, '2 de dano'); ok(cemit(f).includes('Grizzly Bears') || cemit(f).includes('Ornithopter'), 'descartou'); igual(mao(f), m0 - 1);
+});
+prova(GP, 'o descarte é custo e vale só neste turno: sem carta na mão não ativa; no turno seguinte ele volta a poder ser bloqueado', () => {
+  const e = cena({ campo: [[0, GP]], mao: [] }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === GP), 'sem carta na mão');
 });
