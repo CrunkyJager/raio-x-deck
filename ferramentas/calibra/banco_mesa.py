@@ -39,6 +39,11 @@ def um(path):
 FATIA = None
 faltam = [k for k in banco if k not in res or 'falha' in res[k]]
 if os.environ.get('LOTE'): faltam = faltam[:int(os.environ['LOTE'])]
+if os.environ.get('DESDE'):   # 28/12 (Felipe): só os decks que a mudança desde DESDE atinge (afetados.py); TODOS = sem filtro
+    sys.path.insert(0, D); from afetados import main as afetados
+    so, por = afetados(os.environ['DESDE']); print(f'decks atingidos: {por}', flush=True)
+    if so == '': print('nenhum deck do banco atingido: nada a medir'); sys.exit(0)
+    if so != 'TODOS': os.environ['SO'] = ','.join(x for x in [os.environ.get('SO', ''), so] if x)
 if os.environ.get('SO'): faltam = [k for k in faltam if any(x in k for x in os.environ['SO'].split(','))]   # T68: só estes decks (pedaço do nome)
 if os.environ.get('PARTE'):   # 16/12: PARTE=k/N roda só os decks de índice ≡ k (mod N) — banco dividido em N máquinas no CI
     # SOZINHOS (pedaços do nome, vírgula): decks longos ganham a última máquina só para eles (Vivi leva ~1 h)
