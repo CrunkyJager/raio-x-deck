@@ -31,6 +31,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     else if (c.vida) { if (vidaOk(c.vida)) ops.push({ a: 'pagar' }); }
     else if (c.dano) ops.push({ a: 'pagar' });
     else if (c.energia !== undefined) { if (((J.marc || {}).energy || 0) >= c.energia) ops.push({ a: 'pagar' }); }   // 107.14: {E} seu
+    else if (c.fx) ops.push({ a: 'pagar' });   // custo que é um efeito (jogar moedas: Karplusan Minotaur): sempre dá para fazer
     else if (c.sacrificar === 'este') { const o = e.objs[ctx.este]; if (o && o.zona === 'campo' && o.ctrl === j) ops.push({ a: 'pagar' }); }
     else if (c.virarOutros) { if (desviradas(e, c.virarOutros, j, ctx).length >= c.virarOutros.qtd) ops.push({ a: 'pagar' }); }
     else if (c.descartar) { if (J.zonas.mao.length >= c.descartar) ops.push({ a: 'pagar' }); }
@@ -48,6 +49,7 @@ export function pagouParaImpedir(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar)
     else if (c.vida) M.perderVida(e, j, c.vida, { pago: true });                                                      // CR 119.4
     else if (c.energia !== undefined) M.marcadorJogador(e, j, 'energy', c.energia, true);
     else if (c.dano) H.dano.fx(e, { op: 'dano', quem: 'cadaAtual', qtd: c.dano }, { ...ctx, cadaAtual: j }, ask);   // CR 120.3a
+    else if (c.fx) for (const x of c.fx) H[x.op].fx(e, x, ctx, ask);
     else if (c.sacrificar === 'este') M.mover(e, ctx.este, 'cemiterio', { sac: true });
     else if (c.virarOutros) {                                                                        // CR 701.26a: vira as escolhidas (dispara 'vira')
       const ids = escolherN(ask, j, 'virar', desviradas(e, c.virarOutros, j, ctx).map(o => o.id), c.virarOutros.qtd, { ctx: { op: 'virar' } });

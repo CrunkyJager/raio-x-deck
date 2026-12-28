@@ -41,7 +41,7 @@ prova(FG, 'controle: sem criatura para alvo não dá para conjurar', () => {
   ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id]?.n === FG));
 });
 
-// ── Karplusan Minotaur ({2}{R}{R} Minotaur Warrior 3/3) ── em falta só a escolha de não pagar a manutenção cumulativa (e sacrificar)
+// ── Karplusan Minotaur ({2}{R}{R} Minotaur Warrior 3/3) 
 const KM = 'Karplusan Minotaur';
 prova(KM, 'Creature — Minotaur Warrior 3/3', () => { const e = cena({ campo: [[0, KM]] }); const o = objN(e, 0, KM); igual([M.poder(e, o), M.resistencia(e, o)], [3, 3]); });
 prova(KM, '"Whenever you win a coin flip, this creature deals 1 damage to any target": ganhou → 1 de dano', () => {
@@ -70,6 +70,14 @@ prova(KM, 'manutenção cumulativa: 1 marcador de idade e 1 moeda; na manutenç�
     v = vida(e, 1); andaAte(e, 'compra', tiro); }); igual(e.turno.ativo, 0); return v - vida(e, 1); };
   igual(minhaManut(), 1, '1 moeda ganha = 1 de dano'); igual((km.marc as any)?.age, 1);
   igual(minhaManut(), 2, '2 moedas ganhas = 2 de dano'); igual((km.marc as any)?.age, 2);
+});
+
+prova(KM, '"Cumulative upkeep—Flip a coin": não pagar = sacrifica, sem jogar moeda', () => {
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); const km = objN(e, 0, KM); let viu = false, v = 0;
+  const nao = (p: any) => { if (p.tipo === 'aMenosQuePagar') { viu = p.ops.some((o: any) => o.a === 'pagar'); return p.ops.findIndex((o: any) => o.a === 'naoPagar'); } return -1; };
+  comMoedas([true], () => { andaAte(e, 'final', nao); while (e.turno.ativo !== 1) { andaAte(e, 'principal2', nao); andaAte(e, 'final', nao); }
+    v = vida(e, 1); andaAte(e, 'compra', nao); });
+  ok(viu, 'pagar era oferecido'); igual(km.zona, 'cemiterio', 'sacrificado'); igual(vida(e, 1), v, 'nenhuma moeda');
 });
 
 // ── Desperate Gambit ({R} instantânea) ──

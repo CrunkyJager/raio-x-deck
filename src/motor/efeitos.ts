@@ -49,6 +49,7 @@ const amqOk = (a: Efeito['aMenosQue']) => !!a && typeof a === 'object' && Object
     : a.custo.virarOutros ? typeof a.custo.virarOutros === 'object' && M.filtroOk(a.custo.virarOutros.f || {}) && Object.keys(a.custo.virarOutros).every(k => k === 'f' || k === 'qtd') && Number.isInteger(a.custo.virarOutros.qtd) && a.custo.virarOutros.qtd > 0   // "you may tap five untapped artifacts… If you do" (Thousand Moons Smithy)
     : a.custo.sacrificar === 'este' ? true                                         // "unless you sacrifice this" (Withercrown dá à encantada)
     : a.custo.sacrificar ? typeof a.custo.sacrificar === 'object' && M.filtroOk(a.custo.sacrificar.f || {}) && Object.keys(a.custo.sacrificar).every(k => k === 'f' || k === 'qtd') && (a.custo.sacrificar.qtd === undefined || Number.isInteger(a.custo.sacrificar.qtd))
+    : a.custo.fx ? Array.isArray(a.custo.fx) && a.custo.fx.length > 0 && M.fxSuportado(a.custo.fx, { topo: false })   // "Cumulative upkeep—Flip a coin" (Karplusan Minotaur): pagar = fazer o efeito
     : a.custo.exilarDe ? M.custoSuportado({ exilarDe: a.custo.exilarDe })            // "você pode exilar um card de criatura do seu cemitério" (Masked Vandal)
     : a.custo.energia ? (typeof a.custo.energia === 'object' ? qtdOk(a.custo.energia) : Number.isInteger(a.custo.energia) && a.custo.energia > 0)   // {E}
     : false) && (a.qtd === undefined || !!a.custo.mana);
