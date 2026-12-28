@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.354.0 — 28/12/2026 · 10 cartas com falta consertadas e provadas em jogo
+- Cartas que agora jogam inteiras: Auntie's Snitch, Earwig Squad, Tevesh Szat, Nicol Bolas (−9), Chandra Pyromaster, Narset (−2), Ajani, Astarion (Feed mira um oponente), Drowner of Truth (duas Eldrazi Spawn ao conjurar com {C}) e Chandra, Fire Artisan (o dano quando ela perde lealdade).
+- Motor: gatilho "quando marcadores saem dela" (custo de lealdade, dano e efeito de tirar); conserto na contagem de tamanho e na Court of Cunning.
+- Cartas provadas em jogo: 4390 → 4394 (81%). Decks da Mesa 719/719. Testes = linha de base.
+
 ## v0.353.0 — 28/12/2026 · deck do Okaun inteiro na Mesa; motor não quebra mais com o Faramir
 - Game of Chaos, Chance Encounter, Tavern Scoundrel e Zndrsplt provadas em jogo: moeda até alguém parar, aposta dobrando, marcador de sorte, Tesouros e compra por moeda ganha. Karplusan Minotaur: o oponente escolhe o alvo.
 - Conserto: a IA quebrava ao escolher o oponente do Faramir, Prince of Ithilien (deck da Éowyn no banco de 30); caso no Vitest.

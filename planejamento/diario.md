@@ -187,3 +187,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 28/12 12h20 v0.351.0: spirit23-64..67, spirit-deck23-1..5 (decks Gorbag e Okaun), wraith-faltas23-20..22, exarch-reprova62..65; testada.mjs conta constantes múltiplas; banco de 30 só nos decks atingidos (afetados.py); 4385/5427 testadas; testes = base.
 - 28/12 13h00 v0.352.0: cartas de moeda do Okaun (apostaDano, podeParar, conta moedas); 4389/5427 testadas; mesa 718/719; testes = base.
 - 28/12 14h45 v0.353.0: Game of Chaos, Chance Encounter, Tavern Scoundrel, Zndrsplt, escolheOponente (Minotaur); conserto oponenteFraco (Faramir/Éowyn); 4390/5427 testadas; mesa 719/719; banco 30 +1,55 (pioram 0); testes = base.
+- 28/12 15h30 v0.354.0: Snitch, Earwig, Tevesh, Bolas −9, Pyromaster, Narset −2, Ajani, Astarion, Drowner, Chandra Fire Artisan (evento marcadorTirado); conserto tamanho/Court of Cunning; 4394/5427 testadas; mesa 719/719; testes = base (run 52355472509).
