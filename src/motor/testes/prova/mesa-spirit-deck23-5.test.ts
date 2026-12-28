@@ -170,3 +170,13 @@ prova('Nicol Bolas, Planeswalker', '−9 mirando planeswalker: 7 de dano nele, o
   ok(!noCampo(e, 1).includes('Tevesh Szat, Doom of Fools'), 'planeswalker saiu'); igual([mao(e, 1), noCampo(e, 1).length], [1, 1], 'descartou 7 e sacrificou 7');
   igual(vida(e, 1), 40, 'o jogador não levou dano');
 });
+
+prova('Chandra, Pyromaster', '+1: 1 de dano no jogador alvo ou no planeswalker alvo, e 1 numa criatura alvo que não pode bloquear', () => {
+  const CP = 'Chandra, Pyromaster', TS = 'Tevesh Szat, Doom of Fools';
+  for (const pw of [false, true]) {
+    const e = cena({ campo: [[0, CP], [1, TS], [1, 'Llanowar Elves']] });
+    ativa(e, CP, 0);
+    resolveTudo(e, (p: any) => p.tipo !== 'alvo' ? -1 : p.ops.findIndex((o: any) => pw ? o.o !== undefined && e.objs[o.o].n === TS : o.jog === 1 || (o.o !== undefined && e.objs[o.o].n === 'Llanowar Elves')));
+    igual([vida(e, 1), objN(e, 1, TS).marc.loyalty], pw ? [40, 3] : [39, 4], pw ? 'planeswalker: −1 de lealdade' : 'jogador: −1 de vida');
+  }
+});
