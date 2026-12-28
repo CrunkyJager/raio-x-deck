@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.360.0 — 28/12/2026 · Plargg and Nassari joga inteira
+- Plargg and Nassari: no começo da manutenção cada jogador exila do topo até achar uma carta que não é terreno; um oponente escolhe uma das exiladas e você pode conjurar até duas das outras sem pagar o custo.
+- Motor: escolher objeto entre "as outras" exiladas (o oponente tira uma; a IA dele tira a de maior valor).
+- Cartas provadas em jogo: 4426/5427 (81,6%). Decks da Mesa 719/719.
+
 ## v0.359.0 — 28/12/2026 · Lote 124b (23 cartas) e Gonti, Night Minister jogam inteiras
 - Gonti, Night Minister: quando uma criatura causa dano de combate a um oponente, o controlador dela olha o topo do grimório desse oponente, exila uma virada e só ele pode vê-la e jogá-la.
 - Lote 124b provado em jogo (23 cartas): fast lands, Tangled Islet, Radiant Fountain, Sunbaked Canyon, Crawlspace, Abzan Falconer, Eldrazi Monument, Rhox Faithmender, Kessig Flamebreather, Cathar Commando, Disciple of Bolas, Twitching Doll, Ganax, Guide of Souls, Lae'zel, Stubborn Denial, Flare of Denial, Rings of Brighthearth, Ghostly Pilferer. Rankle, Master of Pranks segue com falta anotada (escolher qualquer número de modos).
