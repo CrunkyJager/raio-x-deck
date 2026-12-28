@@ -1,0 +1,97 @@
+// src/motor/testes/prova/mesa-exarch28-1.test.ts — FARSEER 28/12 (o lote do EXARCH na nuvem não rodou): cartas de moeda do deck Okaun/Zndrsplt.
+// O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
+import { prova, cena, M, ok, igual, naZona, respE, resolveTudo, objN, terrenos, ate, atacaCom, fecha, andaAte } from './ajuda';
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
+const comMoedas = <T,>(seq: boolean[], fn: () => T): T => { const A = M.aleat; let i = 0;
+  try { M.aleat = () => (seq[Math.min(i++, seq.length - 1)] ? 0.9 : 0.1); return fn(); } finally { M.aleat = A; } };
+const MT = 'Mountain', GB = 'Grizzly Bears', OK = 'Okaun, Eye of Chaos';
+
+// ── Fiery Gambit ({2}{R} feitiço) ──
+const FG = 'Fiery Gambit';
+// k = quantas moedas no máximo (a escolha de parar); seq = o que sai
+const gambit = (seq: boolean[], k = 3, extra: any[] = []) => {
+  const e = cena({ jogs: 3, campo: [...terrenos(3, 0, MT), [1, GB], ...extra], mao: [[0, FG]] });
+  for (let i = 0; i < 12; i++) e.por(0, 'Wastes', { zona: 'grimorio' });
+  const v = [vida(e, 1), vida(e, 2)], m0 = mao(e) - 1;
+  comMoedas(seq, () => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === FG);
+    resolveTudo(e, (p: any) => { return p.tipo === 'escolha' && p.ops?.[0]?.v !== undefined ? p.ops.findIndex((o: any) => o.v === k) : -1; }); });
+  return { e, urso: naZona(e, 1, 'cemiterio').includes(GB), dano: [v[0] - vida(e, 1), v[1] - vida(e, 2)], compra: mao(e) - m0,
+    viradas: Object.values(e.objs).filter((o: any) => o.zona === 'campo' && o.ctrl === 0 && o.n === MT && o.virada).length };
+};
+prova(FG, 'ganhou 3 de 3: 3 de dano na criatura alvo, 6 em cada oponente, compra nove e desvira os terrenos', () => {
+  const r = gambit([true]); ok(r.urso, 'Urso morto'); igual(r.dano, [6, 6]); igual(r.compra, 9); igual(r.viradas, 0);
+  ok(naZona(r.e, 0, 'cemiterio').includes(FG));
+});
+prova(FG, 'parou depois de 2 vitórias: 3 na criatura e 6 em cada oponente, não compra nem desvira', () => {
+  const r = gambit([true], 2); ok(r.urso); igual(r.dano, [6, 6]); igual(r.compra, 0); igual(r.viradas, 3);
+});
+prova(FG, 'parou depois de 1 vitória: só os 3 de dano na criatura', () => {
+  const r = gambit([true], 1); ok(r.urso); igual(r.dano, [0, 0]); igual(r.compra, 0);
+});
+prova(FG, 'ganhou 2 e perdeu a 3ª: "if you lose a flip, ~ has no effect" — nada acontece', () => {
+  const r = gambit([true, true, false]); ok(!r.urso, 'Urso vivo'); igual(r.dano, [0, 0]); igual(r.compra, 0);
+});
+prova(FG, 'perdeu a 1ª: nada acontece', () => { const r = gambit([false]); ok(!r.urso); igual(r.dano, [0, 0]); });
+prova(FG, 'as moedas ganhas antes da perda ainda contam como vitórias (Okaun dobra 2 vezes)', () => {
+  const r = gambit([true, true, false], 3, [[0, OK]]); const o = objN(r.e, 0, OK); igual(M.poder(r.e, o), 3 * 4);
+});
+prova(FG, 'controle: sem criatura para alvo não dá para conjurar', () => {
+  const e = cena({ campo: [...terrenos(3, 0, MT)], mao: [[0, FG]] }); if (!e.perg) M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id]?.n === FG));
+});
+
+// ── Karplusan Minotaur ({2}{R}{R} Minotaur Warrior 3/3) ── manutenção cumulativa e "lose a flip → alvo à escolha do oponente" ficam em falta
+const KM = 'Karplusan Minotaur';
+prova(KM, 'Creature — Minotaur Warrior 3/3', () => { const e = cena({ campo: [[0, KM]] }); const o = objN(e, 0, KM); igual([M.poder(e, o), M.resistencia(e, o)], [3, 3]); });
+prova(KM, '"Whenever you win a coin flip, this creature deals 1 damage to any target": ganhou → 1 de dano', () => {
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); const v = vida(e, 1); const km = objN(e, 0, KM);
+  M.evento(e, { ev: 'ganhaMoeda', j: 0 }); if (!e.perg) M.avancar(e);
+  resolveTudo(e, (p: any) => p.ops ? p.ops.findIndex((o: any) => o.j === 1 || o.jog === 1) : -1); igual(v - vida(e, 1), 1); igual(km.dano || 0, 0);
+});
+prova(KM, 'controle: o oponente ganhar a moeda não dispara', () => {
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); M.evento(e, { ev: 'ganhaMoeda', j: 1 }); ok(!(e.pend || []).length && !e.pilha.length);
+});
+
+// ── Desperate Gambit ({R} instantânea) ──
+const DG = 'Desperate Gambit', LB = 'Lightning Bolt', SH = 'Shock';
+// conjura o Gambit (escolhe o Raio na pilha como fonte) e depois o Raio resolve no oponente
+const gambito = (cara: boolean, fonte = LB) => {
+  const e = cena({ jogs: 2, campo: [...terrenos(2, 0, MT)], mao: [[0, DG], [0, LB]] }); const v = vida(e, 1);
+  comMoedas([cara], () => {
+    if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LB);
+    const alvoOp = (p: any) => p.ops.findIndex((o: any) => o.j === 1 || o.jog === 1);
+    while (e.perg && e.perg.tipo !== 'acao') M.responder(e, Math.max(0, alvoOp(e.perg)));   // Raio no oponente, fica na pilha
+    respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DG);
+    resolveTudo(e, (p: any) => p.ops ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === fonte) : -1);
+  });
+  ok(naZona(e, 0, 'cemiterio').includes(LB), 'o Raio resolveu'); igual(vida(e, 0), 40, 'nada em mim');
+  return v - vida(e, 1);
+};
+prova(DG, 'ganhou: a fonte escolhida (Lightning Bolt na pilha) causa o dobro — 6', () => { igual(gambito(true), 6); });
+prova(DG, 'perdeu: o próximo dano dela é prevenido — 0', () => { igual(gambito(false), 0); });
+prova(DG, '"the next time": só a primeira vez dobra (um 2º dano da mesma criatura vem normal)', () => {
+  const e = cena({ jogs: 2, campo: [[0, 'Prodigal Pyromancer'], ...terrenos(1, 0, MT)], mao: [[0, DG]] }); const v = vida(e, 1);
+  const pp = objN(e, 0, 'Prodigal Pyromancer'); pp.doente = false; pp.entrouT = -1;
+  comMoedas([true], () => { conjDG(e); });
+  const q1 = M.substDano(e, 1, { fonte: pp, jog: 1 }), q2 = M.substDano(e, 1, { fonte: pp, jog: 1 });
+  igual([q1, q2], [2, 1]); igual(vida(e, 1), v);
+});
+const conjDG = (e: any) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DG); resolveTudo(e); };
+prova(DG, 'controle: a fonte é sua — a do oponente não é oferecida', () => {
+  const e = cena({ jogs: 2, campo: [...terrenos(1, 0, MT), [1, GB]], mao: [[0, DG]] }); let viu: string[] = [];
+  comMoedas([true], () => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DG);
+    resolveTudo(e, (p: any) => { if (p.ctx?.fonteDano) viu = p.ops.map((o: any) => e.objs[o.o].n); return -1; }); });
+  ok(!viu.includes(GB), 'Urso do oponente: ' + viu);
+});
+
+// ── Impulsive Maneuvers ({2}{R}{R} encantamento) ──
+const IM = 'Impulsive Maneuvers';
+const manobra = (cara: boolean) => {
+  const e = cena({ jogs: 2, campo: [[0, IM], [0, GB]] }); const v = [vida(e, 0), vida(e, 1)];
+  const o = objN(e, 0, GB); o.doente = false; o.entrouT = -1;
+  comMoedas([cara], () => { ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar'); resolveTudo(e); andaAte(e, 'fimCombate'); });
+  return [v[0] - vida(e, 0), v[1] - vida(e, 1)];
+};
+prova(IM, 'criatura ataca e ganhou a moeda: dano de combate em dobro (Urso 2 → 4)', () => { igual(manobra(true), [0, 4]); });
+prova(IM, 'perdeu a moeda: o dano de combate dela é prevenido', () => { igual(manobra(false), [0, 0]); });

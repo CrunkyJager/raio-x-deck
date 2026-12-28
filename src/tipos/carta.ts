@@ -1917,6 +1917,8 @@ export interface RxFx {
    * rolarDado com moeda: "flip a coin until you lose a flip" (Okaun, Eye of Chaos, 705): joga até perder; {conta:{de:'resultado'}} = quantas ganhou. Cada moeda ganha dispara o evento ganhaMoeda
    */
   atePerder?: true;
+  /** com atePerder: "or choose to stop flipping. If you lose a flip, ~ has no effect" (Fiery Gambit): perdeu → resultado 0 */
+  podeParar?: true;
   /**
    * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
    */
@@ -3247,6 +3249,7 @@ export interface RxContagem {
         | 'jogadores'
         | 'X'
         | 'resultado'
+        | 'moedas'
         | 'dado'
         | 'dadoOutro'
         | 'escolhido'

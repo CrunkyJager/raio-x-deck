@@ -2,7 +2,7 @@
 // Antes: um nome por combinação (poderDoAlvo, vmDoEvento, maiorDescarte, somaPoder…), cada carta nova criava outro.
 // Agora a quantidade é  {conta: {de, o, junta?, marc?, cores?}, mult?, soma?, divCima?, metade?}:
 //   de    = DE QUEM/ONDE se conta: 'este' | {alvo:N} | 'evento' | 'sacrificadas' | 'exiladasCusto' | 'lembradas' | 'cada' | {f: filtro} | 'atacado'
-//           | 'voce' | 'oponentes' | 'jogadores' | 'turno' | 'combate' | 'X' | 'resultado' | 'se' | 'escolhido'
+//           | 'voce' | 'oponentes' | 'jogadores' | 'turno' | 'combate' | 'X' | 'resultado' | 'moedas' | 'se' | 'escolhido'
 //   o     = O QUE se lê: 'quantos' | 'poder' | 'resist' | 'vm' | 'cores' | 'marcadores' (marc = tipo) | 'vida' | 'mao'
 //           | 'grimorio' | 'devocao' (cores) | 'magias' | 'descartes' | 'ataques' | 'atacantes' | 'atacantesEmVoce' | 'dano'
 //           | 'tipos' (junta 'diferentes': delirium) | 'resolucoesDestaHab' (de 'turno': Omnath) | 'poderAcimaDeste' (de {alvo:N}) …
@@ -47,7 +47,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return o === 'quantos' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom Rogue
     case 'jogadores': return o === 'quantos' ? chaves(c, []) : o === 'marcadores' ? chaves(c, ['marc', 'junta']) && typeof c.marc === 'string' && !!c.marc && c.junta === 'soma' : o === 'cemiterio' ? chaves(c, ['min']) && Number.isInteger(c.min)   // "each graveyard with seven or more cards" (Master of Lake-town)
       : ((o === 'vida' && j === 'maior') || (o === 'grimorio' && j === 'menor')) && chaves(c, ['junta']);   // maior vida (Preacher); menor grimório (Shelldock)
-    case 'X': case 'resultado': case 'dado': case 'dadoOutro': return chaves(c, []) && o === undefined;
+    case 'X': case 'resultado': case 'moedas': case 'dado': case 'dadoOutro': return chaves(c, []) && o === undefined;
     case 'custo': return o === 'marcadores' && chaves(c, []);   // os marcadores tirados no custo ("that much damage", Arcee)
     case 'lembradas': return M.lembradasOk(o, j, c) && chaves(c, ['junta', 'f']);   // fx/extra.ts
     case 'evento': if (o === 'alvos') return chaves(c, ['f']) && !!c.f && M.filtroOk(c.f);   // "that many": quantos alvos da mágica do evento batem no filtro (Arcee)
@@ -73,7 +73,7 @@ function estOk(c: Contagem) {
 M.contaOk = (c: Contagem, onde: 'efeito' | 'est' | 'cond' = 'efeito') => {
   if (!nova(c) || !base(c)) return false;
   if (onde === 'efeito') return true; if (estOk(c)) return true;
-  return onde === 'cond' && (c.de === 'atacado' || ['sacrificadas', 'exiladasCusto', 'X', 'escolhido'].includes(c.de) || c.de === 'custo' || c.de === 'resultado' || c.de === 'dado' || c.de === 'dadoOutro' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && (c.junta === undefined || c.junta === 'repetidas')) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'dano' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta' || c.o === 'poder')) || c.de === 'combate' || c.de === 'cada' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
+  return onde === 'cond' && (c.de === 'atacado' || ['sacrificadas', 'exiladasCusto', 'X', 'escolhido'].includes(c.de) || c.de === 'custo' || c.de === 'resultado' || c.de === 'moedas' || c.de === 'dado' || c.de === 'dadoOutro' || c.de === 'reveladas' || temAlvo(c) || (c.de === 'este' && (c.o === 'poder' || c.o === 'resist' || c.o === 'kicker')) || (c.de === 'lembradas' && (c.junta === undefined || c.junta === 'repetidas')) || (c.de === 'evento' && (c.o === 'quantos' || c.o === 'dano' || c.o === 'mao' || (c.o === 'marcadores' && !!c.marc) || c.o === 'vm' || c.o === 'manaGasta' || c.o === 'poder')) || c.de === 'combate' || c.de === 'cada' || (c.de === 'turno' && (c.o === 'ataques' || c.o === 'sacrificadas' || c.o === 'resolucoesDestaHab' || c.o === 'entraram' || c.o === 'vidaGanha')));
 };
 M.contaEstOk = (c: Contagem) => M.contaOk(c, 'est');
 
@@ -165,7 +165,7 @@ M.contar = (e, c, ctx: any = {}) => {
     case 'jogadores': if (o === 'marcadores') return M.vivos(e).reduce((t, jj) => { const J = e.jogs[jj]; return t + (c.marc === 'poison' ? J.veneno || 0 : (J.marc || {})[c.marc] || 0); }, 0);   // "the total number of rad counters among players" (Vault 12)
       return o === 'grimorio' ? Math.min(...M.vivos(e).map(j => e.jogs[j].zonas.grimorio.length)) : o === 'vida' ? Math.max(...M.vivos(e).map(j => e.jogs[j].vida)) : o === 'cemiterio' ? M.vivos(e).filter(j => e.jogs[j].zonas.cemiterio.length >= c.min).length : M.vivos(e).length;
     case 'X': return ctx.x || 0; case 'reveladas': return M.somaReveladas(e, ctx, o);   // custo "revele" (custosalt.ts)
-    case 'custo': return ctx.tirados || 0; case 'resultado': case 'dado': case 'dadoOutro': return ctx[c.de] || 0; case 'escolhido': return M.escolhidoN(ctx, o, e);
+    case 'custo': return ctx.tirados || 0; case 'resultado': case 'moedas': case 'dado': case 'dadoOutro': return ctx[c.de] || 0; case 'escolhido': return M.escolhidoN(ctx, o, e);
     case 'lembradas': {
       if (c.junta === 'controladores') return M.controladoresLembrados(e, ctx);   // as do efeito anterior (Caustic Bronco); jogadores distintos: Shai-Hulud
       if (o === 'tipos' || o === 'cores') return M.juntaLembradas(e, ctx, c);   // tipos diferentes: Kefka; cores repetidas: Sphinx's Tutelage (fx/extra.ts)

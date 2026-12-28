@@ -26,6 +26,34 @@ Object.assign(H, {
       M.log(e, e.jogs[ctx.voce].nome, 'escolhe a fonte', x.n);
     },
   },
+  // "Choose a source you control and flip a coin. If you win the flip, the next time that source would deal damage this turn,
+  // it deals double that damage instead. If you lose the flip, the next time it would deal damage this turn, prevent that
+  // damage." (Desperate Gambit; Impulsive Maneuvers com combate e a criatura do evento). Escolhe a fonte ANTES da moeda
+  // (a ordem do texto; pergunta antes de mexer no estado), joga a moeda (rolarDado: ganhaMoeda, Okaun) e deixa um escudo
+  // _uma na fonte: dobrar ou prevenir, a qualquer recebedor, some na primeira vez (substdano.ts)
+  apostaDano: {
+    campos: ['combate'],
+    qtd: (q: unknown) => q === undefined,
+    ok: (f: Efeito) => f.quem === undefined && (f.em === undefined || f.em === 'doEvento') && (f.combate === undefined || f.combate === true),
+    fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
+      let x: Obj | undefined;
+      if (f.em === 'doEvento') x = objsDe(e, f, ctx)[0];
+      else {   // "a source you control": permanente sua ou mágica sua na pilha (609.7a, não é alvo)
+        const pilha = [...e.pilha].reverse().map(id => e.objs[id]).filter(o => o && !o.hab && o.id !== ctx.item && o.ctrl === ctx.voce);
+        const ops = [...pilha, ...e.campo.map(id => e.objs[id]).filter(o => o.ctrl === ctx.voce)].map(o => ({ o: o.id }));
+        if (!ops.length) return;
+        const k = ask ? ask(ctx.voce, 'alvo', ops, { fonteDano: true }) : null; x = e.objs[(k && k.o) ?? ops[0].o];
+      }
+      if (!x) return;
+      const c: Ctx = { ...ctx }; H.rolarDado.fx(e, { op: 'rolarDado', lados: 2, moeda: true } as Efeito, c, ask);
+      const ganhou = (c.resultado || 0) > 0, C = e.objs[ctx.item] || e.objs[ctx.este];
+      const s = { ev: 'dano', _uma: true, muda: ganhou ? { mult: 2 } : { prevenir: true }, ...(f.combate ? { combate: true } : {}),
+        _fonte: { id: x.id, ts: x.ts }, _ctrl: ctx.voce };
+      const t = { ctrl: ctx.voce, est: [], subst: [s], gat: [], n: C ? C.n : '?', este: null, ids: null, fim: 'turno' as const, ts: ++e.ts };
+      (e.efTemp || (e.efTemp = [])).push(t);
+      M.log(e, x.n, ganhou ? 'causa o dobro da próxima vez' : 'tem o próximo dano prevenido');
+    },
+  },
   // "Prevent the next 2 damage that would be dealt to target legendary creature this turn" (Eiganjo Castle; CR 615.7): escudo de
   // qtd pontos no objeto alvo (id+ts: saiu de zona, acabou, 400.7), gasto ponto a ponto por qualquer fonte até o fim do turno
   prevenirProximo: {
