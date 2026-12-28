@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-spirit-deck23-5.test.ts — SPIRITSEER nuvem 23/12: cartas novas dos decks Gorbag of Minas Morgul e Okaun/Zndrsplt (moedas).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. O grimório da cena é só Wastes. Parte em `falta` não se testa.
-import { prova, cena, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, ate, atacaCom, fecha, andaAte, podeConjurar, ativa } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const vida = (e: any, j: number) => e.jogs[j].vida;
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
@@ -146,5 +146,15 @@ prova('Earwig Squad', 'Prowl {2}{B}: pelo rondar entra e exila 3 cartas do grim�
     conjura(e, 'Earwig Squad', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
     ok(noCampo(e, 0, 'Earwig Squad'), 'entrou');
     igual([g - e.jogs[1].zonas.grimorio.length, e.jogs[1].zonas.exilio.length - x], rondou ? [3, 3] : [0, 0], rondou ? 'rondar: 3 exiladas' : 'normal: nada');
+  }
+});
+
+prova('Tevesh Szat, Doom of Fools', '+1: sacrifica outra criatura e compra 2; se era comandante, compra 3', () => {
+  for (const cmd of [false, true]) {
+    const e = cena({ campo: [[0, 'Tevesh Szat, Doom of Fools'], [0, GB]] });
+    const b = objN(e, 0, GB); if (cmd) b.cmd = true;
+    const m = mao(e);
+    ativa(e, 'Tevesh Szat, Doom of Fools', 1); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+    ok(!noCampo(e, 0).includes(GB), 'sacrificou'); igual(mao(e) - m, cmd ? 3 : 2, cmd ? 'comandante: 3' : 'comum: 2');
   }
 });
