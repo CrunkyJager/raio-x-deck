@@ -49,7 +49,7 @@ prova(ST, 'perdeu a moeda: nada de turno extra', () => { igual(stitch(false), [0
 // ── Tavern Scoundrel ({1}{R} Human Rogue 1/3) ──
 const TS = 'Tavern Scoundrel';
 const pegaUrso = (e: any) => (p: any) => p.ops ? p.ops.findIndex((o: any) => (o.o !== undefined && e.objs[o.o]?.n === GB) || (o.id !== undefined && p.tipo !== 'acao' && e.objs[o.id]?.n === GB)) : -1;
-prova(TS, '{1}, {T}, Sacrifice another permanent: Flip a coin — paga com a Montanha, vira e sacrifica o Urso (o gatilho dos Tesouros fica em falta)', () => {
+prova(TS, '{1}, {T}, Sacrifice another permanent: Flip a coin — paga com a Montanha, vira e sacrifica o Urso', () => {
   comMoeda(true, () => {
     const e = cena({ campo: [[0, TS], [0, MT], [0, GB]] }); const t = objN(e, 0, TS); igual(pt(e, t), [1, 3]); t.doente = false; t.entrouT = -1;
     M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === TS); resolveTudo(e, pegaUrso(e));
@@ -57,6 +57,13 @@ prova(TS, '{1}, {T}, Sacrifice another permanent: Flip a coin — paga com a Mon
     ok(M.fxSuportado(M.dadoDe(e, objN(e, 0, TS)).atv[0].fx), 'a moeda é efeito que o motor faz');
   });
 });
+const tavern = (cara: boolean) => comMoeda(cara, () => {
+  const e = cena({ campo: [[0, TS], [0, MT], [0, GB]] }); const t = objN(e, 0, TS); t.doente = false; t.entrouT = -1;
+  M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === TS); resolveTudo(e, pegaUrso(e));
+  return noCampo(e, 0).filter((n: string) => n === 'Treasure').length;
+});
+prova(TS, 'Whenever you win one or more coin flips, create two Treasure tokens: ganhou → 2 Tesouros', () => { igual(tavern(true), 2); });
+prova(TS, 'controle: perdeu a moeda → nenhum Tesouro', () => { igual(tavern(false), 0); });
 prova(TS, 'controle: sozinho (sem outra permanente) não ativa', () => {
   const e = cena({ campo: [[0, TS]] }); const t = objN(e, 0, TS); t.doente = false; t.entrouT = -1; M.avancar(e);
   ok(!e.perg || !e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === TS), 'sem {1} nem o que sacrificar');
@@ -97,7 +104,18 @@ prova(YU, 'ganhou as cinco: neste turno conjura da mão sem pagar (Hill Giant se
 
 // ── Zndrsplt, Eye of Wisdom ({4}{U} Homunculus 1/4) ──
 const ZN = 'Zndrsplt, Eye of Wisdom';
-prova(ZN, 'Legendary Creature 1/4 com parceiro com Okaun (as moedas até perder e a compra por moeda ganha ficam em falta)', () => {
+prova(ZN, 'Legendary Creature 1/4 com parceiro com Okaun', () => {
   const e = cena({ campo: [...terrenos(5, 0, IS)], mao: [[0, ZN]] }); conjura(e, ZN); const o = objN(e, 0, ZN); igual(pt(e, o), [1, 4]);
   ok(M.dadoDe(e, o).kw.some((k: any) => k.k === 'parceiroCom' && k.de === 'Okaun, Eye of Chaos'));
 });
+prova(ZN, 'Partner with: ao entrar, o jogador alvo pode pôr o Okaun do grimório na mão', () => {
+  const e = cena({ campo: [...terrenos(5, 0, IS)], mao: [[0, ZN]] }); e.por(0, 'Okaun, Eye of Chaos', { zona: 'grimorio' });
+  conjura(e, ZN, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 0) : -1);
+  ok(naZona(e, 0, 'mao').includes('Okaun, Eye of Chaos'), 'Okaun na mão: ' + naZona(e, 0, 'mao'));
+});
+const zndr = (seq: boolean[]) => {
+  const e = cena({ campo: [[0, ZN]] }); andaAte(e, 'inicioCombate'); const m0 = mao(e);
+  comMoedas(seq, () => { if (!e.perg) M.avancar(e); resolveTudo(e); }); return mao(e) - m0;
+};
+prova(ZN, 'início do combate: moedas até perder; cada moeda ganha compra 1 (ganha, ganha, perde → compra 2)', () => { igual(zndr([true, true, false]), 2); });
+prova(ZN, 'controle: perdeu a primeira → não compra', () => { igual(zndr([false]), 0); });
