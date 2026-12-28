@@ -1,0 +1,34 @@
+{
+ "cloud-ex-soldier/voltron": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "the-wise-mothman/plus-1-plus-1-counters": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "breya-etherium-shaper/artifacts": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "go-shintai-of-lifes-origin/enchantress": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "vivi-ornitier/spellslinger": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "teysa-karlov/aristocrats": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "omnath-locus-of-creation/landfall": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ },
+ "isshin-two-heavens-as-one/aggro": {
+  "falha": "Page.wait_for_function: Timeout 60000ms exceeded.",
+  "erros": []
+ }
+}

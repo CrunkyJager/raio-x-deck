@@ -95,3 +95,33 @@ const manobra = (cara: boolean) => {
 };
 prova(IM, 'criatura ataca e ganhou a moeda: dano de combate em dobro (Urso 2 → 4)', () => { igual(manobra(true), [0, 4]); });
 prova(IM, 'perdeu a moeda: o dano de combate dela é prevenido', () => { igual(manobra(false), [0, 0]); });
+
+// ── Game of Chaos ({R}{R}{R} feitiço) ── a decisão de continuar é de quem ganhou a última; aposta 1, 2, 4…
+const GC = 'Game of Chaos';
+// seq = moedas (true = eu ganho); cont = respostas de "jogar de novo" na ordem (true = continua)
+const caos = (seq: boolean[], cont: boolean[], extra: any[] = [], vidaOp?: number) => {
+  const e = cena({ jogs: 2, campo: [...terrenos(3, 0, MT), ...extra], mao: [[0, GC]] }); if (vidaOp) e.jogs[1].vida = vidaOp;
+  const v0 = [vida(e, 0), vida(e, 1)]; let k = 0; const quem: number[] = [];
+  comMoedas(seq, () => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === GC);
+    resolveTudo(e, (p: any) => { if (p.tipo !== 'escolha' || p.ops?.[0]?.v === undefined) return -1; quem.push(p.j);
+      const c = cont[Math.min(k++, cont.length - 1)]; return p.ops.findIndex((o: any) => o.v === (c ? 1 : 0)); }); });
+  return { e, eu: vida(e, 0) - v0[0], op: vida(e, 1) - v0[1], quem };
+};
+prova(GC, 'ganhou a 1ª e parou: ganha 1 de vida e o oponente perde 1', () => {
+  const r = caos([true], [false]); igual([r.eu, r.op], [1, -1]); igual(r.quem, [0]); ok(naZona(r.e, 0, 'cemiterio').includes(GC));
+});
+prova(GC, 'perdeu a 1ª: perde 1, o oponente ganha 1, e QUEM DECIDE é o oponente', () => {
+  const r = caos([false], [false]); igual([r.eu, r.op], [-1, 1]); igual(r.quem, [1]);
+});
+prova(GC, 'a aposta dobra a cada moeda: ganha (1), ganha (2), perde (4) e o oponente para → −1 eu, +1 ele', () => {
+  const r = caos([true, true, false], [true, true, false]); igual([r.eu, r.op], [1 + 2 - 4, -1 - 2 + 4]); igual(r.quem, [0, 0, 1]);
+});
+prova(GC, 'ganha, perde (o oponente continua), ganha: +1 −2 +4 = +3 para mim', () => {
+  const r = caos([true, false, true], [true, true, false]); igual([r.eu, r.op], [3, -3]); igual(r.quem, [0, 1, 0]);
+});
+prova(GC, 'cada moeda ganha é vitória para o Okaun (dobra o poder)', () => {
+  const r = caos([true, true], [true, false], [[0, OK]]); igual(M.poder(r.e, objN(r.e, 0, OK)), 3 * 4);
+});
+prova(GC, 'controle: oponente com 3 de vida — ganha 1 e 2, ele chega a 0 e perde; não há 3ª moeda', () => {
+  const r = caos([true, true, true], [true, true, true], [], 3); igual(r.e.jogs[1].vida, 0); igual(r.quem, [0]); ok(M.vivos(r.e).length === 1, 'só eu vivo');
+});

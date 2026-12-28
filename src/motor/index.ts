@@ -29,7 +29,7 @@ import './estado/completado';   // completado (702.150): lealdade a menos pela v
 import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
 import './efeitos';
 import './talvez';
-import './substdano'; import './fx/desviar-dano';
+import './substdano'; import './fx/desviar-dano'; import './fx/caos';
 import './substeventos';
 import './entrada';
 import './fx/zonas';
