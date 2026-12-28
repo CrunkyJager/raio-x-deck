@@ -63,12 +63,13 @@ prova(KM, 'controle: o oponente perder a moeda não dispara', () => {
   const e = cena({ jogs: 2, campo: [[0, KM]] }); M.evento(e, { ev: 'perdeMoeda', j: 1 }); ok(!(e.pend || []).length && !e.pilha.length);
 });
 prova(KM, 'manutenção cumulativa: 1 marcador de idade e 1 moeda; na manutenção seguinte 2 marcadores e 2 moedas', () => {
-  const e = cena({ jogs: 2, campo: [[0, KM]] }); const km = objN(e, 0, KM); const v = vida(e, 1);
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); const km = objN(e, 0, KM);
   const tiro = (p: any) => p.ops?.some((o: any) => o.jog !== undefined) ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
-  comMoedas([true], () => { andaAte(e, 'compra', tiro); andaAte(e, 'principal1', tiro); andaAte(e, 'manutencao', tiro); andaAte(e, 'compra', tiro); });
-  igual(e.turno.ativo, 0); igual((km.marc as any)?.age, 1); igual(v - vida(e, 1), 1, '1 moeda ganha = 1 de dano');
-  comMoedas([true], () => { andaAte(e, 'principal1', tiro); andaAte(e, 'compra', tiro); andaAte(e, 'principal1', tiro); andaAte(e, 'manutencao', tiro); andaAte(e, 'compra', tiro); });
-  igual(e.turno.ativo, 0); igual((km.marc as any)?.age, 2); igual(v - vida(e, 1), 3, '+2 moedas ganhas = +2 de dano');
+  // para no fim do turno do oponente (o ataque do Minotaur fica de fora da conta) e anda até a minha compra: só a manutenção no meio
+  const minhaManut = () => { let v = 0; comMoedas([true], () => { andaAte(e, 'final', tiro); while (e.turno.ativo !== 1) { andaAte(e, 'principal2', tiro); andaAte(e, 'final', tiro); }
+    v = vida(e, 1); andaAte(e, 'compra', tiro); }); igual(e.turno.ativo, 0); return v - vida(e, 1); };
+  igual(minhaManut(), 1, '1 moeda ganha = 1 de dano'); igual((km.marc as any)?.age, 1);
+  igual(minhaManut(), 2, '2 moedas ganhas = 2 de dano'); igual((km.marc as any)?.age, 2);
 });
 
 // ── Desperate Gambit ({R} instantânea) ──

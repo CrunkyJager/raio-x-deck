@@ -1216,6 +1216,10 @@
           "type": "boolean",
           "description": "um alvo para cada oponente (até 1 de cada)"
         },
+        "escolheOponente": {
+          "type": "boolean",
+          "description": "\"any target of an opponent's choice\": quem escolhe o alvo é um oponente, não o controlador (Karplusan Minotaur)"
+        },
         "vmTotal": {
           "$ref": "#/$defs/qtd",
           "description": "\"with total mana value N or less\": a soma do valor de mana dos escolhidos neste alvo não passa de N (Rampaging Yao Guai; CR 601.2c)"
@@ -2924,6 +2928,10 @@
         "atePerder": {
           "const": true,
           "description": "rolarDado com moeda: \"flip a coin until you lose a flip\" (Okaun, Eye of Chaos, 705): joga até perder; {conta:{de:'resultado'}} = quantas ganhou. Cada moeda ganha dispara o evento ganhaMoeda"
+        },
+        "podeParar": {
+          "const": true,
+          "description": "com atePerder: \"or choose to stop flipping. If you lose a flip, ~ has no effect\" (Fiery Gambit): perdeu → resultado 0"
         },
         "maisPorTesouro": {
           "type": "boolean",
@@ -4767,6 +4775,7 @@
                 "jogadores",
                 "X",
                 "resultado",
+                "moedas",
                 "dado",
                 "dadoOutro",
                 "escolhido",

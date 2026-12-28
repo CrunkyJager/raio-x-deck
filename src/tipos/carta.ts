@@ -730,6 +730,10 @@ export interface RxAlvo {
    */
   porOponente?: boolean;
   /**
+   * "any target of an opponent's choice": quem escolhe o alvo é um oponente, não o controlador (Karplusan Minotaur)
+   */
+  escolheOponente?: boolean;
+  /**
    * "with total mana value N or less": a soma do valor de mana dos escolhidos neste alvo não passa de N (Rampaging Yao Guai; CR 601.2c)
    */
   vmTotal?: RxQtd;
@@ -1917,7 +1921,9 @@ export interface RxFx {
    * rolarDado com moeda: "flip a coin until you lose a flip" (Okaun, Eye of Chaos, 705): joga até perder; {conta:{de:'resultado'}} = quantas ganhou. Cada moeda ganha dispara o evento ganhaMoeda
    */
   atePerder?: true;
-  /** com atePerder: "or choose to stop flipping. If you lose a flip, ~ has no effect" (Fiery Gambit): perdeu → resultado 0 */
+  /**
+   * com atePerder: "or choose to stop flipping. If you lose a flip, ~ has no effect" (Fiery Gambit): perdeu → resultado 0
+   */
   podeParar?: true;
   /**
    * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
@@ -2063,7 +2069,8 @@ export interface RxCond {
     | 'alternativo'
     | 'impending'
     | 'barganha'
-    | 'fuga';
+    | 'fuga'
+    | 'prever';
   /**
    * Addendum: ESTA mágica foi conjurada durante a fase principal do controlador (implica turno seu; vale o momento de conjurar, não o de resolver)
    */
