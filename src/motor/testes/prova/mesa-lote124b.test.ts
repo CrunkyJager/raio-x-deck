@@ -347,7 +347,7 @@ prova(TD, 'cada uso soma um marcador (dois turnos → 2); virada ou recém-conju
 });
 prova(TD, '{T}, sacrifique: uma Aranha 2/2 verde com alcance POR marcador (3 marcadores → 3 fichas); a Boneca vai ao cemitério', () => {
   const e = boneca(3); ativa(e, TD, 0); resolveTudo(e); const as = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.n !== TD && M.dadoDe(e, o).sub.includes('Spider')); igual(as.length, 3, 'três aranhas');
-  for (const a of as) { igual(pt(e, a), [2, 2]); ok(M.temKw(e, a, 'alcance'), 'alcance'); ok(M.temTipo(e, a, 'Creature') && !M.temTipo(e, a, 'Artifact'), 'criatura (não artefato)'); ok(M.dadoDe(e, a).cores === 'G' || [].concat(M.dadoDe(e, a).cores).includes('G'), 'verde'); ok(a.token || a.ficha || a.n.includes('Spider'), 'ficha'); }
+  for (const a of as) { igual(pt(e, a), [2, 2]); ok(M.temKw(e, a, 'alcance'), 'alcance'); ok(M.temTipo(e, a, 'Creature') && !M.temTipo(e, a, 'Artifact'), 'criatura (não artefato)'); ok(String(M.dadoDe(e, a).cores).includes('G'), 'verde'); ok(a.ficha, 'é ficha'); }
   ok(cemit(e).includes(TD), 'Boneca no cemitério'); ok(!noCampo(e, 0).includes(TD));
 });
 prova(TD, 'com 0 marcadores o sacrifício não cria nada (a Boneca vai embora); com 1 marcador, uma Aranha só', () => {
@@ -590,4 +590,158 @@ prova(GP, 'descartar uma carta: não pode ser bloqueada — o Giant do oponente 
 });
 prova(GP, 'o descarte é custo e vale só neste turno: sem carta na mão não ativa; no turno seguinte ele volta a poder ser bloqueado', () => {
   const e = cena({ campo: [[0, GP]], mao: [] }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === GP), 'sem carta na mão');
+});
+
+// ───────── Rankle, Master of Pranks: {2}{B}{B} 3/3 Fada Patife lendária, voar e pressa. Quando causa dano de combate a um jogador, escolha qualquer número: cada jogador descarta; cada jogador perde 1 de vida e compra uma carta; cada jogador sacrifica uma criatura à escolha.
+const RK = 'Rankle, Master of Pranks';
+/** responde "modo": cada chamada pega o próximo modo da fila; acabando a fila diz "pronto" */
+const modosRk = (...ms: number[]) => { const q = [...ms]; return (p: any) => { if (p.tipo === 'modo') { const m = q.shift(); return m === undefined ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.ops.findIndex((o: any) => o.m === m); } if (p.tipo === 'bloquear') return p.ops.findIndex((o: any) => o.a === 'pronto'); if (p.tipo === 'escolherCarta' || p.tipo === 'descartar') return 0; return -1; }; };
+const rankle = (campo: any[] = [], extra: any = {}, doente = false) => { const e = cena({ campo: [[0, RK, { doente }], ...campo], mao: [A], ...extra }); naBiblioteca(e, ...Array(8).fill('Wastes')); e.por(1, 'Wastes', { zona: 'grimorio' }); return e; };
+/** Rankle ataca o jogador 1; devolvo depois do combate com as respostas `f` */
+const rankleAtaca = (e: any, f: (p: any) => number, jogAlvo = 1) => { ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === RK && o.jog === jogAlvo); fecha(e, 'atacar');
+  for (let g = 0; g < 40 && e.turno.passo !== 'principal2' && !e.fim; g++) { if (!e.perg) { M.avancar(e); continue; } const p = e.perg; const k = f(p); M.responder(e, k >= 0 ? k : p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : Math.max(0, M.agenteBasico()(e, p)), (x: any) => x.turno.passo === 'principal2'); } };
+prova(RK, '{2}{B}{B} preta 3/3 lendária Fada Patife com voar e pressa; sem BB não conjura', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Swamp'], ...terrenos(2, 0, 'Wastes')], mao: [[0, RK], A] }); joga(e, RK); const o = objN(e, 0, RK); igual(pt(e, o), [3, 3]); ok(M.temKw(e, o, 'voar') && M.temKw(e, o, 'pressa')); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Faerie') && M.dadoDe(e, o).sub.includes('Rogue'));
+  ate(e, 'atacar'); ok(e.perg.ops.some((x: any) => x.a === 'atacar' && e.objs[x.id].n === RK), 'pressa: ataca no turno em que entrou');
+  const f = cena({ campo: [[0, 'Swamp'], ...terrenos(3, 0, 'Wastes')], mao: [[0, RK], A] }); ok(!podeConjurar(f, RK), 'um B só não basta');
+});
+prova(RK, 'modo 1 sozinho: cada jogador descarta uma carta (eu e o oponente); dano de combate 3 (37)', () => {
+  const e = rankle(); e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); const m0 = mao(e), m1 = mao(e, 1); rankleAtaca(e, modosRk(0)); igual(vida(e, 1), 37); igual(mao(e), m0 - 1, 'descartei'); igual(mao(e, 1), m1 - 1, 'ele descartou'); igual(vida(e, 0), 40, 'sem perda de vida no modo 1');
+});
+prova(RK, 'modo 2 sozinho: cada jogador perde 1 de vida e compra uma carta (eu 39 e +1 carta; ele 37 − 1 = 36 e +1)', () => {
+  const e = rankle(); const m0 = mao(e), m1 = mao(e, 1); rankleAtaca(e, modosRk(1)); igual(vida(e, 0), 39); igual(vida(e, 1), 36); igual(mao(e), m0 + 1); igual(mao(e, 1), m1 + 1);
+});
+prova(RK, 'modo 3 sozinho: cada jogador sacrifica uma criatura à escolha (eu sacrifico o Urso, ele o Giant; o Rankle fica)', () => {
+  const e = rankle([[0, 'Grizzly Bears'], [1, 'Hill Giant']]); rankleAtaca(e, ou(modosRk(2), pega(e, 'Grizzly Bears', 0), pega(e, 'Hill Giant', 1))); ok(cemit(e, 0).includes('Grizzly Bears') && cemit(e, 1).includes('Hill Giant'), 'ambos sacrificaram'); ok(noCampo(e, 0).includes(RK), 'Rankle fica');
+});
+prova(RK, 'modo 3: se eu só tenho o Rankle, ele mesmo é sacrificado (cada jogador, inclusive eu)', () => {
+  const e = rankle([[1, 'Hill Giant']]); rankleAtaca(e, modosRk(2)); ok(cemit(e, 0).includes(RK), 'Rankle sacrificado'); ok(cemit(e, 1).includes('Hill Giant'));
+});
+prova(RK, 'os três modos juntos: descarto, perco 1 e compro, sacrifico (ordem do texto); modo 1 e 2: compra DEPOIS do descarte', () => {
+  const e = rankle([[0, 'Grizzly Bears'], [1, 'Hill Giant']]); e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); const m0 = mao(e), m1 = mao(e, 1); rankleAtaca(e, ou(modosRk(0, 1, 2), pega(e, 'Grizzly Bears', 0), pega(e, 'Hill Giant', 1)));
+  igual(vida(e, 0), 39); igual(vida(e, 1), 36); igual(mao(e), m0, 'descartei 1 e comprei 1'); igual(mao(e, 1), m1); ok(cemit(e, 0).includes('Grizzly Bears') && cemit(e, 1).includes('Hill Giant'));
+});
+reprovada(RK, '"qualquer número": posso escolher NENHUM modo (só os 3 de dano; ninguém descarta/compra/sacrifica)', 'a pergunta "modo" não oferece "pronto" antes do primeiro modo (o banco tem escolhe.min 1): "choose any number" aceita zero e o motor obriga a escolher ao menos um', () => {
+  const e = rankle([[0, 'Grizzly Bears'], [1, 'Hill Giant']]); e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); const m0 = mao(e), m1 = mao(e, 1); rankleAtaca(e, modosRk()); igual(vida(e, 1), 37); igual(vida(e, 0), 40); igual(mao(e), m0); igual(mao(e, 1), m1); ok(noCampo(e, 0).includes('Grizzly Bears') && noCampo(e, 1).includes('Hill Giant'));
+});
+prova(RK, 'dois modos quaisquer (1 e 3): descarte e sacrifício, sem perda de vida', () => {
+  const e = rankle([[0, 'Grizzly Bears'], [1, 'Hill Giant']]); e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); const m0 = mao(e); rankleAtaca(e, ou(modosRk(0, 2), pega(e, 'Grizzly Bears', 0), pega(e, 'Hill Giant', 1))); igual(vida(e, 0), 40); igual(mao(e), m0 - 1); ok(cemit(e, 1).includes('Hill Giant'));
+});
+prova(RK, 'só dano a JOGADOR dispara: bloqueado por Serra Angel (voa) não dispara; sem gatilho, a vida do oponente fica 40', () => {
+  const e = rankle([[1, 'Serra Angel']]); e.por(0, 'Plains', { zona: 'mao' }); const m0 = mao(e); let perguntou = false; rankleAtaca(e, (p: any) => { if (p.tipo === 'modo') perguntou = true; return p.tipo === 'bloquear' && p.j === 1 ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1; });
+  ok(!perguntou, 'sem modos: não causou dano a jogador'); igual(vida(e, 1), 40); igual(mao(e), m0);
+});
+prova(RK, 'voar: o Hill Giant (sem voar nem alcance) não bloqueia o Rankle e o dano passa', () => {
+  const e = rankle([[1, 'Hill Giant']]); let pode = false; rankleAtaca(e, (p: any) => { if (p.tipo === 'bloquear' && p.j === 1 && p.ops.some((o: any) => o.a === 'bloquear')) pode = true; return modosRk()(p); }); ok(!pode, 'Giant não pode bloquear'); igual(vida(e, 1), 37);
+});
+prova(RK, 'três jogadores: "cada jogador" inclui o terceiro (modo 2: os três perdem 1 e compram; o atacado leva 3 a mais)', () => {
+  const e = rankle([], { jogs: 3 }); e.por(2, 'Wastes', { zona: 'grimorio' }); const m2 = mao(e, 2); rankleAtaca(e, modosRk(1)); igual(vida(e, 0), 39); igual(vida(e, 1), 36); igual(vida(e, 2), 39); igual(mao(e, 2), m2 + 1);
+});
+prova(RK, 'atacando o jogador 2 (3 jogadores) o gatilho vale do mesmo jeito: dano nele e modo 2 em todos', () => {
+  const e = rankle([], { jogs: 3 }); e.por(2, 'Wastes', { zona: 'grimorio' }); rankleAtaca(e, modosRk(1), 2); igual(vida(e, 2), 36); igual(vida(e, 1), 39); igual(vida(e, 0), 39);
+});
+
+// ───────── Mystic Confluence: {3}{U}{U} instantâneo. Escolha três (pode repetir o modo): anule mágica alvo a menos que seu controlador pague {3}; devolva criatura alvo à mão do dono; compre uma carta.
+const MC = 'Mystic Confluence';
+/** m: nomes dos modos na ordem; 'anula' | 'volta' | 'compra'. Escolhe os modos pela ordem das perguntas; os alvos por `alvos` (nomes, na ordem das perguntas de alvo) */
+const confluencia = (e: any, modos: string[], alvos: string[] = [], f = (_p: any) => -1) => { const q = [...modos], a = [...alvos];
+  const uso = (p: any) => { if (p.tipo === 'modo') { const m = q.shift(); const campo = m === 'anula' ? [0, 1, 2] : m === 'volta' ? [3, 4, 5] : [6]; const k = p.ops.findIndex((o: any) => campo.includes(o.m)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }
+    if (p.tipo === 'alvo') { const n = a.shift(); return n === undefined ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n); } return f(p); };
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MC); resolveTudo(e, uso); };
+const confl = (campo: any[] = [], extra: any[] = []) => { const e = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Island'], [0, 'Island'], ...campo], mao: [[0, MC], ...extra, A] }); naBiblioteca(e, ...Array(8).fill('Wastes')); return e; };
+prova(MC, '{3}{U}{U} azul instantânea; com quatro manas ou um só azul não conjura', () => {
+  const e = confl(); M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === MC), 'conjurável com 5');
+  const f = cena({ campo: [...terrenos(4, 0, 'Wastes'), [0, 'Island']], mao: [[0, MC], A] }); ok(!podeConjurar(f, MC), 'um azul só'); const g = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Island']], mao: [[0, MC], A] }); ok(!podeConjurar(g, MC), '4 manas');
+});
+prova(MC, 'três vezes "compre uma carta" (mesmo modo repetido, sem nenhuma mágica na pilha): compro 3 cartas', () => {
+  const e = confl(); const m0 = mao(e); M.avancar(e); confluencia(e, ['compra', 'compra', 'compra']); igual(mao(e), m0 - 1 + 3, 'saiu a Confluência, entraram 3'); ok(cemit(e).includes(MC));
+});
+prova(MC, 'sem mágica na pilha o modo "anule" não é oferecido: só devolver (há criatura) e comprar', () => {
+  const e = confl([[1, 'Hill Giant']]); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MC); ok(e.perg && e.perg.tipo === 'modo', 'pergunta de modo: ' + tipos(e)); const ms = e.perg.ops.filter((o: any) => o.m !== undefined).map((o: any) => o.m);
+  ok(ms.includes(6) && ms.some((m: number) => m >= 3 && m <= 5), 'comprar e devolver estão lá: ' + ms); ok(!ms.some((m: number) => m <= 2), 'anular não: ' + ms);
+});
+prova(MC, 'devolver criatura alvo: o Hill Giant do oponente vai à mão DELE e o meu Urso à minha; as duas escolhas no mesmo lance + uma compra', () => {
+  const e = confl([[1, 'Hill Giant'], [0, 'Grizzly Bears']]); const m0 = mao(e), m1 = mao(e, 1); M.avancar(e); confluencia(e, ['volta', 'volta', 'compra'], ['Hill Giant', 'Grizzly Bears']);
+  ok(naZona(e, 1, 'mao').includes('Hill Giant') && !noCampo(e, 1).includes('Hill Giant'), 'Giant na mão dele'); ok(naZona(e, 0, 'mao').includes('Grizzly Bears') && !noCampo(e, 0).includes('Grizzly Bears'), 'Urso na minha mão'); igual(mao(e, 1), m1 + 1); igual(mao(e), m0 - 1 + 1 + 1, 'Urso + 1 carta, menos a Confluência');
+});
+prova(MC, 'o mesmo modo "devolver" duas vezes sobre criaturas diferentes (as duas do oponente voltam à mão dele)', () => {
+  const e = confl([[1, 'Hill Giant'], [1, 'Serra Angel']]); M.avancar(e); confluencia(e, ['volta', 'volta', 'compra'], ['Hill Giant', 'Serra Angel']); ok(!noCampo(e, 1).includes('Hill Giant') && !noCampo(e, 1).includes('Serra Angel')); igual(mao(e, 1), 2);
+});
+prova(MC, 'anule a menos que pague {3}: o oponente com 3 de sobra PAGA e Brainstorm resolve; com 2 de sobra é anulada', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Island'], [0, 'Island']], mao: [[0, MC], A] }); naBiblioteca(e, ...Array(8).fill('Wastes')); oponenteConjura(e, 'Brainstorm', 4); const m1 = mao(e, 1);
+  confluencia(e, ['anula', 'compra', 'compra'], ['Brainstorm'], ou(pagaSim, (p: any) => p.tipo === 'escolherCarta' ? 0 : -1)); igual(mao(e, 1), m1 + 1, 'pagou {3} e o Brainstorm resolveu (+3 −2)'); igual(mao(e), 3, 'comprei duas (a Âncora + 2)');
+  const f = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Island'], [0, 'Island']], mao: [[0, MC], A] }); naBiblioteca(f, ...Array(8).fill('Wastes')); oponenteConjura(f, 'Brainstorm', 3); confluencia(f, ['anula', 'compra', 'compra'], ['Brainstorm'], ou(pagaSim)); ok(cemit(f, 1).includes('Brainstorm')); igual(mao(f, 1), 0, 'com só 2 de sobra não paga {3}: anulada, nada comprado');
+});
+prova(MC, 'anula também CRIATURA (qualquer mágica): Grizzly Bears do oponente anulada, sem pagar', () => {
+  const e = confl(); oponenteConjura(e, 'Grizzly Bears', 2, 'Forest'); confluencia(e, ['anula', 'compra', 'compra'], ['Grizzly Bears'], ou(pagaSim)); ok(cemit(e, 1).includes('Grizzly Bears') && !noCampo(e, 1).includes('Grizzly Bears'), 'anulada');
+});
+prova(MC, 'o mesmo modo "anule" duas vezes sobre a mesma mágica: pago {3} na primeira e não consigo pagar a segunda com 3 de sobra → anulada', () => {
+  const e = confl(); oponenteConjura(e, 'Brainstorm', 4); confluencia(e, ['anula', 'anula', 'compra'], ['Brainstorm', 'Brainstorm'], ou(pagaSim)); ok(cemit(e, 1).includes('Brainstorm')); igual(mao(e, 1), 0, 'anulada: nada comprado');
+});
+prova(MC, 'combo: anule + devolva + compre (um de cada), tudo resolvido na ordem', () => {
+  const e = confl([[1, 'Hill Giant']]); const m0 = mao(e); oponenteConjura(e, 'Brainstorm', 1); confluencia(e, ['anula', 'volta', 'compra'], ['Brainstorm', 'Hill Giant'], ou(pagaSim)); ok(cemit(e, 1).includes('Brainstorm'), 'anulada'); ok(naZona(e, 1, 'mao').includes('Hill Giant'), 'Giant voltou'); igual(mao(e), m0 - 1 + 1);
+});
+
+// ───────── Vedalken Orrery: {4} artefato. Você pode conjurar mágicas como se tivessem lampejo.
+const VO = 'Vedalken Orrery';
+/** meu turno... é o do oponente: ele conjura Brainstorm e eu fico com prioridade; devolve as opções que tenho */
+const nasOpcoes = (e: any) => { oponenteConjura(e, 'Brainstorm', 1); ok(e.pilha.length && e.perg && e.perg.j === 0, 'prioridade minha na pilha dele: ' + tipos(e)); return e.perg.ops.filter((o: any) => o.a === 'conjurar').map((o: any) => e.objs[o.id].n); };
+const maoOrrery = [[0, 'Grizzly Bears'], [0, 'Rampant Growth'], [0, 'Sol Ring'], [0, 'Phyrexian Arena'], [0, 'Forest']];
+const campoOrrery = [...terrenos(4, 0, 'Wastes'), [0, 'Forest'], [0, 'Swamp'], [0, 'Swamp']];
+prova(VO, 'custa {4} e é artefato (3 manas não bastam)', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Wastes'), mao: [[0, VO], A] }); joga(e, VO); const o = objN(e, 0, VO); ok(o && M.temTipo(e, o, 'Artifact') && !M.temTipo(e, o, 'Creature'));
+  const f = cena({ campo: terrenos(3, 0, 'Wastes'), mao: [[0, VO], A] }); ok(!podeConjurar(f, VO), '3 manas');
+});
+prova(VO, 'com o Orrery conjuro no turno do oponente, com a mágica dele na pilha: criatura (Grizzly Bears), feitiço (Rampant Growth), artefato (Sol Ring) e encantamento (Phyrexian Arena)', () => {
+  const e = cena({ campo: [[0, VO], ...campoOrrery, [0, 'Wastes'], [0, 'Wastes'], [0, 'Wastes']], mao: [...maoOrrery, A] }); const op = nasOpcoes(e);
+  for (const n of ['Grizzly Bears', 'Rampant Growth', 'Sol Ring', 'Phyrexian Arena']) ok(op.includes(n), n + ' com lampejo: ' + op);
+});
+prova(VO, 'controle: SEM Orrery nada disso é oferecido no turno do oponente (só instantâneas)', () => {
+  const e = cena({ campo: [...campoOrrery, [0, 'Wastes'], [0, 'Mountain']], mao: [...maoOrrery, [0, 'Lightning Bolt'], A] }); const op = nasOpcoes(e);
+  ok(op.includes('Lightning Bolt'), 'a instantânea sim'); for (const n of ['Grizzly Bears', 'Rampant Growth', 'Sol Ring', 'Phyrexian Arena']) ok(!op.includes(n), n + ' não: ' + op);
+});
+prova(VO, 'conjurar de fato em resposta: Grizzly Bears conjurado no turno dele chega ao campo; terreno NÃO é mágica (não posso jogar Forest fora da minha principal)', () => {
+  const e = cena({ campo: [[0, VO], ...campoOrrery], mao: [...maoOrrery, A] }); nasOpcoes(e); ok(!e.perg.ops.some((o: any) => o.a === 'terreno'), 'sem terreno no turno dele');
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'); resolveTudo(e); ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso entrou no turno dele');
+});
+prova(VO, 'só para mim: o Orrery do OPONENTE não me dá lampejo (ele tem o Orrery; eu não posso conjurar Bears no turno dele)', () => {
+  const e = cena({ campo: [[1, VO], ...campoOrrery, [0, 'Mountain']], mao: [...maoOrrery, [0, 'Lightning Bolt'], A] }); const op = nasOpcoes(e); ok(op.includes('Lightning Bolt')); ok(!op.includes('Grizzly Bears') && !op.includes('Sol Ring'), 'sem lampejo para mim: ' + op);
+});
+prova(VO, 'o lampejo vale só enquanto o Orrery está em campo (destruído: volta ao normal)', () => {
+  const e = cena({ campo: [[0, VO], ...campoOrrery, [0, 'Mountain']], mao: [...maoOrrery, [0, 'Lightning Bolt'], A] }); M.mover(e, objN(e, 0, VO).id, 'cemiterio'); const op = nasOpcoes(e); ok(!op.includes('Grizzly Bears'), 'sem Orrery: ' + op);
+});
+
+// ───────── Deadeye Navigator: {4}{U}{U} 5/5 Espírito. Vínculo de alma. Enquanto emparelhado, cada uma das duas tem "{1}{U}: exile esta criatura e depois devolva-a ao campo sob seu controle."
+const DN = 'Deadeye Navigator';
+const parear = (e: any, nome: string | null) => (p: any) => p.tipo === 'parear' ? (nome === null ? p.ops.findIndex((o: any) => o.a === 'nenhum') : p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === nome)) : -1;
+const nav = (campo: any[] = [], pareia: string | null = 'Grizzly Bears', mais: any[] = []) => { const e = cena({ campo: [...campo, ...terrenos(6, 0, 'Wastes'), ...terrenos(4, 0, 'Island'), ...mais], mao: [[0, DN], A] }); joga(e, DN, parear(e, pareia)); return e; };
+const temAtiva = (e: any, nome: string) => { e.perg = null; M.avancar(e); return e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === nome); };
+prova(DN, '{4}{U}{U} azul 5/5 Espírito com vínculo de alma; sem {U}{U} não conjura', () => {
+  const e = nav([], null); const o = objN(e, 0, DN); igual(pt(e, o), [5, 5]); ok((M.dadoDe(e, o).kw || []).some((k: any) => k.k === 'soulbond'), 'vínculo de alma');
+  const f = cena({ campo: [...terrenos(5, 0, 'Wastes'), [0, 'Island']], mao: [[0, DN], A] }); ok(!podeConjurar(f, DN), 'um azul só'); const g = cena({ campo: [...terrenos(3, 0, 'Wastes'), [0, 'Island'], [0, 'Island']], mao: [[0, DN], A] }); ok(!podeConjurar(g, DN), '5 manas');
+});
+prova(DN, 'ao entrar, com o Urso desemparelhado, posso emparelhar: os DOIS ganham "{1}{U}: exilar e devolver"; o Hill Giant fora do par não tem', () => {
+  const e = nav([[0, 'Grizzly Bears'], [0, 'Hill Giant']]); ok((objN(e, 0, DN) as any).par && (objN(e, 0, 'Grizzly Bears') as any).par, 'emparelhados'); ok(temAtiva(e, 'Grizzly Bears'), 'Urso tem'); ok(temAtiva(e, DN), 'Navigator tem'); ok(!temAtiva(e, 'Hill Giant'), 'Giant não tem');
+});
+prova(DN, '"pode": recusando o par ninguém ganha a habilidade; só criaturas MINHAS são candidatas (a do oponente não)', () => {
+  const e = nav([[0, 'Grizzly Bears']], null); ok(!(objN(e, 0, DN) as any).par, 'sem par'); ok(!temAtiva(e, 'Grizzly Bears') && !temAtiva(e, DN), 'sem habilidade');
+  const f = cena({ campo: [[0, 'Grizzly Bears'], [1, 'Hill Giant'], ...terrenos(6, 0, 'Wastes'), [0, 'Island'], [0, 'Island']], mao: [[0, DN], A] }); M.avancar(f); conj(f, DN); let cands: string[] = []; resolveTudo(f, (p: any) => { if (p.tipo === 'parear') { cands = p.ops.filter((o: any) => o.id !== undefined).map((o: any) => f.objs[o.id].n); return p.ops.findIndex((o: any) => o.a === 'nenhum'); } return -1; }); igual(cands, ['Grizzly Bears'], 'só a minha');
+});
+prova(DN, '{1}{U} no Urso: sai do campo e VOLTA como objeto novo — marcadores e dano somem, volta desvirado e enjoado; custo {1}{U} (as manas viram)', () => {
+  const e = nav([[0, 'Grizzly Bears', { obj: { marc: { '+1/+1': 2 }, virada: true } }]]); const antigo = objN(e, 0, 'Grizzly Bears'); const id0 = antigo.id; ok(mais1(antigo) === 2); const viradas0 = e.campo.filter((i: number) => e.objs[i].virada && e.objs[i].ctrl === 0 && e.objs[i].n !== 'Grizzly Bears').length; ativa(e, 'Grizzly Bears', 0); resolveTudo(e, parear(e, null)); const novo = objN(e, 0, 'Grizzly Bears');
+  ok(novo, 'voltou'); igual(mais1(novo), 0, 'sem marcadores'); ok(!novo.virada, 'volta desvirado'); ok(novo.doente, 'enjoado'); igual(pt(e, novo), [2, 2]); ok(!(novo as any).par, 'o par foi desfeito'); igual(e.campo.filter((i: number) => e.objs[i].virada && e.objs[i].ctrl === 0 && e.objs[i].n !== 'Grizzly Bears').length, viradas0 + 2, 'paguei {1}{U}: duas manas a mais viradas');
+});
+prova(DN, 'depois do pisca o Navigator fica sem par (perde a habilidade) e, ao entrar de novo o Urso, posso emparelhar outra vez', () => {
+  const e = nav([[0, 'Grizzly Bears']]); ativa(e, 'Grizzly Bears', 0); resolveTudo(e, parear(e, null)); ok(!(objN(e, 0, DN) as any).par, 'desemparelhado'); ok(!temAtiva(e, DN), 'sem habilidade');
+  const f = nav([[0, 'Grizzly Bears']]); ativa(f, 'Grizzly Bears', 0); resolveTudo(f, parear(f, DN)); ok((objN(f, 0, DN) as any).par && (objN(f, 0, 'Grizzly Bears') as any).par, 'emparelhou de novo'); ok(temAtiva(f, DN) && temAtiva(f, 'Grizzly Bears'));
+});
+prova(DN, 'o Navigator também pode se piscar (paga {1}{U}): volta como novo, enjoado, e posso emparelhar com o Giant', () => {
+  const e = nav([[0, 'Grizzly Bears'], [0, 'Hill Giant']]); const antes = objN(e, 0, DN); ok(antes.doente, 'enjoado de entrar'); ativa(e, DN, 0); resolveTudo(e, parear(e, 'Hill Giant')); const novo = objN(e, 0, DN); ok(novo && novo.doente, 'voltou novo'); ok((novo as any).par && e.objs[(novo as any).par.id].n === 'Hill Giant', 'emparelhado com o Giant'); ok(!(objN(e, 0, 'Grizzly Bears') as any).par, 'o Urso ficou sem par');
+});
+prova(DN, 'sem {1}{U} (só Wastes) a habilidade não é oferecida; morrendo o parceiro o Navigator perde a habilidade', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], ...terrenos(6, 0, 'Wastes'), [0, 'Island'], [0, 'Island'], [0, 'Island']], mao: [[0, DN], A] }); joga(e, DN, parear(e, 'Grizzly Bears')); for (const i of e.campo) if (e.objs[i].n === 'Island') e.objs[i].virada = true; ok(!temAtiva(e, DN), 'sem azul desvirado');
+  const f = nav([[0, 'Grizzly Bears']]); f.por(0, 'Mountain'); f.por(0, 'Lightning Bolt', { zona: 'mao' }); f.perg = null; joga(f, 'Lightning Bolt', pega(f, 'Grizzly Bears', 0)); ok(cemit(f).includes('Grizzly Bears'), 'Urso morreu'); ok(!(objN(f, 0, DN) as any).par, 'par desfeito'); ok(!temAtiva(f, DN), 'sem habilidade');
+});
+prova(DN, 'a habilidade é instantânea: no turno do oponente, com a mágica dele na pilha, o Urso emparelhado oferece o pisca', () => {
+  const e = nav([[0, 'Grizzly Bears']]); oponenteConjura(e, 'Brainstorm', 1); ok(e.perg && e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Grizzly Bears'), 'pisca no turno dele: ' + tipos(e));
 });
