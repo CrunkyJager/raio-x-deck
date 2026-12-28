@@ -31,7 +31,12 @@ for (const a of readdirSync(pasta)) if (a.endsWith('.test.ts')) {
     mapa.set(n, (mapa.get(n) || 0) + 1);
   }
   // nome em constante (16/12, EXARCH nuvem): const CP = 'Cragcrown Pathway'; prova(CP, ...)
-  const consts = new Map([...t.matchAll(/^\s*const (\w+)\s*=\s*(['"])((?:\\.|(?!\2).)*)\2\s*;?\s*$/gm)].map(x => [x[1], x[3].replace(/\\(.)/g, '$1')]));
+  // 28/12: também várias na mesma linha (const SK = 'Skirk Ridge Exhumer', FG = 'Festering Goblin';)
+  //   só linha feita inteira de nomes entre aspas; a mesma constante redeclarada dentro de um caso não conta
+  const umaDecl = /(\w+)\s*=\s*'((?:\\.|[^'\\])*)'|(\w+)\s*=\s*"((?:\\.|[^"\\])*)"/g;
+  const consts = new Map([...t.matchAll(/^const\s+(.*?);?\s*$/gm)]
+    .filter(l => l[1].replace(umaDecl, '').replace(/[\s,]/g, '') === '')
+    .flatMap(l => [...l[1].matchAll(umaDecl)].map(x => [x[1] || x[3], (x[2] ?? x[4]).replace(/\\(.)/g, '$1')])));
   for (const m of t.matchAll(/^\s*(prova|reprovada)\(\s*(\w+)\s*,/gm)) if (consts.has(m[2])) {
     const n = consts.get(m[2]), mapa = m[1] === 'prova' ? testada : reprovada; mapa.set(n, (mapa.get(n) || 0) + 1); }
   // caso em laço: for (const t of ['A', 'B']) prova(t, ...) / for (const [t, x] of [['A', 1], ...]) prova(t, ...)
