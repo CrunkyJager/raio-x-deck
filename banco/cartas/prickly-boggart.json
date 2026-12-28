@@ -1,0 +1,1 @@
+{"v":2,"n":"Prickly Boggart","id":"fa110e05-6759-4eeb-96eb-9b7a8e4a94c3","oracleHash":"bef9d2db","custo":{"p":["B"]},"vm":1,"ci":"B","cores":"B","tipos":["Creature"],"sub":["Goblin","Rogue"],"pt":[1,1],"kw":[{"k":"medo"}],"rev":{"por":"spiritseer-nuvem","em":"2026-12-23","teste":"mesa-spirit-deck23-2.test.ts"}}
