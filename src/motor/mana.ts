@@ -301,17 +301,9 @@ M.somaCusto = (c: Custo, extra: Custo, vezes = 1) => {
 M.custoComImposto = (e, o, base?) => {
   const c = { ...(base || M.dadoDe(e, o).custo || {}) };
   M.custoMais(e, o, c);   // imposto do comandante (903.8) e "custa {N} a mais" (601.2f): pilha/aumento.ts
-  return vidaPorCor(e, o.dono, reduz(c, reducoes(e, o.dono, o, false)));
+  return vidaPorCor(e, o.dono, reduz(c, reducoes(e, o.dono, o, false)), o);
 };
-// "For each {B} in a cost, you may pay 2 life rather than pay that mana" (K'rrik, est vidaPorCor {afeta:'voce', corMana}):
-// em todo custo de mana de quem controla, o símbolo puro da cor vira phyrexiano (107.4f); híbrido e {2/B} ficam como estão.
-const vidaPorCor = (e: Estado, j: number, c: Custo) => {
-  if (!c || !c.p || !c.p.length) return c;
-  const cores = new Set<string>();
-  for (const id of M.indiceCampo(e).est) { const F = e.objs[id]; if (F.ctrl !== j) continue;   // só quem tem estática
-    for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'vidaPorCor' && s.afeta === 'voce' && /^[WUBRG]$/.test(s.corMana || '')) cores.add(s.corMana); }
-  return cores.size ? { ...c, p: c.p.map((p: string) => cores.has(p) ? p + '/P' : p) } : c;
-};
+const vidaPorCor = (e: Estado, j: number, c: Custo, o?: Obj) => M.vidaPorCor(e, j, c, o);   // mana-vida.ts
 // custo de mana de uma habilidade ativada (só a parte de mana) com as reduções deHabil (Sanctum of Tranquil Light, Otawara)
 // a.reduz: "This ability costs {1} less to activate for each …" (Voldaren Estate, Otawara) — redução da própria habilidade
 M.custoAtv = (e, o, a) => !a.custo.mana ? a.custo.mana : equipGratis(e, o, a) ? {} : M.daCor(o, a, vidaPorCor(e, o.ctrl, comoQualquerCor(e, o, reduz({ ...a.custo.mana }, reducaoAtv(e, o, a, reducoes(e, o.ctrl, o, true, a))), a)));

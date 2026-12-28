@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-22.test.ts — WRAITHSEER nuvem 21/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, reprovada, cena, M, ok, igual, noCampo, objN, conj, resolveTudo, andaAte, ate, atacaCom, fecha } from './ajuda';
+import { prova, cena, M, ok, igual, noCampo, objN, conj, resolveTudo, andaAte, ate, atacaCom, fecha } from './ajuda';
 const URSO = 'Grizzly Bears';
 const sim = (p: any) => p.tipo === 'talvez' ? 0 : -1;
 const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : sim(p);
@@ -84,5 +84,3 @@ for (const [vs, n] of [[[19, 16, 3], 3], [[7], 1], [[18], 1]] as const) prova(DL
   } finally { volta(); }
 });
 
-// ── reprovadas nesta rodada (peça nova grande demais para fazer com segurança no tempo; ver provas-falhas.md) ──
-reprovada('Defiler of Vigor', 'pode pagar 2 de vida ao conjurar mágica verde de permanente: custa {G} a menos', 'falta custo adicional opcional que tira um símbolo colorido (601.2b/f)', () => {});
