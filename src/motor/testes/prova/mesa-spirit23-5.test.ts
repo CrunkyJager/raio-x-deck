@@ -59,6 +59,13 @@ prova('Drowner of Truth // Drowned Jungle', 'Drowner of Truth: criatura 7/6 inco
   const e = cena({ campo: [...terrenos(7, 0, 'Forest')], mao: [[0, DT]] }); lanca(e, DT, 'esq');
   const d = objN(e, 0, DT); ok(d, 'no campo'); igual([M.poder(e, d), M.resistencia(e, d)], [7, 6]); igual(M.dadoDe(e, d).cores, '');
 });
+const spawns = (e: any) => noCampo(e, 0).filter(n => /^Eldrazi Spawn/.test(n)).length;
+prova('Drowner of Truth // Drowned Jungle', 'When you cast this spell, if {C} was spent to cast it, create two 0/1 colorless Eldrazi Spawn creature tokens', () => {
+  const e = cena({ campo: [...terrenos(6, 0, 'Forest'), ...terrenos(1, 0, 'Wastes')], mao: [[0, DT]] }); lanca(e, DT, 'esq');
+  igual(spawns(e), 2, 'pagou {C} com o Wastes: duas Spawn');
+  const f = cena({ campo: [...terrenos(7, 0, 'Forest')], mao: [[0, DT]] }); lanca(f, DT, 'esq');
+  igual(spawns(f), 0, 'só mana verde: nenhuma'); ok(objN(f, 0, DT), 'a criatura entrou');
+});
 
 // ── Expansion // Explosion ──
 const EX = 'Expansion';
