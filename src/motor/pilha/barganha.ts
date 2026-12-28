@@ -23,5 +23,5 @@ M.cadBarganha = (cad: Custo | null, opc: OpcConj): Custo | null => !opc || !opc.
   : cad && cad.sacrificar ? cad : { ...(cad || {}), sacrificar: { qtd: 1, f: FILTRO_BARGANHA } };
 // pagou o custo opcional? chute (702.33d), barganha (702.166b) ou "escapou" (702.138c: conjurada com fuga; outro jeito de
 // conjurar do cemitério não conta): na pilha, a opção anunciada (opc.fuga posto em pilha.ts ao conjurar); no campo, o conjCom
-M.pagouOpcional = (op: OpcConj | null, cc: any, k: 'kicker' | 'barganha' | 'fuga') => k === 'kicker'
+M.pagouOpcional = (op: OpcConj | null, cc: any, k: 'kicker' | 'barganha' | 'fuga' | 'prever') => k === 'kicker'
   ? !!((op && op.chute) || (cc && cc.kicker)) : !!((op && (op as any)[k]) || (cc && cc[k]));

@@ -21,7 +21,7 @@ import './pilha/barganha';   // 702.166: barganha
 import './pilha/equipe';   // teamwork N (HULK SMASH!)
 import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
-import './pilha/unir'; import './pilha/tramar';   // emendar (702.47)
+import './pilha/unir'; import './pilha/tramar'; import './pilha/alt-caro';   // emendar (702.47)
 import './estado/caldeirao'; import './estado/desanexa';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
 import './etapa-extra';   // etapa de manutenção extra (Paradox Haze)
 import './estado/sem-antimagia';   // "as though they didn't have hexproof", resguardo não dispara (Nowhere to Run)

@@ -4,7 +4,7 @@ import { M, type Alvo, type Ctx, type Efeito, type Estado, type Estatica, type A
   type Custo, type PalavraChave, type Responder, type Proc, type Ref, type Subst } from './nucleo';
 import { alvosUsados } from './pilha/alvos';
 import { cifrar, escolheCifra } from './pilha/copia';
-import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, temAftermath } from './pilha/conjurar';
+import { altUsado, conjurarVirada, custoBase, jogsEncantaveis, modalTopo, opcOk, permDe, porPrevisao, temAftermath } from './pilha/conjurar';
 import { maxX, plano } from './pilha/custos';
 import { GAT_DOBRA, GAT_REBOTE, escolherAlvos, fxEfetivo, tetoXAlvos } from './pilha/escolher'; import { custoModos, escolherModos } from './pilha/modos';
 import { dividir } from './pilha/dividir';
@@ -133,7 +133,7 @@ const PROC = {
     const fisA = opc.alt !== undefined ? escolherCustoFisico(e, j, fisAlt(d, opc), null, o.id, ask) : null;   // alternativo físico (601.2f)                      // "ou pague {1}" (Thunderherd Migration): soma ao total (601.2f)
     const pjP = M.permJogar(e, j, o), pjU = !(porFlash(e, j, o) && !P.gratis) && !pjP ? permDe(e, j, o) : undefined;   // conjurada pela permissão de uma permanente (Kess, Kotis)
     const fuga = !porFlash(e, j, o) && !P.gratis && porFuga(e, j, o) ? fugaDe(e, j, o) : null;   // 702.138: as N outras do cemitério (601.2f)
-    const exN = fuga ? fuga.exilar : pjU && pjU.s.exilar || 0;   // fuga (702.138) ou "by exiling three other cards from your graveyard in addition" (Kotis, 601.2f)
+    const prev = !P.gratis && porPrevisao(e, j, o), exN = fuga ? fuga.exilar : pjU && pjU.s.exilar || 0;   // fuga (702.138) ou "by exiling three other cards from your graveyard in addition" (Kotis, 601.2f)
     const exFuga = exN ? M.escolherN(ask, j, 'custo', e.jogs[j].zonas.cemiterio.filter(id => id !== o.id), exN, { ctx: { o: 'exilar' } }) : [];
     const descRetr = fuga && fuga.descTerreno ? ask(j, 'custo', terrasNaMao(e, j).map(id => ({ a: 'descartar', id })), { o: 'descartar' }).id : null;   // 702.81a
     const alvoIds = foraCampo(alvos.flat().filter(Boolean));   // permanente alvo pode virar para mana (601.2g: Command Tower alvo de Tamiyo's Safekeeping)
@@ -145,7 +145,7 @@ const PROC = {
     if (o.copiaPrep) { const cr = e.objs[o.copiaPrep.id]; if (cr) cr.preparada = false; }   // conjurar a cópia desprepara
     M.mover(e, o.id, 'pilha'); o.ctrl = j; o.face = P.face ?? null; if (flash) o.flash = true; if (pjU) { const F = e.objs[pjU.ctx.este], T = (pjU.ctx as any).temp; if (pjU.s.limite && T) T.pjUso = e.turno.n; else if (pjU.s.limite && F) F.pjUso = { t: e.turno.n, ts: F.ts }; if (pjU.s.exilaAoSair) o.exPerm = true; M.aplicarAoJogar(e, pjU, o); } if (pjP && pjP.exilaAoSair) o.exPerm = true; if (de === 'cemiterio' && P.face === 0 && temAftermath(M.carta(o.n))) o.exPerm = true; o.conjDe = de; o.conjPrinc = e.turno.ativo === j && ['principal1', 'principal2'].includes(e.turno.passo);   // CR 601.2a (o mover zera a face); conjDe: de que zona foi conjurada · porta-ok: conjurar põe na pilha sob quem conjura (601.2a)
     o.conjForaFeit = !(e.turno.ativo === j && PRINCIPAL.has(e.turno.passo) && e.pilha.length === 1);   // 307.1: "any time a sorcery couldn't have been cast"
-    o.pil = { x, alvos, modos, ctrl: j, opc: fuga ? { ...opc, fuga: true } : opc, de, ...(pjU && pjU.s.kwConj ? { kwTurno: pjU.s.kwConj } : {}), ...(conc ? { conc } : {}), ...(encO ? { encObj: encO } : {}), ...(encJ !== undefined ? { encJog: encJ } : {}), ...(sacLki.length ? { sac: sacLki } : {}), ...(fis.rev && fis.rev.length ? { rev: fis.rev } : {}), ...(fuga ? { fuga: fuga.comMarc || true } : {}), ...(P.suspensa ? { susp: true } : {}) }; (o.pil as any).manaDe = M.origemGasta(e, j, pl, custo, x, o);   // antes do conjH e do evento
+    o.pil = { x, alvos, modos, ctrl: j, opc: fuga || prev ? { ...opc, ...(fuga ? { fuga: true } : {}), ...(prev ? { prever: true } : {}) } : opc, de, ...(pjU && pjU.s.kwConj ? { kwTurno: pjU.s.kwConj } : {}), ...(conc ? { conc } : {}), ...(encO ? { encObj: encO } : {}), ...(encJ !== undefined ? { encJog: encJ } : {}), ...(sacLki.length ? { sac: sacLki } : {}), ...(fis.rev && fis.rev.length ? { rev: fis.rev } : {}), ...(fuga ? { fuga: fuga.comMarc || true } : {}), ...(P.suspensa ? { susp: true } : {}) }; (o.pil as any).manaDe = M.origemGasta(e, j, pl, custo, x, o);   // antes do conjH e do evento
     if (doComando) e.jogs[j].imposto[o.id] = (e.jogs[j].imposto[o.id] || 0) + 1;      // CR 903.8 (antes de pagar: Opal Palace conta esta vez)
     { const J = e.jogs[j]; J.conjT = { t: e.turno.n, n: (J.conjT && J.conjT.t === e.turno.n ? J.conjT.n : 0) + 1 }; M.contaNome(J, o.n);
       J.conjH = { t: e.turno.n, l: [...(J.conjH && J.conjH.t === e.turno.n ? J.conjH.l : []), { ...o }] }; }   // as mágicas do turno (cópia rasa na pilha): "a primeira mágica não-criatura" (Esper Sentinel)   // conta magiasNoTurno (Aetherflux, Dreamtide Whale)
