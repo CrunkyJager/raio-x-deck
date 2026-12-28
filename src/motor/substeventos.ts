@@ -15,3 +15,11 @@ M.vezesProliferar = (e: Estado, j: number) => substsDe(e, 'proliferar')
 SUBST.turnoExtra = (s: Subst) => !!s.muda && Object.keys(s.muda).length === 1 && s.muda.impedir === true
   && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && ['voce', 'oponente'].includes(s.jog as string);
 M.pulaTurnoExtra = (e: Estado, j: number) => substsDe(e, 'turnoExtra').some(({ F, s }) => (s.jog === 'voce') === (F.ctrl === j));
+
+// "If you would flip a coin, instead flip two coins and ignore one" (Krark's Thumb; 705.3): subst ev 'moeda', jog 'voce', muda.mult 2.
+// Quem joga escolhe qual ignorar: fica com a que ganha (sempre o melhor aqui: as cartas de moeda querem ganhar). Dois Thumbs: 4 moedas (616.5).
+// A 1ª moeda gasta o mesmo sorteio que sem o Thumb (mesma semente, mesmo resultado quando ninguém tem).
+SUBST.moeda = (s: Subst) => !!s.muda && Object.keys(s.muda).length === 1 && Number.isInteger(s.muda.mult) && s.muda.mult > 1
+  && Object.keys(s).every(k => ['ev', 'jog', 'muda'].includes(k)) && (s.jog === undefined || s.jog === 'voce');
+M.ganhaMoeda = (e: Estado, j: number) => { const n = substsDe(e, 'moeda').filter(({ F }) => F.ctrl === j).reduce((m: number, { s }) => m * s.muda.mult, 1);
+  let ganhou = false; for (let i = 0; i < n; i++) if (M.aleat(e) >= 0.5) ganhou = true; return ganhou; };

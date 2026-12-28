@@ -19,7 +19,7 @@ Object.assign(H, {
       const P: any = e.proc || {}, moedas: boolean[] = P.caos || (P.caos = []);
       const vida = [e.jogs[eu].vida, e.jogs[op].vida]; let n = 0;
       for (let aposta = 1; n < TETO; n++, aposta *= 2) {
-        if (moedas.length <= n) moedas.push(M.aleat(e) >= 0.5);
+        if (moedas.length <= n) moedas.push(M.ganhaMoeda(e, eu));
         const g = moedas[n] ? 0 : 1; vida[g] += aposta; vida[1 - g] -= aposta;
         if (vida[0] <= 0 || vida[1] <= 0) { n++; break; }
         const segue = vida[g] > 4 * aposta;   // a próxima aposta é 2×: perdendo, ainda sobra outro tanto

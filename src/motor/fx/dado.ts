@@ -33,7 +33,7 @@ Object.assign(H, {
         const r = ask ? ask(ctx.voce, 'escolha', ops, { op: 'rolarDado', id: ctx.este }) : ops[0]; teto = (r && r.v) || ops[0].v; }
       const saiu: number[] = [];
       for (let i = 0; (f.atePerder ? i < teto : i < n) && !e.fim; i++) {
-        const v = 1 + Math.floor(M.aleat(e) * f.lados);
+        const v = f.moeda ? (M.ganhaMoeda(e, ctx.voce) ? 2 : 1) : 1 + Math.floor(M.aleat(e) * f.lados);   // moeda: Krark's Thumb (substeventos.ts)
         // moeda (705.1): não é dado, não vira evento rolaDado; ctx.resultado = quantas ganhou (Invert Polarity: 1 ou 0; Ral Zarek: de cinco)
         // ganhaMoeda {j}: "whenever a player wins a coin flip" (Okaun, Zndrsplt); atePerder: "flip a coin until you lose a flip" (705)
         if (f.moeda) { ctx.resultado! += v - 1; M.log(e, e.jogs[ctx.voce].nome, v === 2 ? 'ganha no cara ou coroa' : 'perde no cara ou coroa');

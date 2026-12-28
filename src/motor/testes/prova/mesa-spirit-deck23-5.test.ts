@@ -15,7 +15,7 @@ const ataca = (e: any, n: string, f = (_p: any) => -1) => { const o = objN(e, 0,
 
 // ── Krark's Thumb ({2} artefato lendário) ──
 const KT = "Krark's Thumb";
-prova(KT, 'Legendary Artifact: com {2} entra no campo como artefato lendário (a troca da moeda fica em falta)', () => {
+prova(KT, 'Legendary Artifact: com {2} entra no campo como artefato lendário', () => {
   const e = cena({ campo: [...terrenos(2, 0, MT)], mao: [[0, KT]] }); conjura(e, KT);
   const o = objN(e, 0, KT); ok(o, 'no campo'); const d = M.dadoDe(e, o); ok(d.tipos.includes('Artifact') && d.super.includes('Legendary'));
 });
@@ -45,6 +45,14 @@ const stitch = (cara: boolean) => comMoeda(cara, () => {
 });
 prova(ST, 'ganhou a moeda: um turno extra depois deste', () => { igual(stitch(true), [1, true]); });
 prova(ST, 'perdeu a moeda: nada de turno extra', () => { igual(stitch(false), [0, true]); });
+const stitchKT = (seq: boolean[], polegar: boolean) => {   // a cena fica fora das moedas: só as jogadas pela mágica leem a sequência
+  const e = cena({ campo: [[0, MT], ...terrenos(2, 0, IS), ...(polegar ? [[0, KT]] : [])], mao: [[0, ST]] } as any); M.avancar(e);
+  comMoedas(seq, () => conjura(e, ST)); return (e.turnosExtra || []).filter((j: number) => j === 0).length;
+};
+prova(KT, "If you would flip a coin, instead flip two coins and ignore one: com o Thumb, perde e ganha = fica com a que ganhou (Stitch in Time)", () => {
+  igual([stitchKT([false, true], false), stitchKT([false, true], true), stitchKT([false, false], true), stitchKT([true, false], true)], [0, 1, 0, 1],
+    'sem Thumb a 1ª perde; com Thumb basta uma das duas');
+});
 
 // ── Tavern Scoundrel ({1}{R} Human Rogue 1/3) ──
 const TS = 'Tavern Scoundrel';
