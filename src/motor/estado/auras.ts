@@ -120,7 +120,9 @@ M.destruirGuardando = (e: Estado, os: Obj[], semRegenerar: boolean, ctx: Ctx, se
 M.movidosDaVez = (e: Estado, ctx: Ctx) => (ctx.movidos || []).filter((m: any) => e.objs[m.id])
   .map((m: any) => { const o = e.objs[m.id], A = m.antes || o; return { id: o.id, ts: m.ts, ctrl: A.ctrl, dono: o.dono, zona: o.zona }; });
 // objBate em 'anterior' depois de um destruir: as destruídas como estavam; null = o caminho normal
-M.antesDe = (ctx: Ctx, em: any) => {
+// 'sacrificada' ("if a commander was sacrificed this way", Tevesh Szat): a carta sacrificada por este efeito
+M.antesDe = (ctx: Ctx, em: any, e?: Estado) => {
+  if (em === 'sacrificada') return (ctx.sac || []).map((l: any) => e && e.objs[l.id]).filter(Boolean);
   const ms = em === 'anterior' ? ctx.movidos || [] : [];
   return ms.some((m: any) => m.antes) ? ms.map((m: any) => m.antes).filter(Boolean) : null;
 };

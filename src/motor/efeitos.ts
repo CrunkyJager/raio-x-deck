@@ -62,8 +62,7 @@ M.fxSuportado = (fx, op: any = {}) => {
 };
 const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f: Efeito) => {
   if (f.op === 'modal') return topo && fx.length === 1 && f.modos.some((m: Efeito[]) => M.fxSuportado(m, { topo: false }));
-  const h = H[f.op];
-  if (!h) return false;
+  const h = H[f.op]; if (!h) return false;
   for (const k in f) if (!BASE.has(k) && !(h.campos || []).includes(k)) return false;
   if (f.quem !== undefined && !QUEM_OK.has(f.quem) && !quemAlvo(f.quem)) return false;
   if (f.quem === 'cadaAtual' && !dentroCada) return false; if (f.quem === 'controladorDoAtual' && !dentroObj) return false;
@@ -278,8 +277,8 @@ function lkisDe(e: Estado, f: Efeito, ctx: Ctx): any[] { const v = f.em ?? M.deQ
 export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
   const vivos = M.vivos(e);
   if (f.em && typeof f.em.alvo === 'number' && !f.quem) { const js = jogsAlvo(e, f.em.alvo, ctx); if (js.length) return js; }
-  if (quemAlvo(f.quem)) { const js = jogsAlvo(e, f.quem.alvo, ctx); if (js.length || !(ctx.alvos[f.quem.alvo] || []).some((a: AlvoEscolhido) => a.jog === undefined)) return js;
-    return [...new Set(lkisDe(e, { em: { alvo: f.quem.alvo } } as Efeito, ctx).map((l: Obj) => l.ctrl))].filter((j: number) => j !== undefined && !e.jogs[j].saiu); }   // "target player or planeswalker ... that player or that planeswalker's controller" (Nicol Bolas, Planeswalker −9): alvo permanente = quem o controlava
+  if (quemAlvo(f.quem)) { const js = jogsAlvo(e, f.quem.alvo, ctx); if (js.length) return js;   // Bolas −9: alvo planeswalker → o controlador
+    return [...new Set(lkisDe(e, { em: { alvo: f.quem.alvo } } as Efeito, ctx).map(l => l.ctrl))].filter(j => j !== undefined && !e.jogs[j].saiu); }
   switch (f.quem) {
     case undefined: case 'voce': return vivos.includes(ctx.voce) ? [ctx.voce] : []; case 'controladorDoFerido': return M.jogDaVez(e, f.quem, ctx, vivos);
     case 'cadaOponente': return vivos.filter(j => j !== ctx.voce);
