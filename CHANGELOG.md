@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.355.0 — 28/12/2026 · Krark's Thumb e Vexing Puzzlebox jogam inteiras; conserto do CI da v0.354
+- Krark's Thumb: joga duas moedas e fica com a que ganha. Vexing Puzzlebox: a mana rola um d20, os marcadores de carga são o número que saiu (vale para qualquer dado seu) e com 100 marcadores busca um artefato.
+- Conserto: o teste do Auntie's Snitch/Earwig Squad passava sempre (e o CI da v0.354 ficou vermelho por isso e pelo tamanho do motor); a conta de "mana gasta" voltou a valer (Liberator, Dynaheir, Ancient Cellarspawn).
+- Cartas provadas em jogo: 4394/5427 (81%). Decks da Mesa 719/719. Testes = linha de base, erros 0.
+
 ## v0.354.0 — 28/12/2026 · 10 cartas com falta consertadas e provadas em jogo
 - Cartas que agora jogam inteiras: Auntie's Snitch, Earwig Squad, Tevesh Szat, Nicol Bolas (−9), Chandra Pyromaster, Narset (−2), Ajani, Astarion (Feed mira um oponente), Drowner of Truth (duas Eldrazi Spawn ao conjurar com {C}) e Chandra, Fire Artisan (o dano quando ela perde lealdade).
 - Motor: gatilho "quando marcadores saem dela" (custo de lealdade, dano e efeito de tirar); conserto na contagem de tamanho e na Court of Cunning.
