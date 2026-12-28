@@ -80,6 +80,12 @@ prova(AS, 'Feed — no seu final o oponente perde de novo o que perdeu no turno'
   const v1 = vida(e, 1); andaAte(e, 'final', modo(0)); resolveTudo(e, modo(0)); andaAte(e, 'limpeza', modo(0));
   igual(v1 - vida(e, 1), 3, 'mais 3');
 });
+prova(AS, 'Feed — Target opponent loses life equal to the amount of life they lost this turn', () => {
+  const e = cena({ jogs: 3, campo: [[0, AS]] }); semAtaque(e); M.perderVida(e, 1, 3); M.perderVida(e, 2, 5);
+  const ou2 = (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === 0) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 2) : -1;
+  const v1 = vida(e, 1), v2 = vida(e, 2); andaAte(e, 'final', ou2); resolveTudo(e, ou2); andaAte(e, 'limpeza', ou2);
+  igual(v2 - vida(e, 2), 5, 'o alvo perde os 5 dele'); igual(v1 - vida(e, 1), 0, 'o outro oponente não perde');
+});
 prova(AS, 'Friends — no seu final você ganha de novo o que ganhou no turno', () => {
   const e = cena({ campo: [[0, AS]] }); semAtaque(e); M.ganharVida(e, 0, 4);
   const v0 = vida(e, 0); andaAte(e, 'final', modo(1)); resolveTudo(e, modo(1)); andaAte(e, 'limpeza', modo(1));

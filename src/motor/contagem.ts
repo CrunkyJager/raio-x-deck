@@ -30,7 +30,7 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
   const o = c.o, j = c.junta;
   if (temF(c)) return M.filtroOk(c.de.f) && !!DO_CONJ[o] && DO_CONJ[o].includes(j) && (j === 'repetidas' ? chaves(c, ['junta', 'ate']) && (c.ate === undefined || Number.isInteger(c.ate)) : o === 'marcadores' ? chaves(c, ['junta', 'marc']) && (c.marc === undefined || (typeof c.marc === 'string' && !!c.marc)) : chaves(c, ['junta']));
   if (temAlvo(c)) return o === 'marcadores' ? chaves(c, ['marc']) && typeof c.marc === 'string' && !!c.marc   // do jogador alvo (veneno: Vraska −9)
-    : ['poder', 'resist', 'vm', 'cores', 'grimorio', 'mao', 'cemiterio', 'vida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
+    : ['poder', 'resist', 'vm', 'cores', 'grimorio', 'mao', 'cemiterio', 'vida', 'vidaPerdida', 'manaGasta', 'poderAcimaDeste'].includes(o) && chaves(c, []);
   switch (c.de) {
     case 'este': return o === 'marcadores' ? chaves(c, ['marc']) && (c.marc === undefined || typeof c.marc === 'string') : o === 'manaGasta' && c.cores !== undefined ? chaves(c, ['cores']) && /^[WUBRGC]+$/.test(c.cores) : ['poder', 'resist', 'kicker', 'manaGasta', 'coresPagas', 'maiorPoderConj', 'tiposMarcador'].includes(o) && chaves(c, []);   // tiposMarcador: 'each kind of counter on it' (122.1); kicker: quantas vezes pagou o chute (multikicker, 702.33c)
     case 'voce': return o === 'devocao' || o === 'reserva' ? chaves(c, ['cores']) && (o === 'reserva' ? /^[WUBRGC]+$/ : /^[WUBRG]+$/).test(c.cores || '')
@@ -94,7 +94,7 @@ M.contar = (e, c, ctx: any = {}) => {
     return c.junta === 'soma' ? os.reduce((s, x) => s + Math.max(0, M.poder(e, x)), 0) : os.reduce((m, x) => Math.max(m, M.poder(e, x)), 0);
   }
   if (temAlvo(c)) {
-    const i = c.de.alvo;
+    const i = c.de.alvo, T = o === 'vidaPerdida' && e.jogs[M.jogsAlvo(e, i, ctx)[0]]?.perdT; if (o === 'vidaPerdida') return T?.t === e.turno.n ? T.n : 0;
     if (o === 'vida' || o === 'grimorio' || o === 'mao' || o === 'cemiterio' || (o === 'marcadores' && c.marc && ctx.alvos && M.jogsAlvo(e, i, ctx).length)) { const jj = M.jogsAlvo(e, i, ctx)[0], P = jj === undefined ? null : e.jogs[jj]; return !P ? 0 : o === 'vida' ? P.vida : o === 'marcadores' ? (c.marc === 'poison' ? P.veneno || 0 : (P.marc || {})[c.marc] || 0) : P.zonas[o as 'mao' | 'grimorio' | 'cemiterio'].length; }   // cemiterio; marcadores do jogador alvo (Vraska −9: veneno)
     const a = L && L.alvos && L.alvos[i] && L.alvos[i][0];
     if (o === 'poderAcimaDeste') {                  // "If that creature has greater power than this creature, … equal to the difference" (Conformer Shuriken); 0 se não for maior
