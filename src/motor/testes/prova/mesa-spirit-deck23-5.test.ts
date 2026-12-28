@@ -137,3 +137,14 @@ prova("Auntie's Snitch", 'Prowl {1}{B}: com 2 Pântanos só conjura depois que u
     if (rondou) { conjura(e, "Auntie's Snitch"); ok(noCampo(e, 0, "Auntie's Snitch"), 'entrou pelo rondar'); }
   }
 });
+
+prova('Earwig Squad', 'Prowl {2}{B}: pelo rondar entra e exila 3 cartas do grimório do oponente alvo; pelo custo normal não exila nada', () => {
+  for (const rondou of [false, true]) {
+    const e = cena({ campo: [...terrenos(rondou ? 3 : 5, 0, 'Swamp')], mao: [[0, 'Earwig Squad']] });
+    if (rondou) e.jogs[0].danoCombT = { t: e.turno.n, sub: ['Rogue'] };
+    const g = e.jogs[1].zonas.grimorio.length, x = e.jogs[1].zonas.exilio.length;
+    conjura(e, 'Earwig Squad', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+    ok(noCampo(e, 0, 'Earwig Squad'), 'entrou');
+    igual([g - e.jogs[1].zonas.grimorio.length, e.jogs[1].zonas.exilio.length - x], rondou ? [3, 3] : [0, 0], rondou ? 'rondar: 3 exiladas' : 'normal: nada');
+  }
+});
