@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith21-32.test.ts — WRAITHSEER nuvem 21/12 (ramo wraith-faltas21-32): 8 cartas com "falta", consertadas pela CAUSA (família).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, objN, conj, resolveTudo, noCampo, ate, atacaCom, fecha, ativa } from './ajuda';
+import { prova, cena, M, ok, igual, objN, conj, resolveTudo, noCampo, ate, atacaCom, fecha, ativa } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const magiasNoTurno = (e: any, j: number, ns: string[]) => { e.jogs[j].conjH = { t: e.turno.n, l: ns.map(n => ({ ...M.carta(n), n, id: -1, ts: 0, ctrl: j, dono: j, zona: 'pilha', marc: {} })) }; };
 
