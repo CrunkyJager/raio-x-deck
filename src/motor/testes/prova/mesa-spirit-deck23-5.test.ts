@@ -198,6 +198,14 @@ prova('Narset of the Ancient Way', '−2: compra 1, descarta uma não-terreno de
     : p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Serra Angel'));
   ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'), 'descartou o Serra Angel'); ok(!noCampo(e, 1).includes('Serra Angel'), '4 de dano matou a 4/4');
 });
+prova('Narset of the Ancient Way', '−2: "if a nonland card is discarded this way": descartando terreno, não há gatilho (nem pede alvo)', () => {
+  const NA = 'Narset of the Ancient Way';
+  const e = cena({ campo: [[0, NA], [1, 'Serra Angel']], mao: [[0, 'Forest']] }); let alvo = 0;
+  ativa(e, NA, 1);
+  resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : p.tipo === 'alvo' ? (alvo++, p.ops.findIndex((o: any) => o.o !== undefined))
+    : p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Forest'));
+  ok(naZona(e, 0, 'cemiterio').includes('Forest'), 'descartou a Floresta'); igual(alvo, 0, 'sem pedido de alvo'); ok(noCampo(e, 1).includes('Serra Angel'));
+});
 
 prova('Ajani, Sleeper Agent', '+1: revela o topo; não sendo criatura nem planeswalker, PODE pôr no fundo (sim → fundo, não → fica no topo)', () => {
   const AJ = 'Ajani, Sleeper Agent';
