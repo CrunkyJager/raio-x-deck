@@ -20,7 +20,7 @@ prova(DV, 'em jogo: com só uma Ilha conjura o Grizzly Bears pagando 2 de vida, 
   const e = cena({ campo: [[0, DV], [0, 'Island']], mao: [[0, 'Grizzly Bears']] });
   const v0 = e.jogs[0].vida; M.avancar(e);
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Grizzly Bears'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : -1);
-  ok(noCampo(e, 'Grizzly Bears'), 'o urso entrou');
+  ok(noCampo(e, 0).includes('Grizzly Bears'), 'o urso entrou');
   igual(e.jogs[0].vida, v0 - 2, '2 de vida no lugar do {G}');
   igual((objN(e, 0, DV).marc as any)?.['+1/+1'], 1, '+1/+1 no Defiler');
 });

@@ -1,5 +1,4 @@
-// src/motor/fx/zonas.ts — cartas mudando de zona (comprar, descartar, moer, buscar, cavar, mover, exilar, destruir, sacrificar; CR 400, 701).
-// Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
+// src/motor/fx/zonas.ts — cartas mudando de zona (comprar, moer, buscar, cavar, exilar…; CR 400, 701). Cada op RX é chave de H (MAPA.md).
 import { M, type AlvoEscolhido, type Ctx, type Efeito, type Estado, type Filtro, type Manipulador, type Obj, type PalavraChave, type Ref } from '../nucleo';
 import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movidos, objsDe, jogsDe, qtdDe, SUB_TERRENO, escolherN } from '../efeitos';
 import { topoDe, restoOuOk } from '../estado/topo';
