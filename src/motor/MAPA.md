@@ -60,6 +60,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/magia-pilha.ts` | a mágica que já está na pilha muda: op dobrarX (Unbound Flourishing) e est copiaMais, a cópia a mais lida no copiarMagica (Twinning Staff) | 107.3, 614.1a |
 | `fx/proliferar.ts` | op proliferar (N vezes, Tekuthal): a fila e a rodada ficam no ctx e cada rodada fecha uma etapa, senão a escolha de uma rodada se repete na seguinte | 701.34 |
 | `fx/dobrar-marcadores.ts` | op dobrarMarcadores: cada tipo de marcador de permanentes (em) ou de um jogador (quem) dobra (Deepglow Skate, Aetheric Amplifier) | 701.10e |
+| `fx/ripple.ts` | op ripple (revela N do topo, conjura de graça as de mesmo nome, resto no fundo; Thrumming Stone) e M.gatCascRipple, os gatilhos de cascata e ripple que o PROC.conjurar põe na fila | 702.60, 702.85 |
 | `fx/repetir.ts` | op repetirTalvez: "you may repeat this process" (Ad Nauseam), `enquanto` (Cultivator Colossus), `perguntaTambem` (condição E pergunta: "if you roll 15 or higher… you may roll again", Delina) e `juntaCriadas` (criadas = as fichas de todas as voltas) | 608.2c |
 | `pilha/suspender-ganho.ts` | anular com `para:'exilio'` e `suspender N`: exilada com N marcadores de tempo e, sem suspender, ganha suspender enquanto estiver no exílio (Delay) | 702.62a/b |
 | `pilha/alvos-par.ts` | viabilidade das restrições ENTRE alvos (ctrlDiferentes, porJogador/porOponente, vmDiferentes, mesmoJogador) com mínimo ≥ 2: o temAlvos conta os que dá para escolher juntos | 601.2c, 115.3 |

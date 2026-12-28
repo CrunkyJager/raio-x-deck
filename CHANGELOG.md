@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.358.0 — 28/12/2026 · Defiler of Vigor, Y'shtola Rhul e Thrumming Stone jogam inteiras
+- Defiler of Vigor: paga vida no lugar do {G} das mágicas verdes de permanente, e cada uma conjurada põe marcador +1/+1 nas suas criaturas.
+- Y'shtola Rhul: no fim do seu turno exila e devolve uma criatura sua e, se for o primeiro final do turno, ganha uma etapa final a mais.
+- Thrumming Stone: as mágicas que você conjura têm ripple 4 (revela 4 do topo, conjura de graça as de mesmo nome, o resto vai para o fundo).
+- Motor: ripple em arquivo próprio (fx/ripple.ts, junto dos gatilhos de cascata); tamanho do motor de volta ao teto.
+- Cartas provadas em jogo: 4401/5427 (81%). Decks da Mesa 719/719. Vitest 14546 verde, erros 0. Partida = main (8,5/32,0/12,0/47,5).
+
 ## v0.357.0 — 28/12/2026 · Aclazotz, Eluge e Goblin Welder jogam inteiras
 - Aclazotz: o Temple of the Dead só transforma de volta com algum jogador com 1 carta ou menos na mão.
 - Eluge: o terreno com marcador de inundação vira Ilha enquanto tiver o marcador, e a 1ª mágica instantânea/feitiço de cada turno custa {U} (ou {1}) a menos por terreno inundado.
