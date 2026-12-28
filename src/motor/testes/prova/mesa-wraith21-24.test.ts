@@ -96,5 +96,3 @@ reprovada('Flesh Duplicate', 'entra como cópia com desaparecer 3 se a original 
   'a exceção da cópia não tem kw condicional ("if that creature doesn\'t have vanishing") e não foi conferido se a entrada como cópia põe os marcadores de tempo (702.63a)', () => {});
 reprovada('Food Chain', 'exilar criatura: X = 1 + VM da exilada, de uma cor, só para criaturas',
   'o caminho da habilidade de mana (mana.ts pagarCustoAtv) não paga exilarDe nem guarda a exilada para a contagem; precisa de peça de custo físico na habilidade de mana', () => {});
-reprovada('Goblin Welder', 'troca simultânea do artefato pelo do cemitério do mesmo jogador, só se os dois alvos ainda são válidos',
-  'falta vínculo entre alvos (o 2º no cemitério de quem controla o 1º), condição "ambos válidos" e o movimento simultâneo', () => {});

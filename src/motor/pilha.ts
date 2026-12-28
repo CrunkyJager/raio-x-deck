@@ -72,6 +72,7 @@ M.alvoSuportado = (a: Alvo) => {
   if (a.max !== undefined && a.max !== 'qualquer' && typeof a.max !== 'number' && !(a.max && typeof a.max === 'object' && a.max.conta && M.contaOk(M.qn(a.max).conta))) return false;   // "up to X targets", X contado (The Wise Mothman)
   if (a.opcao !== undefined && !OPCAO_OK.has(a.opcao)) return false;
   if (a.diferenteDe !== undefined && ![a.diferenteDe].flat().every(Number.isInteger)) return false;   // lista: Shadrix
+  if ([a.doJogadorDe, a.juntoDe].some(n => n !== undefined && !(Number.isInteger(n) && n >= 0))) return false;   // Goblin Welder
   if (a.exceto !== undefined && a.exceto !== 'equipada' && a.exceto !== 'este' && !((a.exceto === 'encantado' || a.exceto === 'doEvento') && (a.f === 'jogador' || a.f === 'oponente'))) return false;   // doEvento: "another target player" (não o jogador do evento: The Lord of Pain)   // encantado: "target players other than that player" (Curse of Surveillance)   // "any other target" de uma Aura/Equipamento: não a criatura presa (Pain for All)
   const vmT = a.vmTotal; if (vmT !== undefined && typeof vmT !== 'number' && vmT !== 'X' && !M.contaOk(M.qn(vmT)?.conta)) return false;   // nº, X ou conta
   // Blade Beam; Unlicensed Hearse
@@ -255,6 +256,7 @@ const PROC = {
         tem++;
         if (M.alvoLegal(e, d.alvos[i], esc, ctx0)) legais++; else P.ilegal[i + ':' + k] = true;
       }));
+      legais -= M.ilegaisEntreAlvos(e, d.alvos || [], pil.alvos || [], P.ilegal);   // doJogadorDe / juntoDe (Goblin Welder)
       // CR 608.2h: o que se sabe dos alvos agora (o efeito pode tirá-los do campo no meio)
       pil.lki = pil.lki || {}; pil.lki.alvos = pil.mem?.lkiAlvos;   // o atrasado herda o LKI de quem o criou (Mana Drain)
       pil.lki.alvos ||= (pil.alvos || []).map((l: Esc[]) => (l || []).map((esc: Esc) => esc.o !== undefined && e.objs[esc.o] ? lkiDe(e, e.objs[esc.o]) : null));

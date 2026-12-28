@@ -818,6 +818,14 @@ export interface RxAlvo {
    * "two target creatures … that share a creature type" (Secret Tunnel): os alvos do grupo dividem ao menos um tipo de criatura
    */
   dividemTipo?: true;
+  /**
+   * este alvo é do mesmo jogador do escolhido no alvo N (permanente = de quem controla, carta fora do campo = do dono), na escolha e ao resolver: "target artifact card in the graveyard of the player who controls target artifact" (Goblin Welder; 608.2b: o controlador mudou → ilegal)
+   */
+  doJogadorDe?: number;
+  /**
+   * "if both targets are still legal": ao resolver, se este ou o alvo N ficou ilegal, os dois ficam (nada acontece com nenhum; Goblin Welder)
+   */
+  juntoDe?: number;
 }
 
 /**
@@ -2843,6 +2851,10 @@ export interface RxEst {
    * ataqueCusta/bloqueioCusta: quanto o controlador paga por criatura atacante/bloqueadora (vezes qtd, se houver: Sphere of Safety). Pago ao fechar a declaração (CR 508.1d/h, 509.1d/f); quem não paga não ataca/bloqueia
    */
   custo?: RxMana;
+  /**
+   * reduzCusto com custo e qtd: tira o símbolo colorido uma vez por unidade; ouUm: o símbolo que não achar a cor no custo tira {1} ("costs {U} (or {1}) less … for each land you control with a flood counter", Eluge)
+   */
+  ouUm?: true;
   se?: RxCond;
   /**
    * CR 613: '1','2','3','4','5','6','7a'…'7d'; o conversor preenche

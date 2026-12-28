@@ -114,6 +114,65 @@ prova(EL, 'controle: Ilha do oponente não conta; ao atacar põe outro marcador'
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, EL)); fecha(e, 'atacar'); resolveTudo(e, miraObj(e, 'Swamp'));
   igual((objN(e, 0, 'Swamp').marc as any)?.flood, 1); igual(pt(e, objN(e, 0, EL)), [2, 2]);
 });
+prova(EL, 'Ilha enquanto tiver o marcador: a Eluge sai e a Floresta inundada continua Ilha; sem o marcador deixa de ser', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island'), [0, 'Forest']], mao: [[0, EL]] });
+  conjura(e, EL, miraObj(e, 'Forest')); const fo = objN(e, 0, 'Forest');
+  M.mover(e, objN(e, 0, EL).id, 'cemiterio'); ok((M.dadoDe(e, fo).sub || []).includes('Island'), 'continua Ilha sem a Eluge');
+  (fo.marc as any).flood = 0; e.vCamada = (e.vCamada || 0) + 1; ok(!(M.dadoDe(e, fo).sub || []).includes('Island'), 'sem marcador não é Ilha');
+  ok((M.dadoDe(e, fo).sub || []).includes('Forest'), 'Floresta');
+});
+const custoDe = (e: any, n: string) => { const c = M.custoComImposto(e, e.objs[e.por(0, n, { zona: 'mao' }).id]); return [c.g || 0, (c.p || []).join('')]; };
+prova(EL, 'a 1ª instantânea/feitiço do turno custa {U} a menos por terreno inundado; sem {U} sobrando tira {1}', () => {
+  const e = cena({ campo: [[0, EL], ...terrenos(2, 0, 'Island'), [0, 'Forest']] }); M.avancar(e);
+  for (const n of ['Island', 'Forest']) (objN(e, 0, n).marc = { flood: 1 }); e.vCamada = (e.vCamada || 0) + 1;
+  igual(custoDe(e, 'Counterspell'), [0, ''], 'UU − 2: grátis');
+  igual(custoDe(e, 'Lightning Bolt'), [0, 'R'], 'R: os 2 descontos não acham U e não há genérico');
+  igual(custoDe(e, 'Divination'), [1, ''], '2U → {1}: um tira o U, o outro um genérico');
+});
+prova(EL, 'controle: só a primeira do turno; criatura não; terreno sem marcador não conta', () => {
+  const e = cena({ campo: [[0, EL], ...terrenos(3, 0, 'Island')], mao: [[0, 'Opt']] }); M.avancar(e);
+  objN(e, 0, 'Island').marc = { flood: 1 }; e.vCamada = (e.vCamada || 0) + 1;
+  igual(custoDe(e, 'Divination'), [2, ''], '1 inundado: 2U → {2} (tira o U)');
+  igual(custoDe(e, 'Grizzly Bears'), [1, 'G'], 'criatura cheia');
+  conjura(e, 'Opt'); igual(custoDe(e, 'Divination'), [2, 'U'], 'segunda do turno: cheia');
+});
+
+// ── Goblin Welder ──
+const GW = 'Goblin Welder';
+const mira2 = (e: any, a0: [string, number], a1: [string, number]) => (p: any) => p.tipo !== 'alvo' ? -1
+  : p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === (p.i === 0 ? a0 : a1)[0] && (e.objs[o.o].zona === 'campo' ? e.objs[o.o].ctrl : e.objs[o.o].dono) === (p.i === 0 ? a0 : a1)[1]);
+const ativaSo = (e: any, mira: (p: any) => number) => {   // ativa e escolhe os alvos, sem resolver
+  if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === GW);
+  for (let g = 0; !e.pilha.length && e.perg && g < 10; g++) { const k = mira(e.perg); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, e.perg), (x: any) => x.pilha.length > 0); }
+  ok(e.pilha.length, 'habilidade na pilha');
+};
+prova(GW, '{T}: troca o artefato do oponente pelo artefato do cemitério dele (o dele sacrifica, o do cemitério volta para ele)', () => {
+  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone'], [0, 'Arcane Signet']] }); M.avancar(e);
+  ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1])); resolveTudo(e);
+  ok(naZona(e, 1, 'cemiterio').includes('Sol Ring'), 'Sol Ring sacrificado'); ok(noCampo(e, 1).includes('Mind Stone'), 'Mind Stone volta para o oponente');
+  ok(naZona(e, 0, 'cemiterio').includes('Arcane Signet'), 'o meu fica');
+});
+prova(GW, 'controle: o 2º alvo tem que estar no cemitério de quem controla o 1º (meu Signet não é opção para o Sol Ring dele)', () => {
+  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[0, 'Arcane Signet'], [1, 'Mind Stone']] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === GW); let vistos: string[] = [];
+  for (let g = 0; !e.pilha.length && e.perg && g < 10; g++) {
+    if (e.perg.tipo === 'alvo' && e.perg.i === 1) vistos = e.perg.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n);
+    const k = mira2(e, ['Sol Ring', 1], ['Mind Stone', 1])(e.perg); M.responder(e, k >= 0 ? k : M.agenteBasico()(e, e.perg), (x: any) => x.pilha.length > 0);
+  }
+  ok(vistos.includes('Mind Stone') && !vistos.includes('Arcane Signet'), 'opções do 2º alvo: ' + vistos.join(','));
+});
+prova(GW, 'controle: só se os dois alvos ainda são válidos — a carta do cemitério some antes e o artefato não é sacrificado', () => {
+  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone']] }); M.avancar(e);
+  ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1]));
+  M.mover(e, e.jogs[1].zonas.cemiterio.find((i: number) => e.objs[i].n === 'Mind Stone'), 'exilio'); resolveTudo(e);
+  ok(noCampo(e, 1).includes('Sol Ring'), 'Sol Ring fica');
+});
+prova(GW, 'controle: o artefato muda de controlador antes de resolver — a carta do cemitério do antigo dono fica ilegal, nada acontece', () => {
+  const e = cena({ campo: [[0, GW], [1, 'Sol Ring']], cemiterio: [[1, 'Mind Stone']] }); M.avancar(e);
+  ativaSo(e, mira2(e, ['Sol Ring', 1], ['Mind Stone', 1]));
+  objN(e, 1, 'Sol Ring').ctrl = 0; resolveTudo(e);
+  ok(noCampo(e, 0).includes('Sol Ring'), 'Sol Ring fica comigo'); ok(naZona(e, 1, 'cemiterio').includes('Mind Stone'), 'Mind Stone fica no cemitério');
+});
 
 // ── Autumn's Veil ──
 const AV = "Autumn's Veil";

@@ -337,12 +337,13 @@ M.estSeu = (e, j, modo) => e.campo.some(id => { const F = e.objs[id]; return F.c
 // Fontes: as estáticas do campo (afeta filtro: a mágica que você conjura, ou o permanente dono da habilidade) e a da
 // própria carta (afeta 'este', de 'mao' = só da mão: Ghalta, Otawara). O filtro com zona 'pilha' fala da mágica que
 // está sendo conjurada (ainda na mão quando o custo é calculado). A redução de genérico que sobra abate do X (redX).
-const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar', 'seAlvo', 'acao', 'primeiraNoTurno', 'soHab','semMana']);
+const RED_OK = new Set(['modo', 'afeta', 'de', 'qtd', 'custo', 'deHabil', 'se', 'minimo', 'soEquipar', 'seAlvo', 'acao', 'primeiraNoTurno', 'soHab','semMana', 'ouUm']);
 M.estReduzOk = (s: Estatica) => !!s && s.modo === 'reduzCusto' && Object.keys(s).every(k => RED_OK.has(k) || k.startsWith('_'))
   && (!s.seAlvo || M.estReduzAlvoOk(s)) && (s.afeta === 'este' || (!!s.afeta && typeof s.afeta === 'object' && M.filtroOk(s.afeta)))
   && (s.de === undefined || ['mao', 'cemiterio', 'exilio'].includes(s.de))   // de: só conjurada de lá (Visions of Glory; Doc Aurlock)
   && (s.custo === undefined ? s.qtd !== undefined && M.qtdEstOk(s.qtd)
-    : s.qtd === undefined && Object.keys(s.custo).every(k => k === 'p') && Array.isArray(s.custo.p))
+    : (s.qtd === undefined || M.qtdEstOk(s.qtd)) && Object.keys(s.custo).every(k => k === 'p') && Array.isArray(s.custo.p))
+  && (s.ouUm === undefined || (s.ouUm === true && !!s.custo))   // custo com qtd: "{U} less for each …"; ouUm: "(or {1})" (Eluge)
   && (!s.se || M.seOk(s.se)) && (s.soEquipar === undefined || (s.soEquipar === true && s.deHabil === true)) && M.soHabOk(s)
   && (!s.acao || (['tramar', 'destrancar'].includes(s.acao) && !s.deHabil && !s.custo))   // acao: mana-reducao.ts (M.custoAcao)
   && (s.primeiraNoTurno === undefined || (s.primeiraNoTurno === true && s.deHabil === true && typeof s.afeta === 'object'));
@@ -367,7 +368,10 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada)
       if (!M.bate(e, o, f, ctx) || (s.primeiraNoTurno && M.jaAtivou(e, j, f, ctx))) continue;
     }
     if (s.se) { let ok = false; try { ok = M.condicao(e, s.se, ctx); } catch (_) { ok = false; } if (!ok) continue; }
-    if (s.custo) r.p.push(...s.custo.p);
+    if (s.custo) {   // com qtd: o símbolo uma vez por unidade; ouUm: o que não achar a cor tira {1} (Eluge: "{U} (or {1}) less … for each")
+      const n = s.qtd === undefined ? 1 : Math.max(0, M.qtdEst(e, s.qtd, ctx));
+      for (let i = 0; i < n; i++) (s.ouUm ? (r.pu || (r.pu = [])) : r.p).push(...s.custo.p);
+    }
     else if (s.minimo) r.lim.push({ g: Math.max(0, M.qtdEst(e, s.qtd, ctx)), min: s.minimo });   // "can't reduce the mana in that cost to less than one mana" (Forensic Gadgeteer)
     else r.g += Math.max(0, M.qtdEst(e, s.qtd, ctx));
   }
@@ -383,5 +387,6 @@ function reduz(c: Custo, r: Reducoes) {
   if (r.g && c.x && r.g > (c.g || 0)) c.redX = (c.redX || 0) + r.g - (c.g || 0);
   if (r.g && c.g) c.g = Math.max(0, c.g - r.g);
   if (r.p.length && c.p && c.p.length) { const p = c.p.slice(); for (const x of r.p) { const i = p.indexOf(x); if (i >= 0) p.splice(i, 1); } c.p = p; }
+  for (const x of r.pu || []) { const i = (c.p || []).indexOf(x); if (i >= 0) { c.p = c.p.slice(); c.p.splice(i, 1); } else if (c.g) c.g--; }   // "{U} (or {1})"
   return c;
 }

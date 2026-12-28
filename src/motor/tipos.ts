@@ -98,7 +98,7 @@ export type FonteMana = { id: number; k: number; pacotes?: Mana[]; sac: number; 
 // J.restrita: só paga a mágica que bate f (CR 106.6); h: também paga habilidade de quem bate f (Castle Garenbrig)
 export type ManaRestrita = { m: Mana; f: Filtro; fica?: number; h?: boolean; soH?: boolean; hq?: boolean };   // soH: só habilidade (The Enigma Jewel)
 export type ManaMarcada = { m: Mana; g: Aberto; fonte: number; fts: number; ctrl: number; n: string };   // J.marcada
-export type Reducoes = { g: number; p: string[]; lim: { g: number, min: number }[] };
+export type Reducoes = { g: number; p: string[]; lim: { g: number, min: number }[]; pu?: string[] };   // pu: colorida ou {1} (Eluge)
 export type PassoMana = { id: number; k: number; escolha: number; para: Obj | null };
 export type PlanoMana = { passos: PassoMana[]; resto: Mana; vida: number };
 /** pilha/custos.plano: o plano de mana com o que improvisar/convocar (improv) ou delve vira/exila e o custo que sobra */
