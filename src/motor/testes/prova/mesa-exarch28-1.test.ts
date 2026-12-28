@@ -201,7 +201,7 @@ const AZ = 'Aclazotz, Deepest Betrayal';
 const ataqueAZ = (maos: number[]) => {
   const e = cena({ jogs: 3, campo: [[0, AZ]], mao: maos.flatMap((n, k) => Array.from({ length: n }, () => [k + 1, GB] as [number, string])) });
   const az = objN(e, 0, AZ); const m0 = mao(e);
-  M.evento(e, { ev: 'ataca', id: az.id }); if (!e.perg) M.avancar(e); resolveTudo(e);
+  ate(e, 'atacar'); atacaCom(e, az); fecha(e, 'atacar'); resolveTudo(e);
   return { e, comprou: mao(e) - m0 };
 };
 prova(AZ, 'os dois oponentes com carta: descartam, você não compra', () => { const r = ataqueAZ([1, 1]); igual(r.comprou, 0); igual([mao(r.e, 1), mao(r.e, 2)], [0, 0]); });
