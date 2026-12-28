@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.351.0 — 28/12/2026 · decks Gorbag e Okaun/Zndrsplt na Mesa, 178 cartas provadas a mais
+- Os dois decks mandados pelo Felipe (Gorbag goblins; Okaun e Zndrsplt moedas) estão inteiros no banco e o motor joga todas as cartas. Provadas em jogo: Gorbag 80/80, Okaun 90/95 (as 5 de moeda que faltam já estão sendo provadas).
+- 88 cartas novas no banco (5339 → 5427), muitas de moeda (Krark's Thumb, Stitch in Time, Yusri, Zndrsplt).
+- Cartas provadas em jogo: 4207 → 4385 (81%). 114 delas já tinham caso e não eram contadas (o contador não lia dois nomes na mesma linha).
+- Motor: Parceiro com (Okaun + Zndrsplt), Descobrir/cascata até achar não terreno (Breaching Dragonstorm).
+- Banco de 30 mais rápido: roda só nos decks que têm a carta ou o efeito mudado (mudança só em carta fora dos 30 pula o banco); os 30 inteiros ficam para o domingo.
+
 ## v0.350.0 — 23/12/2026 · 71 cartas provadas a mais e 80 novas no banco
 - Cartas provadas em jogo (conferidas pelo Oracle): 4136 → 4207 de 5339 no banco (79%). Os decks da mesa, os 4 exemplos, o banco de 30 e o gabarito seguem 100% provados.
 - 80 cartas novas entre as mais jogadas do EDHREC (ex.: Screaming Nemesis, Syncopate, Reveillark, White Lotus Tile, Rise and Shine).
