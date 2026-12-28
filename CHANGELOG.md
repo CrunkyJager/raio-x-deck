@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.359.0 — 28/12/2026 · Lote 124b (23 cartas) e Gonti, Night Minister jogam inteiras
+- Gonti, Night Minister: quando uma criatura causa dano de combate a um oponente, o controlador dela olha o topo do grimório desse oponente, exila uma virada e só ele pode vê-la e jogá-la.
+- Lote 124b provado em jogo (23 cartas): fast lands, Tangled Islet, Radiant Fountain, Sunbaked Canyon, Crawlspace, Abzan Falconer, Eldrazi Monument, Rhox Faithmender, Kessig Flamebreather, Cathar Commando, Disciple of Bolas, Twitching Doll, Ganax, Guide of Souls, Lae'zel, Stubborn Denial, Flare of Denial, Rings of Brighthearth, Ghostly Pilferer. Rankle, Master of Pranks segue com falta anotada (escolher qualquer número de modos).
+- Motor: cavar com "decide controlador"; tamanho do motor de volta ao teto.
+- Cartas provadas em jogo: 4425/5427 (81,5%). Decks da Mesa 719/719.
+
 ## v0.358.0 — 28/12/2026 · Defiler of Vigor, Y'shtola Rhul e Thrumming Stone jogam inteiras
 - Defiler of Vigor: paga vida no lugar do {G} das mágicas verdes de permanente, e cada uma conjurada põe marcador +1/+1 nas suas criaturas.
 - Y'shtola Rhul: no fim do seu turno exila e devolve uma criatura sua e, se for o primeiro final do turno, ganha uma etapa final a mais.
