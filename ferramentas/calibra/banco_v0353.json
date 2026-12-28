@@ -1,0 +1,827 @@
+{
+ "baylen-the-haymaker/tokens": {
+  "sw": [
+   "Lightning Greaves → Minsc & Boo, Timeless Heroes",
+   "Swiftfoot Boots → Boxing Ring",
+   "Dawn's Truce → Staff of the Storyteller",
+   "Drumbellower → Gideon's Memorial",
+   "Seedborn Muse → Marauding Raptor",
+   "Heroic Intervention → Inspiring Call",
+   "Gilded Goose → Aurelia, the Law Above",
+   "Cultivate → Tangled Florahedron // Tangled Vale",
+   "Burrowguard Mentor → Otharri, Suns' Glory",
+   "Arcane Signet → Marwyn, the Nurturer"
+  ],
+  "d": 3.5000000000000004,
+  "se": 2.586261781026816,
+  "base": 0.165,
+  "pares": [
+   [
+    "Lightning Greaves",
+    "Minsc & Boo, Timeless Heroes",
+    null,
+    null
+   ],
+   [
+    "Swiftfoot Boots",
+    "Boxing Ring",
+    null,
+    null
+   ],
+   [
+    "Dawn's Truce",
+    "Staff of the Storyteller",
+    null,
+    null
+   ],
+   [
+    "Drumbellower",
+    "Gideon's Memorial",
+    null,
+    null
+   ],
+   [
+    "Seedborn Muse",
+    "Marauding Raptor",
+    null,
+    null
+   ],
+   [
+    "Heroic Intervention",
+    "Inspiring Call",
+    null,
+    null
+   ],
+   [
+    "Gilded Goose",
+    "Aurelia, the Law Above",
+    null,
+    null
+   ],
+   [
+    "Cultivate",
+    "Tangled Florahedron // Tangled Vale",
+    null,
+    null
+   ],
+   [
+    "Burrowguard Mentor",
+    "Otharri, Suns' Glory",
+    null,
+    null
+   ],
+   [
+    "Arcane Signet",
+    "Marwyn, the Nurturer",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "go-shintai-of-lifes-origin/enchantress": {
+  "sw": [
+   "Aang's Journey → Lunar Convocation",
+   "Resurgent Belief → Grave Venerations",
+   "Leyline of the Guildpact → Firemind's Research",
+   "Shrine Steward → Starfield Mystic",
+   "Zur the Enchanter → The Scarab God",
+   "Chromatic Lantern → Trace of Abundance",
+   "Heroic Intervention → Nicol Bolas, the Ravager // Nicol Bolas, the Arisen",
+   "Ghostly Prison → Pain for All",
+   "Cultivate → Song of Freyalise",
+   "Propaganda → Watery Grave"
+  ],
+  "d": -1,
+  "se": 2.448468909339059,
+  "base": 0.2,
+  "pares": [
+   [
+    "Aang's Journey",
+    "Lunar Convocation",
+    null,
+    null
+   ],
+   [
+    "Resurgent Belief",
+    "Grave Venerations",
+    null,
+    null
+   ],
+   [
+    "Leyline of the Guildpact",
+    "Firemind's Research",
+    null,
+    null
+   ],
+   [
+    "Shrine Steward",
+    "Starfield Mystic",
+    null,
+    null
+   ],
+   [
+    "Zur the Enchanter",
+    "The Scarab God",
+    null,
+    null
+   ],
+   [
+    "Chromatic Lantern",
+    "Trace of Abundance",
+    null,
+    null
+   ],
+   [
+    "Heroic Intervention",
+    "Nicol Bolas, the Ravager // Nicol Bolas, the Arisen",
+    null,
+    null
+   ],
+   [
+    "Ghostly Prison",
+    "Pain for All",
+    null,
+    null
+   ],
+   [
+    "Cultivate",
+    "Song of Freyalise",
+    null,
+    null
+   ],
+   [
+    "Propaganda",
+    "Watery Grave",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "anikthea-hand-of-erebos/enchantress": {
+  "sw": [
+   "Extinguish All Hope → Lunar Convocation",
+   "Growing Ranks → Grave Venerations",
+   "Kodama's Reach → Forbidden Orchard",
+   "Heroic Intervention → Fall of Gil-galad",
+   "Dryad of the Ilysian Grove → Song of Freyalise",
+   "Mindwrack Harpy → Jarad, Golgari Lich Lord",
+   "Teleportation Circle → The Meathook Massacre",
+   "Privileged Position → Vraska Joins Up",
+   "Farseek → Haven of the Spirit Dragon"
+  ],
+  "d": 4.5,
+  "se": 2.9408757199174533,
+  "base": 0.205,
+  "pares": [
+   [
+    "Extinguish All Hope",
+    "Lunar Convocation",
+    null,
+    null
+   ],
+   [
+    "Growing Ranks",
+    "Grave Venerations",
+    null,
+    null
+   ],
+   [
+    "Kodama's Reach",
+    "Forbidden Orchard",
+    null,
+    null
+   ],
+   [
+    "Heroic Intervention",
+    "Fall of Gil-galad",
+    null,
+    null
+   ],
+   [
+    "Dryad of the Ilysian Grove",
+    "Song of Freyalise",
+    null,
+    null
+   ],
+   [
+    "Mindwrack Harpy",
+    "Jarad, Golgari Lich Lord",
+    null,
+    null
+   ],
+   [
+    "Teleportation Circle",
+    "The Meathook Massacre",
+    null,
+    null
+   ],
+   [
+    "Privileged Position",
+    "Vraska Joins Up",
+    null,
+    null
+   ],
+   [
+    "Farseek",
+    "Haven of the Spirit Dragon",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "teysa-karlov/aristocrats": {
+  "sw": [
+   "Inkshield → Ayara, First of Locthwain",
+   "Reanimate → The Sackville-Bagginses",
+   "Reassembling Skeleton → Grave Venerations",
+   "Toxic Deluge → Forbidden Orchard",
+   "Damn → Commissar Severina Raine",
+   "Corrupted Conviction → Lunar Convocation",
+   "Victimize → Sejiri Shelter // Sejiri Glacier",
+   "Despark → Kabira Takedown // Kabira Plateau",
+   "Village Rites → Staff of the Storyteller",
+   "Drivnod, Carnage Dominus → Plague Belcher"
+  ],
+  "d": 2.5,
+  "se": 2.5920551691659655,
+  "base": 0.155,
+  "pares": [
+   [
+    "Inkshield",
+    "Ayara, First of Locthwain",
+    null,
+    null
+   ],
+   [
+    "Reanimate",
+    "The Sackville-Bagginses",
+    null,
+    null
+   ],
+   [
+    "Reassembling Skeleton",
+    "Grave Venerations",
+    null,
+    null
+   ],
+   [
+    "Toxic Deluge",
+    "Forbidden Orchard",
+    null,
+    null
+   ],
+   [
+    "Damn",
+    "Commissar Severina Raine",
+    null,
+    null
+   ],
+   [
+    "Corrupted Conviction",
+    "Lunar Convocation",
+    null,
+    null
+   ],
+   [
+    "Victimize",
+    "Sejiri Shelter // Sejiri Glacier",
+    null,
+    null
+   ],
+   [
+    "Despark",
+    "Kabira Takedown // Kabira Plateau",
+    null,
+    null
+   ],
+   [
+    "Village Rites",
+    "Staff of the Storyteller",
+    null,
+    null
+   ],
+   [
+    "Drivnod, Carnage Dominus",
+    "Plague Belcher",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "frodo-adventurous-hobbit-sam-loyal-attendant/lifegain": {
+  "sw": [
+   "Night of the Sweets' Revenge → Lunar Convocation",
+   "Bag End Banquet → Ayara, First of Locthwain",
+   "Many Partings → Sorin the Mirthless",
+   "Dusk // Dawn → Professor Onyx",
+   "Crypt Incursion → Tithing Blade // Consuming Sepulcher",
+   "Call of the Ring → Commissar Severina Raine",
+   "Feasting Hobbit → Liliana, Untouched by Death",
+   "Gilded Goose → Sejiri Shelter // Sejiri Glacier",
+   "Night's Whisper → Caustic Bronco",
+   "Revive the Shire → Sword of Fire and Ice",
+   "Assemble the Entmoot → Godless Shrine"
+  ],
+  "d": -1,
+  "se": 2.234949663862701,
+  "base": 0.11,
+  "pares": [
+   [
+    "Night of the Sweets' Revenge",
+    "Lunar Convocation",
+    null,
+    null
+   ],
+   [
+    "Bag End Banquet",
+    "Ayara, First of Locthwain",
+    null,
+    null
+   ],
+   [
+    "Many Partings",
+    "Sorin the Mirthless",
+    null,
+    null
+   ],
+   [
+    "Dusk // Dawn",
+    "Professor Onyx",
+    null,
+    null
+   ],
+   [
+    "Crypt Incursion",
+    "Tithing Blade // Consuming Sepulcher",
+    null,
+    null
+   ],
+   [
+    "Call of the Ring",
+    "Commissar Severina Raine",
+    null,
+    null
+   ],
+   [
+    "Feasting Hobbit",
+    "Liliana, Untouched by Death",
+    null,
+    null
+   ],
+   [
+    "Gilded Goose",
+    "Sejiri Shelter // Sejiri Glacier",
+    null,
+    null
+   ],
+   [
+    "Night's Whisper",
+    "Caustic Bronco",
+    null,
+    null
+   ],
+   [
+    "Revive the Shire",
+    "Sword of Fire and Ice",
+    null,
+    null
+   ],
+   [
+    "Assemble the Entmoot",
+    "Godless Shrine",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "isshin-two-heavens-as-one/aggro": {
+  "sw": [
+   "Dolmen Gate → Sword of Fire and Ice",
+   "Akroma's Will → Chandra, Torch of Defiance",
+   "Boros Charm → Damocles Base, Sword of Kang",
+   "Blasphemous Act → Foot Chopper",
+   "Flawless Maneuver → Gimli's Reckless Might",
+   "Skyhunter Strike Force → Mana Confluence",
+   "Voice of Victory → Combat Celebrant",
+   "Damn → Cavern of Souls",
+   "Reconnaissance → City of Brass",
+   "Impact Tremors → Hellkite Charger"
+  ],
+  "d": 0,
+  "se": 2.7386127875258306,
+  "base": 0.35,
+  "pares": [
+   [
+    "Dolmen Gate",
+    "Sword of Fire and Ice",
+    null,
+    null
+   ],
+   [
+    "Akroma's Will",
+    "Chandra, Torch of Defiance",
+    null,
+    null
+   ],
+   [
+    "Boros Charm",
+    "Damocles Base, Sword of Kang",
+    null,
+    null
+   ],
+   [
+    "Blasphemous Act",
+    "Foot Chopper",
+    null,
+    null
+   ],
+   [
+    "Flawless Maneuver",
+    "Gimli's Reckless Might",
+    null,
+    null
+   ],
+   [
+    "Skyhunter Strike Force",
+    "Mana Confluence",
+    null,
+    null
+   ],
+   [
+    "Voice of Victory",
+    "Combat Celebrant",
+    null,
+    null
+   ],
+   [
+    "Damn",
+    "Cavern of Souls",
+    null,
+    null
+   ],
+   [
+    "Reconnaissance",
+    "City of Brass",
+    null,
+    null
+   ],
+   [
+    "Impact Tremors",
+    "Hellkite Charger",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "kaalia-of-the-vast/angels": {
+  "sw": [
+   "Blasphemous Act → City of Brass",
+   "Reanimate → Smoldering Marsh",
+   "Ruinous Ultimatum → Cavern of Souls",
+   "Lightning Greaves → Chandra, Torch of Defiance",
+   "Swiftfoot Boots → Caustic Bronco",
+   "Damn → Foot Chopper",
+   "Deflecting Swat → Battle Angels of Tyr",
+   "Master of Cruelties → Professor Onyx",
+   "Flawless Maneuver → Chivalric Alliance",
+   "Reconnaissance → Lunar Convocation",
+   "Terror of the Peaks → Sword of Fire and Ice",
+   "Mother of Runes → Explorer's Scope",
+   "Archfiend of Depravity → Hellkite Charger"
+  ],
+  "d": 0.5,
+  "se": 2.9578285954395667,
+  "base": 0.345,
+  "pares": [
+   [
+    "Blasphemous Act",
+    "City of Brass",
+    null,
+    null
+   ],
+   [
+    "Reanimate",
+    "Smoldering Marsh",
+    null,
+    null
+   ],
+   [
+    "Ruinous Ultimatum",
+    "Cavern of Souls",
+    null,
+    null
+   ],
+   [
+    "Lightning Greaves",
+    "Chandra, Torch of Defiance",
+    null,
+    null
+   ],
+   [
+    "Swiftfoot Boots",
+    "Caustic Bronco",
+    null,
+    null
+   ],
+   [
+    "Damn",
+    "Foot Chopper",
+    null,
+    null
+   ],
+   [
+    "Deflecting Swat",
+    "Battle Angels of Tyr",
+    null,
+    null
+   ],
+   [
+    "Master of Cruelties",
+    "Professor Onyx",
+    null,
+    null
+   ],
+   [
+    "Flawless Maneuver",
+    "Chivalric Alliance",
+    null,
+    null
+   ],
+   [
+    "Reconnaissance",
+    "Lunar Convocation",
+    null,
+    null
+   ],
+   [
+    "Terror of the Peaks",
+    "Sword of Fire and Ice",
+    null,
+    null
+   ],
+   [
+    "Mother of Runes",
+    "Explorer's Scope",
+    null,
+    null
+   ],
+   [
+    "Archfiend of Depravity",
+    "Hellkite Charger",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "pantlaza-sun-favored/dinosaurs": {
+  "sw": [
+   "The Skullspore Nexus → City of Brass",
+   "Monstrous Vortex → Mana Confluence",
+   "Rhythm of the Wild → Battlefield Forge",
+   "Ephemerate → Herald's Horn",
+   "Savage Order → Gathering Stone",
+   "Chandra's Ignition → Aurelia, the Law Above",
+   "Rishkar's Expertise → Chandra, Torch of Defiance",
+   "Generous Gift → Sejiri Shelter // Sejiri Glacier",
+   "Elemental Bond → Amped Raptor",
+   "Return of the Wildspeaker → Nylea, Keen-Eyed",
+   "Kinjalli's Sunwing → Hellkite Charger",
+   "Temple Altisaur → Scourge of the Throne",
+   "Garruk's Uprising → Inti, Seneschal of the Sun"
+  ],
+  "d": 7.000000000000001,
+  "se": 3.279481666361317,
+  "base": 0.35,
+  "pares": [
+   [
+    "The Skullspore Nexus",
+    "City of Brass",
+    null,
+    null
+   ],
+   [
+    "Monstrous Vortex",
+    "Mana Confluence",
+    null,
+    null
+   ],
+   [
+    "Rhythm of the Wild",
+    "Battlefield Forge",
+    null,
+    null
+   ],
+   [
+    "Ephemerate",
+    "Herald's Horn",
+    null,
+    null
+   ],
+   [
+    "Savage Order",
+    "Gathering Stone",
+    null,
+    null
+   ],
+   [
+    "Chandra's Ignition",
+    "Aurelia, the Law Above",
+    null,
+    null
+   ],
+   [
+    "Rishkar's Expertise",
+    "Chandra, Torch of Defiance",
+    null,
+    null
+   ],
+   [
+    "Generous Gift",
+    "Sejiri Shelter // Sejiri Glacier",
+    null,
+    null
+   ],
+   [
+    "Elemental Bond",
+    "Amped Raptor",
+    null,
+    null
+   ],
+   [
+    "Return of the Wildspeaker",
+    "Nylea, Keen-Eyed",
+    null,
+    null
+   ],
+   [
+    "Kinjalli's Sunwing",
+    "Hellkite Charger",
+    null,
+    null
+   ],
+   [
+    "Temple Altisaur",
+    "Scourge of the Throne",
+    null,
+    null
+   ],
+   [
+    "Garruk's Uprising",
+    "Inti, Seneschal of the Sun",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "eowyn-shieldmaiden/humans": {
+  "falha": "O motor falhou: TypeError: Cannot read properties of undefined (reading 'vida') [partida 19 de 200, semente 141081805, oponentes 2,0,1] TypeError: Cannot read properties of undefined (reading 'vida')\n    at http://localhost:8765/src/motor/estado/lembrancas.ts:82:108\n    at Array.reduce (<anonymous>)",
+  "erros": []
+ },
+ "rin-and-seri-inseparable/cats": {
+  "sw": [
+   "Heroic Intervention → Boxing Ring",
+   "Prowling Serpopard → Minsc & Boo, Timeless Heroes",
+   "White Sun's Zenith → Gathering Stone",
+   "Cultivate → Bugenhagen, Wise Elder",
+   "Kodama's Reach → Tangled Florahedron // Tangled Vale",
+   "Jinnie Fay, Jetmir's Second → Gideon's Memorial",
+   "Doubling Season → Chandra, Torch of Defiance"
+  ],
+  "d": 0.5,
+  "se": 2.061249620982379,
+  "base": 0.27,
+  "pares": [
+   [
+    "Heroic Intervention",
+    "Boxing Ring",
+    null,
+    null
+   ],
+   [
+    "Prowling Serpopard",
+    "Minsc & Boo, Timeless Heroes",
+    null,
+    null
+   ],
+   [
+    "White Sun's Zenith",
+    "Gathering Stone",
+    null,
+    null
+   ],
+   [
+    "Cultivate",
+    "Bugenhagen, Wise Elder",
+    null,
+    null
+   ],
+   [
+    "Kodama's Reach",
+    "Tangled Florahedron // Tangled Vale",
+    null,
+    null
+   ],
+   [
+    "Jinnie Fay, Jetmir's Second",
+    "Gideon's Memorial",
+    null,
+    null
+   ],
+   [
+    "Doubling Season",
+    "Chandra, Torch of Defiance",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ },
+ "bello-bard-of-the-brambles/aggro": {
+  "sw": [
+   "Collective Resistance → The Legend of Roku // Avatar Roku",
+   "Deflecting Swat → Outpost Siege",
+   "Heroic Intervention → Sword of Fire and Ice",
+   "Decimate → Elven Chorus",
+   "Kodama of the East Tree → Court of Ire",
+   "Tamiyo's Safekeeping → Akroma's Memorial",
+   "Chaos Warp → City of Brass",
+   "Gruul Signet → Song of Freyalise",
+   "Beast Within → Cavern of Souls",
+   "Abrade → Aetherflux Reservoir"
+  ],
+  "d": -1,
+  "se": 3.3904277016329374,
+  "base": 0.245,
+  "pares": [
+   [
+    "Collective Resistance",
+    "The Legend of Roku // Avatar Roku",
+    null,
+    null
+   ],
+   [
+    "Deflecting Swat",
+    "Outpost Siege",
+    null,
+    null
+   ],
+   [
+    "Heroic Intervention",
+    "Sword of Fire and Ice",
+    null,
+    null
+   ],
+   [
+    "Decimate",
+    "Elven Chorus",
+    null,
+    null
+   ],
+   [
+    "Kodama of the East Tree",
+    "Court of Ire",
+    null,
+    null
+   ],
+   [
+    "Tamiyo's Safekeeping",
+    "Akroma's Memorial",
+    null,
+    null
+   ],
+   [
+    "Chaos Warp",
+    "City of Brass",
+    null,
+    null
+   ],
+   [
+    "Gruul Signet",
+    "Song of Freyalise",
+    null,
+    null
+   ],
+   [
+    "Beast Within",
+    "Cavern of Souls",
+    null,
+    null
+   ],
+   [
+    "Abrade",
+    "Aetherflux Reservoir",
+    null,
+    null
+   ]
+  ],
+  "erros": []
+ }
+}

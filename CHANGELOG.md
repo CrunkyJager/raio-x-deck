@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.353.0 — 28/12/2026 · deck do Okaun inteiro na Mesa; motor não quebra mais com o Faramir
+- Game of Chaos, Chance Encounter, Tavern Scoundrel e Zndrsplt provadas em jogo: moeda até alguém parar, aposta dobrando, marcador de sorte, Tesouros e compra por moeda ganha. Karplusan Minotaur: o oponente escolhe o alvo.
+- Conserto: a IA quebrava ao escolher o oponente do Faramir, Prince of Ithilien (deck da Éowyn no banco de 30); caso no Vitest.
+- Cartas provadas em jogo: 4389 → 4390 (80,9%). Decks da Mesa 719/719. Banco de 30 (nuvem): +1,55, melhoram 2, pioram 0.
+
 ## v0.352.0 — 28/12/2026 · cartas de moeda do Okaun jogam certo
 - Fiery Gambit, Desperate Gambit, Impulsive Maneuvers e Karplusan Minotaur provadas em jogo (16 casos): jogar moeda até perder, parar quando quiser, dano dobrado ou cortado pela metade.
 - Motor: aposta de dano (dobra ou divide o próximo dano), "pode parar" no meio das moedas e contagem de moedas ganhas/perdidas.

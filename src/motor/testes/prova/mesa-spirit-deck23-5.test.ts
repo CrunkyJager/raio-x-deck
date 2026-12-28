@@ -119,3 +119,11 @@ const zndr = (seq: boolean[]) => {
 };
 prova(ZN, 'início do combate: moedas até perder; cada moeda ganha compra 1 (ganha, ganha, perde → compra 2)', () => { igual(zndr([true, true, false]), 2); });
 prova(ZN, 'controle: perdeu a primeira → não compra', () => { igual(zndr([false]), 0); });
+
+// IA: "escolher um oponente" com a opção em jog (Faramir, Prince of Ithilien / escolherOponente) — antes lia só op.v e quebrava
+prova('Faramir, Prince of Ithilien', 'IA: oponente com menos vida também quando a opção vem em jog', () => {
+  const e = cena({ jogs: 4 }); e.jogs[1].vida = 30; e.jogs[2].vida = 7; e.jogs[3].vida = 20;
+  const ops = [1, 2, 3].map(j => ({ a: 'jogador', jog: j }));
+  igual(M.oponenteFraco(e, { j: 0, ops }), 1);
+  igual(M.oponenteFraco(e, { j: 0, ops: [1, 2, 3].map(v => ({ a: 'jogador', v })) }), 1);
+});

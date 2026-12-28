@@ -65,8 +65,9 @@ M.jogDaVez = (e: Estado, quem: string, ctx: Ctx, vivos: number[]) => {
   return j !== undefined && j !== null && vivos.includes(j) ? [j] : [];
 };
 // agente na escolha "choose a player" ao entrar (Stuffy Doll): o oponente com menos vida (nunca você)
-M.oponenteFraco = (e: Estado, p: any) => p.ops.reduce((b: number, op: any, i: number) =>
-  op.v !== p.j && (p.ops[b].v === p.j || e.jogs[op.v].vida < e.jogs[p.ops[b].v].vida) ? i : b, 0);
+// (a opção traz o jogador em v (Stuffy Doll) ou em jog (Faramir, escolherOponente): ler os dois)
+M.oponenteFraco = (e: Estado, p: any) => { const v = (op: any) => op.v ?? op.jog; return p.ops.reduce((b: number, op: any, i: number) =>
+  v(op) !== p.j && (v(p.ops[b]) === p.j || e.jogs[v(op)].vida < e.jogs[v(p.ops[b])].vida) ? i : b, 0); };
 M.ctrlDoEvento = (e: Estado, ctx: Ctx) => {
   if (ctx.ev?.ev === 'dano') return ctx.ev.fctrl ?? e.objs[ctx.ev.fonte]?.ctrl;   // "that source's controller" (Phyrexian Obliterator)
   const ev = ctx.ev, o = ev && ev.id !== undefined ? e.objs[ev.id] : null;
