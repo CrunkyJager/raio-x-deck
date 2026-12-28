@@ -24,3 +24,27 @@ prova(DV, 'em jogo: com só uma Ilha conjura o Grizzly Bears pagando 2 de vida, 
   igual(e.jogs[0].vida, v0 - 2, '2 de vida no lugar do {G}');
   igual((objN(e, 0, DV).marc as any)?.['+1/+1'], 1, '+1/+1 no Defiler');
 });
+
+// ── Y'shtola Rhul ── "At the beginning of your end step, exile target creature you control, then return it to the battlefield
+// under its owner's control. Then if it's the first end step of the turn, there is an additional end step after this step."
+// (faseExtra fase 'final' + condição primeiroFinal; etapa-extra.ts, depoisDoPasso em combate.ts)
+const YR = "Y'shtola Rhul", GB = 'Grizzly Bears';
+const finais = (comY: boolean) => {
+  const e = cena({ campo: [[0, GB], ...(comY ? [[0, YR]] : [])] }); const ts0 = objN(e, 0, GB).ts;
+  let n = 0, voltas = 0, ult = '';
+  const olha = (x: any) => { const k = x.turno.passo === 'final' && x.turno.ativo === 0 ? 'final' : x.turno.passo; if (k === 'final' && ult !== 'final') n++; ult = k; return x.turno.ativo !== 0; };
+  for (let g = 0; g < 600 && e.turno.ativo === 0 && !e.fim; g++) {
+    if (!e.perg) { M.avancar(e, olha); continue; }
+    const p = e.perg;
+    const k = p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : 0;
+    if (p.tipo === 'alvo') voltas++;
+    M.responder(e, k, olha);
+  }
+  return { e, n, voltas, mudou: !!objN(e, 0, GB) && objN(e, 0, GB).ts !== ts0 };
+};
+prova(YR, 'duas etapas finais no turno: a Y\'shtola dispara nas duas (exila e devolve o urso) e não cria uma terceira', () => {
+  const { n, voltas, mudou, e } = finais(true);
+  igual(voltas, 2, 'dois gatilhos: um no início de cada etapa final (a 2ª não cria uma 3ª)'); ok(n >= 1); ok(mudou, 'o urso voltou como objeto novo');
+  ok(noCampo(e, 0).includes(GB), 'o urso está no campo'); igual(e.turno.ativo, 1, 'o turno passou');
+});
+prova(YR, 'controle: sem a Y\'shtola, uma etapa final só', () => { igual(finais(false).n, 1); });

@@ -425,6 +425,7 @@ M.acaoCombate = (e: Estado) => {
 M.depoisDoPasso = (e: Estado, passo: string) => {
   const C = e.turno.combate, T = e.turno, X = T.etapasExtra;   // "an additional upkeep step after this step" (faseExtra manutencao, 500.8)
   if (passo === 'manutencao') T.manut = { t: T.n, n: (T.manut && T.manut.t === T.n ? T.manut.n : 0) + 1 };   // primeiraManutencao
+  if (passo === 'final') T.finais = { t: T.n };   // primeiroFinal (etapa-extra.ts)
   if (X && X.length && X[0].apos === passo && X[0].t === T.n) return X.shift().passo;
   if (passo === 'atacantes' && !(C && C.atk.length)) return 'fimCombate';
   if (passo === 'dano' && C && C.etapa === 1) { C.etapa = 2; return 'dano'; }

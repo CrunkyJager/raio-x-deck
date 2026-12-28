@@ -162,8 +162,8 @@ Object.assign(H, {
   faseExtra: {                                                      // CR 500.8: "after this phase, there is an additional combat phase [followed by an additional main phase]"
     campos: ['fase', 'depoisDe', 'soAtacam'],   // depoisDe 'principal2': "after the second main phase this turn" (World at War; turno.ts)
     qtd: q => q === undefined,
-    ok: f => ['combate', 'principal', 'inicial', 'manutencao'].includes(f.fase) && [undefined, 'principal2'].includes(f.depoisDe) && M.soAtacamOk(f),
-    fx(e: Estado, f: Efeito, ctx: Ctx) { if (f.fase === 'manutencao') return M.etapaExtra(e);   // etapa, não fase: etapa-extra.ts
+    ok: f => ['combate', 'principal', 'inicial', 'manutencao', 'final'].includes(f.fase) && [undefined, 'principal2'].includes(f.depoisDe) && M.soAtacamOk(f),
+    fx(e: Estado, f: Efeito, ctx: Ctx) { if (f.fase === 'manutencao' || f.fase === 'final') return M.etapaExtra(e, f.fase);   // etapa, não fase: etapa-extra.ts
       if (f.depoisDe) return void (e.turno.depoisP2 ||= []).push(f.fase);   // a fila só entra ao sair da 2ª principal (turno.ts)
       ctx._faseX = ctx._faseX || ++e.ts;                             // o mesmo efeito põe as fases em ordem (combate, depois principal)
       M.faseExtra(e, f.soAtacam ? { fase: f.fase, so: f.soAtacam, voce: ctx.voce } : f.fase, ctx._faseX); M.log(e, 'fase extra depois desta:', f.fase);

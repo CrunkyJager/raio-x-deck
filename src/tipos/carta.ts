@@ -1430,7 +1430,7 @@ export interface RxFx {
   /**
    * faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun; manutencao = uma etapa de manutenção extra logo depois desta etapa, 500.8: Paradox Haze)
    */
-  fase?: 'combate' | 'principal' | 'inicial' | 'turno' | 'manutencao';
+  fase?: 'combate' | 'principal' | 'inicial' | 'turno' | 'manutencao' | 'final';
   /**
    * animar: perde estas palavras-chave
    */
@@ -2168,6 +2168,10 @@ export interface RxCond {
    * é a primeira etapa de manutenção do turno ("first upkeep each turn": Paradox Haze; a extra de faseExtra manutencao não é)
    */
   primeiraManutencao?: boolean;
+  /**
+   * é a primeira etapa final do turno ("if it's the first end step of the turn": Y'shtola Rhul; a extra de faseExtra final não é)
+   */
+  primeiroFinal?: boolean;
   /**
    * é a fase de combate, de qualquer jogador (Marisi: 'can't cast spells during combat')
    */
