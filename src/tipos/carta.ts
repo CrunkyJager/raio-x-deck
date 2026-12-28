@@ -2292,6 +2292,7 @@ export interface RxKw {
     | 'saltoInicial'
     | 'perturbar'
     | 'cascata'
+    | 'ripple'
     | 'caminhadaTerreno'
     | 'armaduraUmbra'
     | 'corpo-a-corpo'

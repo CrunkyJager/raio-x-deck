@@ -46,6 +46,7 @@ M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || 
   for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
 };
 M.cascatas = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'cascata');   // 702.85
+M.ripples = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'ripple');   // 702.60 (Thrumming Stone: 'Spells you cast have ripple 4')
 export const flashDe = (e: Estado, o: Obj) => { const d = M.dadoDe(e, o), k = (d.kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' && saltoDe(d) ? d.custo || {} : o.zona === 'cemiterio' ? flashDado(e, o) : null; };
 // jump-start (702.133a): do cemitério pelo custo de mana da própria carta + descartar uma carta (custoAdDe, custosalt.ts); depois exila (o.flash)
 export const saltoDe = (d: any) => (d.kw || []).some((x: PalavraChave) => x.k === 'saltoInicial'); M.saltoDe = saltoDe;

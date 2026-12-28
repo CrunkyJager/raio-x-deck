@@ -70,7 +70,4 @@ for (const vezes of [2, 0])
     igual(e.jogs[0].zonas.mao.length - m0 + 1, 2 * (vezes + 1), 'cartas compradas');
   });
 
-// ---------- reprovada: ripple (702.60) ----------
-reprovada('Thrumming Stone', 'Spells you cast have ripple 4: ao conjurar, revela as 4 do topo, conjura de graça as de mesmo nome, o resto vai ao fundo',
-  'o motor não tem a palavra-chave ripple nem a sequência revelar topo N → conjurar de graça as de mesmo nome que a mágica → resto no fundo; ' +
-  'e "Spells you cast have …" (dar palavra-chave a mágica na pilha) também não existe. Precisa de peça nova (kw ripple lida no conjurar), não coube nesta rodada', () => {});
+// ripple (702.60): Thrumming Stone provada em mesa-farseer28.test.ts (FARSEER 28/12)

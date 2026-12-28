@@ -48,3 +48,28 @@ prova(YR, 'duas etapas finais no turno: a Y\'shtola dispara nas duas (exila e de
   ok(noCampo(e, 0).includes(GB), 'o urso está no campo'); igual(e.turno.ativo, 1, 'o turno passou');
 });
 prova(YR, 'controle: sem a Y\'shtola, uma etapa final só', () => { igual(finais(false).n, 1); });
+
+// ── Thrumming Stone ── "Spells you cast have ripple 4." (702.60a: ao conjurar, revela as 4 do topo, pode conjurar de graça as
+// de mesmo nome; o resto vai ao fundo. As conjuradas assim também têm ripple: a corrente segue.) kw ripple; op ripple (fx/conjurar.ts)
+const TS = 'Thrumming Stone';
+const ondula = (comPedra: boolean, aceita = true) => {
+  const e = cena({ campo: [[0, 'Forest'], [0, 'Forest'], ...(comPedra ? [[0, TS]] : [])], mao: [[0, GB]], grimorio: 0 });
+  for (const n of ['Island', 'Island', 'Island', GB, 'Hill Giant', GB, 'Serra Angel']) e.por(0, n, { zona: 'grimorio' });   // o último é o topo
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB);
+  resolveTudo(e, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === (aceita ? 'jogar' : 'nao')) : -1);
+  return e;
+};
+prova(TS, 'conjura o Grizzly Bears: revela 4, conjura de graça os 2 Grizzly Bears revelados (que também têm ripple); o resto vai ao fundo', () => {
+  const e = ondula(true), G = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n);
+  igual(noCampo(e, 0).filter((n: string) => n === GB).length, 3, 'três ursos no campo');
+  igual(G.length, 5, 'saíram só os 2 ursos do grimório'); ok(!G.includes(GB), 'nenhum urso sobrou');
+  ok(G.includes('Serra Angel') && G.includes('Hill Giant'), 'as outras reveladas voltaram ao grimório (fundo; os ripples dos ursos também revelam)');
+});
+prova(TS, 'controle: recusar conjurar — só o urso da mão; as 4 reveladas vão ao fundo', () => {
+  const e = ondula(true, false), G = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n);
+  igual(noCampo(e, 0).filter((n: string) => n === GB).length, 1); igual(G.length, 7); ok(G.slice(-3).every((n: string) => n === 'Island'), 'Ilhas no topo');
+});
+prova(TS, 'controle: sem a Thrumming Stone não revela nada', () => {
+  const e = ondula(false), G = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n);
+  igual(noCampo(e, 0).filter((n: string) => n === GB).length, 1); igual(G[G.length - 1], 'Serra Angel', 'topo intacto');
+});
