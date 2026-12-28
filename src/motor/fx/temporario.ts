@@ -8,7 +8,8 @@ const ehFiltro = (a: unknown): a is Record<string, unknown> => !!a && typeof a =
 const voceOuTodos = (s: Estatica) => s.afeta === 'voce' || s.afeta === 'cadaJogador';
 const protOk = (s: Estatica) => s.de === 'tudo' || ((s.kw || []).length === 1
   && ((s.kw[0].k === 'protecao' && s.kw[0].de === 'tudo' && Object.keys(s.kw[0]).length === 2)
-    || (s.kw[0].k === 'antimagia' && Object.keys(s.kw[0]).every(k => k === 'k' || (k === 'de' && typeof s.kw[0].de === 'string') || (k === 'f' && M.filtroOk(s.kw[0].f))))));   // de: Veil; f: só mágicas (Autumn's Veil)
+    || (s.kw[0].k === 'antimagia' && Object.keys(s.kw[0]).every(k => k === 'k'
+      || (k === 'de' && typeof s.kw[0].de === 'string') || (k === 'f' && M.filtroOk(s.kw[0].f))))));   // f: só mágicas (Autumn's Veil)
 // "não podem atacar você neste turno" (Champions of Minas Tirith): combate.ts alvosAtaque
 const contraVoce = (s: Estatica) => s.afeta === undefined && !!s.contra && Object.keys(s.contra).length === 1 && s.contra.jog === 'voce';
 

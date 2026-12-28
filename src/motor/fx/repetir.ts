@@ -3,7 +3,8 @@
 import { M, type Efeito, type Estado, type Ctx, type Pergunta } from '../nucleo';
 import { H } from '../efeitos';
 /** agente básico, 'talvez' do repetirTalvez (Ad Nauseam): repete com vida acima de 12 e grimório com carta */
-M.querRepetir = (e: Estado, p: Pergunta) => e.jogs[p.j].vida > 12 && e.jogs[p.j].zonas.grimorio.length > 0;
+M.querRepetir = (e: Estado, p: Pergunta) => p.ctx.op === 'copiarMagica'   // Chain of Smog: copia só se algum oponente tem mão (senão o laço não acaba)
+  ? M.vivos(e).some(j => j !== p.j && e.jogs[j].zonas.mao.length > 0) : e.jogs[p.j].vida > 12 && e.jogs[p.j].zonas.grimorio.length > 0;
 Object.assign(H, {
   // "You may repeat this process any number of times" (Ad Nauseam): faz o fx e pergunta se repete (fase no ctx, pilha.ts rodarProc)
   repetirTalvez: {

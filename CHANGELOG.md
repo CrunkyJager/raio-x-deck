@@ -2,6 +2,11 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.356.0 — 28/12/2026 · 7 cartas com falta consertadas e provadas em jogo
+- Cartas que agora jogam inteiras: Autumn's Veil (só mágicas do oponente), Chain of Smog (o alvo pode copiar e mirar de volta), Narset (−2 só com não-terreno), Karplusan Minotaur (manutenção cumulativa jogando moeda), Damocles Base (o atingido escolhe: perde 2 de vida ou sacrifica), Lavabrink Floodgates (ruína; com 3, sacrifica e 6 de dano em cada criatura) e Aclazotz (compra 1 por oponente sem carta para descartar).
+- Motor: "that player may" decide o jogador do evento (Curse of Chaos); o robô para de copiar a Chain of Smog quando ninguém tem mais mão (antes a partida não acabava).
+- Cartas provadas em jogo: 4397/5427 (81%). Decks da Mesa 719/719. Testes = linha de base, erros 0.
+
 ## v0.355.0 — 28/12/2026 · Krark's Thumb e Vexing Puzzlebox jogam inteiras; conserto do CI da v0.354
 - Krark's Thumb: joga duas moedas e fica com a que ganha. Vexing Puzzlebox: a mana rola um d20, os marcadores de carga são o número que saiu (vale para qualquer dado seu) e com 100 marcadores busca um artefato.
 - Conserto: o teste do Auntie's Snitch/Earwig Squad passava sempre (e o CI da v0.354 ficou vermelho por isso e pelo tamanho do motor); a conta de "mana gasta" voltou a valer (Liberator, Dynaheir, Ancient Cellarspawn).
