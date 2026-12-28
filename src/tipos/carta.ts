@@ -1914,6 +1914,10 @@ export interface RxFx {
   escolheUm?: true;
   moeda?: true;
   /**
+   * rolarDado com moeda: "flip a coin until you lose a flip" (Okaun, Eye of Chaos, 705): joga até perder; {conta:{de:'resultado'}} = quantas ganhou. Cada moeda ganha dispara o evento ganhaMoeda
+   */
+  atePerder?: true;
+  /**
    * rolarDado: mais um dado por mana de Tesouro gasta para ativar esta habilidade (Mr. House)
    */
   maisPorTesouro?: boolean;
@@ -2429,6 +2433,7 @@ export interface RxGat {
   ev:
     | 'estado'
     | 'rolaDado'
+    | 'ganhaMoeda'
     | 'videncia'
     | 'vigia'
     | 'videnciaOuVigia'
