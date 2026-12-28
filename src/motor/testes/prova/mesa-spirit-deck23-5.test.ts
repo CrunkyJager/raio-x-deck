@@ -180,3 +180,13 @@ prova('Chandra, Pyromaster', '+1: 1 de dano no jogador alvo ou no planeswalker a
     igual([vida(e, 1), objN(e, 1, TS).marc.loyalty], pw ? [40, 3] : [39, 4], pw ? 'planeswalker: −1 de lealdade' : 'jogador: −1 de vida');
   }
 });
+
+prova('Narset of the Ancient Way', '−2: compra 1, descarta uma não-terreno de VM 4 e causa 4 de dano na criatura alvo', () => {
+  const NA = 'Narset of the Ancient Way';
+  const e = cena({ campo: [[0, NA], [1, 'Serra Angel']], mao: [[0, 'Serra Angel']] });
+  ativa(e, NA, 1);
+  resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim')
+    : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Serra Angel')
+    : p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id] && e.objs[o.id].n === 'Serra Angel'));
+  ok(naZona(e, 0, 'cemiterio').includes('Serra Angel'), 'descartou o Serra Angel'); ok(!noCampo(e, 1).includes('Serra Angel'), '4 de dano matou a 4/4');
+});

@@ -49,9 +49,9 @@ Object.assign(H, {
     },
   },
 } satisfies Record<string, Manipulador>);
-// o que o reflexo leva ao gatilho (pend.mem → ctx): x, sac (LKI, Minsc & Boo) e o dado que saiu ("roll a d20. When you
+// o que o reflexo leva ao gatilho (pend.mem → ctx): x, sac (LKI, Minsc & Boo), movidos (as lembradas: 'the discarded card', Narset −2) e o dado que saiu ("roll a d20. When you
 // do, put X +1/+1 counters on each of up to two target creatures": um dado só para todos os alvos, Ancient Bronze Dragon)
 M.memReflexo = (ctx: Ctx) => {
-  const m: any = {}; for (const k of ['x', 'sac', 'dado', 'dadoOutro', 'resultado', 'moedas']) if ((ctx as any)[k]) m[k] = (ctx as any)[k];
+  const m: any = {}; for (const k of ['x', 'sac', 'dado', 'dadoOutro', 'resultado', 'moedas', 'movidos']) if ((ctx as any)[k]) m[k] = (ctx as any)[k];
   return Object.keys(m).length ? m : null;
 };
