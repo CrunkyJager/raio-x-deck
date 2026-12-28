@@ -37,7 +37,7 @@ Object.assign(H, {
         // moeda (705.1): não é dado, não vira evento rolaDado; ctx.resultado = quantas ganhou (Invert Polarity: 1 ou 0; Ral Zarek: de cinco)
         // ganhaMoeda {j}: "whenever a player wins a coin flip" (Okaun, Zndrsplt); atePerder: "flip a coin until you lose a flip" (705)
         if (f.moeda) { ctx.resultado! += v - 1; M.log(e, e.jogs[ctx.voce].nome, v === 2 ? 'ganha no cara ou coroa' : 'perde no cara ou coroa');
-          if (v === 2) M.evento(e, { ev: 'ganhaMoeda', j: ctx.voce }); else if (f.atePerder) { if (f.podeParar) ctx.resultado = 0; break; } continue; }
+          M.evento(e, { ev: v === 2 ? 'ganhaMoeda' : 'perdeMoeda', j: ctx.voce }); if (v === 1 && f.atePerder) { if (f.podeParar) ctx.resultado = 0; break; } continue; }
         M.log(e, e.jogs[ctx.voce].nome, 'rola d' + f.lados + ':', v);
         ctx.dado = v; saiu.push(v);   // conta {de:'dado'}: o último que saiu ("1—9 | X is one", Wand of Wonder); o ctx.resultado o próximo efeito troca
         M.evento(e, { ev: 'rolaDado', j: ctx.voce, v, lados: f.lados });

@@ -29,12 +29,12 @@ Object.assign(H, {
         if (!((r && r.v !== undefined ? r : ops[0]).v)) { n++; break; }
       }
       delete P.caos;
-      // 2º aplicar: ganhou = evento ganhaMoeda (Okaun, Zndrsplt; 705)
+      // 2º aplicar: ganhou = evento ganhaMoeda (Okaun, Zndrsplt; 705), perdeu = perdeMoeda (Karplusan Minotaur)
       for (let i = 0, aposta = 1; i < n && !e.fim; i++, aposta *= 2) {
         M.log(e, e.jogs[eu].nome, moedas[i] ? 'ganha no cara ou coroa' : 'perde no cara ou coroa', '(aposta ' + aposta + ')');
         const [g, p] = moedas[i] ? [eu, op] : [op, eu];
         M.ganharVida(e, g, aposta); M.perderVidaFx(e, [p], aposta);
-        if (moedas[i]) M.evento(e, { ev: 'ganhaMoeda', j: eu });
+        M.evento(e, { ev: moedas[i] ? 'ganhaMoeda' : 'perdeMoeda', j: eu });
       }
     },
   },

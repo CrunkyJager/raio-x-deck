@@ -41,7 +41,7 @@ prova(FG, 'controle: sem criatura para alvo não dá para conjurar', () => {
   ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id]?.n === FG));
 });
 
-// ── Karplusan Minotaur ({2}{R}{R} Minotaur Warrior 3/3) ── manutenção cumulativa e "lose a flip → alvo à escolha do oponente" ficam em falta
+// ── Karplusan Minotaur ({2}{R}{R} Minotaur Warrior 3/3) ── em falta só a escolha de não pagar a manutenção cumulativa (e sacrificar)
 const KM = 'Karplusan Minotaur';
 prova(KM, 'Creature — Minotaur Warrior 3/3', () => { const e = cena({ campo: [[0, KM]] }); const o = objN(e, 0, KM); igual([M.poder(e, o), M.resistencia(e, o)], [3, 3]); });
 prova(KM, '"Whenever you win a coin flip, this creature deals 1 damage to any target": ganhou → 1 de dano', () => {
@@ -51,6 +51,24 @@ prova(KM, '"Whenever you win a coin flip, this creature deals 1 damage to any ta
 });
 prova(KM, 'controle: o oponente ganhar a moeda não dispara', () => {
   const e = cena({ jogs: 2, campo: [[0, KM]] }); M.evento(e, { ev: 'ganhaMoeda', j: 1 }); ok(!(e.pend || []).length && !e.pilha.length);
+});
+
+prova(KM, '"Whenever you lose a coin flip, … 1 damage to any target of an opponent\'s choice": quem escolhe o alvo é o oponente', () => {
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); const v = vida(e, 0); const quem: number[] = [];
+  M.evento(e, { ev: 'perdeMoeda', j: 0 }); if (!e.perg) M.avancar(e);
+  resolveTudo(e, (p: any) => { if (!p.ops?.some((o: any) => o.jog !== undefined)) return -1; quem.push(p.j); return p.ops.findIndex((o: any) => o.jog === 0); });
+  igual(quem, [1], 'o oponente escolhe'); igual(v - vida(e, 0), 1, 'ele mirou em mim');
+});
+prova(KM, 'controle: o oponente perder a moeda não dispara', () => {
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); M.evento(e, { ev: 'perdeMoeda', j: 1 }); ok(!(e.pend || []).length && !e.pilha.length);
+});
+prova(KM, 'manutenção cumulativa: 1 marcador de idade e 1 moeda; na manutenção seguinte 2 marcadores e 2 moedas', () => {
+  const e = cena({ jogs: 2, campo: [[0, KM]] }); const km = objN(e, 0, KM); const v = vida(e, 1);
+  const tiro = (p: any) => p.ops?.some((o: any) => o.jog !== undefined) ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
+  comMoedas([true], () => { andaAte(e, 'compra', tiro); andaAte(e, 'principal1', tiro); andaAte(e, 'manutencao', tiro); andaAte(e, 'compra', tiro); });
+  igual(e.turno.ativo, 0); igual((km.marc as any)?.age, 1); igual(v - vida(e, 1), 1, '1 moeda ganha = 1 de dano');
+  comMoedas([true], () => { andaAte(e, 'principal1', tiro); andaAte(e, 'compra', tiro); andaAte(e, 'principal1', tiro); andaAte(e, 'manutencao', tiro); andaAte(e, 'compra', tiro); });
+  igual(e.turno.ativo, 0); igual((km.marc as any)?.age, 2); igual(v - vida(e, 1), 3, '+2 moedas ganhas = +2 de dano');
 });
 
 // ── Desperate Gambit ({R} instantânea) ──

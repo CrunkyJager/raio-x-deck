@@ -4,6 +4,10 @@
 import json, os, sys, time, statistics as st
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
+import urllib.request
+# trava (28/12): servidor sem db/ (vite direto, sem o predev pedacos.mjs) devolve o index.html e todo deck falha por tempo
+try: json.loads(urllib.request.urlopen('http://localhost:%s/db/indice.json' % os.environ.get('PORTA', '8765'), timeout=10).read(1 << 26))
+except Exception as x: sys.exit('servidor sem db/indice.json (%s): rode node ferramentas/db/pedacos.mjs ou npm run dev' % x)
 D = os.path.dirname(os.path.abspath(__file__))
 tag = sys.argv[1]; N = sys.argv[2] if len(sys.argv) > 2 else '200'; PAR = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 banco = json.load(open(os.path.join(D, 'banco.json')))

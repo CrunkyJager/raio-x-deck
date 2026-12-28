@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Pergun
   type Efeito, type Pendente, type Atacante, type Ref, type ZonaJog, type FonteGat } from './nucleo';
 import './gatilhos-kw';
 
-const EV_OK = new Set(['estado', 'rolaDado', 'ganhaMoeda', 'videncia', 'vigia', 'videnciaOuVigia', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
+const EV_OK = new Set(['estado', 'rolaDado', 'ganhaMoeda', 'perdeMoeda', 'videncia', 'vigia', 'videnciaOuVigia', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'crime', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura', 'bloqueada', 'anula', 'vaiExilio']);
 const CAMPOS_OK = new Set(['sozinha', 'herdaAlvos', 'cadaBloqueada', 'naoJogado', 'deLealdade', 'defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porFonte', 'porOponente', 'resolveSemAlvo', 'excesso']);
 const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado', 'desanexa']);   // sacrificado/desanexa saem do campo: olha para trás (603.10a)
@@ -86,6 +86,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'danoPrevenido': return ev.ev === 'danoPrevenido' && rj(g.jog || 'qualquer', ev.jog);   // 615: o dano a um jogador foi prevenido (ev.q = quanto)
     case 'rolaDado': return ev.ev === 'rolaDado' && ev.v >= g.n && rj(g.jog || 'voce', ev.j);   // "whenever you roll a N or higher" (Mr. House; 706)
     case 'ganhaMoeda': return ev.ev === 'ganhaMoeda' && rj(g.jog || 'voce', ev.j);   // "whenever a player wins a coin flip" (Okaun; 705)
+    case 'perdeMoeda': return ev.ev === 'perdeMoeda' && rj(g.jog || 'voce', ev.j);   // "whenever you lose a coin flip" (Karplusan Minotaur)
     case 'gasta': return ev.ev === 'gasta' && ev.n === g.n && rj(g.jog || 'qualquer', ev.j);   // expend N (gastar): a N-ésima mana gasta em mágicas no turno
     case 'capitulo': return ev.ev === 'capitulo' && ev.id === F.id && ev.ts === F.ts && ev.de < g.n && ev.para >= g.n;   // CR 714.2b
     // masmorras.ts: entrar numa sala (309.4c), completar (309.7), tomar a iniciativa (727.2); jog: de quem (padrão: você)
