@@ -158,7 +158,7 @@ prova(SP, 'jogar terreno do cemitério (a Floresta entra; no turno do oponente n
   g.turno.ativo = 1; g.perg = null!; M.avancar(g); for (let k = 0; g.perg && g.perg.j !== 0 && k < 6; k++) respE(g, (o: any) => o.a === 'passar');
   igual([g.turno.ativo, g.perg?.j], [1, 0], 'prioridade minha no turno dele'); ok(!(g.perg?.ops || []).some((o: any) => o.id === ug.id), 'turno dele: não');
 });
-reprovada(SP, 'depois de jogar o terreno do cemitério, a vez do turno acabou (o Urso do cemitério não é mais oferecido)', 'o limite de podeJogar só conta mágica conjurada: terreno jogado pela permissão não gasta o limite 1', () => {
+prova(SP, 'depois de jogar o terreno do cemitério, a vez do turno acabou (o Urso do cemitério não é mais oferecido)', () => {
   const e = cena({ campo: [[0, SP], ...terrenos(2, 0, 'Forest')] }); const u = e.por(0, GB, { zona: 'cemiterio' }); const f = e.por(0, 'Forest', { zona: 'cemiterio' });
   e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && o.id === f.id); resolveTudo(e);
   ok(!opsAgora(e).some((o: any) => o.a === 'conjurar' && o.id === u.id), 'já usou a vez');
