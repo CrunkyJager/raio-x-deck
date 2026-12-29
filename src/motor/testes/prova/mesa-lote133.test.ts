@@ -508,9 +508,9 @@ prova('Ral, Storm Conduit', 'ao conjurar um instantâneo (Lightning Bolt) Ral ca
   const f = cena({ campo: [pw(RL, 4), ...terrenos(2, 0, FO)], mao: [[0, GB], A] }); joga(f, GB); igual(vida(f, 1), 40, 'criatura não dispara');
   const g = cena({ campo: [[0, MT]], mao: [[0, LB], A] }); joga(g, LB, alvoJ(1)); igual(vida(g, 1), 37, 'sem Ral só o Bolt');
 });
-reprovada('Ral, Storm Conduit', 'o dano do gatilho também pode ir a um planeswalker do oponente (a Ral dele de lealdade 4 cai para 3); o alvo não pode ser criatura nem eu', 'o gatilho só tem alvo "oponente" (banco: alvos [{f: oponente}]): com Ral do oponente em campo não pergunta o alvo e o dano vai sempre ao jogador; "or planeswalker" não existe', () => {
+prova('Ral, Storm Conduit', 'o dano do gatilho também pode ir a um planeswalker do oponente (a Ral dele de lealdade 4 cai para 3); o alvo não pode ser criatura nem eu ("target opponent or planeswalker": qualquer planeswalker, até a minha Ral)', () => {
   const e = cena({ campo: [pw(RL, 4), pw(RL, 4, 1), [1, GB], [0, MT]], mao: [[0, LB], A] }); let ops: string[] = []; let n = 0; joga(e, LB, (p: any) => { if (p.tipo === 'alvo') { n++; if (n === 1) return alvoJ(1)(p); ops = p.ops.map((o: any) => o.jog !== undefined ? 'j' + o.jog : e.objs[o.o].n + e.objs[o.o].ctrl); return alvoN(e, RL, 1)(p); } return -1; });
-  igual(leal(objN(e, 1, RL)), 3, 'a Ral dele perdeu 1'); igual(vida(e, 1), 37, 'o Bolt foi ao jogador'); ok(ops.includes('j1') && ops.includes(RL + '1') && !ops.includes('j0') && !ops.includes(GB + '1') && !ops.includes(RL + '0'), 'alvos: oponente ou planeswalker (a minha Ral e o Urso não): ' + ops);
+  igual(leal(objN(e, 1, RL)), 3, 'a Ral dele perdeu 1'); igual(vida(e, 1), 37, 'o Bolt foi ao jogador'); ok(ops.includes('j1') && ops.includes(RL + '1') && !ops.includes('j0') && !ops.includes(GB + '1') && ops.includes(RL + '0'), 'alvos: oponente ou planeswalker (a minha Ral e o Urso não): ' + ops);
 });
 prova('Ral, Storm Conduit', '+2: vigiar 1 e lealdade 6', () => {
   const e = cena({ campo: [pw(RL, 4)], mao: [A] }); habilK(e, RL, 0); igual(leal(objN(e, 0, RL)), 6); ok(e.perg === null || e.perg.tipo === 'acao', 'a vigia resolveu');
@@ -520,7 +520,7 @@ prova('Ral, Storm Conduit', '−2: a próxima mágica instantânea/feitiço dest
   const e = cena({ campo: [pw(RL, 4), ...terrenos(2, 0, MT)], mao: [[0, LB], A] }); habilK(e, RL, 1); igual(leal(objN(e, 0, RL)), 2); ralLB(e); igual(vida(e, 1), 32, 'Bolt + cópia + 2 pings');
   const f = cena({ campo: [pw(RL, 4), ...terrenos(2, 0, FO), [0, MT]], mao: [[0, GB], [0, LB], A] }); habilK(f, RL, 1); joga(f, GB); igual(todos(f, 0, GB).length, 1, 'criatura não é copiada'); ralLB(f); igual(vida(f, 1), 32, 'o Bolt seguinte (a próxima instantânea) é copiado: 8');
 });
-reprovada('Ral, Storm Conduit', '−2 vale só para a PRÓXIMA mágica: o segundo Bolt do mesmo turno não é copiado (3 + 1 = 4 de dano)', 'o efeito do −2 copia TODA instantânea/feitiço do turno (banco: limite umaPorTurno não consome): 3 Bolts seguidos causam 8 de dano cada, o segundo e o terceiro também são copiados', () => {
+prova('Ral, Storm Conduit', '−2 vale só para a PRÓXIMA mágica: o segundo Bolt do mesmo turno não é copiado (3 + 1 = 4 de dano)', () => {
   const e = cena({ campo: [pw(RL, 4), ...terrenos(2, 0, MT)], mao: [[0, LB], [0, LB], A] }); habilK(e, RL, 1); ralLB(e); const v = vida(e, 1); ralLB(e); igual(vida(e, 1), v - 4, 'o segundo Bolt não foi copiado (3 + 1)');
 });
 prova('Ral, Storm Conduit', 'o −2 só vale NESTE turno: no turno seguinte um Bolt não é copiado', () => {

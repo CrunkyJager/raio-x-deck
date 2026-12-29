@@ -11603,7 +11603,9 @@ caso('707.10', "lote 72 (gabarito): Magus Lucea Kane — depois de virar para {C
   M.mover(e, sh.id, 'pilha'); M.evento(e, { ev: 'conjura', id: sh.id, j: 0 }); igual(e.pend.length, 0, 'Shock (sem X): não');
   M.evento(e, { ev: 'ativa', id: lk.id, j: 0 }); igual(e.pend.length, 0, 'habilidade sem X: não');
   M.mover(e, fb.id, 'pilha'); M.evento(e, { ev: 'conjura', id: fb.id, j: 0 }); igual(e.pend.length, 1, 'Fireball: copia');
-  M.evento(e, { ev: 'ativa', id: lk.id, j: 0, comX: true }); igual(e.pend.length, 2, 'habilidade com X: copia');
+  M.evento(e, { ev: 'ativa', id: lk.id, j: 0, comX: true }); igual(e.pend.length, 1, 'habilidade com X DEPOIS da Fireball: não (603.7c, o "next" já foi gasto)');
+  const g = cena({ campo: [[0, 'Magus Lucea Kane']] }); g.pend = []; const lg = objN(g, 0, 'Magus Lucea Kane');
+  M.executar(g, a.fx[1], ctxFonte(0, lg.id), null); M.evento(g, { ev: 'ativa', id: lg.id, j: 0, comX: true }); igual(g.pend.length, 1, 'habilidade com X primeiro: copia');
 });
 caso('614.1a', "lote 72 (gabarito): Ojer Axonil — fonte vermelha sua que daria menos que o poder dele em dano não-combate a oponente dá o poder (4)", () => {
   const e = cena({ campo: [[0, 'Ojer Axonil, Deepest Might']] });
@@ -14062,6 +14064,12 @@ caso('106.1a', 'família "mana em qualquer combinação" (combinar): cada mana e
   const dez = M.pacCombinar(['W', 'U', 'B', 'R', 'G'], 10);
   ok(dez.length <= 126 && dez.every((m: Mana) => M.somaMana(m) === 10), 'X grande: a lista tem teto e cada pacote soma X');
   ok(dez.some((m: Mana) => m.G === 10) && dez.some((m: Mana) => m.W === 5 && m.B === 5), 'uma cor só e misturas');
+});
+caso('603.7c', 'família "gatilho temporário de uma vez só": proxima gasta TODOS os proxima do efeito ("when you next cast X or activate Y", Magus Lucea Kane); limite umaPorTurno no temporário dispara uma vez por turno', () => {
+  const e = cena({}); const a: any = { ev: 'conjura', proxima: true, fx: [] }, b: any = { ev: 'ativa', proxima: true, fx: [] }, c: any = { ev: 'conjura', limite: 'umaPorTurno', fx: [] };
+  const t: any = { ts: 999, gat: [a, b, c] };
+  ok(!M.tempGasto(e, t, a) && !M.tempGasto(e, t, b), 'antes: os dois valem'); M.tempUsar(e, t, a); ok(M.tempGasto(e, t, b), 'o outro proxima foi gasto junto'); igual(t.gat.length, 1, 'sobra só o umaPorTurno');
+  ok(!M.tempGasto(e, t, c), 'umaPorTurno: a 1ª vale'); M.tempUsar(e, t, c); ok(M.tempGasto(e, t, c), 'a 2ª no mesmo turno não'); igual(t.gat.length, 1, 'umaPorTurno não sai do efeito');
 });
 caso('106.1a', 'família "mana de cores diferentes" (combinar: diferentes): Firemind Vessel dá as 10 duplas de cores distintas (sem WW…) e paga {U}{R} mas não {U}{U}; Relic of Sauron (qualquer combinação) segue dando UU', () => {
   const e = cena({ campo: [[0, 'Firemind Vessel']] });

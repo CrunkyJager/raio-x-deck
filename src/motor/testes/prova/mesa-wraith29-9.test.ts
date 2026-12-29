@@ -16,3 +16,14 @@ prova('Firemind Vessel', 'entra virado; {T}: duas manas de cores diferentes — 
 prova('Great Hall of the Citadel', 'controle: "two mana in any combination of colors" (não "different"): Hall + 3 Wastes paga The Theorist ({2}{U}{U}, lendário)', () => {
   const g = cena({ campo: [[0, 'Great Hall of the Citadel'], ...terrenos(3, 0, WA)], mao: [[0, JB], A] }); ok(podeConjurar(g, JB), 'UU de qualquer combinação');
 });
+
+// ── família: alvo "oponente ou planeswalker" (f planeswalker + jog oponente, já no formato) e gatilho temporário de uma vez só (proxima) ──
+// Ral, Storm Conduit: as provas por extenso estão em mesa-lote133.test.ts (as duas reprovadas viraram prova). Aqui o dado conferido pelo Oracle.
+prova('Ral, Storm Conduit', 'dado: o gatilho mira oponente OU planeswalker; o −2 cria gatilho "da próxima vez" (proxima), não "uma vez por turno"', () => {
+  const e = cena({ campo: [[0, RL]], mao: [A] }); const d = M.dadoDe(e, objN(e, 0, RL));
+  igual(d.gat[0].alvos[0], { f: { tipo: ['Planeswalker'] }, jog: 'oponente' }); const g = d.atv[1].fx[0].gat[0]; ok(g.proxima === true && !g.limite, 'proxima');
+});
+for (const n of ["Dynaheir, Invoker Adept", "Jaya's Phoenix", 'Magus Lucea Kane']) prova(n, '"when you next …" / "the next …": o gatilho temporário é proxima (uma vez só), não limite umaPorTurno', () => {
+  const e = cena({ campo: [[0, n]], mao: [A] }); const d = M.dadoDe(e, objN(e, 0, n)); const s = JSON.stringify(d);
+  ok(s.includes('"proxima":true'), 'proxima'); ok(!/"op":"efeitoTemporario"[^\]]*"limite":"umaPorTurno"/.test(s), 'sem limite');
+});

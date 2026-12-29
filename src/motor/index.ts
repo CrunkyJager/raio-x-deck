@@ -75,6 +75,7 @@ import './protecao';   // proteção de (702.16), lida contra o dado e o objeto 
 import './combate';
 import './fx/ataque';   // não ataca você nem seus planeswalkers (Eriette)
 import './gatilhos';
+import './gat-temp-uso';   // proxima/umaPorTurno do gatilho temporário (603.7c)
 import './gat-estado';   // gatilho de estado (603.8, Dark Depths)
 import './atrasados';
 import './agentes';
