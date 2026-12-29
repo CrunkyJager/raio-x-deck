@@ -48,3 +48,32 @@ test('regra: manifestar de mao — escolhe na mão, não no grimório; com menos
   ok(cartas().some(d => JSON.stringify(d).includes('"op":"manifestar","quem":{"alvo":0},"de":"mao"')), 'o Kozilek usa o campo');
   ok(naZona(e, 1, 'mao').length === 0);
 });
+
+// ── família "exila até achar o que bate" (cascata com filtro só: soFiltro) e "tudo o exilado com isto vai ao fundo" (fundoCom 'anterior') ──
+const PS = 'Possibility Storm';
+const tempestade = (mao: string, topo: string[], campo: [number, string][] = terrenos(4, 0, 'Forest') as any) => {
+  const e = cena({ campo: [[1, PS], ...campo], mao: [[0, mao]] });
+  for (const n of topo) e.por(0, n, { zona: 'grimorio' });   // o último fica no topo
+  conj(e, mao); resolveTudo(e, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1);
+  const g = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n);
+  return { e, g };
+};
+prova(PS, 'Whenever a player casts a spell from their hand, that player exiles it, then exiles cards from the top until a card that shares a card type with it; may cast that card free; the rest on the bottom', () => {
+  const { e, g } = tempestade('Grizzly Bears', ['Llanowar Elves', 'Shock']);
+  ok(!noCampo(e, 0).includes('Grizzly Bears'), 'a mágica conjurada foi exilada (não resolve)');
+  ok(noCampo(e, 0).includes('Llanowar Elves'), 'achou a criatura e conjurou de graça');
+  igual(g.slice(0, 2).sort(), ['Grizzly Bears', 'Shock'], 'a mágica e a instantânea pulada foram ao fundo');
+  igual(e.jogs[0].zonas.exilio.length, 0, 'nada fica no exílio');
+});
+prova(PS, 'controle: terreno artefato tem o tipo Artifact em comum com o Sol Ring: para nele, não se conjura terreno, os dois vão ao fundo', () => {
+  const { e, g } = tempestade('Sol Ring', ['Grizzly Bears', 'Seat of the Synod'], terrenos(1, 0, 'Wastes') as any);
+  ok(!noCampo(e, 0).includes('Sol Ring') && !noCampo(e, 0).includes('Seat of the Synod'));
+  igual(g.slice(0, 2).sort(), ['Seat of the Synod', 'Sol Ring']);
+  igual(g[g.length - 1], 'Grizzly Bears', 'o que vinha depois do Seat ficou no topo');
+});
+test('regra: descobrir soFiltro/fundoCom só valem com cascata (e soFiltro com f)', () => {
+  ok(H.descobrir.ok!({ op: 'descobrir', cascata: true, soFiltro: true, fundoCom: 'anterior', f: { tipoCartaEmComum: 'doEvento' } } as any));
+  ok(!H.descobrir.ok!({ op: 'descobrir', cascata: true, soFiltro: true } as any), 'soFiltro sem f');
+  ok(!H.descobrir.ok!({ op: 'descobrir', soFiltro: true, f: { tipo: ['Creature'] } } as any), 'soFiltro sem cascata');
+  ok(!H.descobrir.ok!({ op: 'descobrir', fundoCom: 'anterior' } as any), 'fundoCom sem cascata');
+});

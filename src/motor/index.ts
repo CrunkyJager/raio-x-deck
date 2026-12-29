@@ -35,6 +35,7 @@ import './substeventos';
 import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
+import './fx/descobrir';
 import './fx/ripple';
 import './fx/permanentes'; import './fx/escolher-objeto'; import './fx/virar'; import './fx/amassar'; import './fx/anexar'; import './fx/fasear';
 import './fx/controle';   // op ganharControle (troca, ao acaso, jogador alvo)

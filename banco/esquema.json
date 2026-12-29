@@ -1849,6 +1849,7 @@
             "tirarDoCombate",
             "vidaVira",
             "semDanoCombate",
+            "escolherBloqueios",
             "copiarHabilidade",
             "parear",
             "exilarTopoAte",
@@ -1872,7 +1873,7 @@
             "preparar",
             "mudarAtacado"
           ],
-          "description": "mudarAtacado (em {alvo: N}, a criatura atacante): quem resolve pode reescolher qual jogador ou permanente ela ataca, entre o que o controlador dela poderia atacar (Misleading Signpost); trocarTopo (qtd N): olha as N do topo; quantas vezes quiser, paga 1 de vida, põe as N no fundo e olha as N seguintes; depois embaralha e devolve as últimas N ao topo em qualquer ordem (Lim-Dûl's Vault); preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); olharTopo: você olha as qtd (padrão 1) do topo do grimório de quem (só informação, vai ao log: Mishra's Bauble); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser (\"You may repeat this process any number of times\": Ad Nauseam); com enquanto (condição, ex. {pagou: true}) não pergunta: repete enquanto ela valer depois de cada passo (\"If you do, draw a card and repeat this process\": Cultivator Colossus)"
+          "description": "mudarAtacado (em {alvo: N}, a criatura atacante): quem resolve pode reescolher qual jogador ou permanente ela ataca, entre o que o controlador dela poderia atacar (Misleading Signpost); trocarTopo (qtd N): olha as N do topo; quantas vezes quiser, paga 1 de vida, põe as N no fundo e olha as N seguintes; depois embaralha e devolve as últimas N ao topo em qualquer ordem (Lim-Dûl's Vault); preparar (em: 'este'): esta criatura fica preparada (forma preparar: Grave Researcher, Emeritus of Woe); fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); monstruosidade: se esta (em, padrão 'este') não é monstruosa, põe qtd marcadores +1/+1 e ela fica monstruosa (CR 701.37); gat ev monstruosa = 'when it becomes monstrous'; olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log); olharTopo: você olha as qtd (padrão 1) do topo do grimório de quem (só informação, vai ao log: Mishra's Bauble); aproveitar: esta permanente fica aproveitada (harness; o ∞ lê se {palavra:'solved'}); resolverCaso: este Caso fica resolvido (719.3; o 'Solved —' lê se {palavra:'solved'}); selar: esta Montaria fica selada até o fim do turno (702.171; a kw selar já dá a habilidade); tirarDoCombate: em deixa de atacar/bloquear (506.4) | fundir: exila esta e uma permanente que bate em f (sua, de que você é dono) e põe no campo a carta fundida (faces[0], forma fundir); virada/atacando valem para ela (Mishra); olharMao: quem olha a mão de quem (quem = o jogador olhado; só informação, vai ao log) | tirarDoCombate põe as que saíram em 'anterior'; vidaVira: a vida de quem vira qtd (119.5: ganha ou perde a diferença); semDanoCombate: em não causa dano de combate neste combate (Master of Cruelties); escolherBloqueios: quem resolve declara os bloqueios dos defensores neste combate, quais bloqueiam e como, sem obrigar ninguém (Odric, Master Tactician, 509.1) · manifestar (701.40a): a carta do topo do grimório de quem entra virada para baixo como criatura 2/2 (qtd = quantas; Reality Shift: quem 'controlador' com em alvo; de 'mao': qtd escolhidas na mão de cada um, resultado = quantas ao todo, Kozilek, the Broken Reality) · pilhasTopo {olha, para 'mao', resto 'cemiterio'}: revela o topo; um oponente separa em duas pilhas; você fica com uma, a outra vai ao cemitério (Fact or Fiction) · perderAMenosQue {quem, qtd, vezes, descartar, sacrificar: filtro}: repete 'vezes' vezes: cada um perde qtd a menos que descarte uma carta ou sacrifique uma permanente que bate (Torment of Hailfire) · repetirTalvez {fx}: faz os efeitos e pergunta se repete, quantas vezes quiser (\"You may repeat this process any number of times\": Ad Nauseam); com enquanto (condição, ex. {pagou: true}) não pergunta: repete enquanto ela valer depois de cada passo (\"If you do, draw a card and repeat this process\": Cultivator Colossus)"
         },
         "perguntaTambem": {
           "type": "boolean",
@@ -2402,6 +2403,17 @@
             "fx": {
               "$ref": "#/$defs/fxs"
             },
+            "alvos": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/alvo"
+              },
+              "description": "alvos do gatilho (sem semPilha): \"up to one other target permanent you control\" (The Everflowing Well)"
+            },
+            "hab": {
+              "const": true,
+              "description": "também quando a mana é gasta para ativar uma habilidade (sem f: \"to cast a spell or activate an ability\", Sunken Palace); o doEvento é a habilidade na pilha"
+            },
             "semPilha": {
               "const": true,
               "description": "não é gatilho: o efeito ligado acontece ao gastar (\"If any of that mana is spent on a creature spell, it gains haste until end of turn\": Arena of Glory); sem o campo = gatilho (\"When that mana is spent…\": Path of Ancestry)"
@@ -2603,6 +2615,14 @@
         "ateNaoTerreno": {
           "const": true,
           "description": "descobrir: para na primeira não-terreno qualquer; só conjura grátis se o valor de mana for até qtd (senão vai para a mão) e as outras exiladas ficam no exílio (Breaching Dragonstorm: 'exile until you exile a nonland card… if that spell's mana value is 8 or less')"
+        },
+        "soFiltro": {
+          "const": true,
+          "description": "descobrir com cascata e f: para na primeira carta que bate em f, terreno ou não, sem teto de valor de mana; terreno achado não se conjura e vai ao fundo (Possibility Storm: 'until they exile a card that shares a card type with it')"
+        },
+        "fundoCom": {
+          "const": "anterior",
+          "description": "descobrir com cascata: o que o efeito anterior moveu (ctx.movidos, ainda no exílio) vai ao fundo junto, na mesma ordem aleatória (Possibility Storm: 'put all cards exiled with this enchantment on the bottom')"
         },
         "trapaca": {
           "const": true,
