@@ -148,7 +148,7 @@ const naoPodeEntrar = (e: Estado, o: Obj) => !!o && o.zona !== 'campo' && e.camp
   return (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'naoPodeEntrar' && s.f && M.bate(e, o, s.f, { voce: F.ctrl, este: F.id })); });
 M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = null, conjDe = null, anim = null, x = 0, marc = null, clone = null,
   cloneFim = false, sacEntra = null, desvio = null, descarta = null, sacrifica = null, tumulto = null,
-  conjurada = false, conc = null, anexo = null, baixo = null, protetor = undefined, troca = null }: any) => {
+  conjurada = false, conc = null, anexo = null, baixo = null, protetor = undefined, troca = null, atacando = null }: any) => {
   if (descarta !== null) M.descartar(e, ctrl, [descarta]);
   if (sacrifica !== null) M.mover(e, sacrifica, 'cemiterio', { sac: true });   // Lake of the Dead (701.21)
   if (desvio) { M.mover(e, id, desvio); M.log(e, e.objs[id].n, 'não entra: vai para', desvio); return null; }   // 614.1c (Mox Diamond)
@@ -158,7 +158,7 @@ M.aplicarEntrada = (e: Estado, { id, ctrl, vir, pagaVida, escolha, face, conj = 
   for (const sid of sacs) M.mover(e, sid, 'cemiterio', { sac: true });   // 701.21, antes de entrar
   // conjurada: marcada ANTES do evento (603.4: "if you cast it" é visto ao disparar); conc: entra já anexada como Aura (702.103b)
   // anexo: Aura presa ao alvo (608.3a); ctrl: já entra sob o controle de quem a pôs (110.2a), e o gatilho "sob o seu controle" vê certo
-  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, anexo, baixo, ctrl });
+  const o = M.mover(e, id, 'campo', { virada: vir, face, conj, conjDe, anim, clone, conjurada, conc, anexo, baixo, ctrl, atacando });
   o.escolha = escolha; if (protetor !== undefined) o.protetor = protetor; if (cloneFim) o.cloneFim = 'turno';   // a limpeza volta ao que era (o.clone0 = nada)
   e.vCamada = (e.vCamada || 0) + 1;   // camadas: refaz as fontes (estado.ts)
   if (troca !== null && e.objs[troca] && e.objs[troca].zona === 'campo') M.trocarCaixa(e, o, e.objs[troca]);   // Deadpool (612.1)

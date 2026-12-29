@@ -178,7 +178,7 @@ M.antimagiaJog = (e: Estado, j: number, F?: Obj) => estJog(e, j, s => s.modo ===
 // CR 903.9b (comandante iria para mão/grimório → pode ir ao comando) e as substituições de cemitério: estado/substzona.ts.
 // Face: entra no campo com a face que estava na pilha (712.10) ou a pedida (terreno modal, 712.9); de outra zona,
 // com a frente (712.11). Em qualquer outra zona volta à frente (712.6a, 716.4) e perde a permissão da aventura.
-M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = null, conjDe = null, anim = null, pos = null, ask = null, efeito = false, sac = false, clone = null, conjurada = false, conc = null, anexo = null, baixo = null, ctrl = undefined }: any = {}) => {   // baixo: entra virada para baixo (708.4, metamorfose 702.37c)   // sac: sacrifício (701.21), vai no evento
+M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = null, conjDe = null, anim = null, pos = null, ask = null, efeito = false, sac = false, clone = null, conjurada = false, conc = null, anexo = null, baixo = null, ctrl = undefined, atacando = null }: any = {}) => {   // baixo: entra virada para baixo (708.4, metamorfose 702.37c)   // sac: sacrifício (701.21), vai no evento
   M.loteMesmo(e, false);   // T49 p4: mexeu no estado, o lote guardado não vale (zera SALVO e SALVO_OK)
   const o = e.objs[id];
   if (o.copia && zona !== 'pilha') {                                // cópia de mágica fora da pilha deixa de existir (704.5e)
@@ -223,7 +223,7 @@ M.mover = (e, id, zona, { topo = true, virada = false, face = undefined, conj = 
   if (sub && sub.marc) for (const m in sub.marc) o.marc[m] = (o.marc[m] || 0) + sub.marc[m];   // "exile-a com um marcador hit" (fica no exílio) · porta-ok: carta no exílio com marcador (não é permanente)
   if (sub && sub.vida) M.ganharVida(e, sub.vida.j, sub.vida.q);   // "instead exile it and you gain 2 life" (The Darkness Crystal, 614.1a)
   if (sub && sub.embaralhar) M.embaralhar(e, para);
-  if (zona === 'campo') { M.campoEntra(e, id); M.registraEntrada(e, o); }
+  if (zona === 'campo') { M.campoEntra(e, id); M.registraEntrada(e, o); if (atacando) M.porAtacando(e, o, atacando); }   // 508.4 antes do evento (603.4)
   if (zona === 'campo' && (M.dadoBase(e, o).kw || []).some((x: PalavraChave) => x.k === 'entraPreparada')) M.preparar(e, o);   // "enters prepared"
   if (zona === 'cemiterio' || zona === 'exilio') e.entrouCemiterioOuExilio.push(id);
   if (zDe === 'campo' && e.ctrlEf && e.ctrlEf.length) M.recalcCtrl(e);   // a fonte do "enquanto você controlar" saiu (Roil Elemental)

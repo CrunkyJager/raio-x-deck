@@ -151,8 +151,7 @@ Object.assign(H, {
       const o = e.objs[ctx.este], it = e.objs[ctx.item], alvo = it && it.pil && it.pil.ninja;
       if (!o || !['mao', 'comando'].includes(o.zona) || !alvo) return;   // comando: ninjutsu de comandante (702.49d)
       const p = M.decidirEntrada(e, o.id, ctx.voce, { virada: true }, ask);
-      const n = M.aplicarEntrada(e, p);
-      if (n && n.zona === 'campo') M.porAtacando(e, n, alvo);
+      M.aplicarEntrada(e, { ...p, atacando: alvo });   // já atacando no evento de entrar: "enters from your hand, if it's attacking" (Thousand-Faced Shadow)
     },
   },
   turnoExtra: {                                                     // CR 500.7: "take an extra turn after this one" (Timestream Navigator, Time Sieve)

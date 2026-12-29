@@ -291,7 +291,7 @@ prova('Thousand-Faced Shadow', 'ninjutsu {2}{U}{U}: devolvo o Urso não bloquead
   const e = cena({ campo: [[0, GB, { obj: { doente: false } }], ...terrenos(2, 0, WA), [0, 'Island'], [0, 'Island']], mao: [[0, TS], A] }); segue(e); const onde = comNinjutsu(e, TS, [GB], GB); igual(onde, 'bloqueadores', 'depois dos bloqueadores'); const s = objN(e, 0, TS); ok(s && s.virada, 'a Sombra entrou virada'); ok(naZona(e, 0, 'mao').includes(GB), 'Urso voltou à mão'); ok(!noCampo(e, 0).includes(GB));
   andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 39, 'a Sombra atacou: 1 de dano'); igual(fichas(e, 0).length, 0, 'sem outro atacante: nada a copiar');
 });
-reprovada('Thousand-Faced Shadow', 'ninjutsu com outro atacante (Hill Giant): ao entrar atacando da mão cria ficha cópia dele, virada e atacando (dano 1 + 3 + 3)', 'o gatilho "entra da mão, se estiver atacando" não dispara depois do ninjutsu: nenhuma ficha é criada nem pergunta alvo', () => {
+prova('Thousand-Faced Shadow', 'ninjutsu com outro atacante (Hill Giant): ao entrar atacando da mão cria ficha cópia dele, virada e atacando (dano 1 + 3 + 3)', () => {
   const e = cena({ campo: [[0, GB, { obj: { doente: false } }], [0, HG, { obj: { doente: false } }], ...terrenos(2, 0, WA), [0, 'Island'], [0, 'Island']], mao: [[0, TS], A] }); segue(e);
   comNinjutsu(e, TS, [GB, HG], GB, alvoN(e, HG)); const gs = todos(e, 0, HG); igual(gs.length, 2, 'Gigante + ficha cópia'); const f = gs.find((o: any) => o.ficha)!; ok(f && f.virada, 'ficha entrou virada'); igual(pt(e, f), [3, 3]);
   const v0 = vida(e, 1); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), v0 - 7, 'Sombra 1 + Gigante 3 + ficha 3');
