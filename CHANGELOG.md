@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.361.0 — 29/12/2026 · Emrakul, Sorin, Karn, Dack e mais 10 planeswalkers/cartas jogam inteiras
+- Controle do turno de outro jogador (CR 722): Emrakul, the Promised End e Sorin Markov −7 — quem responde as perguntas do jogador controlado é você.
+- Emblemas com habilidade ativada: Karn, Living Legacy −7 e Ob Nixilis of the Black Oath −8 (o emblema fica na zona de comando e entra nas opções de prioridade). Dack Fayden −6 e Mordenkainen −10 com os seus emblemas.
+- Abundance (troca a compra por revelar até achar terreno ou não-terreno), Sower of Discord, Vraska the Unseen +1, Tarrian's Journal (Tomb of Aclazotz) e Tevesh Szat −10.
+- Lote 125 provado em jogo: 21 das 24 cartas mais jogadas que ainda não tinham prova; decadência (não bloqueia, sacrificada no fim do combate).
+- Cartas provadas em jogo: 4460/5427 (82,2%). Decks da Mesa 719/719. Vitest 14910 verde, erros 0.
+
 ## v0.360.0 — 28/12/2026 · Plargg and Nassari joga inteira
 - Plargg and Nassari: no começo da manutenção cada jogador exila do topo até achar uma carta que não é terreno; um oponente escolhe uma das exiladas e você pode conjurar até duas das outras sem pagar o custo.
 - Motor: escolher objeto entre "as outras" exiladas (o oponente tira uma; a IA dele tira a de maior valor).

@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova35.test.ts — EXARCH nuvem 21/12: ângulos que faltavam nas cartas consertadas (R35).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, reprovada, cena, M, ok, igual, ativa, mana, resolveTudo, naZona, noCampo, objN, terrenos, conj, andaAte, ate, atacaCom, fecha, respE } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, mana, resolveTudo, naZona, noCampo, objN, terrenos, conj, andaAte, ate, atacaCom, fecha, respE } from './ajuda';
 
 const A: any = [0, 'Ornithopter'];
 const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
@@ -99,11 +99,6 @@ prova('Omnath, Locus of the Void', 'terreno que entra sob controle do oponente n
 });
 
 // ---------- Vraska the Unseen: +1 reprovado (reaberta) ----------
-reprovada('Vraska the Unseen', '+1: até o seu próximo turno, criatura que causar dano de combate a Vraska é destruída (3 jogadores, atacante do oponente)',
-  'banco/cartas/vraska-the-unseen.json: o +1 tem fx [] (falta ainda anotada); o atacante sobrevive', () => {
-  const e = cena({ jogs: 3, campo: [[0, 'Vraska the Unseen'], [1, 'Grizzly Bears']] }); ativa(e, 'Vraska the Unseen', 0); resolveTudo(e);
-  chega(e, 1, 'atacar'); ok(!noCampo(e, 1).includes('Grizzly Bears'), 'o Urso que bateu em Vraska morreu');
-});
 
 // ---------- Lavaclaw Reaches / Wandering Fumarole: a animação e a ativada acabam no fim do turno ----------
 const nAtv = (e: any, n: string) => { if (!e.perg) M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === n).length; };
