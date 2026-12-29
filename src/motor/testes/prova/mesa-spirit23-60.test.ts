@@ -145,13 +145,27 @@ prova(MD, 'só até o fim do turno', () => {
 
 // ── Prisoner's Dilemma ──
 const PD = "Prisoner's Dilemma";
-prova(PD, 'Flashback {5}{R}{R}: a palavra-chave e o custo estão no dado (a escolha silêncio/delação está em falta)', () => {
+prova(PD, 'Flashback {5}{R}{R}: a palavra-chave e o custo estão no dado', () => {
   const e = cena({ campo: [] }); const o = e.por(0, PD, { zona: 'cemiterio' }); const d = M.dadoDe(e, typeof o === 'number' ? e.objs[o] : o);
   igual((d.kw || []).find((k: any) => k.k === 'flashback')?.custo, { g: 5, p: ['R', 'R'] });
 });
-reprovada(PD, 'Flashback: conjura do cemitério com sete e vai ao exílio', 'o efeito todo está em falta e o motor não oferece conjurar mágica sem efeito (nem da mão)', () => {
-  const e = cena({ campo: terrenos(7, 0, 'Mountain') }); e.por(0, PD, { zona: 'cemiterio' });
-  ok(podeConjurar(e, PD)); conjura(e, PD); ok(naZona(e, 0, 'exilio').includes(PD));
+const vota = (v: Record<number, number>) => (p: any) => p.tipo === 'voto' ? v[p.j] : -1;
+const vidas = (e: any) => e.jogs.slice(1).map((j: any) => j.vida);
+prova(PD, 'todos os oponentes calam: 4 de dano em cada um', () => {
+  const e = cena({ jogs: 4, campo: terrenos(5, 0, 'Mountain'), mao: [[0, PD]] }); conjura(e, PD, vota({ 1: 0, 2: 0, 3: 0 }));
+  igual(vidas(e), [36, 36, 36]); igual(e.jogs[0].vida, 40, 'eu não levo nada');
+});
+prova(PD, 'todos delatam: 8 de dano em cada um', () => {
+  const e = cena({ jogs: 4, campo: terrenos(5, 0, 'Mountain'), mao: [[0, PD]] }); conjura(e, PD, vota({ 1: 1, 2: 1, 3: 1 }));
+  igual(vidas(e), [32, 32, 32]);
+});
+prova(PD, 'misto: 12 só em quem calou; quem delatou não leva nada', () => {
+  const e = cena({ jogs: 4, campo: terrenos(5, 0, 'Mountain'), mao: [[0, PD]] }); conjura(e, PD, vota({ 1: 0, 2: 1, 3: 0 }));
+  igual(vidas(e), [28, 40, 28]);
+});
+prova(PD, 'Flashback: conjura do cemitério com sete e vai ao exílio', () => {
+  const e = cena({ jogs: 4, campo: terrenos(7, 0, 'Mountain') }); e.por(0, PD, { zona: 'cemiterio' });
+  ok(podeConjurar(e, PD)); conjura(e, PD, vota({ 1: 1, 2: 1, 3: 1 })); ok(naZona(e, 0, 'exilio').includes(PD)); igual(vidas(e), [32, 32, 32]);
 });
 
 // ── Idolized ──
