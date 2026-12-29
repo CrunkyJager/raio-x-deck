@@ -1,5 +1,10 @@
 # Notas do projeto — Raio-X do Deck
 
+## Mesa: emblemas na zona de comando (29/12/2026, FARSEER, ramo `v362`)
+- Emblemas de planeswalker (fx/temporario.ts `criarEmblema` → `e.emblemas`) aparecem na Mesa como um selo ✦ ao lado da zona de comando do dono (Jogar.svelte; CSS em index.html). O narrador diz quando um emblema é criado; o emblema com habilidade ativada acende quando dá para ativar e ativa com um clique (perguntas.ts acha o objeto pelo `oid` também em `ob.emb`).
+- Decidi sem você: o emblema fica fora das zonas do jogador (não é carta), só o selo na zona de comando.
+- Teste: src/mesa/emblema-mesa.test.ts.
+
 ## Mesa: janela de fim no navegador, masmorra sem crescer, plano da Mesa com os amigos (17/12/2026, WARLOCK nuvem, ramo `mesa-nuvem-2`)
 - **Janela de fim conferida no Chrome headless** (`dist/` no `vite preview`, partida passiva até perder): 1×1 ("☠ Você perdeu · Venceu Baylen no turno 7 · Você saiu no turno 7: dano (vida -2)") e mesa de 4 (as 3 saídas listadas), 5 botões, Ver registro, Rever fecha, 0 erro no console. Consertos: no celular (390×700) com o registro aberto a caixa passava da tela e "Rever a partida" ficava fora → `max-height` + rolagem na `.fim-caixa` (index.html); Esc fecha (AoVivo.svelte); **Desistir** jogava a partida fora com 1 clique e a mesa sumia (voltava o replay da anterior) → 2º clique em 4 s ("Desistir mesmo? Clique de novo") e aviso "Você desistiu da partida no turno N…" (`textoDesistiu` em fim.ts, caso em fim.test.ts).
 - **Masmorra "cresce no meio" (10/12)**: medido quadro a quadro no headless (deck de Fates' Reversal): as 3 cartas da janela nasciam com 106 px e cresciam em degraus até 280 px, porque `width: 30%` era de uma janela sem largura (porcentagem circular). Agora `.msm-jan` tem largura própria; a escolhida acende e fica no lugar; a janela apaga em 0,2 s antes de responder (a animação de abrir com fill `both` segurava a opacidade: trocada por `backwards`); a masmorra do quadro entra com opacidade e deslize curto, sem `scale(1.03)`. `prefers-reduced-motion` conferido (sem movimento, resposta na hora).
