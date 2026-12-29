@@ -92,3 +92,21 @@ prova(VU, 'prazo: no meu turno seguinte o efeito acaba; no 2º ataque do oponent
   atacaVraska(e, 'Grizzly Bears');
   ok(noCampo(e, 1).includes('Grizzly Bears'), 'o efeito já tinha acabado'); igual(objN(e, 0, VU).marc.loyalty, 4, 'levou 2');
 });
+
+// ── Mordenkainen ── "−10: Exchange your hand and your library, then shuffle your library. You get an emblem with 'You have
+// no maximum hand size.'" (op trocarMaoGrimorio + embaralhar + emblema maoMax tudo)
+const MK = 'Mordenkainen';
+prova(MK, '−10: a mão vira o grimório e o grimório vira a mão; sem tamanho máximo de mão', () => {
+  const e = cena({ campo: [[0, MK]], mao: [[0, 'Shock'], [0, 'Grizzly Bears']], grimorio: 12 }); objN(e, 0, MK).marc.loyalty = 10;
+  const J = e.jogs[0], gri = J.zonas.grimorio.slice(), mao = J.zonas.mao.slice();
+  M.avancar(e); ativa(e, MK, 2); resolveTudo(e);
+  igual(J.zonas.mao.slice().sort(), gri.slice().sort(), 'a mão é o grimório antigo'); igual(J.zonas.grimorio.slice().sort(), mao.slice().sort(), 'o grimório é a mão antiga');
+  ok(!J.zonas.mao.some((id: any) => e.objs[id].compT), 'pôr na mão não é comprar'); igual(M.maoMax(e, 0), Infinity, 'emblema: sem máximo'); igual(M.maoMax(e, 1), 7, 'o oponente segue com 7');
+  ok(!noCampo(e, 0).includes(MK), 'lealdade 0: vai ao cemitério');
+});
+prova(MK, 'o emblema fica depois que ele sai: na limpeza não descarto', () => {
+  const e = cena({ campo: [[0, MK]], grimorio: 12 }); objN(e, 0, MK).marc.loyalty = 10;
+  M.avancar(e); ativa(e, MK, 2); resolveTudo(e); const n = e.jogs[0].zonas.mao.length; ok(n > 7);
+  for (let g = 0; g < 3000 && !e.fim && e.turno.ativo === 0; g++) { if (!e.perg) M.avancar(e); else passa(e); }
+  igual(e.jogs[0].zonas.mao.length, n, 'nada descartado');
+});

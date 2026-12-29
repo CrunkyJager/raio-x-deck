@@ -141,6 +141,16 @@ Object.assign(H, {
   // "Exile any number of cards from your hand face down. Put that many cards from the top of your library into your hand.
   // Then look at the exiled cards and put them on top of your library in any order" (Scroll Rack): troca cartas da mão pelas do
   // topo; pôr na mão não é comprar (121.1, sem gatilho de compra). qtd (opcional): no máximo tantas
+  // "Exchange your hand and your library" (Mordenkainen −10, 701.12a): as duas trocam ao mesmo tempo; pôr na mão não é comprar
+  trocarMaoGrimorio: {
+    ok: f => f.em === undefined && f.quem === undefined,
+    fx(e: Estado, _f: Efeito, ctx: Ctx) {
+      const J = e.jogs[ctx.voce], mao = J.zonas.mao.slice(), gri = J.zonas.grimorio.slice();
+      for (const id of gri) M.mover(e, id, 'mao', { efeito: true });
+      for (const id of mao) M.mover(e, id, 'grimorio', { topo: true, efeito: true });
+      M.log(e, J.nome, 'troca a mão (' + mao.length + ') com o grimório (' + gri.length + ')');
+    },
+  },
   trocarMaoTopo: {
     qtd: q => q === undefined || (Number.isInteger(q) && (q as number) > 0),
     ok: f => f.em === undefined && f.quem === undefined,
