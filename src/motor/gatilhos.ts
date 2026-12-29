@@ -19,8 +19,7 @@ const assinatura = (e: Estado): string => {
   const mc = (m?: Record<string, number>) => m ? Object.keys(m).filter(k => m[k]).sort().map(k => k + m[k]).join(',') : '';
   const jogs = e.jogs.map(j => [j.saiu ? 'x' : '', j.vida, j.veneno, mc(j.marc), mc(j.reserva), ...Object.keys(j.zonas).sort().map(z => j.zonas[z as ZonaJog].length)].join(':'));
   const campo = e.campo.map(id => { const o = e.objs[id]; return [nm(id), o.ctrl, o.virada ? 1 : 0, mc(o.marc), o.anexo ? nm(o.anexo.id) : ''].join(':'); }).sort();
-  const pend = e.pend.map(p => p.n + '#' + p.k);
-  let h1 = 0x811c9dc5, h2 = 0;   // FNV-1a + djb2: 64 bits, chave curta
+  const pend = e.pend.map(p => p.n + '#' + p.k); let h1 = 0x811c9dc5, h2 = 0;   // FNV-1a + djb2: 64 bits, chave curta
   for (const t of [jogs.join('|'), campo.join('|'), e.pilha.map(nm).join('|'), pend.join('|'), e.turno.passo]) for (let i = 0; i < t.length; i++) {
     const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = (Math.imul(h2, 33) + c) | 0;
   }
