@@ -203,9 +203,8 @@ function devocao0(e: Estado, j: number, cores: string) {
 }
 // ---- condição RX ('se') — só o que já existe; o resto falha alto para não jogar errado em silêncio ----
 const COND_OK = new Set(['atacouCom', 'semDanoCombate', 'eventoMais', 'contra', 'existe', 'controla', 'turno', 'vidaMin', 'vidaMax', 'vidaOponenteMax', 'conta', 'conjuradaCom', 'palavra', 'pagou', 'objBate', 'esteEm', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'primeiraManutencao', 'primeiroFinal', 'fasePrincipal', 'emCombate', 'conjuradaNaPrincipal', 'conjuradaForaDeFeitico', 'portadorDoAnel', 'atacadoPor', 'danoCombateCom', 'votosTodos']);
-// conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado agora
-// (PALAVRA): metalcraft (3+ artefatos), coven (3+ poderes diferentes), blessing (bênção da cidade, 702.131: 10+
-// permanentes uma vez = para sempre), morbid (criatura morreu neste turno, masmorras.ts). Fora daqui a condição é recusada.
+// conjuradaCom 'kicker' e palavra 'promisedgift' (chute/presente pagos); palavras de habilidade lidas do estado (PALAVRA): metalcraft
+// (3+ artefatos), coven (3+ poderes diferentes), blessing (702.131: 10+ permanentes uma vez = para sempre), morbid. Fora daqui, recusada.
 // temIniciativa/completouMasmorra: valores conferidos em masmorras.ts (CR 727, 309.7)
 // ascender (CR 702.131): com uma permanente com ascender (ou a mágica com ascender resolvendo, 702.131a) e 10+ permanentes,
 // o jogador ganha a bênção da cidade e fica com ela para o resto da partida (702.131c). Checado nas ABE e ao ler a condição.
@@ -235,7 +234,6 @@ M.condicao = (e, se, ctx) => {
     const teto = Math.max(c.min ?? 1, (c.max ?? -1) + 1, (c.igual ?? -1) + 1);
     if (!(c.porOponente ? M.porOponente(e, f, ctx).some(vale) : vale(num ? M.contaAte(e, f, ctx, teto) : M.objetosQue(e, f, ctx).length))) return false;
   }
-  // "if each opponent chose silence" (Prisoner's Dilemma): dentro do votar (fx/votar.ts), todos os votos foram na opção k
   if (se.votosTodos !== undefined && !(ctx.votacao && ctx.votacao.fila.every((v: any) => v.k === se.votosTodos))) return false;
   if (se.controla && M.contaAte(e, { ...se.controla.f, ctrl: 'voce' }, ctx, se.controla.min || 1) < (se.controla.min || 1)) return false;
   if (se.turno === 'doEvento') { if (!ctx.ev || ctx.ev.j === undefined || e.turno.ativo !== ctx.ev.j) return false; }   // "during their turn" (Wedding Ring): o turno de quem compra/ganha

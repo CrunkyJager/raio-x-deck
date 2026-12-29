@@ -28,7 +28,7 @@ function rodarProc(e: Estado) {
     if (ops.length === 1) { P.resp.push(0); A.ip++; return ops[0]; }     // uma opção só: não pergunta
     e.perg = { j, tipo, ops, ctx, proc: true }; throw PAUSA;
   };
-  ask.etapa = () => { P.resp = []; A.ip = 0; P.et = (P.et || 0) + 1; };   // et: conta as etapas (modos.ts: a memória do naoRepete não pega a própria escolha no replay)
+  ask.etapa = () => { P.resp = []; A.ip = 0; P.et = (P.et || 0) + 1; };   // et: etapas (naoRepete no replay, modos.ts)
   try { PROC[P.tp as keyof typeof PROC](e, P, ask); } catch (err) { if (err !== PAUSA) throw err; }
 }
 M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any[], u: (e.procN = (e.procN || 0) + 1) }; rodarProc(e); };
@@ -234,7 +234,7 @@ const PROC = {
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a, pago, pac);                    // CR 106.6: a parte restrita fica marcada
     M.anotaOrigem(e, j, org, pac); for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
-    if (res) (J.restrita || (J.restrita = [])).push(res); M.marcaAoGastar(e, j, o, a, pac);   // aoGastar também com custo escolhido (Sunken Palace)
+    if (res) (J.restrita || (J.restrita = [])).push(res); M.marcaAoGastar(e, j, o, a, pac);
     for (const f of a.fx || []) if (ehExtraEsc(f)) M.executar(e, f, { voce: j, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);   // Peat Bog: sem marcador, sacrifica
     M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${tir || (c.tirarMarcador.qtd ?? 1)} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');
     M.agiu(e, j);
