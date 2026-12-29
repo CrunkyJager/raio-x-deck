@@ -45,3 +45,22 @@ prova(AL, 'controle: mentor de quem NÃO está equipado (Tributary Instructor) n
   const f = cena({ campo: [[0, GB], [0, HG]], mao: [A] }); const u = objN(f, 0, GB); f.por(0, AL, { obj: { anexo: { id: u.id, ts: u.ts } } });
   atacar(f, [GB, HG], HG); igual(marc(objN(f, 0, HG), 'shield'), 0, 'Urso 3/3 não mentora o Gigante 3/3'); igual(marc(objN(f, 0, HG), '+1/+1'), 0);
 });
+
+// ── família: conjurar do cemitério com custo a mais (flashback com pagar; "Beam me up" = flashback + devolver criatura) ──
+// Federation Resupply {1}{W} feitiço: busca Aura, Equipamento ou Nave, revela, à mão, embaralha. Beam me up {3}{W}: conjurar do
+// cemitério por {3}{W} devolvendo uma criatura minha à mão do dono; depois a mágica é exilada.
+const FR = 'Federation Resupply';
+const pegaUm = (e: any, n: string) => (p: any) => p.ops.findIndex((o: any) => [o.id, o.o].some((i: any) => i !== undefined && e.objs[i]?.n === n));
+prova(FR, 'Beam me up: do cemitério por {3}{W} + devolver o Urso à mão; busca Bonesplitter; a mágica vai ao exílio (não ao cemitério)', () => {
+  const e = cena({ campo: [...terrenos(4, 0, 'Plains'), [0, GB]], mao: [A] }); e.por(0, FR, { zona: 'cemiterio' }); e.por(0, 'Bonesplitter', { zona: 'grimorio' });
+  M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === FR); resolveTudo(e, pegaUm(e, 'Bonesplitter'));
+  ok(naZona(e, 0, 'mao').includes(GB), 'Urso devolvido (custo)'); ok(!noCampo(e, 0).includes(GB)); ok(naZona(e, 0, 'mao').includes('Bonesplitter'), 'achou o Equipamento');
+  ok(naZona(e, 0, 'exilio').includes(FR), 'exilada'); ok(!naZona(e, 0, 'cemiterio').includes(FR));
+});
+prova(FR, 'controle: sem criatura para devolver (ou com só 3 terrenos) não conjura do cemitério; da mão por {1}{W} busca normal e vai ao cemitério', () => {
+  const e = cena({ campo: terrenos(4, 0, 'Plains'), mao: [A] }); e.por(0, FR, { zona: 'cemiterio' }); ok(!podeConjurar(e, FR), 'sem criatura');
+  const f = cena({ campo: [...terrenos(3, 0, 'Plains'), [0, GB]], mao: [A] }); f.por(0, FR, { zona: 'cemiterio' }); ok(!podeConjurar(f, FR), 'só {3}');
+  const g = cena({ campo: terrenos(2, 0, 'Plains'), mao: [[0, FR], A] }); g.por(0, 'Bonesplitter', { zona: 'grimorio' });
+  M.avancar(g); respE(g, (o: any) => o.a === 'conjurar' && g.objs[o.id].n === FR); resolveTudo(g, pegaUm(g, 'Bonesplitter'));
+  ok(naZona(g, 0, 'mao').includes('Bonesplitter')); ok(naZona(g, 0, 'cemiterio').includes(FR), 'da mão: ao cemitério');
+});
