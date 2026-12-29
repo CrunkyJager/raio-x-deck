@@ -93,6 +93,10 @@ M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face 
         const chave = ({ carta: 'nome', nome: 'nome', cor: 'cor', modo: 'modo', tipo: 'tipoCarta', direcao: 'direcao',
           jogador: 'jog', oponente: 'jog', numero: 'n' } as any)[fz.o] || 'tipo';
         escolha = { [chave]: r.v };
+        if (fz.n === 2 && fz.o === 'jogador') {   // "choose two players" (Sower of Discord): o segundo entre os que sobraram; os dois em escolha.jogs
+          const resto = ops.filter((x: any) => x.v !== r.v);
+          if (resto.length) { const r2 = ask(ctrl, 'escolha', resto, { id, o: fz.o }); escolha.jogs = [r.v, r2.v]; }
+        }
         break;
       }
     }

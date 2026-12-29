@@ -6,7 +6,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte', 'juntaForcas']);
-const QUEM_OK = new Set(['controladorDoFerido', 'encantado', 'escolhido', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
+const QUEM_OK = new Set(['controladorDoFerido', 'encantado', 'escolhido', 'outroEscolhido', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
 // cadaAtual (o jogador da vez) só vale dentro de um repetirCada: fora dele seria um jogador que não existe
@@ -287,6 +287,7 @@ export function jogsDe(e: Estado, f: Efeito, ctx: Ctx): number[] {
     case 'cadaJogador': return vivos; case 'atacante': return vivos.filter(j => j === e.turno.ativo);   // 506.2 (Coveted Jewel)
     case 'naoEncantado': { const jj = M.encantadoDe(e, ctx); return vivos.filter(j => j !== jj); }   // "each other player" (Curse of Echoes)
     case 'encantado': { const jj = M.encantadoDe(e, ctx); return jj === undefined ? [] : [jj]; } case 'escolhido': return M.jogsEscolhido(e, ctx);   // 303.4a
+    case 'outroEscolhido': return M.jogsOutroEscolhido(e, ctx);   // Sower of Discord: o outro dos dois escolhidos
     case 'feridosPorEsteNome': { const F = e.objs[ctx.este] || ctx.lki.este; return F ? vivos.filter(j => j !== ctx.voce && !!(e.jogs[j].feridoPorNome || {})[F.n]) : []; }   // "each opponent dealt combat damage this game by a creature named [este]" (Gollum)
     // "an opponent" (Baleful Mastery), "choose a player" (Gluntch): sem alvo, escolhe ao resolver; umOutroJogador: fora os já escolhidos nesta resolução
     case 'oponente': case 'umJogador': case 'umOutroJogador': { const antes = (ctx.jaEscolhidos ||= []).filter((x: any) => x.f !== f);

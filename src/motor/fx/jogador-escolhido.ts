@@ -19,5 +19,10 @@ Object.assign(H, {
 });
 /** o jogador escolhido pela fonte (o.escolha.jog), ou undefined */
 M.jogEscolhido = (e: Estado, ctx?: Ctx) => { const F = ctx ? e.objs[ctx.este] : undefined; return F && F.escolha ? F.escolha.jog : undefined; };
+/** os jogadores escolhidos pela fonte: os dois de "choose two players" (escolha.jogs, entrada.ts) ou só o jog */
+M.jogsEscolhidos = (e: Estado, ctx?: Ctx): number[] => { const F = ctx ? e.objs[ctx.este] : undefined; return !F || !F.escolha ? [] : F.escolha.jogs || (F.escolha.jog !== undefined ? [F.escolha.jog] : []); };
+/** "the other chosen player" (Sower of Discord): o escolhido que não é quem o evento atingiu */
+M.jogsOutroEscolhido = (e: Estado, ctx: Ctx): number[] => { const alvo = ctx.ev ? ctx.ev.jog : undefined, l = M.jogsEscolhidos(e, ctx);
+  return alvo === undefined || !l.includes(alvo) ? [] : l.filter((j: number) => j !== alvo && M.vivos(e).includes(j)); };
 /** quem 'escolhido' (efeitos.ts jogsDe): o jogador guardado, se ainda está no jogo */
 M.jogsEscolhido = (e: Estado, ctx: Ctx) => { const j = M.jogEscolhido(e, ctx); return j !== undefined && M.vivos(e).includes(j) ? [j] : []; };

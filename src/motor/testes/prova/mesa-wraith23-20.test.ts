@@ -135,7 +135,5 @@ prova(BD, "controle: If you don't, put that card into your hand", () => {
 });
 
 // ── reprovadas desta rodada (o motivo diz a peça que falta) ──
-reprovada('Sower of Discord', 'As this enters, choose two players; damage to one makes the other lose that much life',
-  'não há "escolha N jogadores ao entrar" guardada no objeto, nem gatilho de dano filtrado pelo par escolhido com "o outro" como alvo da perda: peça nova (escolha de jogadores ligada à permanente) maior que esta rodada', () => {});
 reprovada('Vexing Puzzlebox', '{T}: Add one mana of any color. Roll a d20; whenever you roll one or more dice, charge counters equal to the result',
   'habilidade de mana do motor não resolve outros efeitos junto (605.3b: rolar o d20 na própria habilidade de mana); o gatilho ev rolaDado existe, mas a conta não lê o resultado do evento ({de evento} sem v), e sem o d20 na mana quase nunca rola. Mexer no caminho de mana (mana.ts, plano de pagamento) não é seguro nesta rodada', () => {});
