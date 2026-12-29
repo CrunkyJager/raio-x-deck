@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.364.0 — 29/12/2026 · Mask of Griselbrand, Crystal Fragments e Unidentified Hovership jogam inteiras
+- Pagar vida é custo (CR 119.4): Mask of Griselbrand só oferece pagar X de vida quando a vida dá.
+- Crystal Fragments exila e volta transformada em Summon: Alexander (Saga criatura com os três capítulos).
+- Exílio ligado (CR 607.2a): Unidentified Hovership faz o dono da carta exilada manifestar pavor ao sair; Drach'Nyen passa a dar +X/+0.
+- Scryfall: o cartão de capa de memorabilia (front_card) deixa de passar na frente da carta real (errata falsa da Savage Lands).
+- Lotes 130 e 131 provados em jogo (48/48 verdes). Cartas provadas em jogo: 4624/5427 (85,2%). Decks da Mesa 719/719. Vitest 15602 verde, erros 0.
+
 ## v0.363.0 — 29/12/2026 · Chandra, Legacy of Fire, Comet, Stellar Pup e Warp World jogam inteiras
 - Chandra, Legacy of Fire 0: tira marcador de quantos permanentes quiser e exila esse tanto do topo para jogar neste turno.
 - Comet, Stellar Pup 0: o d6 com as quatro faixas (dano a uma criatura ou jogador sem alvo).
