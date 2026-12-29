@@ -41,7 +41,7 @@ const virar = (e: any, nome: string, k = 0) => { M.avancar(e); ativa(e, nome, k)
 
 // ───────── Oakhollow Village: terreno; {T}: {C}; {T}: {G} só para conjurar criatura; {G},{T}: +1/+1 em cada Rã, Coelho, Guaxinim ou Esquilo meu que entrou neste turno.
 const OV = 'Oakhollow Village', UT = 'Ulvenwald Tracker';
-prova('Oakhollow Village', 'entra desvirado; {T}: {C} paga genérico (Ornithopter não precisa, Grizzly Bears {1}{G} com Floresta + Oakhollow)', () => {
+prova('Oakhollow Village', 'entra desvirado; {T}: {C} paga genérico (Grizzly Bears {1}{G} com Floresta + Oakhollow); {C} não paga {W}', () => {
   const e = cena({ campo: [[0, FO], [0, OV]], mao: [[0, GB], A] }); ok(!objN(e, 0, OV).virada, 'não entra virado'); ok(M.temTipo(e, objN(e, 0, OV), 'Land'));
   joga(e, GB); ok(objN(e, 0, GB), 'Urso entrou pagando {C} (Oakhollow) + {G}'); ok(objN(e, 0, OV).virada && objN(e, 0, FO).virada, 'as duas viraram');
   const f = cena({ campo: [[0, OV]], mao: [[0, 'Wall of Omens'], A] }); ok(!podeConjurar(f, 'Wall of Omens'), 'só {C} não paga {1}{W}');
@@ -105,8 +105,8 @@ prova('Abraded Bluffs', '{T}: {R} ou {W} (paga Lightning Bolt e Swords to Plowsh
 
 // ───────── Stonespeaker Crystal: {4} artefato; {T}: {C}{C}; {2},{T}, sacrifique: exile qualquer número de cemitérios alvo de jogadores; compre uma carta.
 const SC = 'Stonespeaker Crystal';
-prova('Stonespeaker Crystal', 'artefato {4}; {T}: adiciona {C}{C} (dois manas incolores: paga o Hill Giant {3}{R}? não: paga Ornithopter+genérico)', () => {
-  const e = cena({ campo: [...terrenos(4, 0, WA)], mao: [[0, SC], A] }); joga(e, SC); const c = objN(e, 0, SC); ok(c && M.temTipo(e, c, 'Artifact'), 'artefato'); ok(e.jogs[0].zonas.mao.length >= 0);
+prova('Stonespeaker Crystal', 'artefato {4}; {T}: adiciona {C}{C} (dois incolores: com Montanha + Wastes paga o Hill Giant; {C}{C} sozinho não paga {U} nem {W})', () => {
+  const e = cena({ campo: [...terrenos(4, 0, WA)], mao: [[0, SC], A] }); joga(e, SC); const c = objN(e, 0, SC); ok(c && M.temTipo(e, c, 'Artifact'), 'artefato'); 
   const f = cena({ campo: [[0, SC, { obj: { virada: false } }], [0, 'Mountain'], [0, WA]], mao: [[0, HG], A] }); ok(podeConjurar(f, HG), 'Crystal ({C}{C}) + Montanha + Wastes = {3}{R}');
   const g = cena({ campo: [[0, SC, { obj: { virada: false } }], [0, WA]], mao: [[0, HG], A] }); ok(!podeConjurar(g, HG), 'só três manas incolores: sem {R} não');
   const h = cena({ campo: [[0, SC, { obj: { virada: false } }]], mao: [[0, 'Ponder'], A] }); ok(!podeConjurar(h, 'Ponder'), '{C}{C} não paga {U}');
@@ -325,7 +325,7 @@ prova("Karametra's Acolyte", 'enjoada (recém-entrada) não vira para mana; só 
 const MA = 'Mindsplice Apparatus';
 const oleo = (e: any) => marc(objN(e, 0, MA), 'oil');
 prova('Mindsplice Apparatus', 'artefato {3}{U} com lampejo (conjuro no turno do oponente); entra sem marcador', () => {
-  const e = cena({ campo: [...terrenos(3, 0, WA), [0, 'Island']], mao: [[0, MA], A] }); ok(M.temKw(e, e.objs[e.jogs[0].zonas.mao[0]], 'lampejo') || M.temKw(e, e.objs[e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === MA)], 'lampejo'), 'lampejo');
+  const e = cena({ campo: [...terrenos(3, 0, WA), [0, 'Island']], mao: [[0, MA], A] }); ok(M.temKw(e, e.objs[e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === MA)], 'lampejo'), 'lampejo');
   andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'turno do oponente'); ok(podeConjurar(e, MA), 'posso conjurar no turno dele'); conj(e, MA); resolveTudo(e); const o = objN(e, 0, MA); ok(o && M.temTipo(e, o, 'Artifact')); igual(oleo(e), 0, 'sem marcador');
   const f = cena({ campo: [...terrenos(3, 0, WA)], mao: [[0, MA], A] }); ok(!podeConjurar(f, MA), 'sem {U} não');
 });
@@ -476,4 +476,115 @@ prova('Lifeblood Hydra', 'o poder é o que ela tem ao morrer: marcadores a mais 
 prova('Lifeblood Hydra', 'sem marcadores (X=0) é 0/0 e morre na hora: ganho 0 e compro 0; exilada pelo Swords não "morre": nenhuma carta e nenhuma vida da Hydra', () => {
   const e = cena({ campo: terrenos(3, 0, FO), mao: [[0, LH], A] }); const m = mao(e), v = vida(e, 0); joga(e, LH, xN(0)); M.abe(e); resolveTudo(e); ok(cemit(e).includes(LH), 'morreu'); igual(vida(e, 0), v); igual(mao(e), m - 1, 'só saiu a Hydra (nada comprado)');
   const f = cena({ campo: [...terrenos(3, 0, FO), [0, WA], [0, WA], [0, WA], [0, 'Plains']], mao: [[0, LH], [0, 'Swords to Plowshares'], A] }); joga(f, LH, xN(2)); const m2 = mao(f), v2 = vida(f, 0); joga(f, 'Swords to Plowshares', alvoN(f, LH, 0)); resolveTudo(f); ok(exilio(f).includes(LH), 'exilada'); igual(mao(f), m2 - 1, 'nada comprado'); igual(vida(f, 0), v2 + 2, 'só os 2 de vida do Swords (poder 2)');
+});
+
+
+// ───────── Ulvenwald Tracker: {G} Humano Xamã 1/1; {1}{G},{T}: a criatura alvo que você controla luta contra outra criatura alvo.
+prova('Ulvenwald Tracker', 'Humano Xamã 1/1 de {G}; recém-entrada (enjoada) não ativa o {T}', () => {
+  const e = cena({ campo: terrenos(3, 0, FO), mao: [[0, UT], A] }); joga(e, UT); const o = objN(e, 0, UT); igual(pt(e, o), [1, 1]); ok(M.dadoDe(e, o).sub.includes('Human') && M.dadoDe(e, o).sub.includes('Shaman'));
+  M.avancar(e); ok(!e.perg.ops.some((o2: any) => o2.a === 'ativar' && e.objs[o2.id].n === UT), 'com enjoo de invocação não oferece o {T}');
+});
+/** ativo o Tracker: 1º alvo = minha criatura que luta; 2º alvo = a outra */
+const luta = (e: any, quem: string, contra: string, ctrlContra = 1) => { let k = 0; ativa(e, UT, 0); resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; k++; return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === (k === 1 ? quem : contra) && (k === 1 ? e.objs[o.o].ctrl === 0 : e.objs[o.o].ctrl === ctrlContra)); }); };
+prova('Ulvenwald Tracker', 'minha criatura luta contra a do oponente: Gigante 3/3 mata o Urso 2/2 e sobrevive com 2 de dano; custa {1}{G}', () => {
+  const e = cena({ campo: [[0, UT, { obj: { doente: false } }], [0, HG], [1, GB], ...terrenos(2, 0, FO)], mao: [A] }); luta(e, HG, GB); ok(!noCampo(e, 1).includes(GB), 'o Urso morreu'); ok(noCampo(e, 0).includes(HG)); igual(objN(e, 0, HG).dano, 2, 'o Gigante levou 2'); ok(objN(e, 0, UT).virada, 'o Tracker virou'); igual(e.campo.filter((i: number) => e.objs[i].n === FO && !e.objs[i].virada).length, 0, 'gastou {1}{G}');
+  const f = cena({ campo: [[0, UT, { obj: { doente: false } }], [0, HG], [1, GB], [0, FO]], mao: [A] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && f.objs[o.id].n === UT), 'com uma mana só não');
+});
+prova('Ulvenwald Tracker', 'luta é dano mútuo e só com os dois no campo: Urso 2/2 contra Gigante 3/3 do oponente morre e causa 2 nele; o Tracker pode ser o lutador (1/1)', () => {
+  const e = cena({ campo: [[0, UT, { obj: { doente: false } }], [0, GB], [1, HG], ...terrenos(2, 0, FO)], mao: [A] }); luta(e, GB, HG); ok(!noCampo(e, 0).includes(GB), 'meu Urso morreu'); ok(noCampo(e, 1).includes(HG)); igual(objN(e, 1, HG).dano, 2, 'o Gigante levou 2');
+  const f = cena({ campo: [[0, UT, { obj: { doente: false } }], [1, GB], ...terrenos(2, 0, FO)], mao: [A] }); luta(f, UT, GB); ok(!noCampo(f, 0).includes(UT), 'o Tracker 1/1 morreu'); igual(objN(f, 1, GB).dano, 1, 'causou 1');
+});
+prova('Ulvenwald Tracker', '"outra criatura": pode lutar contra criatura MINHA também, mas nunca contra si mesma (a 2ª pergunta não oferece a escolhida)', () => {
+  const e = cena({ campo: [[0, UT, { obj: { doente: false } }], [0, HG], [0, GB], ...terrenos(2, 0, FO)], mao: [A] }); ativa(e, UT, 0); let primeiro = ''; let segundo: string[] = []; let k = 0;
+  resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; k++; if (k === 1) { primeiro = HG; return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === HG); } segundo = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB); });
+  ok(!segundo.includes(HG), 'o Gigante não aparece de novo: ' + segundo); ok(!noCampo(e, 0).includes(GB), 'meu Urso morreu lutando'); igual(objN(e, 0, HG).dano, 2);
+});
+
+
+// ───────── Arcanis the Omnipotent: {3}{U}{U}{U} Mago lendário 3/4; {T}: compre três cartas; {2}{U}{U}: devolva Arcanis à mão do dono.
+const ARC = 'Arcanis the Omnipotent';
+prova('Arcanis the Omnipotent', 'Mago lendário 3/4 de {3}{U}{U}{U} (três azuis); {T}: compro três cartas (enjoado não pode no turno que entrou)', () => {
+  const a = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, ARC], A] }); ok(!podeConjurar(a, ARC), 'só dois {U}');
+  const e = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(3, 0, 'Island')], mao: [[0, ARC], A] }); joga(e, ARC); const o = objN(e, 0, ARC); igual(pt(e, o), [3, 4]); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Wizard')); M.avancar(e); ok(!e.perg.ops.some((x: any) => x.a === 'ativar' && e.objs[x.id].n === ARC && x.k === 0), 'enjoado: sem {T}');
+  const f = cena({ campo: [[0, ARC, { obj: { doente: false } }]], mao: [A] }); const m = mao(f), g = grim(f); ativa(f, ARC, 0); resolveTudo(f); igual(mao(f), m + 3, 'comprei três'); igual(grim(f), g - 3); ok(objN(f, 0, ARC).virada, 'virou'); M.avancar(f); ok(!f.perg.ops.some((x: any) => x.a === 'ativar' && f.objs[x.id].n === ARC && x.k === 0), 'só uma vez por turno');
+});
+prova('Arcanis the Omnipotent', '{2}{U}{U}: volta à mão do dono (posso comprar três e devolver no mesmo turno; depois reconjurar); sem {U}{U} não oferece', () => {
+  const e = cena({ campo: [[0, ARC, { obj: { doente: false } }], ...terrenos(2, 0, WA), ...terrenos(2, 0, 'Island')], mao: [A] }); const m = mao(e); ativaK(e, ARC, 0); resolveTudo(e); igual(mao(e), m + 3); ativaK(e, ARC, 1); resolveTudo(e); ok(!noCampo(e, 0).includes(ARC), 'saiu do campo'); ok(naZona(e, 0, 'mao').includes(ARC), 'na mão'); igual(mao(e), m + 4);
+  const f = cena({ campo: [[0, ARC, { obj: { doente: false } }], ...terrenos(4, 0, WA), [0, 'Island']], mao: [A] }); M.avancar(f); ok(!f.perg.ops.some((x: any) => x.a === 'ativar' && x.k === 1 && f.objs[x.id].n === ARC), 'um {U} só não paga {U}{U}');
+});
+prova('Arcanis the Omnipotent', 'devolvido e reconjurado, é uma permanente nova: enjoado de novo (sem {T} no turno em que entra)', () => {
+  const e = cena({ campo: [[0, ARC, { obj: { doente: false } }], ...terrenos(4, 0, WA), ...terrenos(6, 0, 'Island')], mao: [A] }); ativaK(e, ARC, 1); resolveTudo(e); joga(e, ARC); const o = objN(e, 0, ARC); ok(o, 'reconjurada'); M.avancar(e); ok(!e.perg.ops.some((x: any) => x.a === 'ativar' && e.objs[x.id].n === ARC && x.k === 0), 'enjoo outra vez');
+});
+
+
+// ───────── Overlord of the Floodpits: {3}{U}{U} Encantamento Criatura 5/3 com voar; iminente 4—{1}{U}{U}; ao entrar ou atacar: compre duas, depois descarte uma.
+const OF = 'Overlord of the Floodpits';
+const tempo = (o: any) => (o.marc as any)?.time || 0;
+const jogaOpc = (e: any, n: string, iminente: boolean, f = (_p: any) => -1) => { M.avancar(e); conj(e, n); resolveTudo(e, ou((p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !!o.v?.iminente === iminente) : -1, f)); };
+const passoFinal = (e: any, f = (_p: any) => -1) => { andaAte(e, 'final', f); M.avancar(e); resolveTudo(e, f); };
+prova('Overlord of the Floodpits', 'custo cheio {3}{U}{U}: é criatura 5/3 voadora e encantamento Avatar Horror; ao entrar compro duas e descarto uma (+1 carta líquida)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, OF], A] }); const m = mao(e), g = grim(e); jogaOpc(e, OF, false); const o = objN(e, 0, OF); ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Enchantment'), 'Encantamento Criatura'); igual(pt(e, o), [5, 3]); ok(kw(e, o, 'voar'), 'voar'); ok(M.dadoDe(e, o).sub.includes('Avatar') && M.dadoDe(e, o).sub.includes('Horror')); igual(tempo(o), 0);
+  igual(mao(e), m - 1 + 2 - 1, 'saiu a carta, comprei 2, descartei 1'); igual(grim(e), g - 2); igual(cemit(e).length, 1, 'uma carta descartada');
+});
+prova('Overlord of the Floodpits', 'iminente 4 por {1}{U}{U}: entra com quatro marcadores de tempo e NÃO é criatura; ao entrar já compro duas e descarto uma', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, OF], A] }); const m = mao(e); jogaOpc(e, OF, true); const o = objN(e, 0, OF); igual(tempo(o), 4, 'quatro marcadores'); ok(!M.temTipo(e, o, 'Creature'), 'não é criatura'); ok(M.temTipo(e, o, 'Enchantment'), 'segue encantamento');
+  igual(e.campo.filter((i: number) => e.objs[i].ctrl === 0 && M.temTipo(e, e.objs[i], 'Land') && !e.objs[i].virada).length, 2, 'pagou só {1}{U}{U}'); igual(mao(e), m - 1 + 2 - 1, 'comprou 2 e descartou 1'); const f = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(1, 0, 'Island')], mao: [[0, OF], A] }); M.avancar(f); igual(f.perg.ops.filter((x: any) => x.a === 'conjurar' && f.objs[x.id].n === OF).length, 0, 'com 1 {U} só não');
+});
+prova('Overlord of the Floodpits', 'no MEU final tira um marcador de tempo; NÃO tira no final do oponente; ao tirar o último vira criatura 5/3 voadora', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, OF], A] }); jogaOpc(e, OF, true); const o = objN(e, 0, OF); passoFinal(e); igual(tempo(o), 3, 'minha etapa final: 3'); igual(e.turno.ativo, 1, 'passou para o oponente');
+  passoFinal(e); igual(tempo(o), 3, 'a etapa final dele não tira'); igual(e.turno.ativo, 0, 'voltou a mim'); o.marc = { time: 1 } as any; passoFinal(e); igual(tempo(o), 0); ok(M.temTipo(e, o, 'Creature'), 'virou criatura'); igual(pt(e, o), [5, 3]); ok(kw(e, o, 'voar'));
+});
+prova('Overlord of the Floodpits', 'ao atacar (já criatura, custo cheio) compro duas e descarto uma de novo; 5 de dano voando', () => {
+  const e = cena({ campo: [[0, OF, { obj: { doente: false } }]], mao: [A] }); const m = mao(e); segue(e); ataca(e, [OF]); igual(vida(e, 1), 35, '5 de dano'); igual(mao(e), m + 2 - 1, 'comprou 2 e descartou 1 ao atacar');
+});
+reprovada('Overlord of the Floodpits', 'iminente com marcadores de tempo NÃO é criatura: não pode ser declarada atacante', 'a permanente iminente (não é criatura segundo temTipo) aparece como atacante possível na declaração de ataques', () => {
+  const f = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, OF], A] }); jogaOpc(f, OF, true); objN(f, 0, OF).doente = false; segue(f); ate(f, 'atacar'); ok(!f.perg.ops.some((x: any) => x.a === 'atacar' && f.objs[x.id].n === OF), 'não é criatura: não ataca');
+});
+
+
+// ───────── Zellix, Sanity Flayer: {2}{U} Horror lendário 2/3; sempre que um jogador moer uma ou mais criaturas, crie uma ficha Horror preta 1/1; {1},{T}: o jogador alvo mói três; Escolha um Antecedente.
+const ZX = 'Zellix, Sanity Flayer';
+const horrores = (e: any) => fichas(e).filter((o: any) => M.dadoDe(e, o).sub?.includes('Horror'));
+const zellix = (e: any, jog: number) => { ativa(e, ZX, 0); resolveTudo(e, ou(alvoJ(jog), (p: any) => -1)); };
+prova('Zellix, Sanity Flayer', 'Horror lendário 2/3 de {2}{U} com "escolha um Antecedente"', () => {
+  const e = cena({ campo: [...terrenos(2, 0, WA), [0, 'Island']], mao: [[0, ZX], A] }); joga(e, ZX); const o = objN(e, 0, ZX); igual(pt(e, o), [2, 3]); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Horror')); ok(kw(e, o, 'escolhaAntecedente'), 'Choose a Background');
+  const f = cena({ campo: terrenos(3, 0, WA), mao: [[0, ZX], A] }); ok(!podeConjurar(f, ZX), 'sem {U} não');
+});
+prova('Zellix, Sanity Flayer', '{1},{T}: o oponente mói três; se alguma é criatura crio UMA ficha Horror preta 1/1 (um evento, não uma por carta)', () => {
+  const e = cena({ campo: [[0, ZX, { obj: { doente: false } }], [0, WA]], mao: [A] }); for (const n of [GB, HG, GB]) e.por(1, n, { zona: 'grimorio' }); const g = grim(e, 1); zellix(e, 1);
+  igual(grim(e, 1), g - 3, 'moeu três'); igual(cemit(e, 1).length, 3); igual(horrores(e).length, 1, 'uma ficha só (três criaturas, um evento)'); const h = horrores(e)[0]; igual(pt(e, h), [1, 1]); igual(M.dadoDe(e, h).cores, 'B'); ok(M.temTipo(e, h, 'Creature')); ok(objN(e, 0, ZX).virada, 'Zellix virou');
+});
+prova('Zellix, Sanity Flayer', 'sem criatura entre as moídas não cria ficha; uma criatura entre três já basta', () => {
+  const e = cena({ campo: [[0, ZX, { obj: { doente: false } }], [0, WA]], mao: [A] }); for (const n of ['Shock', 'Opt', 'Brainstorm']) e.por(1, n, { zona: 'grimorio' }); zellix(e, 1); igual(cemit(e, 1).length, 3); igual(horrores(e).length, 0, 'só mágicas: nada');
+  const f = cena({ campo: [[0, ZX, { obj: { doente: false } }], [0, WA]], mao: [A] }); for (const n of ['Shock', GB, 'Opt']) f.por(1, n, { zona: 'grimorio' }); zellix(f, 1); igual(horrores(f).length, 1, 'uma criatura entre três: uma ficha');
+});
+prova('Zellix, Sanity Flayer', '"sempre que UM JOGADOR": também quando EU me moo (alvo eu mesmo) e crio a ficha', () => {
+  const e = cena({ campo: [[0, ZX, { obj: { doente: false } }], [0, WA]], mao: [A] }); for (const n of [HG, 'Shock', 'Opt']) e.por(0, n, { zona: 'grimorio' }); const g = grim(e, 0); zellix(e, 0); igual(grim(e, 0), g - 3); ok(cemit(e, 0).includes(HG), 'o Gigante moído'); igual(horrores(e).length, 1, 'ficha pela minha própria moagem');
+});
+prova('Zellix, Sanity Flayer', 'custa {1} além do {T}: sem mana ou enjoado não oferece', () => {
+  const e = cena({ campo: [[0, ZX, { obj: { doente: false } }]], mao: [A] }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === ZX), 'sem {1} não');
+  const f = cena({ campo: [[0, ZX, { doente: true }], [0, WA]], mao: [A] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && f.objs[o.id].n === ZX), 'enjoado não');
+});
+
+
+// ───────── Gimli of the Glittering Caves: {2}{R} Anão Guerreiro lendário 1/1 com golpe duplo; sempre que outra criatura lendária sua entrar, ponha um marcador +1/+1; ao causar dano de combate a um jogador, crie um Tesouro.
+prova('Gimli of the Glittering Caves', 'Anão Guerreiro lendário 1/1 de {2}{R} com golpe duplo', () => {
+  const e = cena({ campo: [...terrenos(2, 0, WA), [0, 'Mountain']], mao: [[0, GI], A] }); joga(e, GI); const o = objN(e, 0, GI); igual(pt(e, o), [1, 1]); ok(kw(e, o, 'golpeDuplo'), 'golpe duplo'); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Dwarf') && M.dadoDe(e, o).sub.includes('Warrior')); igual(mais1(o), 0, 'ele mesmo não conta');
+  const f = cena({ campo: terrenos(3, 0, WA), mao: [[0, GI], A] }); ok(!podeConjurar(f, GI), 'sem {R} não');
+});
+prova('Gimli of the Glittering Caves', 'outra criatura LENDÁRIA minha entra: +1 marcador (Zellix conjurada → 2/2; Arcanis em seguida → 3/3); criatura comum não conta', () => {
+  const e = cena({ campo: [[0, GI], ...terrenos(6, 0, 'Island'), ...terrenos(6, 0, WA)], mao: [[0, ZX], [0, ARC], [0, GB], A] }); joga(e, ZX); igual(mais1(objN(e, 0, GI)), 1); igual(pt(e, objN(e, 0, GI)), [2, 2]); joga(e, ARC); igual(mais1(objN(e, 0, GI)), 2); igual(pt(e, objN(e, 0, GI)), [3, 3]);
+  const f = cena({ campo: [[0, GI], [0, FO], [0, FO], [0, 'Island'], [0, WA]], mao: [[0, GB], A] }); joga(f, GB); igual(mais1(objN(f, 0, GI)), 0, 'Urso comum: nada');
+});
+prova('Gimli of the Glittering Caves', 'só lendária MINHA: o oponente conjura a Zellix dele no turno dele e eu não ganho marcador (controle: a minha dá +1)', () => {
+  const g = cena({ campo: [[0, GI], [1, 'Island'], [1, 'Island'], [1, 'Island']], mao: [A] }); g.por(1, ZX, { zona: 'mao' }); Object.assign(g.turno, { ativo: 1, primeiro: 0 }); M.avancar(g); igual(g.perg.j, 1, 'a prioridade é dele'); conj(g, ZX); resolveTudo(g);
+  ok(noCampo(g, 1).includes(ZX), 'Zellix dele entrou'); igual(mais1(objN(g, 0, GI)), 0, 'nada para mim');
+});
+prova('Gimli of the Glittering Caves', 'golpe duplo: causa dano ao jogador duas vezes (1+1) e cria DOIS Tesouros; bloqueado por criatura não cria nenhum', () => {
+  const e = cena({ campo: [[0, GI, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GI]); igual(vida(e, 1), 38, 'dois golpes de 1'); const t = fichas(e).filter((o: any) => M.dadoDe(e, o).sub?.includes('Treasure')); igual(t.length, 2, 'dois Tesouros'); ok(t.every((o: any) => M.temTipo(e, o, 'Artifact')));
+  const f = cena({ campo: [[0, GI, { obj: { doente: false } }], [1, 'Wall of Omens']], mao: [A] }); segue(f); ate(f, 'atacar'); atacaCom(f, objN(f, 0, GI)); fecha(f, 'atacar'); andaAte(f, 'principal2', (p: any) => p.tipo === 'bloquear' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'bloquear')) : -1);
+  igual(vida(f, 1), 40); igual(fichas(f).length, 0, 'sem Tesouro');
+});
+prova('Gimli of the Glittering Caves', 'cresce e depois bate mais forte: com 2 marcadores (3/3) o golpe duplo dá 6 e dois Tesouros', () => {
+  const e = cena({ campo: [[0, GI, { obj: { doente: false } }]], mao: [A] }); objN(e, 0, GI).marc = { '+1/+1': 2 } as any; igual(pt(e, objN(e, 0, GI)), [3, 3]); segue(e); ataca(e, [GI]); igual(vida(e, 1), 34, '3 + 3'); igual(fichas(e).length, 2);
 });
