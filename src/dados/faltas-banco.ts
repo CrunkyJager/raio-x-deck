@@ -7,7 +7,8 @@
 export function anotandoFaltas<T extends object>(db: T): { db: T; faltas: Set<string> } {
   const faltas = new Set<string>();
   const p = new Proxy(db, {
-    get(t, k) { if (typeof k === 'string' && !(k in t)) faltas.add(k); return (t as any)[k]; },
+    // "Emblema (Carta)" é o nome que o motor dá ao emblema (fx/temporario.ts), não carta do banco
+    get(t, k) { if (typeof k === 'string' && !(k in t) && !k.startsWith('Emblema (')) faltas.add(k); return (t as any)[k]; },
   });
   return { db: p, faltas };
 }

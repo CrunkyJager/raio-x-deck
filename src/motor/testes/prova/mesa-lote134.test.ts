@@ -529,7 +529,7 @@ prova('Kaito, Cunning Infiltrator', '−2: lealdade 1 e uma ficha Ninja azul 2/1
 prova('Kaito, Cunning Infiltrator', '−9 (lealdade 9): Kaito com 0 de lealdade vai ao cemitério (o emblema em si está na prova reprovada abaixo)', () => {
   const e = cena({ campo: [[0, KC]], mao: [A] }); (objN(e, 0, KC).marc as any).loyalty = 9; ativaKC(e, 2); ok(cemit(e).includes(KC) && !noCampo(e, 0).includes(KC), 'Kaito com 0 vai ao cemitério');
 });
-reprovada('Kaito, Cunning Infiltrator', '−9: o emblema faz criar um Ninja 2/1 azul sempre que QUALQUER jogador conjura uma mágica (a minha e a do oponente)', 'o motor acerta (forçando a prova saem os Ninjas), mas a prova() pula sozinha: o emblema de gatilho é consultado no banco como carta "Emblema (Kaito, Cunning Infiltrator)" e o anotador de faltas o marca como carta faltando', () => {
+prova('Kaito, Cunning Infiltrator', '−9: o emblema faz criar um Ninja 2/1 azul sempre que QUALQUER jogador conjura uma mágica (a minha e a do oponente)', () => {
   const e = cena({ campo: [[0, KC], [0, IS], [0, IS]], mao: [[0, 'Opt'], A] }); (objN(e, 0, KC).marc as any).loyalty = 9; ativaKC(e, 2); igual(ninjas(e).length, 0, 'ainda sem Ninja');
   joga(e, 'Opt'); igual(ninjas(e).length, 1, 'minha mágica: um Ninja'); e.por(0, 'Opt', { zona: 'mao' }); joga(e, 'Opt'); igual(ninjas(e).length, 2, 'outra mágica: outro Ninja');
   const f = cena({ campo: [[0, KC], [0, IS]], mao: [A] }); f.por(1, 'Opt', { zona: 'mao' }); f.por(1, IS); (objN(f, 0, KC).marc as any).loyalty = 9; ativaKC(f, 2); const pr = (x: any) => !!x.perg;
