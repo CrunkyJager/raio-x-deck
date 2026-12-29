@@ -99,4 +99,8 @@ prova(GW, 'ao atacar: até o fim do turno olha o topo e joga cartas do topo; a m
 // ── não consertadas (ver planejamento/provas-falhas.md) ──
 reprovada('Grafted Exoskeleton', 'quando o Equipamento é desanexado de uma permanente, sacrifica essa permanente', 'não há evento "desanexa": o anexo muda em vários pontos (equipar de novo, ações de estado, desanexar, o Equipamento sair do campo) sem aviso', () => {});
 reprovada('Grip of Chaos', 'mágica ou habilidade com um único alvo posta na pilha: o alvo é sorteado de novo', 'não há gatilho "posto na pilha" para habilidades nem troca de alvo ao acaso (115.7)', () => {});
-reprovada("Hazel's Brewmaster", 'Comidas suas têm todas as habilidades ativadas das cartas de criatura exiladas com ela', 'ganhaAtivadas não lê as habilidades de cartas exiladas comEste (só de um filtro no campo)', () => {});
+prova("Hazel's Brewmaster", 'Comidas suas têm todas as habilidades ativadas das cartas de criatura exiladas com ela (consertada no wraith29-11)', () => {
+  const e: any = cena({ campo: [[0, "Hazel's Brewmaster"]] }); const H0 = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === "Hazel's Brewmaster");
+  const x = e.por(0, 'Prodigal Pyromancer', { zona: 'exilio' }); x.exPor = { id: H0.id, ts: H0.ts, t: e.turno.n }; const [comida] = M.criarFichas(e, 0, { nome: 'Food' }, 1); e.vCamada = (e.vCamada || 0) + 1;
+  igual(M.atvDe(e, comida).length, 2, 'a da Food + a do Pyromancer');
+});

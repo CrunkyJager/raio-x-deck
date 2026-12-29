@@ -341,7 +341,9 @@ M.manaQueFica = (e: Estado, J: any, r: any) => {
     } }
   for (const t of e.efTemp || []) if (t.ctrl === j) for (const s of t.est) if (s.modo === 'manaFica') for (const k of s.cores || '') r[k] = J.reserva[k];
   // Horizon Stone/Kruphix: a que sairia vira incolor; viraCor (Ozai): vira daquela cor (106.4)
-  if (inc) for (const k of Object.keys(J.reserva)) { const sobra = J.reserva[k] - (r[k] || 0); if (sobra > 0) r[inc] = (r[inc] || 0) + sobra; }
+  // a sobra de cada tipo sai do que ficava ANTES de somar (a incolor que já fica não desconta a das cores: 3C+2U → 5C)
+  const fica = { ...r };
+  if (inc) for (const k of Object.keys(J.reserva)) { const sobra = J.reserva[k] - (fica[k] || 0); if (sobra > 0) r[inc] = (r[inc] || 0) + sobra; }
   return r;
 };
 /** morbid e "the number of creatures that died this turn" (Spymaster's Vault): masmorras.ts chama a cada criatura que morre */

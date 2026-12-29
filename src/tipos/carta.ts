@@ -130,6 +130,10 @@ export interface Carta {
     nota?: string;
   };
   /**
+   * Equipamento/Aura: a criatura a que está anexado é cópia da carta de criatura exilada por ele (Assimilation Aegis: "for as long as this Equipment remains attached to it, that creature becomes a copy of a creature card exiled with this Equipment"); a exilada vem do op exilar com dura enquantoNoCampo (607.2a)
+   */
+  anexadaCopia?: 'exiladaPorEste';
+  /**
    * custo adicional opcional: exila qualquer número de cartas da zona de (que batam em f) ao conjurar e cada uma paga {vale} genérico da mágica, incluindo o {X} ("As an additional cost to cast this spell, you may exile any number of blue cards from your hand. This spell costs {2} less to cast for each card exiled this way": March of Swirling Mist); o motor exila só o mínimo que fecha o custo
    */
   exilaParaPagar?: {
@@ -626,6 +630,14 @@ export interface RxFiltro {
    */
   comHabMana?: boolean;
   /**
+   * tem o nome de uma carta exilada por esta fonte (exiladaPorEste, 607.2a): "Your opponents can't cast spells with the same name as a card exiled with Godsend"
+   */
+  nomeDeExilada?: true;
+  /**
+   * tem habilidade ativada (as de mana também, as dadas por outros e as palavras-chave ativadas: equipar, ciclar…): "nonlands with activated abilities" (artesanato da The Enigma Jewel)
+   */
+  comAtv?: boolean;
+  /**
    * tem habilidade ativada (as de mana também, e as dadas por outros) com {T} no custo: "creature that has an activated ability with {T} in its cost" (Magewright's Stone)
    */
   comAtvVirar?: boolean;
@@ -952,6 +964,10 @@ export interface RxCustoAtv {
     | RxZona
     | {
         /**
+         * sem qtd: exila min ou mais, quem paga escolhe quantas ("Craft with one or more" = 1, "four or more" = 4; 702.167a). As exiladas ficam ligadas à face que volta (filtro exiladaPorEste; kw de 'exiladas')
+         */
+        min?: number;
+        /**
          * com zona cemiterio: serve também um permanente seu do campo que bata em f ("exile a creature you control or a creature card from your graveyard", artesanato 702.167: Tithing Blade)
          */
         comCampo?: true;
@@ -1032,7 +1048,7 @@ export interface RxCustoAtv {
 }
 
 /**
- * proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele ("during target player's next turn", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito ("until you exile another card with this artifact", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo ("for as long as that creature has a shadow counter on it", Minas Morgul)
+ * proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele ("during target player's next turn", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito ("until you exile another card with this artifact", Unstable Amulet). enquantoExilado (modificar com habil): a habilidade ganha vale enquanto ESTA carta seguir no exílio ("until [this] is cast from exile", Emrakul, the Exigent Doom: exilada como custo da mão). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo ("for as long as that creature has a shadow counter on it", Minas Morgul)
  */
 export type RxDura =
   | 'fimDoTurno'
@@ -1041,6 +1057,7 @@ export type RxDura =
   | 'enquantoAnexado'
   | 'enquantoNoCampo'
   | 'enquantoMarcador'
+  | 'enquantoExilado'
   | 'ateOutra'
   | 'sempre'
   | 'fimProximoTurnoSeu'
@@ -1053,6 +1070,10 @@ export type RxFxs = RxFx[];
  */
 export interface RxFx {
   /**
+   * recomecarJogo: as cartas exiladas por esta fonte ficam fora do jogo novo; as não-Aura de permanente entram no campo de quem a controlava (Karn Liberated, 727.2)
+   */
+  devolveExiladas?: true;
+  /**
    * escolherJogador: "choose an opponent" (oponente) ou "choose a player" (jogador), sem mirar (115.10a); guardado na fonte, lido por jog 'escolhido' no gatilho (Shinryu)
    */
   jog?: 'oponente' | 'jogador';
@@ -1062,6 +1083,9 @@ export interface RxFx {
   op:
     | 'mana'
     | 'comprar'
+    | 'tornarDia'
+    | 'tornarNoite'
+    | 'recomecarJogo'
     | 'descartar'
     | 'moer'
     | 'videncia'
@@ -1118,6 +1142,7 @@ export interface RxFx {
     | 'descobrir'
     | 'vigiar'
     | 'lutar'
+    | 'mentorou'
     | 'moverMarcador'
     | 'tentarAnel'
     | 'explorar'
@@ -1507,6 +1532,10 @@ export interface RxFx {
    */
   ouForaDoJogo?: boolean;
   /**
+   * op buscar: cada carta achada vai para o para OU para esta zona, à escolha de quem procura (Dina's Guidance: "put it into your hand or graveyard"); não é ouCemiterio (onde procurar)
+   */
+  paraOu?: 'mao' | 'cemiterio' | 'exilio' | 'grimorio';
+  /**
    * op buscar: procura no grimório e/ou no cemitério (Sanctum of All: "search your library and/or graveyard")
    */
   ouCemiterio?: boolean;
@@ -1534,6 +1563,10 @@ export interface RxFx {
    */
   paraObj?: RxObjeto;
   /**
+   * mover do grimório: pega as N do FUNDO, sem escolher ("exile that many cards from the bottom of your library", The Temporal Anchor)
+   */
+  doFundo?: true;
+  /**
    * mover para o grimório: N-ésima a partir do topo ("fourth from the top" = 4, Lost to Legend)
    */
   posicao?: number;
@@ -1557,9 +1590,9 @@ export interface RxFx {
    */
   aleatorio?: boolean;
   /**
-   * op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha; "of colors", Cascading Cataracts, Selvala); sem ele as qtd saem todas numa cor só
+   * op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor ("in any combination of {R} and/or {G}", Grand Warlord Radha; "of colors", Cascading Cataracts, Selvala); "diferentes": cada mana de uma cor diferente das outras ("two mana of different colors": Interplanar Beacon, Firemind Vessel); sem ele as qtd saem todas numa cor só
    */
-  combinar?: boolean;
+  combinar?: true | false | 'diferentes';
   /**
    * op mana: a mana não some entre passos e fases até o fim do turno (Birgi, Klauth)
    */
@@ -1568,7 +1601,9 @@ export interface RxFx {
    * op mana: a mana não some entre as etapas do combate, até o fim do combate (firebending N: gatilho ataca → mana N {R} ficaNoCombate)
    */
   ficaNoCombate?: boolean;
-  /** op mana: não paga custo genérico, só símbolo colorido (CR 106.6; Jegantha, the Wellspring) */
+  /**
+   * op mana: essa mana não pode pagar custo genérico, só símbolos coloridos/híbridos/phyrexianos (CR 106.6; Jegantha, the Wellspring)
+   */
   semGenerico?: boolean;
   /**
    * op destruir: não pode ser regenerada (Pongify, Artifact Mutation)
@@ -1859,9 +1894,13 @@ export interface RxFx {
    */
   pagarVida?: true;
   /**
-   * jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: "its owner may cast it for {2} rather than its mana cost"; com quem 'dono')
+   * custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: "its owner may cast it for {2} rather than its mana cost"; com quem 'dono'); sem dura vale para a conjuração na hora (Blue Mage's Cane: "cast the copy by paying {3}")
    */
   custoJogar?: RxMana;
+  /**
+   * jogar com dura: aumento de custo da mágica conjurada por esta permissão (601.2f: "A spell cast this way costs {2} more to cast", Invasion of Gobakhan)
+   */
+  custoMais?: RxMana;
   /**
    * jogar com dura e em todos: uma mágica de cada tipo de card não-terreno ("for each nonland card type, you may cast a spell of that type": Aminatou's Augury)
    */
@@ -2324,6 +2363,7 @@ export interface RxKw {
     | 'paradigma'
     | 'dobra'
     | 'eternizar'
+    | 'embalsamar'
     | 'agregar'
     | 'miriade'
     | 'mobilizar'
@@ -2349,6 +2389,8 @@ export interface RxKw {
     | 'toxico'
     | 'fuga'
     | 'mayhem'
+    | 'diurno'
+    | 'noturno'
     | 'prototipo'
     | 'comecaNoCampo'
     | 'converter'
@@ -2386,7 +2428,7 @@ export interface RxKw {
    */
   n?: number;
   /**
-   * ninjutsu: 'comando' = ninjutsu de comandante (702.49d: também da zona de comando; Yuriko). proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo
+   * ninjutsu: 'comando' = ninjutsu de comandante (702.49d: também da zona de comando; Yuriko). 'exiladas' (numa estática): a palavra-chave k das cartas exiladas por este, com os parâmetros delas ("has flying as long as an exiled card used to craft it has flying", 702.167c: Wretched Bonemass). proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo
    */
   de?: string;
   tipo?: string;
@@ -2480,7 +2522,7 @@ export interface RxAtv {
 
 export interface RxGat {
   /**
-   * crime: o jogador (jog, padrão você) comete um crime — conjura, ativa ou põe na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta no cemitério de um oponente (700.13; Magda, the Hoardmaster) | destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: "whenever this Vehicle becomes crewed" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: "whenever a creature you control attacking causes a triggered ability of that creature to trigger" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)
+   * mentora (702.134a, "whenever equipped creature mentors a creature": Aegis of the Legion): quem filtra QUEM mentorou ({este}, {equipada}), doEvento = a criatura que recebeu o +1/+1; o evento sai do op mentorou, no fim da habilidade de mentor (fx/mentor.ts) · crime: o jogador (jog, padrão você) comete um crime — conjura, ativa ou põe na pilha um gatilho que mira oponente, coisa que um oponente controla ou carta no cemitério de um oponente (700.13; Magda, the Hoardmaster) | destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur) | tripulada: "whenever this Vehicle becomes crewed" (702.122c, quando a tripular resolve; Mobilizer Mech); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | disparaAtacando: "whenever a creature you control attacking causes a triggered ability of that creature to trigger" — o atacar da criatura (quem) disparou uma habilidade dela (ev ataca quem este); fx copiarHabilidade doEvento copia aquela (Firebender Ascension); destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur); naoBloqueada: atacante sem bloqueador declarado (509.3g, 'attacks and isn't blocked'; jog/doEvento = o defensor; aJogador: só quem ataca um jogador) | viradaParaCima: "when this is turned face up" (708.8) — dispara quando esta permanente virada para baixo é desvirada; destranca: "when you unlock this door" — no texto da porta (face) de uma Room; dispara quando essa porta fica destrancada, ao entrar ou pagando o custo (709.5h); portador: você escolhe uma criatura como Portador do Anel (701.54a; jog: de quem, padrão você); ativa: um jogador (jog) ativa uma habilidade que não é de mana de um objeto que bate em quem (602.2, Runic Armasaur)
    */
   ev:
     | 'estado'
@@ -2488,6 +2530,7 @@ export interface RxGat {
     | 'ganhaMoeda'
     | 'perdeMoeda'
     | 'videncia'
+    | 'videnciaFundo'
     | 'vigia'
     | 'videnciaOuVigia'
     | 'destranca'
@@ -2517,6 +2560,7 @@ export interface RxGat {
     | 'sacrificado'
     | 'marcadorPosto'
     | 'marcadorTirado'
+    | 'mentora'
     | 'alvoDe'
     | 'vira'
     | 'ficaMonstruosa'
@@ -3059,6 +3103,10 @@ export interface RxEst {
    * ganhaAtivadas: só as habilidades de lealdade dos objetos de f (Nicol Bolas, Dragon-God: "has all loyalty abilities of all other planeswalkers on the battlefield")
    */
   soLealdade?: true;
+  /**
+   * ganhaAtivadas: cada habilidade ganha só uma vez por turno (The Enigma Jewel, Locus of Enlightenment: "You may activate each of those abilities only once each turn")
+   */
+  ganhaUmaPorTurno?: true;
   /**
    * reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)
    */

@@ -200,7 +200,7 @@ const atvDe0 = (e: Estado, o: Obj) => {
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o)); else if (o.zona === 'campo') b = b.concat(M.ativadasDadas(e, o, atvCarta));   // caldeirao.ts
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)
     for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, { voce: o.ctrl, este: o.id })) if (x.id !== o.id) {   // soLealdade: Nicol Bolas, Dragon-God
-      const l = atvCarta(M.dadoDe(e, x)).filter(a => !s.soLealdade || a.lealdade !== undefined); b = b.concat(s.qualquerCor ? l.map(qualquerCorDe) : l); }
+      const l = M.ganhaAjuste(s, atvCarta(M.dadoDe(e, x))); b = b.concat(s.qualquerCor ? l.map(qualquerCorDe) : l); }   // caldeirao.ts
   return comEquipDado(e, o, h.length ? b.concat(h) : b);   // + equipar dado por camada (Puresteel Paladin)
 };
 /** alguém no campo (ou emblema/efeito temporário: Liliana −6) dá habilidade (habil)? sem isso gatDe/atvDe são só os da carta */

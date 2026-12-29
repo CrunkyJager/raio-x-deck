@@ -54,6 +54,7 @@ import './ia/terreno-basico';
 import './ia/dragar';
 import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
+import './fx/dia-noite';   // 726/702.145: dia e noite, diurno/noturno
 import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)
 import './fx/lutar';
 import './fx/mentor';   // evento mentora (702.134a: "whenever … mentors a creature")
@@ -68,6 +69,7 @@ import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';   // 706: rolar dado com evento (Mr. House)
 import './fx/topo'; import './fx/revela-mao';
 import './turno';
+import './fx/recomecar';   // 727: recomeçar o jogo (Karn Liberated); embrulha o M.abe do turno.ts
 import './quem-sem-em';   // 608.2c: quem controlador/dono sem em (objeto do evento ou 1º alvo)
 import './mao-max';   // 402.2: tamanho máximo de mão (est maoMax de voce/cadaJogador/cadaOponente)
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo

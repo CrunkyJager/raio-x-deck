@@ -205,7 +205,7 @@ Object.assign(H, {
         if (f.em === 'este' && L && L.id === o.id && (L.transf || 0) !== (o.transf || 0)) continue;
         if (o.ficha && o.ficha.verso) { M.viraFicha(e, o); continue; }   // Incubator (fx/incubar.ts)
         const c = o.ficha ? null : M.carta(o.n);
-        if (!c || c.forma !== 'duplaFace' || !c.faces) continue;
+        if (!c || c.forma !== 'duplaFace' || !c.faces || M.ehDiaNoite(e, o)) continue;   // 702.145b/e
         const nova = o.face == null ? 0 : null, dn = M.dadoFace(c, nova);
         if ((dn.tipos || []).some((t: string) => t === 'Instant' || t === 'Sorcery')) continue;
         o.face = nova; o.transf = (o.transf || 0) + 1; e.vCamada = (e.vCamada || 0) + 1;

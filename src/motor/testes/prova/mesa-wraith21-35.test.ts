@@ -116,4 +116,7 @@ prova('regra: gatilho temporário com alvo herdado', 'controle: sem atacar, nenh
 // ── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md) ──
 reprovada('Chocobo Camp', '{T}: Add {G}; a próxima mágica de criatura Pássaro do turno entra com um marcador +1/+1 a mais', 'falta "na próxima vez que conjurar … neste turno" dentro de habilidade de mana (efeitoTemporario proximaMagica numa habilidade deMana)', () => {});
 reprovada('Lukka, Coppercoat Outcast', '+1: criaturas exiladas podem ser conjuradas enquanto você controlar um Lukka; −2: revela até uma criatura de VM maior que a exilada', 'falta permissão de jogar com prazo "enquanto você controlar X" e filtro de VM relativo ao objeto exilado pelo efeito', () => {});
-reprovada('The Enigma Jewel', 'Artesanato com quatro ou mais não-terrenos com habilidade ativada {8}{U}; Locus of Enlightenment tem as habilidades ativadas das exiladas e copia as não-mana que você ativa', 'falta artesanato (702.167) e "tem as habilidades das cartas exiladas"', () => {});
+prova('The Enigma Jewel', 'Locus of Enlightenment tem as habilidades ativadas das exiladas e copia as não-mana que você ativa (artesanato: mesa-wraith29-8; o jogo inteiro: mesa-wraith29-11)', () => {
+  const d = M.dadoFace(M.carta('The Enigma Jewel'), 0); ok((d.est || []).some((s: any) => s.modo === 'ganhaAtivadas' && s.f && s.f.exiladaPorEste && s.ganhaUmaPorTurno), 'tem as das exiladas, uma vez por turno');
+  ok((d.gat || []).some((g: any) => g.ev === 'ativa' && g.fx.some((x: any) => x.op === 'copiarHabilidade')), 'copia a ativada');
+});
