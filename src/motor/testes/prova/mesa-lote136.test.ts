@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-lote136.test.ts — T69 lote 136: as 24 cartas mais jogadas do EDHREC ainda sem prova (de Angrath's Marauders a Guardian Augmenter).
 // O esperado vem do texto Oracle, não do banco/cartas. O grimório da cena é só Wastes.
 // "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' || p.tipo === 'encantar' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && (j === undefined || e.objs[o.o].ctrl === j)) : -1;
@@ -418,7 +418,7 @@ prova('Settle the Wreckage', 'só terra BÁSICA pode ser buscada (Temple of the 
 prova('Settle the Wreckage', 'custa {2}{W}{W} (sem {W}{W} não é oferecida) e é instantâneo', () => {
   const e = cena({ campo: [[0, PL], ...terrenos(3, 0, WA)], mao: [[0, SW2]] }); ok(!podeConjurar(e, SW2), 'só um {W}'); const f = cena({ campo: terrenos(2, 0, PL).concat(terrenos(2, 0, WA)), mao: [[0, SW2]] }); ok(M.temTipo(f, f.objs[f.jogs[0].zonas.mao[0]], 'Instant')); ok(podeConjurar(f, SW2), 'com {W}{W}{2}');
 });
-reprovada('Settle the Wreckage', 'o JOGADOR ALVO é quem decide se busca ("that player may search"): a pergunta "pode buscar?" vai para ele', 'a pergunta talvez (pode buscar) é feita a quem conjurou (j0), não ao jogador alvo (j1) — só a escolha da carta (buscar) vai ao alvo', () => {
+prova('Settle the Wreckage', 'o JOGADOR ALVO é quem decide se busca ("that player may search"): a pergunta "pode buscar?" vai para ele', () => {
   const e = ataqueDele({ campo: [...terrenos(2, 0, PL), ...terrenos(2, 0, WA), [1, HG]], mao: [[0, SW2]] }, [HG]); conj(e, SW2); respE(e, (o: any) => o.a === 'alvo' && o.jog === 1); let quem = -1; resolveTudo(e, (p: any) => { if (p.tipo === 'talvez' && quem < 0) quem = p.j; return sim(p); }); igual(quem, 1, 'quem decide se busca');
 });
 

@@ -16,6 +16,8 @@ M.quemDecide = (e: Estado, f: Efeito, ctx: Ctx): number => {
   if (f.decide === 'controladorDoAlvo') {   // "that creature's controller may have this artifact deal 1 damage to it" (Requiem Monolith)
     const os = objsDe(e, { op: f.op, em: { alvo: 0 } } as Efeito, ctx); return os.length ? os[0].ctrl : ctx.voce;
   }
-  if (f.decide === 'voce' || !QUEM_DECIDE.has(f.quem)) return ctx.voce;
+  // quem {alvo: N} = o jogador alvo N ("that player may search", Settle the Wreckage): decide como o alvoJogador (608.2d)
+  const ehJogAlvo = !!f.quem && typeof f.quem === 'object' && typeof f.quem.alvo === 'number' && Object.keys(f.quem).length === 1;
+  if (f.decide === 'voce' || !(ehJogAlvo || QUEM_DECIDE.has(f.quem))) return ctx.voce;
   const js = jogsDe(e, f, ctx); return js.length === 1 ? js[0] : ctx.voce;
 }
