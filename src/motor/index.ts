@@ -25,6 +25,7 @@ import './pilha/custosalt';
 import './pilha/aumento';   // mágicas custam {N} a mais (601.2f)
 import './pilha/unir'; import './pilha/tramar'; import './pilha/alt-caro';   // emendar (702.47)
 import './estado/caldeirao'; import './estado/desanexa';   // Agatha's Soul Cauldron: ativadas e mana de qualquer cor dadas por filtro
+import './estado/copia-anexo';   // cópia enquanto anexado, da exilada por este (Assimilation Aegis)
 import './etapa-extra';   // etapa de manutenção extra (Paradox Haze)
 import './estado/sem-antimagia';   // "as though they didn't have hexproof", resguardo não dispara (Nowhere to Run)
 import './estado/completado';   // completado (702.150): lealdade a menos pela vida paga no {H}

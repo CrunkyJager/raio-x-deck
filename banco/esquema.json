@@ -254,6 +254,7 @@
       },
       "description": "rastreio de quem escreveu e quando"
     },
+    "anexadaCopia": { "const": "exiladaPorEste", "description": "Equipamento/Aura: a criatura a que está anexado é cópia da carta de criatura exilada por ele (Assimilation Aegis: \"for as long as this Equipment remains attached to it, that creature becomes a copy of a creature card exiled with this Equipment\"); a exilada vem do op exilar com dura enquantoNoCampo (607.2a)" },
     "exilaParaPagar": {
       "type": "object",
       "additionalProperties": false,

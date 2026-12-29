@@ -111,4 +111,4 @@ export const alvosUsadosDe = (d: Dado, fx: Efeito[]) => {
 };
 // ---------- custos (CR 118, 601.2f–h, 602.2b) ----------
 // campos de topo da carta que o motor lê além dos de sempre (a cobertura pergunta aqui): impostoPorAlvo = CR 601.2f
-M.CARTA_OK = new Set(['impostoPorAlvo', 'conjurarSo', 'exilaParaPagar']);   // exilaParaPagar: pilha/exilar-paga.ts
+M.CARTA_OK = new Set(['impostoPorAlvo', 'conjurarSo', 'exilaParaPagar', 'anexadaCopia']);   // exilar-paga.ts; copia-anexo.ts

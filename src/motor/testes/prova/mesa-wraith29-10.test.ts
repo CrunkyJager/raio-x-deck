@@ -34,3 +34,22 @@ prova('Demonic Junker', 'controle: nunca duas criaturas do mesmo jogador (pedind
   const e = cenaDJ([[1, SA], [1, HG]]); joga(e, DJ, alvos(e, [SA, HG]));
   igual(naZona(e, 1, 'cemiterio').filter((n: string) => n === SA || n === HG).length, 1, 'só uma do oponente'); igual(mais1(objN(e, 0, DJ)), 0, 'nenhuma minha: sem marcadores');
 });
+
+// ── família "cópia enquanto anexado, da exilada por este" (anexadaCopia + exilar dura enquantoNoCampo, 607.2a / 707.2) ──
+// Assimilation Aegis {1}{W}{U} Equipment: "When this Equipment enters, exile up to one target creature until this Equipment leaves the battlefield.
+// Whenever this Equipment becomes attached to a creature, for as long as this Equipment remains attached to it, that creature becomes a copy of a creature card exiled with this Equipment. Equip {2}"
+const AA = 'Assimilation Aegis';
+const cenaAA = () => cena({ campo: [...terrenos(3, 0, 'Plains'), ...terrenos(2, 0, 'Island'), [0, GB], [1, SA]], mao: [[0, AA], A] });
+const alvoAA = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
+const equipa = (e: any, em: string) => { e.perg = null; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === AA); M.responder(e, k); resolveTudo(e, alvoAA(e, em)); };
+prova('Assimilation Aegis', 'exila a Serra Angel do oponente; equipada no meu Urso, ele vira cópia dela (4/4, voar, nome Serra Angel); a Aegis saindo, a Serra Angel volta ao oponente e o Urso volta a ser Urso', () => {
+  const e = cenaAA(); joga(e, AA, alvoAA(e, SA)); ok(naZona(e, 1, 'exilio').includes(SA), 'Serra Angel exilada');
+  const urso = objN(e, 0, GB); equipa(e, GB); const d = M.dadoDe(e, urso);
+  igual(d.n, SA, 'nome copiado'); igual([M.poder(e, urso), M.resistencia(e, urso)], [4, 4], '4/4'); ok(M.temKw(e, urso, 'voar'), 'voar');
+  M.mover(e, objN(e, 0, AA).id, 'cemiterio'); resolveTudo(e);
+  ok(noCampo(e, 1).includes(SA), 'Serra Angel voltou ao oponente'); const u2 = e.objs[urso.id]; igual(M.dadoDe(e, u2).n, GB, 'Urso de novo'); igual([M.poder(e, u2), M.resistencia(e, u2)], [2, 2]);
+});
+prova('Assimilation Aegis', 'controle: sem exilar nada, a equipada continua ela mesma (2/2 Urso)', () => {
+  const e = cenaAA(); joga(e, AA, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); ok(noCampo(e, 1).includes(SA), 'nada exilado');
+  const urso = objN(e, 0, GB); equipa(e, GB); igual(M.dadoDe(e, urso).n, GB); igual([M.poder(e, urso), M.resistencia(e, urso)], [2, 2]);
+});
