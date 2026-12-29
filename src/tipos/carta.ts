@@ -1079,6 +1079,8 @@ export interface RxFx {
   op:
     | 'mana'
     | 'comprar'
+    | 'tornarDia'
+    | 'tornarNoite'
     | 'descartar'
     | 'moer'
     | 'videncia'
@@ -2382,6 +2384,8 @@ export interface RxKw {
     | 'toxico'
     | 'fuga'
     | 'mayhem'
+    | 'diurno'
+    | 'noturno'
     | 'prototipo'
     | 'comecaNoCampo'
     | 'converter'

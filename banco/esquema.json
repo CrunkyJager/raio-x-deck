@@ -1784,6 +1784,8 @@
           "enum": [
             "mana",
             "comprar",
+            "tornarDia",
+            "tornarNoite",
             "descartar",
             "moer",
             "videncia",
@@ -3550,6 +3552,8 @@
             "toxico",
             "fuga",
             "mayhem",
+            "diurno",
+            "noturno",
             "prototipo",
             "comecaNoCampo",
             "converter",

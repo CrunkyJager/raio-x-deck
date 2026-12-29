@@ -165,6 +165,7 @@ function proximoPasso(e: Estado) {
     M.evento(e, { ev: 'fase', passo: T.passo, ativo: T.ativo }); return;
   }
   // próximo turno: próximo jogador na ordem que ainda está no jogo (CR 800.4k)
+  M.diaNoiteTurno(e);   // 726.3a: dia/noite troca antes do turno seguinte (fx/dia-noite.ts)
   const p = M.proximoAtivo(e);   // turno extra (500.7), pulado (500.11) e quem saiu (800.4k): fx/turnos.ts
   T.ativo = p; T.n++; e.jogs[p].turnos = (e.jogs[p].turnos || 0) + 1; e.jogs[p].turnoAnt = e.jogs[p].turnoN; e.jogs[p].turnoN = T.n; T.passo = 'desvirar'; T.radFeito = false; T.entraram = null; T.ataques = null; T.lutas = null; T.lim = null; T.disp = null; T.atvs = null; T.desist = null; T.sigs = null; T.extras = null; T.depoisP2 = null; T.volta = null; T.combates = 0; T.extraUlt = null;
   if (e.permJogar && e.permJogar.length) e.permJogar = e.permJogar.filter((p: Aberto) => p.fim !== p0(p, T.ativo));   // "até o seu próximo turno"
@@ -339,7 +340,7 @@ M.abe = e => {
         return;
       }
     }
-    if (!mudou) return;
+    if (M.diaNoiteEstado(e)) mudou = true; if (!mudou) return;   // 702.145c/d/f/g: dia/noite e quem entra transformada (fx/dia-noite.ts)
   }
   throw new Error('ações de estado em laço');
 };

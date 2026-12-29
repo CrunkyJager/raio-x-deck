@@ -1,8 +1,53 @@
 // src/motor/testes/prova/mesa-wraith29-11.test.ts — WRAITHSEER nuvem 29/12: faltas consertadas pela CAUSA (ramo wraith29-11).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
+import { H } from '../../efeitos';
 import { prova, cena as cenaBase, M, ok, igual, conj, resolveTudo, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
+
+// ── família "dia e noite" (CR 726, daybound/nightbound 702.145): estado do jogo, troca no começo do turno ──
+// Weaver of Blossoms {2}{G} 2/3 Human Werewolf: "{T}: Add one mana of any color. Daybound" //
+// Blossom-Clad Werewolf 3/4: "{T}: Add two mana of any one color. Nightbound"
+const WB = 'Weaver of Blossoms';
+const daWeaver = (e: any) => e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === WB);
+const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
+const proximoTurno = (e: any) => { const n = e.turno.n, foi = (x: any) => x.turno.n !== n;
+  for (let g = 0; !foi(e) && g < 200; g++) { if (!e.perg) M.avancar(e, foi); else M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto')), foi); } };
+
+prova('Weaver of Blossoms', 'regra (702.145d): nem dia nem noite + diurna no campo → vira dia, e a Weaver fica de frente (2/3)', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); ok(e.diaNoite === undefined || e.diaNoite === 'dia'); e.perg = null; M.avancar(e);
+  igual(e.diaNoite, 'dia', 'vira dia'); const o = daWeaver(e); igual(o.face ?? null, null, 'frente'); igual(pt(e, o), [2, 3]);
+});
+prova('Weaver of Blossoms', 'regra (726.3a): de dia, o turno em que o ativo não conjurou nada faz virar noite e a Weaver transforma em Blossom-Clad Werewolf 3/4', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); e.perg = null; M.avancar(e); igual(e.diaNoite, 'dia');
+  proximoTurno(e); igual(e.diaNoite, 'noite', 'ninguém conjurou no meu turno'); const o = daWeaver(e); igual(o.face, 0, 'transformou');
+  igual(pt(e, o), [3, 4]); igual(M.dadoDe(e, o).n, 'Blossom-Clad Werewolf'); ok(M.temKw(e, o, 'noturno'), 'Nightbound');
+});
+prova('Weaver of Blossoms', 'regra (726.3a): de noite, o ativo que conjura duas mágicas no turno faz virar dia e a Werewolf volta à frente; uma só não basta', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); e.perg = null; M.avancar(e); proximoTurno(e); igual(e.diaNoite, 'noite');
+  const J = e.jogs[e.turno.ativo]; J.conjT = { t: e.turno.n, n: 1 }; M.diaNoiteTurno(e); igual(e.diaNoite, 'noite', 'uma mágica: segue noite'); igual(daWeaver(e).face, 0);
+  J.conjT = { t: e.turno.n, n: 2 }; M.diaNoiteTurno(e); igual(e.diaNoite, 'dia', 'duas mágicas: dia'); igual(daWeaver(e).face ?? null, null, 'voltou a Weaver');
+});
+prova('Weaver of Blossoms', 'regra (726.3a): de dia, uma mágica conjurada pelo ativo segura o dia', () => {
+  const e = cena({ campo: [[0, WB], [0, 'Wastes']], mao: [A, A] }); e.perg = null; M.avancar(e); conj(e, 'Ornithopter'); resolveTudo(e);
+  proximoTurno(e); igual(e.diaNoite, 'dia', 'conjurei o Ornithopter'); igual(daWeaver(e).face ?? null, null);
+});
+prova('Weaver of Blossoms', 'regra (702.145c): diurna que entra de noite entra transformada (sem o evento de transformar)', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); e.diaNoite = 'noite'; e.perg = null; M.avancar(e);
+  const o = daWeaver(e); igual(o.face, 0, 'entra como Blossom-Clad Werewolf'); igual(o.transf || 0, 0, 'não transformou'); igual(e.diaNoite, 'noite');
+});
+prova('Weaver of Blossoms', 'regra (702.145b): transformar de outro efeito não vira a diurna', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); e.perg = null; M.avancar(e); const o = daWeaver(e);
+  H.transformar.fx(e, { op: 'transformar', em: 'este' } as any, { voce: 0, este: o.id, lki: {} } as any); igual(o.face ?? null, null, 'segue Weaver');
+});
+prova('Weaver of Blossoms', '"it becomes night/day" (tornarNoite/tornarDia) transformam as diurnas/noturnas', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); e.perg = null; M.avancar(e);
+  H.tornarNoite.fx(e, { op: 'tornarNoite' } as any, { voce: 0 } as any); igual(daWeaver(e).face, 0); H.tornarDia.fx(e, { op: 'tornarDia' } as any, { voce: 0 } as any); igual(daWeaver(e).face ?? null, null);
+});
+prova('Weaver of Blossoms', 'controle: {T} da Weaver dá 1 mana; à noite a Werewolf dá 2 de uma cor', () => {
+  const e = cena({ campo: [[0, WB]], mao: [A] }); e.perg = null; M.avancar(e); const o = daWeaver(e);
+  const d1 = M.dadoDe(e, o); igual(d1.atv[0].fx[0].qtd, 1); M.mudarDiaNoite(e, 'noite'); igual(M.dadoDe(e, o).atv[0].fx[0].qtd, 2);
+});
 
 // ── família "mana que não se perde ao esvaziar" (106.4/500.4, est manaFica): a sobra vira incolor/da cor sem descontar a que já fica ──
 // Horizon Stone {5} Artifact: "If you would lose unspent mana, that mana becomes colorless instead."

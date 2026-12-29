@@ -54,6 +54,7 @@ import './ia/terreno-basico';
 import './ia/dragar';
 import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
+import './fx/dia-noite';   // 726/702.145: dia e noite, diurno/noturno
 import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)
 import './fx/lutar';
 import './fx/mentor';   // evento mentora (702.134a: "whenever … mentors a creature")
