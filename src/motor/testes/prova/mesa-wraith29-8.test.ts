@@ -2,7 +2,7 @@
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
 import fs from 'node:fs';
 import { test } from 'vitest';
-import { prova, cena as cenaBase, M, ok, igual, resolveTudo, terrenos, naZona, noCampo, objN, ativa, opsDe } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, resolveTudo, terrenos, naZona, noCampo, objN, ativa, opsDe, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const BANCO = 'banco/cartas/';
 const carta = (f: string) => JSON.parse(fs.readFileSync(BANCO + f + '.json', 'utf8'));
@@ -74,4 +74,29 @@ test('regra: artesanato (702.167) — exilarDe.min aceita, qtd junto não; as ex
   const e = cena({ campo: [[0, AW], ...terrenos(4, 0, 'Swamp'), [0, HG]] }); M.avancar(e); artesanato(e, AW, 0, [HG]);
   const o = face(e, WB), x = e.objs[e.jogs[0].zonas.exilio.find((id: number) => e.objs[id].n === HG)];
   igual([x.exPor.id, x.exPor.ts], [o.id, o.ts], 'exPor = o objeto novo (702.167c)');
+});
+
+// ── família "nome de carta exilada por esta" (filtro nomeDeExilada no naoPodeConjurar) + escolher uma das em combate ──
+const GS = 'Godsend', URSO = 'Grizzly Bears';
+const godsend = (exila: boolean) => {
+  const e = cena({ campo: [[0, GS], [0, URSO], [1, HG]], mao: [[1, HG]] }); const g = objN(e, 0, GS), u = objN(e, 0, URSO);
+  g.anexo = { id: u.id, ts: u.ts }; e.vCamada = (e.vCamada || 0) + 1; const h = objN(e, 1, HG);
+  ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && o.id === h.id) : p.tipo === 'escolha' ? p.ops.findIndex((o: any) => exila ? o.id !== undefined : o.a === 'nenhum') : -1);
+  return { e, u };
+};
+prova(GS, 'equipada (+3/+3) bloqueada: pode exilar a bloqueadora; oponentes não conjuram mágica com o nome dela', () => {
+  const { e, u } = godsend(true);
+  igual(M.poder(e, u), 5, '+3/+3'); igual(naZona(e, 1, 'exilio'), [HG], 'a bloqueadora foi exilada');
+  ok(M.naoConjura(e, 1, e.objs[e.jogs[1].zonas.mao[0]]), 'o oponente não conjura Hill Giant'); ok(!M.naoConjura(e, 0, e.objs[e.jogs[1].zonas.mao[0]]), 'eu posso');
+});
+prova(GS, 'controle: pode não exilar ("you may"): a bloqueadora fica e o nome segue livre', () => {
+  const { e } = godsend(false); igual(naZona(e, 1, 'exilio'), []); ok(!M.naoConjura(e, 1, e.objs[e.jogs[1].zonas.mao[0]]));
+});
+test('regra: nomeDeExilada — só o nome de carta exilada por esta fonte', () => {
+  const e = cena({ campo: [[0, GS]], mao: [[1, HG], [1, URSO]] }); const g = objN(e, 0, GS);
+  const [hg, ur] = e.jogs[1].zonas.mao.map((id: number) => e.objs[id]); ok(!M.naoConjura(e, 1, hg), 'nada exilado');
+  const x = e.por(1, HG, { zona: 'exilio' }); x.exPor = { id: g.id, ts: g.ts };
+  ok(M.naoConjura(e, 1, hg) && !M.naoConjura(e, 1, ur), 'só Hill Giant');
+  ok(!carta('godsend').falta, 'sem falta');
 });

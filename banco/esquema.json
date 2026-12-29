@@ -1039,6 +1039,10 @@
           "type": "boolean",
           "description": "tem habilidade ativada de mana (deMana, 605.1a): \"artifact card with a mana ability\" (Moonsilver Key)"
         },
+        "nomeDeExilada": {
+          "const": true,
+          "description": "tem o nome de uma carta exilada por esta fonte (exiladaPorEste, 607.2a): \"Your opponents can't cast spells with the same name as a card exiled with Godsend\""
+        },
         "comAtv": {
           "type": "boolean",
           "description": "tem habilidade ativada (as de mana também, as dadas por outros e as palavras-chave ativadas: equipar, ciclar…): \"nonlands with activated abilities\" (artesanato da The Enigma Jewel)"
