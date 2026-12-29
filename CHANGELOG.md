@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.366.0 — 29/12/2026 · Godsend, Emrakul, Nulldrifter, Interplanar Beacon e Ral jogam inteiras
+- Custo alternativo opcional (118.9): o custo normal vale sozinho (Nulldrifter vira prova).
+- Custo a mais na permissão de jogar (Invasion of Gobakhan), custo fixo da cópia (Blue Mage's Cane), vidência que pôs no fundo (The Temporal Anchor), duração ligada ao exílio (Emrakul, the Exigent Doom), artesanato com N ou mais (702.167), proibição pelo nome da exilada (Godsend).
+- Mana de cores diferentes (Interplanar Beacon, Firemind Vessel), gatilho temporário de uma vez só e alvo "oponente ou planeswalker" (Ral, Storm Conduit), evento mentora (Aegis of the Legion), conjurar do cemitério com custo a mais (Federation Resupply).
+- Emblema "Emblema (Carta)" não conta como carta faltando: Kaito vira prova.
+- Lote 134 provado em jogo (Dina's Guidance e Demonic Junker reprovadas, causa anotada; vão ao wraith29-10).
+- Cartas provadas em jogo: 4706/5427 (86,7%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.365.0 — 29/12/2026 · Cursecloth Wrappings, Glider Staff e Invasion of Tarkir jogam inteiras
 - Embalsamar (CR 702.128a) e palavra-chave dada a carta do cemitério até o fim do turno: Cursecloth Wrappings joga inteira.
 - Revelar quantas quiser da mão conta no resultado (Invasion of Tarkir); airbend no Glider Staff.
