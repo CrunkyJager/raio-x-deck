@@ -115,5 +115,3 @@ prova('regra: descartar X como custo (602.2b, 601.2b)', 'o X vai de 0 ao tamanho
   igual(xs, [2, 1, 0]);
 });
 
-// ── reprovada nesta rodada (motivo em planejamento/provas-falhas.md) ──
-reprovada('Abundance', 'se fosse comprar, pode escolher terreno ou não-terreno e revelar até achar; o resto vai para o fundo', 'a substituição de compra (estado/compras.ts) roda o emVez sem ask: não há como decidir o "pode" nem escolher o tipo no meio da compra', () => {});
