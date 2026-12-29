@@ -1,7 +1,7 @@
 // src/motor/estado/habilidades.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Atacante, type Ativada, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave } from '../nucleo';
 type Aberto = { [campo: string]: any };   // o.anim e os níveis da Classe ainda sem tipo próprio
-import { NADA, TRAVA, afeta } from './base';
+import { NADA, TRAVA, afeta } from './base'; import { fichaEternizar, kwCemDada } from '../pilha/flash-dado';
 import { camadas, fontesCont, fontesFora, lendoCamada, perdeu } from './dados';
 import { equiparDe } from './jogo'; import { comEquipDado } from './equipar-dado'; import { daGatEv } from './gat-ev';
 
@@ -115,9 +115,8 @@ const ETERN = new WeakMap<object, any>();
 const eternizarDe = (kw: PalavraChave) => {
   let a = ETERN.get(kw);
   if (!a) ETERN.set(kw, (a = { custo: { mana: kw.custo || {}, exilarEste: true }, zona: 'cemiterio', vel: 'feitico', _eternizar: true,
-    fx: [{ op: 'ficha', quem: 'voce', qtd: 1, token: { copiaDe: 'este', pt: [4, 4], cores: 'B', maisSub: ['Zombie'], semCusto: true } }] }));
-  return a;
-};
+    fx: [{ op: 'ficha', quem: 'voce', qtd: 1, token: fichaEternizar(kw) }] }));   // embalsamar (702.128a): pilha/flash-dado.ts
+  return a; };
 const ehCiclo = (x: PalavraChave) => (x.k === 'ciclar' && x.custo && Object.keys(x).length === 2) || (x.k === 'cicloTipo' && x.custo && typeof x.tipo === 'string' && Object.keys(x).length === 3);
 const cicloDe = (x: PalavraChave) => x.k === 'ciclar' ? ciclarDe(x) : cicloTipoDe(x);
 // subir de nível (CR 716.2a): "[custo]: Nível N" — ativada como feitiço, só com a Classe no nível N−1 (pilha.ts podeAtivar)
@@ -163,7 +162,7 @@ const atvCarta = (d: Dado) => {
     const rc = (d.kw || []).filter((x: PalavraChave) => x.k === 'reconfigurar' && x.custo).flatMap(reconfDe);
     const nj = (d.kw || []).filter((x: PalavraChave) => x.k === 'ninjutsu' && x.custo).flatMap(ninjutsuDe);
     const eq = (d.kw || []).filter((x: PalavraChave) => x.k === 'equipar'), ci = (d.kw || []).filter(ehCiclo);
-    const tp = [...(d.kw || []).filter((x: PalavraChave) => x.k === 'tripular' && Number.isInteger(x.n)).map(tripularDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'eternizar' && x.custo).map(eternizarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'bis' && x.custo).map(bisDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'selar' && Number.isInteger(x.n)).map(selarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'estacao').map(() => ESTACAO)];
+    const tp = [...(d.kw || []).filter((x: PalavraChave) => x.k === 'tripular' && Number.isInteger(x.n)).map(tripularDe), ...(d.kw || []).filter((x: PalavraChave) => (x.k === 'eternizar' || x.k === 'embalsamar') && x.custo).map(eternizarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'bis' && x.custo).map(bisDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'selar' && Number.isInteger(x.n)).map(selarDe), ...(d.kw || []).filter((x: PalavraChave) => x.k === 'estacao').map(() => ESTACAO)];
     const nv = M.ehClasse(d) && Array.isArray(d.niveis) ? d.niveis.filter((x: Aberto) => Number.isInteger(x.n) && x.n >= 2) : [];
     ATV_CARTA.set(d, (l = eq.length || ci.length || nv.length || rc.length || nj.length || tp.length ? [...(d.atv || []), ...eq.map(equiparDe), ...ci.map(cicloDe), ...nv.map(subirDe), ...rc, ...nj, ...tp] : d.atv || NADA.atv));
   }
@@ -194,6 +193,7 @@ M.atvDe = (e, o) => {
 const atvDe0 = (e: Estado, o: Obj) => {
   let b = atvCarta(M.dadoDe(e, o));
   if (o.zona === 'cemiterio') { const x = bisDado(e, o); if (x && !b.some(a => a._bis)) b = b.concat([x]); }
+  const kc = o.zona === 'cemiterio' && kwCemDada(e, o); if (kc) b = b.concat([eternizarDe(kc)]);   // Cursecloth Wrappings
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
   if (o.ganhos && !sem) b = b.concat(o.ganhos.atv || [], o.ganhos.atvT || []);   // atvT: até o fim do turno (Quicksilver Elemental)
   const h = M.temHabil(e) && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar

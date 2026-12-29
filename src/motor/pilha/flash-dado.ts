@@ -21,3 +21,21 @@ export const flashDado = (e: Estado, o: Obj) => {
   }
   return null;
 };
+// embalsamar/eternizar dado a UMA carta do cemitério até o fim do turno (Cursecloth Wrappings: "gains embalm until end of turn.
+// The embalm cost is equal to its mana cost"): efTemp darKwCem {k} preso por id+ts; a palavra-chave volta com o custo de mana dela
+const KW_CEM = new WeakMap<object, PalavraChave>();
+export const kwCemDada = (e: Estado, o: Obj) => {
+  for (const t of e.efTemp || []) for (const s of t.est) if (s.modo === 'darKwCem' && M.tempTem(t, o)) {
+    const d = M.dadoDe(e, o); let k = KW_CEM.get(d); if (!k) KW_CEM.set(d, (k = { k: s.k, custo: d.custo || {} } as PalavraChave)); return k; }
+  return null;
+};
+// eternizar (702.129a): ficha Zumbi 4/4 preta; embalsamar (702.128a): ficha Zumbi branca com o P/R da carta; as duas sem custo de mana
+export const fichaEternizar = (kw: PalavraChave) => kw.k === 'embalsamar' ? { copiaDe: 'este', cores: 'W', maisSub: ['Zombie'], semCusto: true }
+  : { copiaDe: 'este', pt: [4, 4], cores: 'B', maisSub: ['Zombie'], semCusto: true };
+// "gains flashback / embalm until end of turn" na carta alvo do cemitério (Snapcaster, Cursecloth Wrappings): efTemp preso por id+ts, custo = o de mana dela
+export const darKwCem = (e: Estado, f: any, ctx: any, noCem: Obj[]) => {
+  const k = noCem.length && (f.kw || []).length === 1 && !f.kw[0].custo && f.dura === 'fimDoTurno' ? f.kw[0].k : null;
+  const est = k === 'flashback' ? { modo: 'darFlashback' } : k === 'embalsamar' || k === 'eternizar' ? { modo: 'darKwCem', k } : null;
+  if (est) (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [est], este: null, ids: noCem.map(o => ({ id: o.id, ts: o.ts })),
+    fim: 'turno', ts: ++e.ts });
+};
