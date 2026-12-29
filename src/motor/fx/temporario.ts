@@ -50,7 +50,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
     case 'naoGanhaVida': return (s.afeta === 'cadaOponente' || voceOuTodos(s)) && so();               // Roiling Vortex: M.semGanhoVida
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
     case 'podeJogar': return f.em === undefined && (s.de === 'cemiterio' || (s.de === 'grimorio' && s.afeta?.topo === true))
-      && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair', 'soConjurar')
+      && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair', 'soConjurar', 'aoJogar')
+      && (s.aoJogar === undefined || (Array.isArray(s.aoJogar) && s.aoJogar.length > 0 && M.fxSuportado(s.aoJogar as any)))   // "if you do, it enters with…" (The Tomb of Aclazotz): pilha/ao-jogar.ts
       && (s.limite === undefined || s.limite === 1) && (s.exilaAoSair === undefined || s.exilaAoSair === true);
     // retrace/fuga dados ao cemitério por emblema (Wrenn and Six) ou até o fim do turno (Grim Captain's Locker): M.fugaTemp
     case 'darRetrace': case 'darFuga': return f.em === undefined && ehFiltro(s.afeta) && so('exilar', 'custo', 'se')

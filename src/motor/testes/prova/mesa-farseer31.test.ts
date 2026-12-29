@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-farseer31.test.ts — FARSEER 29/12: faltas da fila consertadas no motor. Esperado: Oracle.
-import { prova, cena, M, igual, ok, conj, alvoJog, resolveTudo, terrenos, noCampo, objN, ativa, atacaCom, fecha, naZona } from './ajuda';
+import { prova, cena, M, igual, ok, conj, alvoJog, resolveTudo, terrenos, noCampo, objN, ativa, atacaCom, fecha, naZona, respE } from './ajuda';
 
 // ── Sower of Discord ── "Flying. As this creature enters, choose two players. Whenever damage is dealt to one of the chosen
 // players, the other chosen player also loses that much life." (subst entra escolher jogador n 2 → escolha.jogs; quem 'outroEscolhido')
@@ -127,4 +127,47 @@ prova(DF, 'sem o emblema (só o Dack em campo) a mesma mágica não rouba nada',
   const e = cena({ campo: [[0, DF], ...terrenos(3, 0, 'Forest'), [1, 'Grizzly Bears']], mao: [[0, 'Giant Growth']] }); const u = objN(e, 1, 'Grizzly Bears');
   M.avancar(e); conj(e, 'Giant Growth'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === u.id) : -1);
   igual(e.objs[u.id].ctrl, 1);
+});
+
+// ── Tarrian's Journal // The Tomb of Aclazotz ── "{T}: You may cast a creature spell from your graveyard this turn. If you do,
+// it enters with a finality counter on it and is a Vampire in addition to its other types." (est podeJogar aoJogar → pil.marcEntra + pil.subEntra)
+const TJ = "Tarrian's Journal", UR = 'Grizzly Bears', temSub = (e: any, o: any, t: string) => (M.dadoDe(e, o).sub || []).includes(t);
+const tumba = (extra: any[] = []) => {
+  const e = cena({ campo: [[0, TJ, { obj: { face: 1 } }], ...terrenos(2, 0, 'Forest')], mao: extra });
+  const u = e.por(0, UR, { zona: 'cemiterio' }); ativa(e, TJ, 0); resolveTudo(e); return { e, u };
+};
+const doCemT = (e: any, id: number) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && o.id === id); resolveTudo(e); };
+prova(TJ, 'o Urso conjurado do cemitério entra com marcador de finalidade e é Vampiro além de Urso', () => {
+  const { e, u } = tumba(); doCemT(e, u.id);
+  const o = objN(e, 0, UR); ok(o, 'Urso no campo');
+  igual(o.marc.finality, 1, 'marcador de finalidade'); ok(temSub(e, o, 'Vampire'), 'é Vampiro'); ok(temSub(e, o, 'Bear'), 'continua Urso');
+});
+prova(TJ, 'com finalidade: ao morrer vai para o exílio, não para o cemitério', () => {
+  const { e, u } = tumba(); doCemT(e, u.id); const o = objN(e, 0, UR);
+  M.executar(e, { op: 'destruir', em: 'este' } as any, { voce: 0, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } } as any, () => 0 as any); resolveTudo(e);
+  igual(e.objs[u.id].zona, 'exilio', 'exilado');
+});
+prova(TJ, 'controle: o Urso conjurado da mão no mesmo turno não ganha nada', () => {
+  const { e } = tumba([[0, UR]]); M.avancar(e); conj(e, UR); resolveTudo(e);
+  const o = noCampo(e, 0).includes(UR) ? objN(e, 0, UR) : null; ok(o, 'Urso da mão no campo');
+  ok(!(o.marc.finality > 0), 'sem finalidade'); ok(!temSub(e, o, 'Vampire'), 'não é Vampiro');
+});
+
+// ── Tevesh Szat, Doom of Fools ── "−10: Gain control of all commanders. Put all commanders from the command zone onto the
+// battlefield under your control." (ganharControle em todos comandante + mover de comando para campo sobControle voce)
+const TS = 'Tevesh Szat, Doom of Fools';
+const tevesh = () => {
+  const e = cena({ jogs: 3, campo: [[0, TS, { obj: { marc: { loyalty: 10 } } }], [1, 'Krenko, Mob Boss', { obj: { cmd: true } }]] });
+  const k = objN(e, 1, 'Krenko, Mob Boss'); const c = e.por(2, 'Edgar Markov', { zona: 'comando' }); c.cmd = true;
+  const g = e.por(1, 'Grizzly Bears', { zona: 'campo' });
+  ativa(e, TS, 2); resolveTudo(e); return { e, k, c, g };
+};
+prova(TS, '−10: o comandante no campo do oponente passa a ser meu', () => {
+  const { e, k } = tevesh(); igual(e.objs[k.id].ctrl, 0, 'controlo o Krenko'); igual(e.objs[k.id].zona, 'campo');
+});
+prova(TS, '−10: o comandante da zona de comando entra no campo sob meu controle (dono continua o outro)', () => {
+  const { e, c } = tevesh(); igual(e.objs[c.id].zona, 'campo', 'Edgar no campo'); igual(e.objs[c.id].ctrl, 0, 'sob meu controle'); igual(e.objs[c.id].dono, 2, 'dono é o 2');
+});
+prova(TS, 'controle: criatura que não é comandante fica com o dono', () => {
+  const { e, g } = tevesh(); igual(e.objs[g.id].ctrl, 1, 'Urso continua do 1');
 });

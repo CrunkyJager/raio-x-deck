@@ -23,7 +23,7 @@ Object.assign(H, {
   modificar: {
     campos: ['p', 'r', 'kw', 'dura', 'est', 'habil', 'gat', 'sub', 'cores', 'trocaCor', 'habilDe', 'aoEntrar'],
     qtd: q => q === undefined,
-    ok: f => f.aoEntrar !== undefined ? f.aoEntrar === true && f.em === 'doEvento' && !!(f.kw || []).length && M.kwListaOk(f.kw) && Object.keys(f).every(k => ['op', 'em', 'kw', 'aoEntrar'].includes(k))
+    ok: f => f.aoEntrar !== undefined ? f.aoEntrar === true && f.em === 'doEvento' && (!!(f.kw || []).length || (Array.isArray(f.sub) && f.sub.length > 0 && f.sub.every((x: unknown) => typeof x === 'string'))) && M.kwListaOk(f.kw) && Object.keys(f).every(k => ['op', 'em', 'kw', 'sub', 'aoEntrar'].includes(k))
       : f.habilDe !== undefined ? habilDeOk(f) : naoPerdeGanho(f) ? f.em !== undefined && Object.keys(f).every(k => ['op', 'em', 'dura', 'est'].includes(k))
       : f.sub !== undefined || f.cores !== undefined || gatSempre(f) ? modTipoOk(f) : ((f.dura === 'enquantoNoCampo' || f.dura === 'fimDoTurno') && f.habil !== undefined ? ganhoOk(f) && f.gat === undefined : f.habil === undefined && (f.dura === 'fimDoTurno' || (['sempre', 'proximoTurnoSeu', 'enquantoNoCampo'].includes(f.dura) && (!(f.est || []).length || ((f.dura === 'enquantoNoCampo' || f.dura === 'proximoTurnoSeu') && f.est.every((s: Estatica) => REGRA_MOD.includes(s.modo)))) && f.gat === undefined)) && f.em !== undefined && (f.p !== undefined || f.r !== undefined || (f.kw || []).length > 0 || (f.est || []).length > 0 || (f.gat || []).length > 0)
       && (f.gat === undefined || (Array.isArray(f.gat) && f.gat.every(g => M.gatOk(g))))   // "ganha 'quando morrer, …'" até o fim do turno (Demonic Gifts)
@@ -32,7 +32,7 @@ Object.assign(H, {
         : REGRA_MOD.includes(s.modo) && Object.keys(s).every(k => ['modo', 'afeta', ...(porOk(s) ? ['por'] : [])].includes(k))))),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       // aoEntrar: a mágica ganha a palavra-chave sem prazo e a permanente em que ela vira continua com ela ("it gains haste", Hall of the Bandit Lord)
-      if (f.aoEntrar) { for (const o of objsDe(e, { em: f.em, de: 'pilha' }, ctx)) if (o.zona === 'pilha' && o.pil) (o.pil.kwEntra ||= []).push(...f.kw!); return; }
+      if (f.aoEntrar) { for (const o of objsDe(e, { em: f.em, de: 'pilha' }, ctx)) if (o.zona === 'pilha' && o.pil) { if ((f.kw || []).length) (o.pil.kwEntra ||= []).push(...f.kw!); if (f.sub) (o.pil.subEntra ||= []).push(...f.sub); } return; }   // sub: "is a Vampire in addition to its other types" (The Tomb of Aclazotz)
       if (f.habilDe !== undefined) {   // "gains all activated abilities of target creature until end of turn" (Quicksilver Elemental): as que o alvo tem agora
         const ia = f.habilDe.alvo, a = (ctx.alvos[ia] || [])[0], T = a && !(ctx.ilegal && ctx.ilegal[ia + ':0']) ? e.objs[a.o] : null, F = e.objs[ctx.este];
         if (!T || T.zona !== 'campo' || !F || F.zona !== 'campo') return;
