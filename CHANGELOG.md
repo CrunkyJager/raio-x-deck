@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.367.0 — 29/12/2026 · Dia e noite, Karn Liberated recomeça o jogo, Horizon Stone e Forger's Foundry jogam inteiras
+- Dia e noite (CR 726) e diurno/noturno (702.145): Weaver of Blossoms e as outras com Daybound/Nightbound.
+- Recomeçar o jogo (CR 727): o −14 de Karn Liberated.
+- Mana que não se perde ao esvaziar vira incolor sem descontar a que já fica (Horizon Stone); Locus of Enlightenment e Hazel's Brewmaster têm as ativadas das exiladas.
+- Busca com destino à escolha (Dina's Guidance), um alvo por jogador (Demonic Junker), cópia enquanto anexado (Assimilation Aegis), exilar ao resolver (Forger's Foundry).
+- Lotes 135 (Firemind Vessel vira prova), 136 (Gandalf the White e Settle the Wreckage reprovadas) e 137 (Fist of Suns reprovada) provados em jogo.
+- Cartas provadas em jogo: 4783/5427 (88,1%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.366.0 — 29/12/2026 · Godsend, Emrakul, Nulldrifter, Interplanar Beacon e Ral jogam inteiras
 - Custo alternativo opcional (118.9): o custo normal vale sozinho (Nulldrifter vira prova).
 - Custo a mais na permissão de jogar (Invasion of Gobakhan), custo fixo da cópia (Blue Mage's Cane), vidência que pôs no fundo (The Temporal Anchor), duração ligada ao exílio (Emrakul, the Exigent Doom), artesanato com N ou mais (702.167), proibição pelo nome da exilada (Godsend).
