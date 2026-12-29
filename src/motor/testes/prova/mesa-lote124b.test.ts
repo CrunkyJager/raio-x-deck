@@ -621,7 +621,7 @@ prova(RK, 'os três modos juntos: descarto, perco 1 e compro, sacrifico (ordem d
   const e = rankle([[0, 'Grizzly Bears'], [1, 'Hill Giant']]); e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); const m0 = mao(e), m1 = mao(e, 1); rankleAtaca(e, ou(modosRk(0, 1, 2), pega(e, 'Grizzly Bears', 0), pega(e, 'Hill Giant', 1)));
   igual(vida(e, 0), 39); igual(vida(e, 1), 36); igual(mao(e), m0, 'descartei 1 e comprei 1'); igual(mao(e, 1), m1); ok(cemit(e, 0).includes('Grizzly Bears') && cemit(e, 1).includes('Hill Giant'));
 });
-reprovada(RK, '"qualquer número": posso escolher NENHUM modo (só os 3 de dano; ninguém descarta/compra/sacrifica)', 'a pergunta "modo" não oferece "pronto" antes do primeiro modo (o banco tem escolhe.min 1): "choose any number" aceita zero e o motor obriga a escolher ao menos um', () => {
+prova(RK, '"qualquer número": posso escolher NENHUM modo (só os 3 de dano; ninguém descarta/compra/sacrifica)', () => {
   const e = rankle([[0, 'Grizzly Bears'], [1, 'Hill Giant']]); e.por(0, 'Plains', { zona: 'mao' }); e.por(1, 'Island', { zona: 'mao' }); const m0 = mao(e), m1 = mao(e, 1); rankleAtaca(e, modosRk()); igual(vida(e, 1), 37); igual(vida(e, 0), 40); igual(mao(e), m0); igual(mao(e, 1), m1); ok(noCampo(e, 0).includes('Grizzly Bears') && noCampo(e, 1).includes('Hill Giant'));
 });
 prova(RK, 'dois modos quaisquer (1 e 3): descarte e sacrifício, sem perda de vida', () => {
