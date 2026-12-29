@@ -2,6 +2,12 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.365.0 — 29/12/2026 · Cursecloth Wrappings, Glider Staff e Invasion of Tarkir jogam inteiras
+- Embalsamar (CR 702.128a) e palavra-chave dada a carta do cemitério até o fim do turno: Cursecloth Wrappings joga inteira.
+- Revelar quantas quiser da mão conta no resultado (Invasion of Tarkir); airbend no Glider Staff.
+- Lotes 132 (23/24, Nulldrifter reprovada) e 133 (22/24, Interplanar Beacon e Ral, Storm Conduit reprovadas) provados em jogo.
+- Cartas provadas em jogo: 4672/5427 (86,1%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.364.0 — 29/12/2026 · Mask of Griselbrand, Crystal Fragments e Unidentified Hovership jogam inteiras
 - Pagar vida é custo (CR 119.4): Mask of Griselbrand só oferece pagar X de vida quando a vida dá.
 - Crystal Fragments exila e volta transformada em Summon: Alexander (Saga criatura com os três capítulos).
