@@ -61,7 +61,8 @@ Object.assign(H, {
       const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
       const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
       const cs: string[] = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
-      const vs = f.combinar && cs.length > 1 ? [...Array(q)].map(() => ask!(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v) : 0;
+      const escolher = (op: string[]) => ask!(ctx.voce, 'escolha', op.map(v => ({ a: 'cor', v })), { o: 'cor' }).v;   // diferentes: mana-plano.ts
+      const vs = f.combinar && cs.length > 1 ? M.coresCombinar(cs, q, f.combinar === 'diferentes', escolher) : 0;
       const J = e.jogs[ctx.voce]; if (vs) { for (const v of vs) H.mana.fx(e, { ...f, combinar: false, prod: [v], qtd: 1 }, ctx, ask); return; }
       if (f.prod.cadaCor) { for (const c of cs) J.reserva[c] += q; M.log(e, J.nome, 'recebe', cs.map(c => c.repeat(q)).join('')); return; }   // uma de cada cor
       const c = cs.length === 1 ? cs[0] : ask!(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v;

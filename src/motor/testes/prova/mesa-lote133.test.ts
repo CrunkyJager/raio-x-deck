@@ -74,7 +74,7 @@ prova('Interplanar Beacon', '{T}: {C} (não paga {G}); ao conjurar um planeswalk
   const f = cena({ campo: [...terrenos(4, 0, IS)], mao: [[0, JB], A] }); f.por(0, IB); const v0 = vida(f, 0); joga(f, JB); igual(vida(f, 0), v0 + 1, 'ganhei 1 ao conjurar o planeswalker');
   const g = cena({ campo: [[0, IB], ...terrenos(2, 0, FO)], mao: [[0, GG], [0, GB], A] }); const v1 = vida(g, 0); joga(g, GB); igual(vida(g, 0), v1, 'criatura não dá vida');
 });
-reprovada('Interplanar Beacon', '{1},{T}: duas manas de cores DIFERENTES, só para planeswalkers: Beacon + 3 Wastes paga Ral ({2}{U}{R}) mas não paga The Theorist ({2}{U}{U})', 'a mana do filtro não respeita "cores diferentes": Beacon + 3 Wastes paga The Theorist (UU, não devia) e não paga Ral (UR, devia)', () => {
+prova('Interplanar Beacon', '{1},{T}: duas manas de cores DIFERENTES, só para planeswalkers: Beacon + 3 Wastes paga Ral ({2}{U}{R}) mas não paga The Theorist ({2}{U}{U})', () => {
   const e = cena({ campo: [[0, IB], ...terrenos(3, 0, WA)], mao: [[0, 'Ral, Storm Conduit'], A] }); ok(podeConjurar(e, 'Ral, Storm Conduit'), 'U+R do Beacon + 2 Wastes');
   const g = cena({ campo: [[0, IB], ...terrenos(3, 0, WA)], mao: [[0, JB], A] }); ok(!podeConjurar(g, JB), 'UU não sai de duas cores diferentes');
 });

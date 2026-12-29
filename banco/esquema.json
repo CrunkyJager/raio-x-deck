@@ -2520,8 +2520,8 @@
           "description": "descartar ao acaso (Gamble) · olharMao com qtd 1: olha uma carta ao acaso da mão (Urza's Bauble) · também vale para escolher modos ao acaso (Outlaws' Merriment) · cavar: o resto vai em ordem aleatória (Empty the Laboratory, Thassa's Oracle) · ganharControle: cada permanente vai para um jogador sorteado (Scrambleverse)"
         },
         "combinar": {
-          "type": "boolean",
-          "description": "op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor (\"in any combination of {R} and/or {G}\", Grand Warlord Radha; \"of colors\", Cascading Cataracts, Selvala); sem ele as qtd saem todas numa cor só"
+          "enum": [true, false, "diferentes"],
+          "description": "op mana (na resolução ou habilidade de mana) com prod em lista ou qualquer: cada mana escolhe a sua cor (\"in any combination of {R} and/or {G}\", Grand Warlord Radha; \"of colors\", Cascading Cataracts, Selvala); \"diferentes\": cada mana de uma cor diferente das outras (\"two mana of different colors\": Interplanar Beacon, Firemind Vessel); sem ele as qtd saem todas numa cor só"
         },
         "ficaNoTurno": {
           "type": "boolean",

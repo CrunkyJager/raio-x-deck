@@ -14063,6 +14063,13 @@ caso('106.1a', 'família "mana em qualquer combinação" (combinar): cada mana e
   ok(dez.length <= 126 && dez.every((m: Mana) => M.somaMana(m) === 10), 'X grande: a lista tem teto e cada pacote soma X');
   ok(dez.some((m: Mana) => m.G === 10) && dez.some((m: Mana) => m.W === 5 && m.B === 5), 'uma cor só e misturas');
 });
+caso('106.1a', 'família "mana de cores diferentes" (combinar: diferentes): Firemind Vessel dá as 10 duplas de cores distintas (sem WW…) e paga {U}{R} mas não {U}{U}; Relic of Sauron (qualquer combinação) segue dando UU', () => {
+  const e = cena({ campo: [[0, 'Firemind Vessel']] });
+  const pac = M.fontesDeMana(e, 0)[0].pacotes.map(M.fmtMana); igual(pac.length, 10, 'C(5,2) = 10: ' + pac); ok(pac.every((v: string) => v[0] !== v[1]), 'nunca duas da mesma cor');
+  ok(M.planoMana(e, 0, { p: ['U', 'R'] }), '{U}{R}'); ok(!M.planoMana(e, 0, { p: ['U', 'U'] }), '{U}{U} não');
+  igual(M.pacCombinar(['W', 'U', 'B'], 2, undefined, true).map(M.fmtMana).sort(), ['UB', 'WB', 'WU'].sort(), 'três cores, duas a duas');
+  const g = cena({ campo: [[0, 'Relic of Sauron']] }); ok(M.planoMana(g, 0, { p: ['U', 'U'] }), 'controle: qualquer combinação dá UU');
+});
 caso('605.3a', 'família "mana em qualquer combinação": Calciform Pools ({1}, tirar X marcadores de armazenamento: X em qualquer combinação de {W} e {U}) — tira 3, escolhe WUU depois do X; Sand Silos (uma cor) segue igual', () => {
   const e = cena({ campo: [[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], mao: [[0, 'Lightning Bolt']] }); const c = objN(e, 0, 'Calciform Pools');
   // desde a família 'custo da própria fonte' (conserto 83/84): cada quantidade × combinação é um pacote da fonte (mana direto, sem pergunta de X)

@@ -245,7 +245,16 @@ M.multiplicarMana = (e: Estado, j: number, pac: Mana[], virado?: Obj) => {
 // que cabe em TETO_COMB), em ordem de menos cores para mais — custo com mais cores que isso não é o caso comum.
 const TETO_COMB = 126;
 const binom = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
-M.pacCombinar = (cs: string[], q: number, base: Mana = M.zeroMana()): Mana[] => {
+// diferentes ("two mana of different colors", Interplanar Beacon, Firemind Vessel): as q cores distintas entre si, cada uma 1 (106.1a)
+const escolhas = (cs: string[], q: number): string[][] => q <= 0 ? [[]] : cs.flatMap((c, i) => escolhas(cs.slice(i + 1), q - 1).map(r => [c, ...r]));
+// na resolução: as q cores escolhidas uma a uma (diferentes: a já escolhida sai das opções; sem opção sobrando, para)
+M.coresCombinar = (cs: string[], q: number, dif: boolean, escolher: (op: string[]) => string): string[] => {
+  const vs: string[] = [];
+  for (let i = 0; i < q; i++) { const op = dif ? cs.filter(c => !vs.includes(c)) : cs; if (!op.length) break; vs.push(op.length === 1 ? op[0] : escolher(op)); }
+  return vs;
+};
+M.pacCombinar = (cs: string[], q: number, base: Mana = M.zeroMana(), diferentes = false): Mana[] => {
+  if (diferentes) return escolhas(cs, q).map(r => { const n = { ...base }; for (const c of r) n[c] += 1; return n; });
   const k = cs.length, conta = (m: number) => { let t = 0; for (let i = 1; i <= Math.min(m, k, q); i++) t += binom(k, i) * binom(q - 1, i - 1); return t; };
   let m = Math.min(k, q); while (m > 1 && conta(m) > TETO_COMB) m--;
   const out: Mana[][] = Array.from({ length: m + 1 }, () => []);

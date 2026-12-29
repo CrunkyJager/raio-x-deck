@@ -105,7 +105,7 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
     if (!cs || q === null) return null;
     if (!cs.length || q <= 0) continue;
     if (f.prod && f.prod.cadaCor) { pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += q; return n; }); continue; }
-    if (f.combinar && cs.length > 1 && q > 1) { pac = pac.flatMap(p => M.pacCombinar(cs, q, p)); continue; }   // mana-plano.ts
+    if (f.combinar && cs.length > 1 && q > 1) { pac = pac.flatMap(p => M.pacCombinar(cs, q, p, f.combinar === 'diferentes')); continue; }   // mana-plano.ts
     const novo: any[] = [];
     for (const p of pac) for (const c of cs) {
       const n = { ...p }; n[c] += q; if (f.semGenerico) n['n' + c] = (n['n' + c] || 0) + q; novo.push(n);   // nW…: semGenerico (pagar-simbolos.ts)
