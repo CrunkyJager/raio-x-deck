@@ -34,3 +34,22 @@ test('regra 118.9: toda carta com alternativo de mana mais barato ("evocar") é 
     const e = cena({ campo, mao: [[0, d.n], A] }); if (!conjOps(e, d.n).length) ruins.push(d.n); }
   igual(ruins, [], 'sem oferta pelo custo normal');
 });
+
+// ───────── família custo-fixo-da-copia (118.9): "you may cast the copy by paying {N} rather than paying its mana cost". O jogar
+// "agora" (sem dura) ignorava custoJogar (só valia com dura); agora o custo fixo vale nos dois (fx/conjurar.ts, custoBase).
+// Blue Mage's Cane: "Equipped creature gets +0/+2, is a Wizard …, and has 'Whenever this creature attacks, exile up to one target
+// instant or sorcery card in defending player's graveyard. If you do, copy it. You may cast the copy by paying {3} rather than
+// paying its mana cost.'" Equip {2}.
+const BC = 'Blue Mage\'s Cane';
+const bengala = (n: number) => { const e = cena({ campo: [[0, BC], [0, 'Grizzly Bears'], ...terrenos(n, 0, WA)], mao: [A] }); e.por(1, 'Lightning Bolt', { zona: 'cemiterio' });
+  M.avancar(e); ativa(e, BC); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears') : -1); return e; };
+const atacaBengala = (e: any, quer = true) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); fecha(e, 'atacar');
+  andaAte(e, 'fimCombate', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => (o.o !== undefined && e.objs[o.o].n === 'Lightning Bolt') || o.jog === 1)
+    : p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === (quer ? 'jogar' : 'nenhum')) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (quer ? 'sim' : 'nao')) : -1); };
+prova(BC, 'ao atacar exila o Lightning Bolt do cemitério do defensor e conjura a cópia por {3} (com três Wastes): 3 no oponente + 2 do Urso', () => {
+  const e = bengala(5); igual(M.resistencia(e, objN(e, 0, 'Grizzly Bears')), 4, '+0/+2');
+  const v = e.jogs[1].vida; atacaBengala(e); ok(naZona(e, 1, 'exilio').includes('Lightning Bolt'), 'Bolt exilado'); igual(e.jogs[1].vida, v - 3 - 2, 'cópia do Bolt + Urso');
+});
+prova(BC, 'controle: sem mana sobrando ({3} não fecha) exila o Bolt mas não conjura a cópia: só os 2 do Urso', () => {
+  const e = bengala(2), v = e.jogs[1].vida; atacaBengala(e); ok(naZona(e, 1, 'exilio').includes('Lightning Bolt')); igual(e.jogs[1].vida, v - 2);
+});

@@ -69,6 +69,7 @@ export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.grati
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
 export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
+  if (opts.custo && !opts.gratis) return opts.custo;   // jogar agora com custoJogar (Blue Mage's Cane: a cópia por {3}, 118.9)
   if (p && p.custo && !opts.gratis) return p.custo; if (!opts.qualquerCor && !(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // Tinybones
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
