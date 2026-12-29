@@ -33,7 +33,7 @@ import './talvez';
 import './substdano'; import './fx/desviar-dano'; import './fx/caos';
 import './substeventos';
 import './entrada';
-import './fx/zonas'; import './fx/videncia';
+import './fx/zonas'; import './fx/videncia'; import './fx/ganho-exilado';
 import './fx/conjurar';
 import './fx/descobrir';
 import './fx/ripple';

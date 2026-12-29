@@ -90,3 +90,22 @@ prova(TA, 'manutenção: vidência 2 com as duas no fundo exila as duas de baixo
 prova(TA, 'controle: deixando as duas no topo, nada vai ao fundo e nada é exilado', () => {
   const e = ancora(false); igual(naZona(e, 0, 'exilio'), [], 'nada exilado');
 });
+
+// ───────── família duração-ligada-ao-exílio (611.2b): "[terreno] gains '{T}: Add {C}{C}' until [esta] is cast from exile". O ganho de
+// habilidade só sabia "enquanto no campo" ou "até o fim do turno"; agora dura 'enquantoExilado' liga o ganho à carta exilada
+// (vale enquanto ela seguir no exílio: conjurada, o ganho some).
+// Emrakul, the Exigent Doom ({10}): "{3}, exile this card from your hand: target land gains '{T}: Add {C}{C}' until Emrakul is cast
+// from exile. You may cast it from exile." (+ ao conjurar, desvira seus terrenos).
+const EM = 'Emrakul, the Exigent Doom';
+prova(EM, 'da mão por {3} exila-se; o Forest alvo ganha "{T}: {C}{C}" e com ele + oito Wastes conjuro a Emrakul do exílio; conjurada, o Forest perde o ganho', () => {
+  const e = cena({ campo: [...terrenos(11, 0, WA), [0, 'Forest']], mao: [[0, EM], A] }); const fo = objN(e, 0, 'Forest'), n0 = M.atvDe(e, fo).length;
+  M.avancar(e); ativa(e, EM); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === fo.id) : -1);
+  ok(naZona(e, 0, 'exilio').includes(EM), 'exilada da mão'); igual(M.atvDe(e, fo).length, n0 + 1, 'Forest ganhou {T}: {C}{C}');
+  if (fo.virada) { fo.virada = false; e.objs[e.campo.find((id: number) => e.objs[id].n === WA && !e.objs[id].virada)!].virada = true; }   // o agente pagou o {3} com o Forest
+  igual(e.campo.filter((id: number) => !e.objs[id].virada).length, 9, 'oito Wastes + o Forest: só fecha {10} com o {C}{C}');
+  (e as any).perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === EM), 'conjurável do exílio');
+  conj(e, EM); resolveTudo(e); ok(noCampo(e, 0).includes(EM), 'Emrakul no campo'); igual(M.atvDe(e, fo).length, n0, 'conjurada: o ganho acabou');
+});
+prova(EM, 'controle: sem ativar, a Emrakul na mão não deixa o Forest com habilidade a mais', () => {
+  const e = cena({ campo: [[0, 'Forest']], mao: [[0, EM], A] }); const fo = objN(e, 0, 'Forest'); igual(M.atvDe(e, fo).length, 1);
+});

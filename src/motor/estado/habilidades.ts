@@ -195,7 +195,7 @@ const atvDe0 = (e: Estado, o: Obj) => {
   let b = atvCarta(M.dadoDe(e, o));
   if (o.zona === 'cemiterio') { const x = bisDado(e, o); if (x && !b.some(a => a._bis)) b = b.concat([x]); }
   const sem = !!o.ganhos && perdeu(e, o);   // perdeu tudo: o ganho por resolução (sem timestamp) conta como mais velho
-  if (o.ganhos && !sem) b = b.concat(o.ganhos.atv || [], o.ganhos.atvT || []);   // atvT: até o fim do turno (Quicksilver Elemental)
+  if (o.ganhos && !sem) b = b.concat(M.ganhosAtv(e, o), o.ganhos.atvT || []);   // atvT: até o fim do turno (Quicksilver Elemental)
   const h = M.temHabil(e) && atvCamadaPode(e, o) ? camadas(e, o).atv : NADA.atv;   // T50: só quem alguma fonte de habil.atv pode afetar
   if (o.zona === 'mao') b = b.concat(cicloNaMao(e, o)); else if (o.zona === 'campo') b = b.concat(M.ativadasDadas(e, o, atvCarta));   // caldeirao.ts
   if (o.zona === 'campo') for (const s of M.dadoDe(e, o).est || []) if (s.modo === 'ganhaAtivadas' && s.afeta === 'este' && s.f)   // "has all activated abilities of all creatures your opponents control" (Drana and Linvala): as impressas (sem as ganhas, 613.8 sem laço)

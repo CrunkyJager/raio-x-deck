@@ -1738,12 +1738,13 @@
         "enquantoAnexado",
         "enquantoNoCampo",
         "enquantoMarcador",
+        "enquantoExilado",
         "ateOutra",
         "sempre",
         "fimProximoTurnoSeu",
         "proximoTurnoDele"
       ],
-      "description": "proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele (\"during target player's next turn\", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito (\"until you exile another card with this artifact\", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo (\"for as long as that creature has a shadow counter on it\", Minas Morgul)"
+      "description": "proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele (\"during target player's next turn\", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito (\"until you exile another card with this artifact\", Unstable Amulet). enquantoExilado (modificar com habil): a habilidade ganha vale enquanto ESTA carta seguir no exílio (\"until [this] is cast from exile\", Emrakul, the Exigent Doom: exilada como custo da mão). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo (\"for as long as that creature has a shadow counter on it\", Minas Morgul)"
     },
     "fxs": {
       "type": "array",
