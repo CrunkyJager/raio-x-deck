@@ -235,6 +235,7 @@ M.PROC.bloquear = (e, P, ask) => {
   // dos oponentes, mesmo as que entraram depois (rulings); com dois, vale o último a resolver (e.temp na ordem)
   let quem = d; const semComo = M.semComoBloquear(e, C, meus, cands);   // ameaça sem bloqueadoras que cheguem (fx/extra.ts)
   for (const t of e.temp || []) for (const s of t.est || []) if (s.modo === 'deveBloquear' && s.escolhe !== undefined && s.escolhe !== d && !e.jogs[s.escolhe].saiu) quem = s.escolhe;
+  if (C.escolheBl !== undefined && C.escolheBl !== d && !e.jogs[C.escolheBl].saiu) quem = C.escolheBl;   // escolherBloqueios: só neste combate (Odric)
   // 509.1b: "can't be blocked by more than one creature" (est bloqueadaPorUmSo, da própria ou da Aura/Equipamento: Alpha Authority)
   const umSo = (i: number) => estEste(e, e.objs[C.atk[i].id], 'bloqueadaPorUmSo', false);
   for (;;) {
