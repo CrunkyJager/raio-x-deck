@@ -66,11 +66,20 @@ Object.assign(H, {
   // Desvirar: pelo custo de mana se é carta de criatura (701.40b, pilha/conjurar.ts). "Its controller manifests" (Reality Shift): quem 'controlador'
   // pavor: manifest dread (701.62a): olha as duas do topo, manifesta uma e põe a outra no cemitério. A manifestada fica em
   // ctx.criadas: "then put three +1/+1 counters on that creature" (Moldering Gym // Weight Room) é o em 'criadas' seguinte.
+  // de 'mao' (701.40a, "manifest two cards from their hands", Kozilek, the Broken Reality): o jogador escolhe na própria mão;
+  // ctx.resultado = quantas manifestou ao todo ("for each card manifested this way" é o qtd {conta:{de:'resultado'}} seguinte).
   manifestar: {
-    campos: ['pavor'],
+    campos: ['pavor', 'de'],
     qtd: q => q === undefined || (Number.isInteger(q) && (q as number) > 0),
+    ok: f => f.de === undefined || (f.de === 'mao' && !f.pavor),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       ctx.criadas = [];
+      if (f.de === 'mao') {   // todas as escolhas antes de mexer (a pergunta de um jogador não pode ver a mão já mexida do outro)
+        const esc = jogsDe(e, f, ctx).map(j => { const m = e.jogs[j].zonas.mao;
+          return [j, escolherN(ask, j, 'escolherCarta', [...m], Math.min(f.qtd || 1, m.length), { ctx: { op: 'manifestarMao' } })] as [number, number[]]; });
+        for (const [j, ids] of esc) for (const id of ids) {
+          const o = M.aplicarEntrada(e, { id, ctrl: j, baixo: 'manifestar' }); if (o) { o.olham = [j]; ctx.criadas.push({ id: o.id, ts: o.ts }); } }
+        ctx.resultado = ctx.criadas.length; return; }
       for (const j of jogsDe(e, f, ctx)) for (let i = 0; i < (f.qtd || 1); i++) {
         const g = e.jogs[j].zonas.grimorio; if (!g.length) break;
         const topo = f.pavor ? g.slice(-2) : [g[g.length - 1]];
