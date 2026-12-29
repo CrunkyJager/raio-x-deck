@@ -26,6 +26,7 @@ const bloqueia = (p: any) => p.tipo === 'bloquear' ? Math.max(0, p.ops.findIndex
 const proxTurno = (e: any) => andaAte(e, 'manutencao');
 const noGrim = (e: any, n: string, j = 0) => e.por(j, n, { zona: 'grimorio' });
 const virar = (e: any, nome: string, k = 0) => { M.avancar(e); ativa(e, nome, k); };
+const naoPaga = (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'naoPagar') : -1;   // "you may pay X life": recusar o pagamento
 const pagaSim = (p: any) => p.tipo === 'talvez' || p.tipo === 'pagar' || p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === 'sim' || o.a === 'pagar') : -1;
 const GB = 'Grizzly Bears', HG = 'Hill Giant', FO = 'Forest', WA = 'Wastes', MT = 'Mountain', PL = 'Plains', IS = 'Island', SW = 'Swamp';
 const ciclar = (e: any, n: string) => { M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && e.objs[o.id].n === n && e.objs[o.id].zona === 'mao'); resolveTudo(e); };
@@ -268,10 +269,10 @@ const bolt = (e: any, alvo: string, j = 0) => { e.por(0, 'Lightning Bolt', { zon
 prova('Mask of Griselbrand', 'quando a equipada morre, pago X vidas (X = poder) e compro X cartas: Hill Giant (3) → 37 de vida e +3 cartas; recusando, nada', () => {
   const mk = () => { const e = cena({ campo: [[0, MK], [0, HG], ...terrenos(3, 0, WA)], mao: [A] }); equipa(e, HG); resolveTudo(e); return e; };
   const e = mk(); e.por(0, 'Lightning Bolt', { zona: 'mao' }); e.por(0, MT); const m = mao(e) - 1; joga(e, 'Lightning Bolt', ou(alvoN(e, HG, 0), pagaSim, sim)); ok(cemit(e).includes(HG), 'o Gigante morreu'); igual(vida(e, 0), 37, 'paguei 3'); igual(mao(e), m + 3, 'comprei 3');
-  const f = mk(); f.por(0, 'Lightning Bolt', { zona: 'mao' }); f.por(0, MT); const n = mao(f) - 1; joga(f, 'Lightning Bolt', ou(alvoN(f, HG, 0), nao)); ok(cemit(f).includes(HG)); igual(vida(f, 0), 40, 'recusei'); igual(mao(f), n);
+  const f = mk(); f.por(0, 'Lightning Bolt', { zona: 'mao' }); f.por(0, MT); const n = mao(f) - 1; joga(f, 'Lightning Bolt', ou(alvoN(f, HG, 0), nao, naoPaga)); ok(cemit(f).includes(HG)); igual(vida(f, 0), 40, 'recusei'); igual(mao(f), n);
   ok(noCampo(f, 0).includes(MK), 'o Equipamento fica em campo');
 });
-reprovada('Mask of Griselbrand', 'com 2 de vida e criatura de poder 3 não posso pagar X (só se paga a vida que se tem): a pergunta "pagar?" oferece sim e a vida vai a −1', 'a pergunta de pagar X vidas não confere se vida ≥ X (119.4): com 2 de vida e X = 3 a resposta "sim" deixa −1 e o jogador perde', () => {
+prova('Mask of Griselbrand', 'com 2 de vida e criatura de poder 3 não posso pagar X (só se paga a vida que se tem, 119.4): vida e mão ficam iguais', () => {
   const e = cena({ campo: [[0, MK], [0, HG], ...terrenos(3, 0, WA)], mao: [A] }); equipa(e, HG); resolveTudo(e); e.jogs[0].vida = 2; e.por(0, 'Lightning Bolt', { zona: 'mao' }); e.por(0, MT); const m = mao(e) - 1; joga(e, 'Lightning Bolt', ou(alvoN(e, HG, 0), pagaSim, sim)); ok(cemit(e).includes(HG)); igual(vida(e, 0), 2, 'não pode pagar 3 com 2'); igual(mao(e), m);
 });
 prova('Mask of Griselbrand', 'sem estar equipada, a morte da criatura não dispara nada (vida e mão iguais)', () => {
