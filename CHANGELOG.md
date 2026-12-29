@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.363.0 — 29/12/2026 · Chandra, Legacy of Fire, Comet, Stellar Pup e Warp World jogam inteiras
+- Chandra, Legacy of Fire 0: tira marcador de quantos permanentes quiser e exila esse tanto do topo para jogar neste turno.
+- Comet, Stellar Pup 0: o d6 com as quatro faixas (dano a uma criatura ou jogador sem alvo).
+- Warp World: cada jogador embaralha os permanentes, revela esse tanto e põe no campo em levas.
+- Lotes 128 e 129 provados em jogo (47 verdes; Mask of Griselbrand reprovada, falta anotada).
+- Cartas provadas em jogo: 4572/5427 (84,2%). Decks da Mesa 719/719.
+
 ## v0.362.0 — 29/12/2026 · Prisoner's Dilemma, Satoru, Rankle, Breeches e Jegantha jogam inteiras
 - Prisoner's Dilemma: os oponentes votam em segredo silêncio ou delação antes de qualquer dano.
 - Satoru (ninjutsu da mão), Rankle, Master of Pranks (escolher qualquer número de modos), Breeches, Vincent e Thousand-Faced Shadow (o ninjutsu entra já atacando).
