@@ -231,7 +231,7 @@ M.esvaziarReservas = (e: Estado) => {
 // Esvazia junto com a reserva. Só a mágica que bate o filtro (o 'para' do plano) enxerga essa mana; ela é gasta primeiro.
 // mana marcada (op mana com aoGastar): parte da reserva comum, lembrada para saber se foi gasta numa mágica que bate o
 // filtro. Quem paga escolhe que mana gasta (601.2h): na mágica que bate, a marcada primeiro; nas outras, por último.
-// antes/depois = a reserva comum antes e depois do pagamento; para = a mágica (null = habilidade).
+// antes/depois = a reserva comum antes e depois do pagamento; para = a mágica ou a habilidade ativada na pilha (só aoGastar com hab).
 M.gastaMarcada = (e: Estado, j: number, para: Obj | null, antes: Mana, depois: Mana) => {
   const J = e.jogs[j]; if (!J.marcada || !J.marcada.length) return;
   const disparou: any[] = [];
@@ -239,7 +239,9 @@ M.gastaMarcada = (e: Estado, j: number, para: Obj | null, antes: Mana, depois: M
     let gasto = Math.max(0, (antes[c] || 0) - (depois[c] || 0));
     if (para) for (const r of J.marcada) {
       if (!gasto || !r.m[c]) continue;
-      let ok = false; try { ok = M.bate(e, para, { zona: 'pilha', ...(r.g.f || {}) }, { voce: r.ctrl, este: r.fonte }); } catch (_) { ok = false; }
+      let ok = false;   // hab: também na habilidade ativada (sem filtro)
+      try { ok = para.hab ? r.g.hab === true && !r.g.f : M.bate(e, para, { zona: 'pilha', ...(r.g.f || {}) }, { voce: r.ctrl, este: r.fonte }); }
+      catch (_) { ok = false; }
       if (!ok) continue;
       const k = Math.min(r.m[c], gasto); r.m[c] -= k; gasto -= k; if (!disparou.includes(r)) disparou.push(r);
     }
@@ -250,7 +252,7 @@ M.gastaMarcada = (e: Estado, j: number, para: Obj | null, antes: Mana, depois: M
   for (const r of disparou) {
     const ev = { ev: 'conjura', id: para!.id, ts: para!.ts, j };
     if (r.g.semPilha) { for (const f of r.g.fx || []) M.executar(e, f, { voce: r.ctrl, este: r.fonte, alvos: [], ilegal: {}, lki: { alvos: [] }, ev }, () => ({ a: 'nao' })); }   // efeito ligado, não gatilho (Arena of Glory)
-    else e.pend.push({ fonte: r.fonte, ts: r.fts, ctrl: r.ctrl, k: 'aoGastar', g: { ev: 'conjura', fx: r.g.fx || [] }, n: r.n, face: null, ficha: null, lki: null, ev });   // gatilho (603.2: Path of Ancestry)
+    else e.pend.push({ fonte: r.fonte, ts: r.fts, ctrl: r.ctrl, k: 'aoGastar', g: { ev: 'conjura', fx: r.g.fx || [], ...(r.g.alvos ? { alvos: r.g.alvos } : {}) }, n: r.n, face: null, ficha: null, lki: null, ev });   // gatilho (603.2: Path of Ancestry)
   }
 };
 M.restritaPara = (e, j, para) => para ? (e.jogs[j].restrita || []).filter((r: any) => M.restritaPaga(e, r, para, j)) : [];

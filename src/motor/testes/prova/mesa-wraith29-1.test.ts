@@ -108,3 +108,82 @@ test('regra: escolherBloqueios vale só no combate em que resolveu (fica em e.tu
   ok(!H.escolherBloqueios.ok!({ op: 'escolherBloqueios', quem: 'cadaOponente' } as any));
   ok(cartas().filter(d => JSON.stringify(d).includes('"op":"escolherBloqueios"')).some(d => d.n === OD));
 });
+
+// ── família "mana gasta" (aoGastar, 106.12): o gatilho também vale quando a mana paga uma habilidade ativada (hab) ──
+const SP = 'Sunken Palace';
+const palacio = (extra: [number, string][], mao: string[] = []) => {
+  const e = cena({ campo: [[0, SP], ...extra], mao: mao.map(n => [0, n]) });
+  for (let i = 0; i < 7; i++) e.por(0, 'Forest', { zona: 'cemiterio' });
+  if (!e.perg) M.avancar(e);
+  for (let i = 0; i < 2; i++) M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'mana' && e.objs[o.id].n === 'Island'));   // o {1}{U} sai da reserva
+  const k = e.perg.ops.findIndex((o: any) => o.a === 'manaEsc' && e.objs[o.id].n === SP && o.k === 1);
+  return { e, k };
+};
+prova(SP, '{1}{U}, {T}, Exile seven cards from your graveyard: Add {U}. When you spend this mana to cast a spell, copy that spell', () => {
+  const { e, k } = palacio([[0, 'Island'], [0, 'Island']], ['Opt']);
+  ok(k >= 0, 'a habilidade de mana com custo é oferecida'); M.responder(e, k); resolveTudo(e);
+  igual(e.jogs[0].zonas.cemiterio.length, 0, 'exilou as sete'); igual(e.jogs[0].reserva.U, 1, '{U} na reserva');
+  const m0 = e.jogs[0].zonas.mao.length;
+  conj(e, 'Opt'); resolveTudo(e);
+  igual(e.jogs[0].zonas.mao.length, m0 - 1 + 2, 'a Opt e a cópia: compro duas');
+});
+prova(SP, '…or activate an ability, copy that spell or ability', () => {
+  const { e, k } = palacio([[0, 'Island'], [0, 'Island'], [0, 'Mind Stone']]);
+  M.responder(e, k); resolveTudo(e); const m0 = e.jogs[0].zonas.mao.length;
+  if (!e.perg) M.avancar(e);
+  const a = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Mind Stone');
+  ok(a >= 0, 'Mind Stone ativável'); M.responder(e, a); resolveTudo(e);
+  igual(e.jogs[0].zonas.mao.length, m0 + 2, 'a habilidade e a cópia: compro duas');
+});
+prova(SP, 'controle: {T}: Add {U} (a outra habilidade) não copia', () => {
+  const e = cena({ campo: [[0, SP]], mao: [[0, 'Opt']] }); const m0 = e.jogs[0].zonas.mao.length;
+  conj(e, 'Opt'); resolveTudo(e); igual(e.jogs[0].zonas.mao.length, m0);
+});
+// a mesma causa (mana com custo escolhido, manaEsc, não marcava o aoGastar) valia para a Arena of Glory ({R}, {T}, exercer)
+const AG = 'Arena of Glory';
+prova(AG, '{R}, {T}, Exert this land: Add {R}{R}. If any of that mana is spent on a creature spell, it gains haste until end of turn', () => {
+  const e = cena({ campo: [[0, AG], [0, 'Mountain']], mao: [[0, 'Dwarven Trader']] });
+  M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'mana' && e.objs[o.id].n === 'Mountain'));
+  const k = e.perg.ops.findIndex((o: any) => o.a === 'manaEsc' && e.objs[o.id].n === AG);
+  ok(k >= 0, 'exercer oferecido'); M.responder(e, k); resolveTudo(e); igual(e.jogs[0].reserva.R, 2, '{R}{R}');
+  conj(e, 'Dwarven Trader'); resolveTudo(e);
+  ok(M.temKw(e, objN(e, 0, 'Dwarven Trader'), 'pressa'), 'pressa');
+});
+prova(AG, 'controle: a mana do {T}: Add {R} não dá pressa', () => {
+  const e = cena({ campo: [[0, AG]], mao: [[0, 'Dwarven Trader']] });
+  conj(e, 'Dwarven Trader'); resolveTudo(e);
+  ok(!M.temKw(e, objN(e, 0, 'Dwarven Trader'), 'pressa'));
+});
+test('regra: aoGastar com hab só dispara em habilidade quando pedido; sem hab, habilidade não conta', () => {
+  const e = cena({ campo: [[0, 'Mind Stone']] }); const J: any = e.jogs[0];
+  const item: any = { id: 999, zona: 'pilha', hab: { fonte: 1 }, ts: 1 }; e.objs[999] = item;
+  J.marcada = [{ m: { ...M.zeroMana(), U: 1 }, g: { fx: [] }, fonte: 1, fts: 1, ctrl: 0, n: 'x' }];
+  M.gastaMarcada(e, 0, item, { ...M.zeroMana(), U: 1 }, M.zeroMana()); igual(e.pend.length, 0, 'sem hab: não dispara');
+  J.marcada = [{ m: { ...M.zeroMana(), U: 1 }, g: { hab: true, fx: [] }, fonte: 1, fts: 1, ctrl: 0, n: 'x' }];
+  M.gastaMarcada(e, 0, item, { ...M.zeroMana(), U: 1 }, M.zeroMana()); igual(e.pend.length, 1, 'com hab: dispara');
+  igual(M.paraMarcada(e, { zona: 'campo', habItem: 999 } as any), item, 'paraMarcada acha a habilidade na pilha');
+});
+
+// a mesma família (aoGastar) com alvo no gatilho e copiarPermanente cuja fonte é a mágica na pilha (doEvento)
+const EW = 'The Everflowing Well';
+const piscinas = (mao: string, pagaCom: string) => {
+  const e = cena({ campo: [[0, EW], [0, 'Forest'], [0, 'Ornithopter']], mao: [[0, mao]] });
+  const W = objN(e, 0, EW); (W as any).face = 0; e.vCamada = (e.vCamada || 0) + 1;
+  M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'mana' && e.objs[o.id].n === pagaCom));
+  const orn = objN(e, 0, 'Ornithopter');
+  conj(e, mao);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === orn.id) : -1);
+  return { e, orn };
+};
+prova(EW, 'The Myriad Pools: whenever you cast a permanent spell using mana produced by it, up to one other target permanent you control becomes a copy of that spell until end of turn', () => {
+  const { e, orn } = piscinas('Sol Ring', EW);
+  igual(M.dadoDe(e, orn).n, 'Sol Ring', 'o Ornithopter virou cópia do Sol Ring');
+  ok(!M.temTipo(e, orn, 'Creature'), 'deixou de ser criatura');
+  ok(noCampo(e, 0).includes('Sol Ring'), 'a mágica resolveu também');
+  andaAte(e, 'final'); andaAte(e, 'manutencao');
+  igual(M.dadoDe(e, orn).n, 'Ornithopter', 'until end of turn: voltou');
+});
+prova(EW, 'controle: paga com a Forest (não com a Myriad Pools) — nada vira cópia', () => {
+  const { e, orn } = piscinas('Sol Ring', 'Forest');
+  igual(M.dadoDe(e, orn).n, 'Ornithopter');
+});

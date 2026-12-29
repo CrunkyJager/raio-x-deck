@@ -90,3 +90,12 @@ M.manaEscOps = (e: Estado, j: number) => {
   return ops;
 };
 M.manaEsc = (e: Estado, j: number, id: number, k: number, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
+// a mana de uma habilidade com aoGastar fica marcada também quando sai pelo manaEsc (custo escolhido: "exile seven cards from your
+// graveyard", Sunken Palace); o plano automático marca no M.extraMana (mana-plano.ts)
+M.marcaAoGastar = (e: Estado, j: number, o: Obj, a: Ativada, pac: Record<string, number>) => {
+  for (const f of a.fx || []) if (f.op === 'mana' && f.aoGastar)
+    (e.jogs[j].marcada ||= []).push({ m: { ...pac }, g: f.aoGastar, fonte: o.id, fts: o.ts, ctrl: j, n: o.n });
+};
+// em que a mana marcada foi gasta: a mágica na pilha, ou a habilidade ativada já posta na pilha (habItem, pilha.ts), senão nada
+M.paraMarcada = (e: Estado, para?: Obj | null) => para && para.zona === 'pilha' && !para.hab ? para
+  : para && para.habItem !== undefined ? e.objs[para.habItem] : null;
