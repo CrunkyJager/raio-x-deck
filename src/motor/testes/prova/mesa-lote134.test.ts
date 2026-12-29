@@ -423,7 +423,7 @@ prova('Devastation Tide', 'milagre recusado: ela fica na mão e nada é devolvid
 const DG = "Dina's Guidance";
 const cenaDG = () => { const e = cena({ campo: [[0, SW], [0, FO], [0, WA]], mao: [[0, DG], A] }); for (const n of ['Serra Angel', LB, HG]) topo(e, n); return e; };
 const buscaNome = (e: any, n: string) => (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.a === 'buscar' && e.objs[o.id].n === n) : -1;
-reprovada("Dina's Guidance", 'procura só carta de criatura (Lightning Bolt não é oferecido) e posso pôr a escolhida na mão OU no cemitério', 'o motor não oferece a escolha mão/cemitério: põe sempre na mão (ouCemiterio do banco é ignorado)', () => {
+prova("Dina's Guidance", 'procura só carta de criatura (Lightning Bolt não é oferecido) e posso pôr a escolhida na mão OU no cemitério', () => {
   const e = cenaDG(); e.perg = null; M.avancar(e); conj(e, DG); ok(e.perg.tipo === 'buscar', 'pergunta a busca'); const nomes = e.perg.ops.filter((o: any) => o.a === 'buscar').map((o: any) => e.objs[o.id].n).sort(); igual(nomes, [HG, 'Serra Angel'], 'só criaturas');
   M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'buscar' && e.objs[o.id].n === 'Serra Angel')); ok(e.perg && /mao|cemit/.test(JSON.stringify(e.perg)) && e.perg.tipo !== 'acao', 'pergunta mão ou cemitério: ' + tipos(e));
   const f = cenaDG(); joga(f, DG, ou(buscaNome(f, HG), (p: any) => p.ops.findIndex((o: any) => o.a === 'cemiterio'))); ok(cemit(f).includes(HG) && !naZona(f, 0, 'mao').includes(HG), 'Hill Giant foi ao cemitério');
