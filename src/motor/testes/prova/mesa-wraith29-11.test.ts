@@ -103,3 +103,38 @@ prova("Hazel's Brewmaster", 'a Food minha ganha o "{T}: 1 de dano" da criatura e
   const [minha] = M.criarFichas(e, 0, { nome: 'Food' }, 1), [dele] = M.criarFichas(e, 1, { nome: 'Food' }, 1); e.vCamada = (e.vCamada || 0) + 1;
   igual(M.atvDe(e, minha).length, 2, 'a da Food + a do Pyromancer'); igual(M.atvDe(e, dele).length, 1, 'só a da Food');
 });
+
+// ── família "recomeçar o jogo" (CR 727, op recomecarJogo) ──
+// Karn Liberated {7} PW 6: "+4: Target player exiles a card from their hand. −3: Exile target permanent.
+// −14: Restart the game, then put all non-Aura permanent cards exiled with Karn Liberated onto the battlefield under your control."
+const KL = 'Karn Liberated', GB = 'Grizzly Bears';
+const cenaKarn = () => {
+  const e = cena({ campo: [[0, KL], [1, 'Hill Giant'], [0, 'Wastes']], mao: [A, [1, 'Ornithopter']] }); const K = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === KL);
+  if (K.marc && K.marc.loyalty !== undefined) K.marc.loyalty = 14; else K.leal = 14;
+  for (const [j, n] of [[1, GB], [1, 'Lightning Bolt'], [0, 'All That Glitters']] as [number, string][]) { const x = e.por(j, n, { zona: 'exilio' }); x.exPor = { id: K.id, ts: K.ts, t: e.turno.n }; }
+  e.por(1, 'Serra Angel', { zona: 'exilio' });   // exilada por outro: volta ao grimório
+  e.jogs[0].vida = 7; e.jogs[1].vida = 22; e.jogs[1].veneno = 3; return { e, K };
+};
+const todosObjs = (e: any) => Object.values<any>(e.objs);
+prova('Karn Liberated', '−14: o jogo recomeça (vida 40, sem veneno, mão de 7, mulligan) e quem ativou começa', () => {
+  const { e } = cenaKarn(); ativa(e, KL, 2); resolveTudo(e); const n0 = e.jogs.length;
+  igual(e.jogs.length, n0); igual(e.jogs[0].vida, 40); igual(e.jogs[1].vida, 40); igual(e.jogs[1].veneno, 0); igual(e.turno.primeiro, 0, 'o controlador do Karn começa');
+  ok(e.jogs.every((J: any) => J.zonas.mao.length === 7 || e.turno.passo === 'mulligan'), 'mão nova');
+  ok(!e.campo.some((i: number) => ['Hill Giant', 'Wastes', KL].includes(e.objs[i].n)), 'o campo velho voltou aos grimórios');
+  ok(todosObjs(e).some((o: any) => o.n === KL && o.dono === 0 && o.zona !== 'campo'), 'o Karn também volta');
+});
+prova('Karn Liberated', '−14: as não-Aura exiladas com o Karn entram no MEU campo (dono segue o oponente); Aura e mágica seguem exiladas', () => {
+  const { e } = cenaKarn(); ativa(e, KL, 2); resolveTudo(e);
+  const urso = todosObjs(e).find((o: any) => o.n === GB); ok(urso && urso.zona === 'campo', 'Grizzly Bears no campo'); igual(urso.ctrl, 0, 'sob o meu controle'); igual(urso.dono, 1, 'dono é ele');
+  igual(todosObjs(e).find((o: any) => o.n === 'Lightning Bolt').zona, 'exilio', 'instantânea fica no exílio');
+  igual(todosObjs(e).find((o: any) => o.n === 'All That Glitters').zona, 'exilio', 'Aura fica no exílio');
+  ok(todosObjs(e).find((o: any) => o.n === 'Serra Angel').zona !== 'exilio', 'a exilada por outro volta ao jogo novo (grimório/mão)');
+});
+prova('Karn Liberated', '+4 e −3 exilam "com o Karn" (ficam ligadas a ele)', () => {
+  const e = cena({ campo: [[0, KL], [1, 'Hill Giant']], mao: [A] }); const K = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === KL);
+  ativa(e, KL, 1); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  const g = todosObjs(e).find((o: any) => o.n === 'Hill Giant' && o.zona === 'exilio'); ok(g && g.exPor && g.exPor.id === K.id, 'ligada ao Karn');
+});
+prova('Karn Liberated', 'controle: o −14 não é oferecido com 6 de lealdade', () => {
+  const e = cena({ campo: [[0, KL]], mao: [A] }); e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === KL && o.k === 2), 'sem −14');
+});

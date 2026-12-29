@@ -1773,6 +1773,10 @@
       ],
       "description": "um efeito. Campos comuns: talvez (o jogador pode escolher não fazer), quem (jogador que faz/recebe), em (objeto afetado), qtd, se (condição), aMenosQue (outro jogador paga para impedir)",
       "properties": {
+        "devolveExiladas": {
+          "const": true,
+          "description": "recomecarJogo: as cartas exiladas por esta fonte ficam fora do jogo novo; as não-Aura de permanente entram no campo de quem a controlava (Karn Liberated, 727.2)"
+        },
         "jog": {
           "enum": [
             "oponente",
@@ -1786,6 +1790,7 @@
             "comprar",
             "tornarDia",
             "tornarNoite",
+            "recomecarJogo",
             "descartar",
             "moer",
             "videncia",

@@ -69,6 +69,7 @@ import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';   // 706: rolar dado com evento (Mr. House)
 import './fx/topo'; import './fx/revela-mao';
 import './turno';
+import './fx/recomecar';   // 727: recomeçar o jogo (Karn Liberated); embrulha o M.abe do turno.ts
 import './quem-sem-em';   // 608.2c: quem controlador/dono sem em (objeto do evento ou 1º alvo)
 import './mao-max';   // 402.2: tamanho máximo de mão (est maoMax de voce/cadaJogador/cadaOponente)
 import './fx/agente';     // controlar a busca, trapaça, pôr da mão no campo

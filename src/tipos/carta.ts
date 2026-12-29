@@ -1070,6 +1070,10 @@ export type RxFxs = RxFx[];
  */
 export interface RxFx {
   /**
+   * recomecarJogo: as cartas exiladas por esta fonte ficam fora do jogo novo; as não-Aura de permanente entram no campo de quem a controlava (Karn Liberated, 727.2)
+   */
+  devolveExiladas?: true;
+  /**
    * escolherJogador: "choose an opponent" (oponente) ou "choose a player" (jogador), sem mirar (115.10a); guardado na fonte, lido por jog 'escolhido' no gatilho (Shinryu)
    */
   jog?: 'oponente' | 'jogador';
@@ -1081,6 +1085,7 @@ export interface RxFx {
     | 'comprar'
     | 'tornarDia'
     | 'tornarNoite'
+    | 'recomecarJogo'
     | 'descartar'
     | 'moer'
     | 'videncia'
