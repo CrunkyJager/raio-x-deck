@@ -85,6 +85,34 @@ prova('regra: tirar marcador de quantos quiser conta os que saíram', 'escolhe s
   igual(leal(c), l0, 'Chandra não escolhida'); igual(leal(aj), a0 - 1); igual(grim(e), g0 - 1, 'uma do topo');
 });
 
+// ───────── Warp World: {5}{R}{R}{R} feitiço; cada jogador embaralha no grimório todas as permanentes que possui, revela esse tanto do topo,
+// põe no campo os artefatos, criaturas e terrenos revelados, depois os encantamentos; o resto revelado vai para o fundo.
+const WW = 'Warp World', IS = 'Impostor Syndrome', BO = 'Lightning Bolt';
+const semEmbaralhar = (fn: () => void, topo?: string) => { const a = M.embaralhar; (M as any).embaralhar = (e: any, arr: any[]) => {
+  if (topo) { const k = arr.findIndex((id: any) => e.objs[id]?.n === topo); if (k >= 0) arr.push(arr.splice(k, 1)[0]); } return arr; }; try { fn(); } finally { (M as any).embaralhar = a; } };
+const conjWW = (e: any, f = (_p: any) => -1) => { M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WW); ok(k >= 0, 'conjura');
+  M.responder(e, k); resolveTudo(e, f); };
+prova(WW, 'grimórios vazios: cada um recebe de volta exatamente as permanentes que tinha (as cartas), sob o dono; Warp World vai ao cemitério', () => {
+  const e = cena({ grimorio: 0, campo: [...terrenos(8, 0), [0, GB], [1, 'Hill Giant'], [1, 'Forest'], [1, IS]], mao: [[0, WW], A] }); conjWW(e);
+  ok(naZona(e, 0, 'cemiterio').includes(WW)); igual(noCampo(e, 1).sort(), ['Forest', 'Hill Giant', IS].sort(), 'o oponente: Gigante, Floresta e o encantamento');
+  igual(noCampo(e, 0).filter((n: string) => n === 'Mountain').length, 8); ok(noCampo(e, 0).includes(GB)); ok(objN(e, 1, 'Hill Giant').dono === 1);
+  ok(objN(e, 0, GB).ts > 0 && objN(e, 0, GB).doente !== undefined, 'objeto novo');
+});
+prova(WW, 'revela SÓ esse tanto do topo: 2 permanentes = 2 cartas; uma instantânea revelada (Lightning Bolt) vai ao FUNDO, não ao campo', () => {
+  const e = cena({ grimorio: 0, campo: [...terrenos(8, 0), [1, 'Hill Giant'], [1, 'Forest']], mao: [[0, WW], A] });
+  e.por(1, BO, { zona: 'grimorio' }); e.por(1, 'Grizzly Bears', { zona: 'grimorio' }); e.por(1, 'Mountain', { zona: 'grimorio' });
+  semEmbaralhar(() => conjWW(e), BO);
+  const g = e.jogs[1].zonas.grimorio.map((id: number) => e.objs[id].n); igual(g[0], BO, 'Bolt no fundo'); igual(g.length, 4, 'revelou 2 (Bolt + Floresta): 3 sem revelar + o Bolt');
+  igual(noCampo(e, 1), ['Forest'], 'só a Floresta (revelada) entra; o Gigante não foi revelado');
+});
+prova(WW, 'ficha embaralhada some, mas conta para o "esse tanto"; o encantamento entra DEPOIS (2ª leva)', () => {
+  const e = cena({ grimorio: 0, campo: [...terrenos(8, 0), [1, IS]], mao: [[0, WW], A] }); M.criarFicha(e, 1, { pt: [1, 1], cores: 'G', tipos: ['Creature'], sub: ['Elf'] } as any);
+  e.por(1, GB, { zona: 'grimorio' }); semEmbaralhar(() => conjWW(e));
+  igual(noCampo(e, 1).sort(), [GB, IS].sort(), 'Urso (contou a ficha) + o encantamento'); ok(!e.campo.some((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 1), 'a ficha sumiu');
+  ok(objN(e, 1, IS).ts > objN(e, 1, GB).ts, 'encantamento entrou depois da criatura (carimbo de tempo maior)');
+});
+prova(WW, 'controle: {5}{R}{R}{R} — com 7 terrenos não conjura', () => { const e = cena({ campo: terrenos(7, 0), mao: [[0, WW], A] }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WW)); });
+
 // regra genérica da família "dano a uma criatura ou jogador, sem alvo" (115.10: sem "target" a escolha é na resolução):
 // dano com escolhe {f, jogador} oferece TODAS as criaturas (as minhas também) e todos os jogadores (eu também); a 1ª opção é o oponente
 prova('regra: dano escolhido na resolução, sem alvo', 'oferece os dois jogadores e as criaturas dos dois lados; sem resposta vai no oponente', () => {
@@ -93,4 +121,12 @@ prova('regra: dano escolhido na resolução, sem alvo', 'oferece os dois jogador
   igual(ops.filter((o: any) => o.jog !== undefined).map((o: any) => o.jog), [1, 0], 'oponente primeiro, eu por último'); igual(ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n).sort(), [GB, 'Hill Giant'].sort());
   igual(e.jogs[1].vida, v1 - 5, 'IA: no oponente');
   const f = cena({ campo: [[0, CO]], mao: [A] }); const v0 = f.jogs[0].vida; rola(f, 5, (p: any) => p.tipo === 'escolha' ? p.ops.findIndex((o: any) => o.jog === 0) : -1); igual(f.jogs[0].vida, v0 - 5, 'pode ser em mim mesmo');
+});
+
+// regra genérica da família "revelar esse tanto e pôr no campo em levas" (revelarLevas): uma leva entra inteira, de TODOS os jogadores,
+// antes da leva seguinte começar (as Auras/encantamentos da 2ª leva chegam depois de qualquer criatura/terreno da 1ª)
+prova('regra: revelar e pôr no campo em levas', 'dois jogadores com criatura e encantamento: todos os da 1ª leva têm carimbo menor que todos os da 2ª', () => {
+  const e = cena({ grimorio: 0, campo: [...terrenos(8, 0), [0, IS], [1, 'Hill Giant'], [1, IS]], mao: [[0, WW], A] }); semEmbaralhar(() => conjWW(e));
+  const obs = e.campo.map((i: number) => e.objs[i]), ench = obs.filter((o: any) => o.n === IS), resto = obs.filter((o: any) => o.n !== IS);
+  igual(ench.length, 2); ok(Math.max(...resto.map((o: any) => o.ts)) < Math.min(...ench.map((o: any) => o.ts)), 'a 2ª leva depois da 1ª inteira');
 });
