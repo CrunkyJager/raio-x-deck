@@ -84,3 +84,11 @@ prova(VU, 'só quem deu dano nela: a outra que atacou o jogador fica', () => {
   atacaCom(e, u, { o: v.id }); atacaCom(e, h, { jog: 0 }); fecha(e, 'atacar'); ateFimCombate(e);
   ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'), 'o urso foi'); ok(noCampo(e, 1).includes('Hill Giant'), 'o gigante fica');
 });
+const ateMeuTurno = (e: any) => { const n = e.turno.n; for (let g = 0; g < 5000 && !e.fim; g++) { if (e.turno.ativo === 0 && e.turno.n > n) return; if (!e.perg) M.avancar(e); else passa(e); } throw new Error('não voltou ao meu turno'); };
+prova(VU, 'prazo: no meu turno seguinte o efeito acaba; no 2º ataque do oponente o urso fica', () => {
+  const e = vraskaMais1([[1, 'Grizzly Bears']]);
+  ateAtaqueDo(e, 1); fecha(e, 'atacar'); ateFimCombate(e); // 1º turno do oponente: não ataca
+  ateMeuTurno(e);
+  atacaVraska(e, 'Grizzly Bears');
+  ok(noCampo(e, 1).includes('Grizzly Bears'), 'o efeito já tinha acabado'); igual(objN(e, 0, VU).marc.loyalty, 4, 'levou 2');
+});
