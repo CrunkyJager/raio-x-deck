@@ -48,6 +48,7 @@ import './fx/proliferar'; import './fx/dobrar-marcadores'; import './fx/lealdade
 import './fx/jogo';
 import './fx/aproveitar';
 import './ia/terreno-basico';
+import './ia/dragar';
 import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
 import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)

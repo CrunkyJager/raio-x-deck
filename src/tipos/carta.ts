@@ -1109,6 +1109,7 @@ export interface RxFx {
     | 'dobrarReserva'
     | 'turnoExtra'
     | 'pularTurno'
+    | 'controlarTurno'
     | 'ganharJogo'
     | 'perderJogo'
     | 'regenerar'
@@ -3199,6 +3200,10 @@ export interface RxSubst {
    * dano com muda.prevenir: efeitos da própria substituição depois de prevenir; conta resultado = o dano prevenido (Bloatfly Swarm)
    */
   depois?: RxFxs;
+  /**
+   * controlarTurno: depois do turno controlado, o jogador tem um turno extra (Emrakul, the Promised End; CR 722)
+   */
+  extraDepois?: true;
   /**
    * ev ficha com muda.maisFicha: uma a mais POR ficha criada ("plus that many 1/1 Squirrels", Chatterfang)
    */

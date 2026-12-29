@@ -159,7 +159,7 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
       while (e.perg && !e.fim) {
         if (s.rodada > TMAX) break;
         if (e.campo.length > CAMPO_MAX) { campoCheio = true; break; }
-        M.responder(e, agentes[e.perg.j](e, e.perg)); nota();
+        M.responder(e, M.responderCom(e, agentes, e.perg)); nota();
       }
     } finally { M.ouvir(e, null); }
     if (s.rodada === 3 || s.rodada === 5) for (let j = 0; j < n; j++) st[j][s.rodada === 3 ? 'terrT3' : 'terrT5'] = terr(j);
@@ -184,19 +184,20 @@ export function novaSessao(Ds: any[], seed: number, cfg: any = {}) {
         // 16/12 ("quando perco a partida some sem tela"): você saiu e a mesa seguia lance a lance entre as IAs, sem nada
         // para você decidir (minutos de espera). Agora o resto corre sem narrar, só para saber quem vence (rodada.ts)
         if (humanos.length && humanos.every(j => e.jogs[j].saiu)) {
-          M.ouvir(e, null); jogarAteOFim(e, (ee: any, p: any) => agentes[p.j](ee, p), TMAX, s); notaSaidas(); M.ouvir(e, narrador.ouvinte); break;
+          M.ouvir(e, null); jogarAteOFim(e, (ee: any, p: any) => M.responderCom(ee, agentes, p), TMAX, s); notaSaidas(); M.ouvir(e, narrador.ouvinte); break;
         }
         if (e.campo.length > CAMPO_MAX_VIVO) { cheioVivo = true; break; }
         const p = e.perg;
         let k: number;
-        if (humanos.includes(p.j)) {
-          s.daVez = p.j;
+        const dec = M.decisor(e, p.j);   // 722: no turno controlado (Emrakul) quem responde é o controlador
+        if (humanos.includes(dec)) {
+          s.daVez = dec;
           const antes = perguntas.usadas();
           k = perguntas.humano(p);
           if (k === AJUSTOU) continue;   // ✎ ajuste manual: o motor já aplicou e devolveu a prioridade (ajuste.ts)
           // T09: a análise da partida clona o estado aqui (antes da resposta); n = a resposta da tela que decidiu (-1 = automática)
           if (cfg.aoHumano) cfg.aoHumano(e, p, k, perguntas.usadas() > antes ? antes : -1, { rodada: s.rodada, ultAtivo: s.ultAtivo, ultTurno: s.ultTurno });
-        } else k = agentes[p.j](e, p);
+        } else k = M.responderCom(e, agentes, p);
         M.responder(e, k);
       }
       narrador.despeja();

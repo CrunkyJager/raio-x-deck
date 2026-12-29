@@ -1816,6 +1816,7 @@
             "dobrarReserva",
             "turnoExtra",
             "pularTurno",
+            "controlarTurno",
             "ganharJogo",
             "perderJogo",
             "regenerar",
@@ -4633,6 +4634,10 @@
         "depois": {
           "$ref": "#/$defs/fxs",
           "description": "dano com muda.prevenir: efeitos da própria substituição depois de prevenir; conta resultado = o dano prevenido (Bloatfly Swarm)"
+        },
+        "extraDepois": {
+          "const": true,
+          "description": "controlarTurno: depois do turno controlado, o jogador tem um turno extra (Emrakul, the Promised End; CR 722)"
         },
         "porFicha": {
           "const": true,

@@ -64,8 +64,7 @@ M.rodar = (e: Estado, agentes: Record<number, Agente>, { maxPerguntas = 200000 }
   let n = 0;
   while (e.perg && !e.fim) {
     if (++n > maxPerguntas) throw new Error('partida não termina (perguntas demais)');
-    const ag = agentes[e.perg.j] || agentes[0];
-    M.responder(e, ag(e, e.perg));
+    M.responder(e, M.responderCom(e, agentes, e.perg));   // 722: no turno controlado, decide o controlador
   }
   return e;
 };
