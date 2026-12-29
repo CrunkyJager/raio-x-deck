@@ -31,6 +31,7 @@ const GB = 'Grizzly Bears', HG = 'Hill Giant', FO = 'Forest', WA = 'Wastes';
 
 // ───────── Ardenn, Intrepid Archaeologist: {2}{W} Kor Batedor lendário 2/2, parceiro; no início do combate no seu turno, você pode anexar qualquer número de Auras e Equipamentos que controla a um permanente ou jogador alvo.
 const AR = 'Ardenn, Intrepid Archaeologist', BS = 'Bonesplitter', BU = 'Bear Umbra';
+const xMax = (p: any) => p.tipo === 'x' ? 0 : -1;   // X vem em ordem decrescente: 0 = o maior que cabe
 const RAT = 'Rancor';
 const ficha = (e: any, j: number, sub: string[], velha = false) => { const f = M.criarFicha(e, j, { pt: [1, 1], cores: 'G', tipos: ['Creature'], sub } as any); if (velha) f.tEntrou = e.turno.n - 2; return f; };
 const marc = (o: any, k = '+1/+1') => (o.marc as any)?.[k] || 0;
@@ -317,4 +318,162 @@ prova("Karametra's Acolyte", 'o {G} dela paga conjuração de verdade ({G} paga 
 });
 prova("Karametra's Acolyte", 'enjoada (recém-entrada) não vira para mana; só 1 {T} por turno', () => {
   const e = cena({ campo: [[0, KA, { obj: { doente: true } }]], mao: [A] }); const o = objN(e, 0, KA); const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id); ok(ps.length === 0 || ps.every((x: any) => x.pacotes.length === 0), 'enjoada não produz');
+});
+
+
+// ───────── Mindsplice Apparatus: {3}{U} artefato com lampejo; no início da sua manutenção ponha um marcador de óleo; as instantâneas e feitiços que você conjura custam {1} a menos por marcador de óleo.
+const MA = 'Mindsplice Apparatus';
+const oleo = (e: any) => marc(objN(e, 0, MA), 'oil');
+prova('Mindsplice Apparatus', 'artefato {3}{U} com lampejo (conjuro no turno do oponente); entra sem marcador', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), [0, 'Island']], mao: [[0, MA], A] }); ok(M.temKw(e, e.objs[e.jogs[0].zonas.mao[0]], 'lampejo') || M.temKw(e, e.objs[e.jogs[0].zonas.mao.find((i: number) => e.objs[i].n === MA)], 'lampejo'), 'lampejo');
+  andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'turno do oponente'); ok(podeConjurar(e, MA), 'posso conjurar no turno dele'); conj(e, MA); resolveTudo(e); const o = objN(e, 0, MA); ok(o && M.temTipo(e, o, 'Artifact')); igual(oleo(e), 0, 'sem marcador');
+  const f = cena({ campo: [...terrenos(3, 0, WA)], mao: [[0, MA], A] }); ok(!podeConjurar(f, MA), 'sem {U} não');
+});
+prova('Mindsplice Apparatus', 'um marcador de óleo em CADA manutenção MINHA (não na do oponente)', () => {
+  const e = cena({ campo: [[0, MA]], mao: [A] }); igual(oleo(e), 0); segue(e); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); andaAte(e, 'compra'); igual(oleo(e), 0, 'a manutenção dele não conta');
+  andaAte(e, 'manutencao'); igual(e.turno.ativo, 0, 'minha manutenção'); andaAte(e, 'compra'); igual(oleo(e), 1, 'um marcador'); andaAte(e, 'manutencao'); andaAte(e, 'compra'); andaAte(e, 'manutencao'); andaAte(e, 'compra'); igual(oleo(e), 2, 'e outro no turno seguinte');
+});
+prova('Mindsplice Apparatus', 'instantânea/feitiço custa {1} a menos por marcador: Time Stretch {8}{U}{U} com 3 marcadores custa 7; só o genérico diminui ({R} do Mortars fica)', () => {
+  const mk = (n: number, q: number, carta: string, terr: any[]) => { const e = cena({ campo: [[0, MA], ...terr, [1, HG]], mao: [[0, carta], A] }); objN(e, 0, MA).marc = { oil: n } as any; return podeConjurar(e, carta); };
+  ok(mk(3, 7, TS, [...terrenos(5, 0, WA), ...terrenos(2, 0, 'Island')]), '7 manas com 3 marcadores'); ok(!mk(3, 6, TS, [...terrenos(4, 0, WA), ...terrenos(2, 0, 'Island')]), '6 manas não'); ok(!mk(0, 7, TS, [...terrenos(5, 0, WA), ...terrenos(2, 0, 'Island')]), 'sem marcador 7 não');
+  ok(mk(1, 1, MM, [[0, 'Mountain']]), 'Mortars {1}{R} com 1 marcador: só {R}'); ok(!mk(1, 1, MM, [[0, WA]]), 'o {R} não é reduzido'); ok(mk(5, 1, MM, [[0, 'Mountain']]), 'marcadores demais não passam de zero'); ok(!mk(0, 1, MM, [[0, 'Mountain']]), 'sem marcador precisa de 2');
+});
+prova('Mindsplice Apparatus', 'a redução vale na hora de pagar: Mortars com 1 marcador e uma Montanha mata o Gigante; sobrecarga {3}{R}{R}{R} com 3 marcadores custa {R}{R}{R}; criatura não é reduzida', () => {
+  const e = cena({ campo: [[0, MA], [0, 'Mountain'], [1, HG]], mao: [[0, MM], A] }); objN(e, 0, MA).marc = { oil: 1 } as any; joga(e, MM, alvoN(e, HG, 1)); ok(cemit(e, 1).includes(HG), 'Gigante morreu pagando só {R}');
+  const f = cena({ campo: [[0, MA], ...terrenos(3, 0, 'Mountain'), [1, HG], [1, GB]], mao: [[0, MM], A] }); objN(f, 0, MA).marc = { oil: 3 } as any; joga(f, MM, sobre); igual(noCampo(f, 1).filter((n: string) => n !== 'Wastes'), [], 'sobrecarga com {R}{R}{R}');
+  const g = cena({ campo: [[0, MA], ...terrenos(3, 0, 'Mountain')], mao: [[0, HG], A] }); objN(g, 0, MA).marc = { oil: 3 } as any; ok(!podeConjurar(g, HG), 'Hill Giant {3}{R} continua custando 4');
+});
+
+
+// ───────── Mirror Room // Fractured Realm: sala {2}{U} (ao destrancar: ficha cópia de criatura minha, também Reflection) // {5}{U}{U} (habilidade desencadeada de permanente minha dispara uma vez a mais).
+const MR = 'Mirror Room', SA = 'Serra Angel', EV = 'Elvish Visionary';
+const sala = (e: any) => e.objs[e.campo.find((i: number) => e.objs[i].n === MR)];
+const conjSala = (e: any, face: 'esq' | 0, f = (_p: any) => -1) => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MR && o.face === face); resolveTudo(e, f); };
+const destranca = (e: any, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'destrancar' && e.objs[o.id].n === MR); resolveTudo(e, f); };
+const copias = (e: any) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0);
+prova('Mirror Room', 'Mirror Room {2}{U}: ao destrancar crio uma ficha cópia da criatura alvo minha (Serra Angel), também Reflection e voando; a original fica', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island'), [0, SA]], mao: [[0, MR], A] }); conjSala(e, 'esq'); igual([sala(e).portas.e, sala(e).portas.d], [true, false], 'só a esquerda destrancada');
+  const c = copias(e); igual(c.length, 1, 'uma ficha'); const d = M.dadoDe(e, c[0]); igual(c[0].n, SA); ok(d.sub.includes('Reflection') && d.sub.includes('Angel'), 'Angel Reflection: ' + d.sub); ok(M.temKw(e, c[0], 'voar')); igual(pt(e, c[0]), [4, 4]); ok(noCampo(e, 0).filter((n: string) => n === SA).length === 2, 'original e cópia');
+});
+prova('Mirror Room', 'alvo só criatura MINHA: com criaturas dos dois lados a pergunta só oferece as minhas; sem criatura minha a sala entra e nada é criado', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island'), [0, SA], [0, GB], [1, HG]], mao: [[0, MR], A] }); M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === MR && o.face === 'esq'); ok(e.perg.tipo === 'alvo', 'pede alvo'); igual(e.perg.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n).sort(), [GB, SA], 'só as minhas');
+  const f = cena({ campo: [...terrenos(3, 0, 'Island'), [1, HG]], mao: [[0, MR], A] }); conjSala(f, 'esq'); ok(noCampo(f, 0).includes(MR), 'a sala entrou'); igual(copias(f).length, 0, 'nada criado');
+});
+prova('Mirror Room', 'a cópia de Elvish Visionary é Reflection Elfo 1/1 e, ao entrar, o gatilho dela compra uma carta (+1 −1 da sala)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Island'), [0, EV]], mao: [[0, MR], A] }); const m = mao(e); conjSala(e, 'esq'); const c = copias(e); igual(c.length, 1); igual(c[0].n, EV); ok(M.dadoDe(e, c[0]).sub.includes('Reflection') && M.dadoDe(e, c[0]).sub.includes('Elf'));
+  igual(pt(e, c[0]), [1, 1]); igual(mao(e), m - 1 + 1, 'a ficha entra e o gatilho "ao entrar" da Visionary dispara (cópia entrando compra 1): +1 −1 da sala');
+});
+prova('Mirror Room', 'Fractured Realm {5}{U}{U}: só a porta direita; a "ao destrancar" da esquerda NÃO dispara (nenhuma cópia) e a sala dobra gatilhos meus (Visionary compra 2)', () => {
+  const e = cena({ campo: [...terrenos(7, 0, 'Island'), [0, GB], ...terrenos(2, 0, FO)], mao: [[0, MR], [0, EV], A] }); conjSala(e, 0); igual([sala(e).portas.e, sala(e).portas.d], [false, true], 'só a direita'); igual(copias(e).length, 0, 'sem cópia');
+  const m = mao(e); joga(e, EV); igual(mao(e), m - 1 + 2, 'saiu a Visionary e comprei duas');
+  const c = cena({ campo: [...terrenos(2, 0, FO)], mao: [[0, EV], A] }); const c0 = mao(c); joga(c, EV); igual(mao(c), c0, 'controle: sem a sala compra uma');
+});
+prova('Mirror Room', 'destrancar a esquerda depois (sorcery, {2}{U}) com Fractured Realm já aberta: o "ao destrancar" é gatilho de permanente minha e dispara DUAS vezes (duas cópias)', () => {
+  const e = cena({ campo: [...terrenos(10, 0, 'Island'), [0, SA]], mao: [[0, MR], A] }); conjSala(e, 0); igual(copias(e).length, 0); destranca(e, alvoN(e, SA, 0)); igual([sala(e).portas.e, sala(e).portas.d], [true, true], 'as duas abertas'); igual(copias(e).length, 2, 'duas fichas: o gatilho disparou a mais');
+});
+prova('Mirror Room', 'destrancar a direita depois paga {5}{U}{U} e não cria cópia; a sala já com a esquerda aberta só tem uma ficha', () => {
+  const e = cena({ campo: [...terrenos(10, 0, 'Island'), [0, SA]], mao: [[0, MR], A] }); conjSala(e, 'esq'); igual(copias(e).length, 1); destranca(e); igual([sala(e).portas.e, sala(e).portas.d], [true, true]); igual(copias(e).length, 1, 'continua uma só');
+});
+
+
+// ───────── Unholy Annex // Ritual Chamber: sala {2}{B} (no seu final: compre uma; com Demônio cada oponente perde 2 e você ganha 2; senão você perde 2) // {3}{B}{B} (ao destrancar: Demônio 6/6 preto com voar).
+const UA = 'Unholy Annex';
+const noFinal = (e: any) => { andaAte(e, 'final'); andaAte(e, 'limpeza'); };
+const conjAnnex = (e: any, face: 'esq' | 0) => { M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === UA && o.face === face); resolveTudo(e); };
+const salaA = (e: any) => e.objs[e.campo.find((i: number) => e.objs[i].n === UA)];
+prova('Unholy Annex', 'metade {2}{B}: entra só com a esquerda aberta; no MEU final compro uma e, sem Demônio, perco 2 (o oponente nada)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Swamp'), mao: [[0, UA], A] }); conjAnnex(e, 'esq'); ok(M.temTipo(e, salaA(e), 'Enchantment') && M.dadoDe(e, salaA(e)).sub.includes('Room')); igual([salaA(e).portas.e, salaA(e).portas.d], [true, false]);
+  const m = mao(e); noFinal(e); igual(mao(e), m + 1, 'comprei'); igual([vida(e, 0), vida(e, 1)], [38, 40], 'perdi 2');
+});
+prova('Unholy Annex', 'com um Demônio meu: cada oponente perde 2 e eu ganho 2, e não perco; Demônio do oponente não vale', () => {
+  const e = cena({ campo: [...terrenos(3, 0, 'Swamp'), [0, 'Archfiend of Ifnir', { obj: { doente: true } }]], mao: [[0, UA], A] }); conjAnnex(e, 'esq'); noFinal(e); igual([vida(e, 0), vida(e, 1)], [42, 38]);
+  const f = cena({ campo: [...terrenos(3, 0, 'Swamp'), [1, 'Archfiend of Ifnir']], mao: [[0, UA], A] }); conjAnnex(f, 'esq'); noFinal(f); igual([vida(f, 0), vida(f, 1)], [38, 40], 'Demônio dele não conta');
+});
+prova('Unholy Annex', 'só no MEU final: no final do turno do oponente não compro nem perco vida', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Swamp'), mao: [[0, UA], A] }); conjAnnex(e, 'esq'); noFinal(e); const m = mao(e), v = vida(e, 0); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); andaAte(e, 'final'); andaAte(e, 'limpeza'); igual(mao(e), m, 'sem compra'); igual(vida(e, 0), v, 'sem perda');
+});
+prova('Unholy Annex', 'Ritual Chamber {3}{B}{B}: ao destrancar cria um Demônio 6/6 preto com voar; com só a direita aberta a metade do final NÃO age (sala da esquerda trancada)', () => {
+  const e = cena({ campo: terrenos(5, 0, 'Swamp'), mao: [[0, UA], A] }); conjAnnex(e, 0); igual([salaA(e).portas.e, salaA(e).portas.d], [false, true]); const f = fichas(e); igual(f.length, 1, 'uma ficha'); igual(pt(e, f[0]), [6, 6]); ok(M.temKw(e, f[0], 'voar'), 'voar'); ok(M.dadoDe(e, f[0]).sub.includes('Demon')); igual(M.dadoDe(e, f[0]).cores, 'B');
+  const m = mao(e); noFinal(e); igual(mao(e), m, 'esquerda trancada: sem compra'); igual([vida(e, 0), vida(e, 1)], [40, 40], 'sem dreno');
+});
+prova('Unholy Annex', 'destrancar a outra metade depois ({3}{B}{B} como feitiço): cria o Demônio e o final passa a drenar (compro, oponente −2, eu +2)', () => {
+  const e = cena({ campo: terrenos(8, 0, 'Swamp'), mao: [[0, UA], A] }); conjAnnex(e, 'esq'); igual(fichas(e).length, 0); e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'destrancar' && e.objs[o.id].n === UA); resolveTudo(e);
+  igual([salaA(e).portas.e, salaA(e).portas.d], [true, true]); igual(fichas(e).length, 1, 'Demônio criado'); const m = mao(e); noFinal(e); igual(mao(e), m + 1); igual([vida(e, 0), vida(e, 1)], [42, 38]);
+});
+
+
+// ───────── Doppelgang: {X}{X}{X}{G}{U} feitiço; para cada um de X permanentes alvo, crie X fichas que são cópias desse permanente.
+const DG = 'Doppelgang';
+prova('Doppelgang', 'X=1 (5 manas {G}{U}+3): uma cópia do permanente alvo; o original fica', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), [0, FO], [0, 'Island'], [0, HG]], mao: [[0, DG], A] }); joga(e, DG, ou(xMax, alvoN(e, HG, 0))); ok(cemit(e).includes(DG)); igual(todos(e, 0, HG).length, 2, 'original + cópia'); igual(fichas(e).filter((o: any) => o.n === HG).length, 1);
+});
+reprovada('Doppelgang', 'X=2 (8 manas): dois alvos (um meu, um do oponente) e DUAS cópias de cada, todas sob o MEU controle', 'o banco só copia o 1º alvo (fx ficha com em alvo 0): com X=2 o 2º permanente alvo não ganha cópia nenhuma (só 2 fichas do Urso, 0 do Gigante)', () => {
+  const e = cena({ campo: [...terrenos(6, 0, WA), [0, FO], [0, 'Island'], [0, GB], [1, HG]], mao: [[0, DG], A] }); const ordem = [GB, HG];
+  joga(e, DG, (p: any) => { if (p.tipo === 'x') return 0; if (p.tipo === 'alvo') { const n = ordem.shift(); return n ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1; } return -1; });
+  const f = fichas(e); igual(f.filter((o: any) => o.n === GB).length, 2, 'duas cópias do Urso'); igual(f.filter((o: any) => o.n === HG).length, 2, 'duas cópias do Gigante'); ok(f.every((o: any) => o.ctrl === 0), 'minhas'); igual(todos(e, 1, HG).length, 1, 'o Gigante dele segue um só');
+});
+prova('Doppelgang', 'X=0 custa só {G}{U}: nenhum alvo e nenhuma cópia; cópia de terreno também vale (Floresta)', () => {
+  const e = cena({ campo: [[0, FO], [0, 'Island'], [0, GB]], mao: [[0, DG], A] }); joga(e, DG, (p: any) => p.tipo === 'x' ? p.ops.length - 1 : -1); igual(fichas(e).length, 0, 'X=0: sem fichas'); ok(cemit(e).includes(DG));
+  const f = cena({ campo: [...terrenos(3, 0, WA), [0, FO], [0, 'Island']], mao: [[0, DG], A] }); joga(f, DG, ou(xMax, alvoN(f, FO, 0))); igual(fichas(f).filter((o: any) => o.n === FO).length, 1, 'ficha de Floresta'); ok(M.temTipo(f, fichas(f)[0], 'Land'), 'é terreno');
+});
+prova('Doppelgang', 'sem {G} ou sem {U} não conjura', () => {
+  const a = cena({ campo: [...terrenos(3, 0, WA), [0, FO], [0, FO], [0, HG]], mao: [[0, DG], A] }); ok(!podeConjurar(a, DG), 'sem azul'); const b = cena({ campo: [...terrenos(3, 0, WA), [0, 'Island'], [0, 'Island'], [0, HG]], mao: [[0, DG], A] }); ok(!podeConjurar(b, DG), 'sem verde');
+});
+
+
+// ───────── Impostor Syndrome: {4}{U}{U} encantamento; sempre que uma criatura NÃO-ficha sua causar dano de combate a um jogador, crie uma ficha que é cópia dela, exceto que não é lendária.
+const IS = 'Impostor Syndrome', GI = 'Gimli of the Glittering Caves';
+const copiasDe = (e: any, n: string) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0 && o.n === n);
+const MOTIVO_IS = 'o gatilho não dispara: a criatura não-ficha minha causa dano de combate ao jogador (oponente perde a vida) e nenhuma ficha cópia é criada (banco: dano/combate/aJogador com quem {Creature, ficha:false, ctrl:voce} e copiaDe doEvento)';
+prova('Impostor Syndrome', 'encantamento {4}{U}{U}: conjura com 6 manas e dois azuis; com um {U} só não', () => {
+  const a = cena({ campo: [...terrenos(4, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, IS], A] }); joga(a, IS); ok(noCampo(a, 0).includes(IS)); ok(M.temTipo(a, objN(a, 0, IS), 'Enchantment'));
+  const b = cena({ campo: [...terrenos(5, 0, WA), ...terrenos(1, 0, 'Island')], mao: [[0, IS], A] }); ok(!podeConjurar(b, IS), 'com um {U} só não');
+});
+reprovada('Impostor Syndrome', 'Urso (não-ficha) causa dano de combate ao jogador: cria uma ficha cópia dele (2/2), sob meu controle; o oponente perde 2', MOTIVO_IS, () => {
+  const e = cena({ campo: [[0, IS], [0, GB, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GB]); igual(vida(e, 1), 38); igual(copiasDe(e, GB).length, 1, 'uma ficha'); igual(pt(e, copiasDe(e, GB)[0]), [2, 2]); igual(todos(e, 0, GB).length, 2);
+});
+reprovada('Impostor Syndrome', 'ficha (criatura-ficha minha) NÃO dispara; bloqueada (dano só na criatura) também não; duas atacantes não-ficha geram uma cópia cada', MOTIVO_IS, () => {
+  const e = cena({ campo: [[0, IS], [0, GB, { obj: { doente: false } }], [0, HG, { obj: { doente: false } }]], mao: [A] }); const f = ficha(e, 0, ['Elf'], true); f.doente = false; segue(e); ataca(e, [GB, HG, f.n]);
+  igual(copiasDe(e, GB).length, 1); igual(copiasDe(e, HG).length, 1); igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && M.dadoDe(e, o).sub?.includes('Elf')).length, 1, 'a ficha atacante não gerou cópia');
+});
+reprovada('Impostor Syndrome', 'a cópia de criatura lendária NÃO é lendária (Gimli, golpe duplo = dois danos = duas cópias, as três coexistem)', MOTIVO_IS, () => {
+  const e = cena({ campo: [[0, IS], [0, GI, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GI]); const c = copiasDe(e, GI); igual(c.length, 2, 'golpe duplo = duas fichas'); ok(c.every((o: any) => !M.dadoDe(e, o).super?.includes('Legendary')), 'não lendárias'); ok(M.dadoDe(e, objN(e, 0, GI)).super.includes('Legendary')); igual(todos(e, 0, GI).length, 3);
+});
+
+
+// ───────── Dragon Mage: {5}{R}{R} Dragão Mago 5/5 com voar; sempre que causar dano de combate a um jogador, cada jogador descarta a mão e compra sete cartas.
+const DM = 'Dragon Mage';
+prova('Dragon Mage', 'Dragão Mago 5/5 voador de {5}{R}{R}; sem {R}{R} não conjura', () => {
+  const e = cena({ campo: [...terrenos(5, 0, WA), ...terrenos(2, 0, 'Mountain')], mao: [[0, DM], A] }); joga(e, DM); const o = objN(e, 0, DM); igual(pt(e, o), [5, 5]); ok(kw(e, o, 'voar'), 'voar'); ok(M.dadoDe(e, o).sub.includes('Dragon') && M.dadoDe(e, o).sub.includes('Wizard'));
+  const f = cena({ campo: [...terrenos(6, 0, WA), ...terrenos(1, 0, 'Mountain')], mao: [[0, DM], A] }); ok(!podeConjurar(f, DM), 'um {R} só não');
+});
+prova('Dragon Mage', 'dano de combate ao jogador: cada jogador descarta a mão toda e compra sete (eu e o oponente, que tinha 2 cartas)', () => {
+  const e = cena({ campo: [[0, DM, { obj: { doente: false } }]], mao: [[0, GB], [0, HG], A] }); e.por(1, 'Shock', { zona: 'mao' }); e.por(1, 'Opt', { zona: 'mao' }); segue(e); ataca(e, [DM]); igual(vida(e, 1), 35, '5 de dano');
+  igual(mao(e, 0), 7, 'comprei sete'); igual(mao(e, 1), 7, 'ele comprou sete'); ok(cemit(e).includes(GB) && cemit(e).includes(HG) && cemit(e).includes('Ornithopter'), 'minha mão antiga no cemitério'); ok(cemit(e, 1).includes('Shock') && cemit(e, 1).includes('Opt'), 'a dele também'); ok(!naZona(e, 0, 'mao').includes(GB));
+});
+prova('Dragon Mage', 'mão vazia também compra sete; bloqueada por criatura (sem dano ao jogador) não dispara', () => {
+  const e = cena({ campo: [[0, DM, { obj: { doente: false } }]], mao: [] }); segue(e); ataca(e, [DM]); igual(mao(e, 0), 7); igual(mao(e, 1), 7);
+  const f = cena({ campo: [[0, DM, { obj: { doente: false } }], [1, 'Serra Angel']], mao: [[0, GB], A] }); segue(f); ate(f, 'atacar'); atacaCom(f, objN(f, 0, DM)); fecha(f, 'atacar'); andaAte(f, 'principal2', (p: any) => p.tipo === 'bloquear' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'bloquear')) : -1);
+  igual(mao(f, 0), 2, 'minha mão intacta'); igual(mao(f, 1), 0, 'a dele também'); igual(vida(f, 1), 40);
+});
+
+
+// ───────── Lifeblood Hydra: {X}{G}{G}{G} Hidra 0/0 com atropelar; entra com X marcadores +1/+1; quando morrer, ganhe vida e compre cartas iguais ao seu poder.
+prova('Lifeblood Hydra', 'X=2 (5 manas): entra com dois marcadores = 2/2 com atropelar; Hydra de X maior é maior (X=3 → 3/3)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, WA), ...terrenos(3, 0, FO)], mao: [[0, LH], A] }); joga(e, LH, xMax); const o = objN(e, 0, LH); igual(mais1(o), 2, 'dois marcadores'); igual(pt(e, o), [2, 2]); ok(kw(e, o, 'atropelar'), 'atropelar'); ok(M.dadoDe(e, o).sub.includes('Hydra'));
+  const f = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(3, 0, FO)], mao: [[0, LH], A] }); joga(f, LH, xMax); igual(pt(f, objN(f, 0, LH)), [3, 3]); const g = cena({ campo: [...terrenos(2, 0, FO)], mao: [[0, LH], A] }); ok(!podeConjurar(g, LH), 'sem {G}{G}{G} não');
+});
+const xN = (n: number) => (p: any) => p.tipo === 'x' ? Math.max(0, p.ops.length - 1 - n) : -1;   // X vem em ordem decrescente: o último é 0
+const mata = (e: any, alvo: string) => { joga(e, 'Doom Blade', alvoN(e, alvo, 0)); resolveTudo(e); };
+prova('Lifeblood Hydra', 'ao morrer: ganho vida e compro cartas iguais ao poder (X=3 → 3/3: +3 vida, +3 cartas)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(3, 0, FO), [0, 'Swamp'], [0, 'Swamp']], mao: [[0, LH], [0, 'Doom Blade'], A] }); joga(e, LH, xN(3)); igual(pt(e, objN(e, 0, LH)), [3, 3]); const m = mao(e), v = vida(e, 0);
+  mata(e, LH); ok(cemit(e).includes(LH), 'morreu'); igual(vida(e, 0), v + 3, '+3 de vida'); igual(mao(e), m - 1 + 3, 'saiu o Doom Blade e comprei 3');
+});
+prova('Lifeblood Hydra', 'o poder é o que ela tem ao morrer: marcadores a mais contam (X=1 + 2 marcadores = 3 → +3 vida, +3 cartas)', () => {
+  const e = cena({ campo: [...terrenos(3, 0, FO), [0, 'Swamp'], [0, 'Swamp'], [0, 'Swamp'], [0, 'Forest']], mao: [[0, LH], [0, 'Doom Blade'], [0, 'Giant Growth'], A] }); joga(e, LH, xN(1)); igual(pt(e, objN(e, 0, LH)), [1, 1]);
+  objN(e, 0, LH).marc = { '+1/+1': 3 } as any; igual(pt(e, objN(e, 0, LH)), [3, 3]); const m = mao(e), v = vida(e, 0); mata(e, LH); igual(vida(e, 0), v + 3, 'poder 3'); igual(mao(e), m - 1 + 3);
+});
+prova('Lifeblood Hydra', 'sem marcadores (X=0) é 0/0 e morre na hora: ganho 0 e compro 0; exilada pelo Swords não "morre": nenhuma carta e nenhuma vida da Hydra', () => {
+  const e = cena({ campo: terrenos(3, 0, FO), mao: [[0, LH], A] }); const m = mao(e), v = vida(e, 0); joga(e, LH, xN(0)); M.abe(e); resolveTudo(e); ok(cemit(e).includes(LH), 'morreu'); igual(vida(e, 0), v); igual(mao(e), m - 1, 'só saiu a Hydra (nada comprado)');
+  const f = cena({ campo: [...terrenos(3, 0, FO), [0, WA], [0, WA], [0, WA], [0, 'Plains']], mao: [[0, LH], [0, 'Swords to Plowshares'], A] }); joga(f, LH, xN(2)); const m2 = mao(f), v2 = vida(f, 0); joga(f, 'Swords to Plowshares', alvoN(f, LH, 0)); resolveTudo(f); ok(exilio(f).includes(LH), 'exilada'); igual(mao(f), m2 - 1, 'nada comprado'); igual(vida(f, 0), v2 + 2, 'só os 2 de vida do Swords (poder 2)');
 });
