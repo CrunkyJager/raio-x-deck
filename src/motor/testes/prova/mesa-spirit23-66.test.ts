@@ -163,7 +163,7 @@ prova(BA, 'Baldin ataca com 2 cartas na mão: ele e o Storm Crow ganham +0/+2; n
   igual(pt(e, objN(e, 0, BA)), [0, 9], 'Baldin 0/9');
   igual(pt(e, objN(e, 0, CROW)), [1, 4], 'Storm Crow 1/4'); igual(vida(e, 1), v1 - 13, 'bateram pela resistência: 9 + 4');
 });
-reprovada(BA, 'no turno do oponente o Storm Crow (1/2) dele bate pelo poder: perco 1', 'o motor ignora o se {turno: seu} da estática danoPelaResist (estado/dano-combate.ts segueResist): no turno do oponente também bate pela resistência (perdi 2)', () => {
+prova(BA, 'no turno do oponente o Storm Crow (1/2) dele bate pelo poder: perco 1', () => {
   const e = cena({ campo: [[0, BA], [1, CROW]] }); const v0 = vida(e, 0);
   e.turno.ativo = 1; ate(e, 'atacar'); atacaCom(e, objN(e, 1, CROW), { jog: 0 }); fecha(e, 'atacar'); andaAte(e, 'principal2');
   igual(vida(e, 0), v0 - 1);
