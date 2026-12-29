@@ -1,7 +1,7 @@
 // src/motor/fx/temporario.ts — op efeitoTemporario (CR 611.2b, 114.4): estáticas, substituições e gatilhos com prazo
 // ("neste turno", "até o seu próximo turno", emblema). Saiu de fx/permanentes.ts e efeitos.ts na T18 (02/12/2026).
 // O efeito vai para e.efTemp; quem lê cada estática está anotado no tempEstOk.
-import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho, type Perguntar, type EfTemp } from '../nucleo';
+import { M, type Ctx, type Efeito, type Estado, type Estatica, type Obj, type Subst, type Gatilho, type Perguntar, type EfTemp, type Ativada } from '../nucleo';
 import { H, tipoSubst, objsDe, jogsDe } from '../efeitos';
 
 const ehFiltro = (a: unknown): a is Record<string, unknown> => !!a && typeof a === 'object' && M.filtroOk(a);
@@ -51,7 +51,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
     // Tarrian's Journal (limite 1), Walk-In Closet (exilaAoSair), emblema do Wrenn: pilha/permissoes.ts
     case 'podeJogar': return f.em === undefined && (s.de === 'cemiterio' || (s.de === 'grimorio' && s.afeta?.topo === true))
       && ehFiltro(s.afeta) && so('de', 'limite', 'exilaAoSair', 'soConjurar', 'aoJogar')
-      && (s.aoJogar === undefined || (Array.isArray(s.aoJogar) && s.aoJogar.length > 0 && M.fxSuportado(s.aoJogar as any)))   // "if you do, it enters with…" (The Tomb of Aclazotz): pilha/ao-jogar.ts
+      // aoJogar: "if you do, it enters with…" (The Tomb of Aclazotz): pilha/ao-jogar.ts
+      && (s.aoJogar === undefined || (Array.isArray(s.aoJogar) && s.aoJogar.length > 0 && M.fxSuportado(s.aoJogar as any)))
       && (s.limite === undefined || s.limite === 1) && (s.exilaAoSair === undefined || s.exilaAoSair === true);
     // retrace/fuga dados ao cemitério por emblema (Wrenn and Six) ou até o fim do turno (Grim Captain's Locker): M.fugaTemp
     case 'darRetrace': case 'darFuga': return f.em === undefined && ehFiltro(s.afeta) && so('exilar', 'custo', 'se')
@@ -147,17 +148,29 @@ M.atkFonte = (e: Estado, o: Obj) => {
   });
   return r ? r.t.este.id : undefined;
 };
+// emblema com habilidade ativada (114.4, 113.6: a habilidade de um emblema funciona na zona de comando): vira um objeto
+// na zona de comando em e.emblemas, fora das zonas do jogador (não é carta, nem comandante: nada o mira, conta ou move).
+// A prioridade (pilha/prioridade.ts) oferece as atv dele ao dono; ele é a fonte (o dano do Karn é do emblema).
+const atvEmbOk = (a: Ativada) => !!a && typeof a === 'object' && !!a.custo && Array.isArray(a.fx) && a.fx.length > 0 && a.lealdade === undefined
+  && (a.zona === undefined || a.zona === 'comando');
+function criarEmblema(e: Estado, j: number, n: string, atv: Ativada[]) {
+  const id = e.prox++, o = { id, n, dono: j, ctrl: j, zona: 'comando' as const, ts: ++e.ts, dano: 0, marc: {} as any, cmd: false, emb: true,
+    ficha: { n, tipos: [], cores: '', vm: 0, atv: atv.map(a => ({ ...a, zona: 'comando' as const })) } } as Partial<Obj> as Obj;
+  e.objs[id] = o; (e.emblemas || (e.emblemas = [])).push(id);
+  return o;
+}
 M.efTempVivos = (e: Estado) => { const l = e.efTemp || []; return l.some(t => t.enq) ? l.filter(t => enqVale(e, t)) : l; };
 
 Object.assign(H, {
   // estáticas de regra que valem até o fim do turno ou até o próximo turno de quem fez (CR 611.2b): e.efTemp (estado.ts)
   efeitoTemporario: {
-    campos: ['dura', 'est', 'subst', 'emblema', 'gat', 'proximaMagica'],
+    campos: ['dura', 'est', 'subst', 'emblema', 'gat', 'proximaMagica', 'atv'],
     qtd: (q: unknown) => q === undefined,
     ok: (f: Efeito) => quemOk(f) && ['fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'sempre', 'proximoTurnoDele'].includes(f.dura)
       && (f.dura !== 'proximoTurnoDele' || (f.quem === 'alvoJogador' && !f.emblema && !f.proximaMagica))
       && (f.em === undefined || f.em === 'este' || f.em === 'anterior' || (f.em && typeof f.em.alvo === 'number'))
-      && ((f.est || []).length + (f.subst || []).length + (f.gat || []).length) > 0
+      && ((f.est || []).length + (f.subst || []).length + (f.gat || []).length + (f.atv || []).length) > 0
+      && (f.atv === undefined || (f.emblema === true && f.dura === 'sempre' && Array.isArray(f.atv) && f.atv.every(atvEmbOk)))   // Karn −7
       && (f.est || []).every((s: Estatica) => tempEstOk(s, f)) && (f.subst || []).every((s: Subst) => substOkT(f, s))
       && proxOk(f) && (f.gat || []).every((g: Gatilho) => gatOkT(f, g)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar) {
@@ -184,8 +197,10 @@ Object.assign(H, {
           // 611.2c fora do campo: só as cartas que já estão lá (Will of the Jeskai, Past in Flames)
           : { ...x, _presos: M.objetosQue(e, x.afeta, ctx).map(o => ({ id: o.id, ts: o.ts })) });
       for (let i = 0; i < est.length; i++) est[i] = M.fixarNome(e, est[i], ctx);   // nome 'escolhido' fica gravado (nomear.ts)
-      if (!est.length && !subst.length && !(f.gat || []).length) return;
+      if (!est.length && !subst.length && !(f.gat || []).length && !(f.atv || []).length) return;
       const ctrl = QUEM_JOG.includes(f.quem) ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
+      if ((f.atv || []).length) criarEmblema(e, ctrl, n, f.atv);
+      if (!est.length && !subst.length && !(f.gat || []).length) return;
       const fim = f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'sempre' ? 'nunca'   // 'sempre': resto da partida / emblema (114)
         : f.dura === 'fimProximoTurnoSeu' ? M.fimDe(e, ctx.voce) : ctx.voce;
       const prox = f.proximaMagica ? { proxMag: true, mag: null } : {};

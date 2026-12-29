@@ -90,7 +90,8 @@ const alvosUsados0 = (fx: Efeito[]) => {
     if (!v || typeof v !== 'object') return; if (Array.isArray(v)) { v.forEach(anda); return; }
     for (const x of [v.alvo, v.jogAlvo, v.naoAlvo, v.ehAlvo]) if (typeof x === 'number') s.add(x);   // gatilho temporário (Great Train Heist); Avatar's Wrath
     if (typeof v.ev === 'string' && Array.isArray(v.alvos)) return;   // gatilho com alvos próprios (emblema do Tezzeret): escolhe ao disparar (603.3d)
-    for (const k in v) if (k !== 'modos' && k !== 'habil' && !(k === 'quando' && v.op === 'reflexo')) {   // reflexo (603.12) e habil (Sorin −8): alvos próprios
+    // reflexo (603.12), habil (Sorin −8) e atv do emblema (Karn −7): alvos próprios
+    for (const k in v) if (k !== 'modos' && k !== 'habil' && !(k === 'quando' && v.op === 'reflexo') && !(k === 'atv' && v.op === 'efeitoTemporario')) {
       // a ficha também tem (as habilidades dela, 111.4), mas o resto do token conta: copiaDe {alvo} (Twinflame, 601.2f)
       if (k === 'token' && v.op === 'ficha' && v.token && typeof v.token === 'object') { for (const t in v.token) if (!['gat', 'atv', 'est'].includes(t)) anda(v.token[t]); }
       else anda(v[k]);

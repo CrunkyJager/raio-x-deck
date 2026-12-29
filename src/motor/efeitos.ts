@@ -67,8 +67,7 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
   if (f.quem === 'cadaAtual' && !dentroCada) return false; if (f.quem === 'controladorDoAtual' && !dentroObj) return false;
   if (!(f.op === 'jogar' && f.em === 'cifrada' && f.cifra) && !emOk(f.em) || !seOk(f.se)) return false;   // 'cifrada': só o jogar do cifrar (702.99a, pilha.ts)
   if (!(h.qtd ? h.qtd(f.qtd) : qtdOk(f.qtd))) return false;
-  if (f.f && !M.filtroOk(f.f)) return false;
-  if (f.aMenosQue !== undefined && !amqOk(f.aMenosQue)) return false;
+  if ((f.f && !M.filtroOk(f.f)) || (f.aMenosQue !== undefined && !amqOk(f.aMenosQue))) return false;
   if (f.pagando !== undefined && f.xAte !== undefined) { if (!((f.pagando.energia === 'X' || (f.pagando.mana && f.pagando.mana.x === 1 && Object.keys(f.pagando.mana).every(k => k === 'x' || (k === 'xCor' && /^[WUBRG]$/.test(f.pagando.mana.xCor))))) && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte))) return false; }   // pagar {X} escolhido até xAte
   else if (f.pagando !== undefined && !amqOk({ quem: 'voce', custo: f.pagando })) return false;   // "você pode pagar…; se pagar"
   return h.ok ? h.ok(f) : true;

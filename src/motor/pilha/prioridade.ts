@@ -102,7 +102,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
         if (M.vidaConj(e, j, e.objs[id], face) && !permVida(e, j, e.objs[id]) && M.podeConjurar(e, j, e.objs[id], face, { semVida: true })) ops.push({ ...op, semVida: true });   // 118.9: pagar vida é opcional
         else if (M.altManaConj(e, j, e.objs[id], face) && M.podeConjurar(e, j, e.objs[id], face, { normal: true })) ops.push({ ...op, normal: true });   // 118.9: o alternativo de mana também
       }
-  for (const id of e.campo) {
+  for (const id of [...e.campo, ...e.emblemas || []]) {   // + emblema com habilidade ativada (114.4: Karn −7), na zona de comando
     const o = e.objs[id]; if (o.ctrl !== j) continue;
     M.atvDe(e, o).forEach((a, k) => { if (!a.deMana && !desistiu(e, id, k) && M.podeAtivar(e, j, o, k)) ops.push({ a: 'ativar', id, k }); });
   }

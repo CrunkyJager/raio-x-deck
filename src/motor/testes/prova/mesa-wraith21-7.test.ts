@@ -97,7 +97,7 @@ prova('Omnath, Locus of the Void', 'controle: sem Omnath a mana esvazia', () => 
 // ---------- família: "ao causar dano (de combate) a um jogador, ele perde o jogo" dado a ficha/criatura: gat com perderJogo quem doEvento (já havia: op modificar/token com gat) ----------
 prova('Vraska the Unseen', '−7: três Assassinos 1/1; um deles causa dano de combate ao oponente e ele perde o jogo', () => {
   const e = cena({ jogs: 3, campo: [[0, 'Vraska the Unseen']] }); objN(e, 0, 'Vraska the Unseen').marc.loyalty = 8;
-  M.avancar(e); ativa(e, 'Vraska the Unseen', 1); resolveTudo(e);   // o +1 (ainda sem efeito: falta) não é oferecido; o 2º é o −7
+  M.avancar(e); ativa(e, 'Vraska the Unseen', 2); resolveTudo(e);   // a 3ª é o −7
   const as = e.campo.map((i: number) => e.objs[i]).filter((o: any) => M.dadoDe(e, o).sub.includes('Assassin')); igual(as.length, 3);
   for (const o of as) o.doente = false;
   ate(e, 'atacar'); atacaCom(e, as[0], { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio);

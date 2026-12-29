@@ -35,8 +35,7 @@ M.gatOk = g => {
     && (g.alvos || []).every(M.alvoSuportado) && M.alvosGatOk(g)   // {alvo:N} sem o alvo N declarado: não joga (fx/temporario.ts)
     && (!g.quem || M.filtroOk(g.quem)) && (!g.por || M.filtroOk(g.por)) && (!g.recebe || (g.ev === 'dano' && M.filtroOk(g.recebe)));
   if (ok && g.se) ok = Object.keys(g.se).every(k => ['existe', 'semDanoCombate', 'eventoMais', 'contra', 'controla', 'turno', 'vidaMin', 'vidaMax', 'conta', 'conjuradaCom', 'palavra', 'objBate', 'temIniciativa', 'monarca', 'haMonarca', 'completouMasmorra', 'desceu', 'maisTerrenosOponente', 'modoEscolhido', 'primeiroCombate', 'primeiraManutencao', 'primeiroFinal', 'fasePrincipal', 'nao', 'emCombate', 'atacadoPor', 'danoCombateCom'].includes(k)) && M.condValorOk(g.se) && (!g.se.objBate || M.seOk(g.se)) && (!g.se.atacadoPor || M.filtroOk(g.se.atacadoPor)) && (!g.se.nao || M.seOk(g.se.nao));   // nao: "if it isn't that player's turn" (Tataru Taru)
-  memoOk.set(g, ok);
-  return ok;
+  memoOk.set(g, ok); return ok;
 };
 // 'encantado': o jogador que esta Aura encanta ("enchanted player's upkeep", "whenever enchanted player casts": maldições, 303.4a)
 const relJog = (r: string, j: number, ctrl: number, e?: Estado, ctx?: Ctx) => r === 'encantado' ? !!e && !!ctx && j === M.encantadoDe(e, ctx) : r === 'ctrlAnexada' ? !!e && !!ctx && j === M.ctrlDoAnexo(e, ctx) : r === 'escolhido' ? !!e && M.jogsEscolhidos(e, ctx).includes(j) : r === 'voce' ? j === ctrl : r === 'oponente' || r === 'oponenteEscolhido' ? j !== ctrl : true;
@@ -126,8 +125,7 @@ const zonas = (g: Gatilho): string[] => g.zonaAtiva || (deQualquerLugar(g) ? ['c
 function atrasados(e: Estado, ev: Evento) {
   if (!e.atras || !e.atras.length) return;
   for (const A of e.atras) {
-    if (A.feito) continue;
-    if (A.g.proximoTurno && e.turno.n <= A.t) continue;
+    if (A.feito || (A.g.proximoTurno && e.turno.n <= A.t)) continue;
     if (A.g.nesteTurno && e.turno.n !== A.t) { A.feito = true; continue; }
     const F = { id: A.fonte, ctrl: A.ctrl, ts: A.lki ? A.lki.ts : -1, movidos: A.mem && A.mem.lembradas };   // quem {lembrada}: "that token" (Ugin +1)
     if (['oponenteEscolhido', 'donoDoAlvo'].includes(A.g.deQuem!) && (ev.ev !== 'fase' || ev.ativo !== A.mem?.jog)) continue;   // o jogador preso ao criar
@@ -184,9 +182,9 @@ function extras(e: Estado, F: Obj, g: Gatilho, ev: Evento) {
 const GAT_PERSISTIR = { ev: 'morre', fx: [{ op: 'persistir' }] };
 const GAT_IMORTAL = { ev: 'morre', fx: [{ op: 'persistir', marc: '+1/+1' }] };   // imortal (undying, 702.93a): o mesmo retorno, com +1/+1
 const GAT_DESAPARECER = { ev: 'fase', passo: 'manutencao', fx: [{ op: 'desaparecer' }] };   // 702.63a
-const GAT_MIRIADE = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'miriade' }] };
-// decadência (CR 702.147a): "when a creature with decayed attacks, sacrifice it at end of combat"
-const GAT_DECAIDA = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'gatilhoAtrasado', quando: { ev: 'fase', passo: 'fimCombate', deQuem: 'voce', nesteTurno: true, fx: [{ op: 'sacrificar', em: 'este' }] } }] };
+const ATACA = { ev: 'ataca', quem: { este: true } }, FIM_COMB = { ev: 'fase', passo: 'fimCombate', deQuem: 'voce', nesteTurno: true };
+const GAT_ATACA: Record<string, Gatilho> = { miriade: { ...ATACA, fx: [{ op: 'miriade' }] },   // decaída (702.147a): sacrifica no fim do combate
+  decaida: { ...ATACA, fx: [{ op: 'gatilhoAtrasado', quando: { ...FIM_COMB, fx: [{ op: 'sacrificar', em: 'este' }] } }] } } as any;
 const GAT_MORRE = { ev: 'morre' } as Gatilho;   // só para o extras() ler o evento do pós-vida
 const ESPIRITO = { pt: [1, 1], cores: 'WB', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] };
 // esconderijo N (CR 702.75a): idem, um gatilho por instância (702.75b não junta)
@@ -351,7 +349,8 @@ M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[
   }
   if (ev.ev === 'ataca' && e.objs[ev.id]) {   // miríade (702.116a): um gatilho por instância
     const F = e.objs[ev.id];
-    for (const x of M.kwDe(e, F)) { if (x.k === 'decaida') e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'decaida', g: GAT_DECAIDA, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } }); if (x.k === 'miriade') e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'miriade', g: GAT_MIRIADE, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } }); }
+    for (const x of M.kwDe(e, F)) if (GAT_ATACA[x.k]) e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: x.k, g: GAT_ATACA[x.k],
+      n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } });
   }
   // pós-vida N (CR 702.135a): "quando vai do campo para o cemitério, crie N Espíritos 1/1 brancos e pretos voadores";
   // a palavra-chave é lida como estava no campo (603.10a: snap); quem controla o gatilho = quem a controlava

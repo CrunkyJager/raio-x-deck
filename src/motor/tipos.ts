@@ -26,7 +26,7 @@ export interface Estado {
   prox: number; ts: number;
   turno: { n: number; ativo: number; primeiro: number; passo: string; [campo: string]: any };
   perg: Pergunta | null; fim: any; proc?: any; pend: Pendente[]; atras?: Atrasado[];
-  efTemp?: EfTemp[]; volta?: Volta[];
+  efTemp?: EfTemp[]; emblemas?: number[]; volta?: Volta[];
   [campo: string]: any;
 }
 // combate (combate.ts): o que foi atacado, quem ataca e a etapa de dano. turno.combate segue any (por ora só os parâmetros)

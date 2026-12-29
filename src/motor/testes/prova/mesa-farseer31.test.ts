@@ -150,7 +150,7 @@ prova(TJ, 'com finalidade: ao morrer vai para o exílio, não para o cemitério'
 prova(TJ, 'controle: o Urso conjurado da mão no mesmo turno não ganha nada', () => {
   const { e } = tumba([[0, UR]]); M.avancar(e); conj(e, UR); resolveTudo(e);
   const o = noCampo(e, 0).includes(UR) ? objN(e, 0, UR) : null; ok(o, 'Urso da mão no campo');
-  ok(!(o.marc.finality > 0), 'sem finalidade'); ok(!temSub(e, o, 'Vampire'), 'não é Vampiro');
+  ok(!(o!.marc.finality > 0), 'sem finalidade'); ok(!temSub(e, o!, 'Vampire'), 'não é Vampiro');
 });
 
 // ── Tevesh Szat, Doom of Fools ── "−10: Gain control of all commanders. Put all commanders from the command zone onto the
@@ -170,4 +170,44 @@ prova(TS, '−10: o comandante da zona de comando entra no campo sob meu control
 });
 prova(TS, 'controle: criatura que não é comandante fica com o dono', () => {
   const { e, g } = tevesh(); igual(e.objs[g.id].ctrl, 1, 'Urso continua do 1');
+});
+
+// ── Karn, Living Legacy ── "−7: You get an emblem with 'Tap an untapped artifact you control: This emblem deals 1 damage
+// to any target.'" (efeitoTemporario emblema com atv → objeto na zona de comando em e.emblemas; prioridade oferece)
+const KL = 'Karn, Living Legacy', EMB = 'Emblema (' + KL + ')';
+const karn = (arts = 2) => {
+  const e = cena({ jogs: 2, campo: [[0, KL, { obj: { marc: { loyalty: 7 } } }], ...Array.from({ length: arts }, () => [0, 'Sol Ring'] as any)] });
+  ativa(e, KL, 2); resolveTudo(e); return e;
+};
+const embId = (e: any) => (e.emblemas || []).find((id: number) => e.objs[id].n === EMB);
+prova(KL, '−7: o emblema fica na zona de comando, fora das zonas do jogador', () => {
+  const e = karn(); const id = embId(e); ok(id !== undefined, 'emblema criado');
+  igual(e.objs[id].zona, 'comando'); ok(!e.jogs[0].zonas.comando.includes(id), 'não é carta do comando');
+  ok(!noCampo(e, 0).includes(EMB), 'não está no campo');
+});
+prova(KL, 'emblema: virar um artefato desvirado → 1 de dano no oponente (fonte = o emblema)', () => {
+  const e = karn(); const v = e.jogs[1].vida;
+  ativa(e, EMB, 0); fecha(e, 'custo'); alvoJog(e, 1); resolveTudo(e);
+  igual(e.jogs[1].vida, v - 1, 'oponente perdeu 1');
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Sol Ring' && e.objs[id].virada).length, 1, 'um Sol Ring virou');
+});
+prova(KL, 'emblema: sem artefato desvirado não oferece', () => {
+  const e = karn(0); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && o.id === embId(e)), 'não oferece sem artefato');
+});
+prova(KL, 'emblema: dois artefatos → duas ativações no mesmo turno (sem limite)', () => {
+  const e = karn(2); const v = e.jogs[1].vida;
+  for (let i = 0; i < 2; i++) { ativa(e, EMB, 0); fecha(e, 'custo'); alvoJog(e, 1); resolveTudo(e); }
+  igual(e.jogs[1].vida, v - 2);
+});
+
+// ── Ob Nixilis of the Black Oath ── "−8: You get an emblem with '{1}{B}, Sacrifice a creature: You gain X life and draw X
+// cards, where X is the sacrificed creature's power.'"
+const ON = 'Ob Nixilis of the Black Oath', EMB2 = 'Emblema (' + ON + ')';
+prova(ON, 'emblema: {1}{B} + sacrificar criatura de poder 4 → ganho 4 e compro 4', () => {
+  const e = cena({ jogs: 2, campo: [[0, ON, { obj: { marc: { loyalty: 8 } } }], ...terrenos(2, 0, 'Swamp'), [0, 'Serra Angel']] });
+  ativa(e, ON, 2); resolveTudo(e);
+  const v = e.jogs[0].vida, m = e.jogs[0].zonas.mao.length;
+  ativa(e, EMB2, 0); fecha(e, 'custo'); resolveTudo(e);
+  ok(!noCampo(e, 0).includes('Serra Angel'), 'sacrificou'); igual(e.jogs[0].vida, v + 4, 'ganhou 4'); igual(e.jogs[0].zonas.mao.length, m + 4, 'comprou 4');
 });
