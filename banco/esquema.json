@@ -2476,6 +2476,10 @@
           "$ref": "#/$defs/objeto",
           "description": "moverMarcador: o objeto que recebe os marcadores (o `em` é de onde saem; Forgotten Ancient)"
         },
+        "doFundo": {
+          "const": true,
+          "description": "mover do grimório: pega as N do FUNDO, sem escolher (\"exile that many cards from the bottom of your library\", The Temporal Anchor)"
+        },
         "posicao": {
           "type": "integer",
           "minimum": 2,
@@ -3731,6 +3735,7 @@
             "ganhaMoeda",
             "perdeMoeda",
             "videncia",
+            "videnciaFundo",
             "vigia",
             "videnciaOuVigia",
             "destranca",

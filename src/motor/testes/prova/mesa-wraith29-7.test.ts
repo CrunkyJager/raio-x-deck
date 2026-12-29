@@ -72,3 +72,21 @@ prova(IG, 'controle: com só três Forests (o {2} a mais não fecha) o Urso exil
   const e = invade(3); andaAte(e, 'final'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); M.avancar(e);
   ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'não oferecido com 3');
 });
+
+// ───────── família vidência-pôs-no-fundo (701.22): "whenever you put one or more cards on the bottom of your library while scrying,
+// [faça X] that many". A vidência só avisava "vidência" (sem quantas foram ao fundo); agora o evento videnciaFundo leva n, e o
+// mover com doFundo pega as N de baixo do grimório (sem escolha).
+// The Temporal Anchor: "At the beginning of your upkeep, scry 2. Whenever you put one or more cards on the bottom of your library
+// while scrying, exile that many cards from the bottom of your library. During each of your turns, you may play cards exiled with
+// The Temporal Anchor."
+const TA = 'The Temporal Anchor';
+const ancora = (fundo: boolean) => { const e = cena({ campo: [[0, TA], ...terrenos(2, 0, 'Forest')], mao: [A], passo: 'desvirar' }); e.por(0, GB, { zona: 'grimorio' });
+  andaAte(e, 'principal1', (p: any) => p.tipo === 'videncia' ? p.ops.findIndex((o: any) => o.a === (fundo ? 'fundo' : 'topo')) : -1); return e; };
+prova(TA, 'manutenção: vidência 2 com as duas no fundo exila as duas de baixo do grimório; no meu turno conjuro o Urso exilado e jogo o Wastes exilado', () => {
+  const e = ancora(true); igual(naZona(e, 0, 'exilio').sort(), [GB, WA].sort(), 'duas exiladas do fundo');
+  M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'terreno' && e.objs[o.id].zona === 'exilio'), 'Wastes do exílio jogável');
+  conj(e, GB); resolveTudo(e); ok(noCampo(e, 0).includes(GB), 'Urso conjurado do exílio');
+});
+prova(TA, 'controle: deixando as duas no topo, nada vai ao fundo e nada é exilado', () => {
+  const e = ancora(false); igual(naZona(e, 0, 'exilio'), [], 'nada exilado');
+});
