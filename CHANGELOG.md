@@ -6,9 +6,9 @@ Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que e
 - Prisoner's Dilemma: os oponentes votam em segredo silêncio ou delação antes de qualquer dano.
 - Satoru (ninjutsu da mão), Rankle, Master of Pranks (escolher qualquer número de modos), Breeches, Vincent e Thousand-Faced Shadow (o ninjutsu entra já atacando).
 - Jegantha como companheiro e mana sem genérico (CR 106.6); Snap e Teferi, Hero of Dominaria desviram qualquer terreno.
-- Kozilek manifesta da mão, Possibility Storm, Odric declara os bloqueios, mana gasta (Sunken Palace, Everflowing Well, Arena of Glory), Serra Paragon, Treasure Map faz vidência.
+- Kozilek manifesta da mão, Possibility Storm, Odric declara os bloqueios, mana gasta (Sunken Palace, Everflowing Well, Arena of Glory), Serra Paragon, Treasure Map faz vidência; Doppelgang (uma cópia por alvo) e Impostor Syndrome (cópia de quem causou o dano).
 - Mesa mostra os emblemas na zona de comando; o com habilidade ativada acende e ativa com um clique.
-- Lotes 126 e 127 provados em jogo. Cartas provadas em jogo: 4520/5427 (83,3%). Decks da Mesa 719/719.
+- Lotes 126 e 127 provados em jogo. Cartas provadas em jogo: 4522/5427 (83,3%). Decks da Mesa 719/719.
 
 ## v0.361.0 — 29/12/2026 · Emrakul, Sorin, Karn, Dack e mais 10 planeswalkers/cartas jogam inteiras
 - Controle do turno de outro jogador (CR 722): Emrakul, the Promised End e Sorin Markov −7 — quem responde as perguntas do jogador controlado é você.
