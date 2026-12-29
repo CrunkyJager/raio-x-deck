@@ -1738,12 +1738,13 @@
         "enquantoAnexado",
         "enquantoNoCampo",
         "enquantoMarcador",
+        "enquantoExilado",
         "ateOutra",
         "sempre",
         "fimProximoTurnoSeu",
         "proximoTurnoDele"
       ],
-      "description": "proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele (\"during target player's next turn\", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito (\"until you exile another card with this artifact\", Unstable Amulet). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo (\"for as long as that creature has a shadow counter on it\", Minas Morgul)"
+      "description": "proximoTurnoDele (efeitoTemporario com quem alvoJogador): só começa no próximo turno do jogador alvo e acaba no fim dele (\"during target player's next turn\", Gideon Jura, Rowan Kenrith). ateOutra (jogar): até esta mesma fonte exilar outra carta com este efeito (\"until you exile another card with this artifact\", Unstable Amulet). enquantoExilado (modificar com habil): a habilidade ganha vale enquanto ESTA carta seguir no exílio (\"until [this] is cast from exile\", Emrakul, the Exigent Doom: exilada como custo da mão). enquantoMarcador (animar com tipoMarc): enquanto o objeto tiver um marcador desse tipo (\"for as long as that creature has a shadow counter on it\", Minas Morgul)"
     },
     "fxs": {
       "type": "array",
@@ -2476,6 +2477,10 @@
           "$ref": "#/$defs/objeto",
           "description": "moverMarcador: o objeto que recebe os marcadores (o `em` é de onde saem; Forgotten Ancient)"
         },
+        "doFundo": {
+          "const": true,
+          "description": "mover do grimório: pega as N do FUNDO, sem escolher (\"exile that many cards from the bottom of your library\", The Temporal Anchor)"
+        },
         "posicao": {
           "type": "integer",
           "minimum": 2,
@@ -2858,7 +2863,11 @@
         },
         "custoJogar": {
           "$ref": "#/$defs/mana",
-          "description": "jogar com dura: custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: \"its owner may cast it for {2} rather than its mana cost\"; com quem 'dono')"
+          "description": "custo pago em vez do custo de mana ao conjurar por esta permissão (airbend: \"its owner may cast it for {2} rather than its mana cost\"; com quem 'dono'); sem dura vale para a conjuração na hora (Blue Mage's Cane: \"cast the copy by paying {3}\")"
+        },
+        "custoMais": {
+          "$ref": "#/$defs/mana",
+          "description": "jogar com dura: aumento de custo da mágica conjurada por esta permissão (601.2f: \"A spell cast this way costs {2} more to cast\", Invasion of Gobakhan)"
         },
         "umPorTipo": {
           "type": "boolean",
@@ -3728,6 +3737,7 @@
             "ganhaMoeda",
             "perdeMoeda",
             "videncia",
+            "videnciaFundo",
             "vigia",
             "videnciaOuVigia",
             "destranca",

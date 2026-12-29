@@ -65,9 +65,9 @@ Object.assign(H, {
     },
   },
   mover: {
-    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar', 'entraMarc'],   // anexarA: Storm Herald (303.4f)
+    campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'doFundo', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar', 'entraMarc'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
-    ok: f => M.entraMarcOk(f.entraMarc) && (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd)))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)),
+    ok: f => M.entraMarcOk(f.entraMarc) && (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd) || (f.doFundo === true && f.de === 'grimorio' && qtdOk(f.qtd))))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;   // soAs: virada/atacando com filtro = só as que batem (Summoner's Grimoire)
       const soAs = (x: any, id: number) => x === true || (!!x && typeof x === 'object' && M.bate(e, e.objs[id], { ...x, zona: e.objs[id].zona }, ctx));
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
@@ -80,7 +80,8 @@ Object.assign(H, {
         const z = f.de || f.f.zona || 'mao';
         const cand = M.objetosQue(e, { ...f.f, zona: z, dono: f.f.dono || 'voce' }, { ...ctx, voce: j }).map(o => o.id);
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
-        if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
+        if (f.doFundo && z === 'grimorio') ids = e.jogs[j].zonas.grimorio.filter(id => cand.includes(id)).slice(0, nq);   // do fundo, sem escolha
+        else if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
         else ids = M.escolherMover(e, ask, f.decide === 'alvoJogador' ? jogsDe(e, { op: 'mover', quem: 'alvoJogador' }, ctx)[0] ?? j : j, cand, nq, f, ctx) as number[];   // estado/leituras.ts (cadaPaga: fx/extra.ts)
       } ids = M.semFichaFora(e, ids) as number[]; if (f.paraSe) return M.moverParaSe(e, f, ctx, ask, ids);   // 111.8; as que batem vão para outra zona (Deadbridge Chant; fx/mover-se.ts)
       if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
@@ -288,28 +289,6 @@ Object.assign(H, {
       }
       for (const p of plano) if (p.para === 'grimorio') { const g = e.jogs[p.j].zonas.grimorio, k = g.indexOf(p.id); if (k >= 0) { g.splice(k, 1); g.push(p.id); } }   // destino grimório = fica no topo (fim da lista), depois do resto ir ao fundo
       ctx.resultado = f.contaResto ? resto.filter(id => e.objs[id].zona === 'cemiterio').length : pegos;   // Dihada −3: um Tesouro por carta no cemitério
-    },
-  },
-  videncia: {   // CR 701.22: olha N, põe qualquer número no fundo; decide 'voce': você olha e decide (Jace TMS +2)
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      const q = qtdDe(e, f.qtd, ctx);
-      const fundo: any[] = [];
-      for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, topo = topoDe(g, q), dec = f.decide === 'voce' ? ctx.voce : j;
-        fundo.push(...topo.filter(id => ask!(dec, 'videncia', [{ a: 'topo', id }, { a: 'fundo', id }], {}).a === 'fundo'));
-        if (q > 0) M.evento(e, { ev: 'videncia', j }); }   // 701.22b: vidência 0 não dispara (o gatilho espera em pend)
-      for (const id of fundo) M.mover(e, id, 'grimorio', { topo: false });
-    },
-  },
-  vigiar: {                                                         // CR 701.25: olha N, põe qualquer número no cemitério e o resto de volta no topo
-    fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      const q = qtdDe(e, f.qtd, ctx);
-      for (const j of jogsDe(e, f, ctx)) {
-        const g = e.jogs[j].zonas.grimorio, topo = topoDe(g, q);
-        const cem = topo.filter(id => ask!(j, 'vigiar', [{ a: 'topo', id }, { a: 'cemiterio', id }], {}).a === 'cemiterio');
-        for (const id of cem) M.mover(e, id, 'cemiterio'); ctx.movidos = movidos(e, cem);   // lembrada: Chandra; o resto fica no topo, na mesma ordem
-        M.log(e, e.jogs[j].nome, 'vigia', q, cem.length ? '(' + cem.length + ' ao cemitério)' : '');
-        if (q > 0) M.evento(e, { ev: 'vigia', j }); }   // 701.25c: vigiar 0 não dispara
     },
   },
   // esconderijo N (CR 702.75a): gatilho de entrar da palavra-chave (gatilhos.ts). Olha os N do topo, exila um virado

@@ -68,8 +68,12 @@ M.altDe = (e: Estado, j: number, o: Obj) => altDe(e, j, o);
 export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)!) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).custo || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
-export const custoBase = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
-  if (p && p.custo && !opts.gratis) return p.custo; if (!opts.qualquerCor && !(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // Tinybones
+export const custoBase = (e: Estado, j: number, o: Obj, opts: any): Custo => { const c = custoBase0(e, j, o, opts), m = (M.permJogar(e, j, o) || {}).custoMais;
+  return m ? M.somaCusto(c || M.dadoDe(e, o).custo || {}, m) : c; };   // aumento (601.2f, Invasion of Gobakhan): por cima do que pagaria
+const custoBase0 = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = custoBase1(e, j, o, opts), p = M.permJogar(e, j, o);
+  if (opts.custo && !opts.gratis) return opts.custo;   // jogar agora com custoJogar (Blue Mage's Cane: a cópia por {3}, 118.9)
+  if (p && p.custo && !opts.gratis) return p.custo;
+  if (!opts.qualquerCor && !(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // Tinybones
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
 const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : !opts.gratis && porPerturbar(e, j, o, o.face) ? perturbarDe(M.carta(o.n))!.custo : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
