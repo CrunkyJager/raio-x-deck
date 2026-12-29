@@ -76,6 +76,9 @@ export function criarNarrador(s: Sessao) {
         terr: terras.length, tes: 0, mao: J.zonas.mao.map((id: number) => indice(e.objs[id])), lib: J.zonas.grimorio.length,
         zona: J.cmd.some((id: number) => e.objs[id] && e.objs[id].zona === 'comando'), tax: J.cmd.reduce((s: number, id: number) => s + 2 * (J.imposto[id] || 0), 0), cmdD,
         cz: J.cmd.filter((id: number) => e.objs[id]).map((id: number) => ({ i: indice(e.objs[id]), z: e.objs[id].zona === 'comando' ? 1 : 0 })),   // id pode sumir (como no zona: acima)
+        // emblemas (114): um selo por emblema na zona de comando; o que tem habilidade ativada (Karn −7) leva o id e ativa com um clique
+        ...(((l) => l.length ? { emb: l } : {})([...(e.emblemas || []).map((id: number) => e.objs[id]).filter((o: any) => o && o.ctrl === j).map((o: any) => ({ n: o.n, id: o.id })),
+          ...(e.efTemp || []).filter((t: any) => t.emb && t.ctrl === j).map((t: any) => ({ n: t.n }))].filter((x: any, i: number, l: any[]) => l.findIndex(y => y.n === x.n) === i))),
         perm, tl: terras.map((o: any) => ({ i: indice(o), tap: o.virada ? 1 : 0, id: o.id })), gy: J.zonas.cemiterio.length, ex: J.zonas.exilio.length, gyL: J.zonas.cemiterio.map((id: number) => indice(e.objs[id])),
         // Felipe 10/12: o exílio abre numa lista; exilada virada para baixo (406.3) só aparece para quem pode olhar
         exL: J.zonas.exilio.map((id: number) => { const X = e.objs[id]; return X && X.faceBaixo && humanos.length && !humanos.some((h: number) => (X.olham || []).includes(h)) ? -2 : indice(X); }),
