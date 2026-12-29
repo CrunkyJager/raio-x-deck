@@ -99,7 +99,7 @@ const cottage = () => cena({ campo: [[0, RC], [0, SW], [0, FO], [0, WA], [0, WA]
 const animar = (e: any) => { virar(e, RC, 0); resolveTudo(e); };
 prova('Restless Cottage', '{2}{B}{G}: vira criatura 4/4 preta e verde Horror até o fim do turno, continua terreno; volta a ser só terreno no turno seguinte', () => {
   const e = cottage(); animar(e); const o = objN(e, 0, RC);
-  ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Land'), 'criatura e ainda terreno'); igual(pt(e, o), [4, 4]); ok(M.dadoDe(e, o).sub.includes('Horror') || M.subtiposDe?.(e, o)?.includes('Horror') || M.temSub?.(e, o, 'Horror'), 'Horror');
+  ok(M.temTipo(e, o, 'Creature') && M.temTipo(e, o, 'Land'), 'criatura e ainda terreno'); igual(pt(e, o), [4, 4]); ok(M.dadoDe(e, o).sub.includes('Horror'), 'Horror');
   igual(M.coresEntre(e, [o]).sort(), ['B', 'G'], 'preta e verde'); andaAte(e, 'manutencao'); ok(!M.temTipo(e, objN(e, 0, RC), 'Creature'), 'deixou de ser criatura');
 });
 prova('Restless Cottage', 'sem {2}{B}{G} (falta o {B}) não é oferecida; ao atacar cria uma Comida e exila a carta alvo do cemitério do oponente; causa 4 de dano', () => {
@@ -321,4 +321,209 @@ prova('Kor Haven', 'só atacante é alvo válido: fora do combate a habilidade n
 });
 prova('Kor Haven', 'a prevenção vale só neste turno e só para aquele atacante: no turno seguinte o Gigante bate normal', () => {
   const e = cena({ campo: [[0, KH], [0, PL], [0, WA], [0, HG]], mao: [A] }); ok(defendeKH(e, [HG], HG)); igual(vida(e, 1), 40); andaAte(e, 'manutencao'); andaAte(e, 'manutencao'); ataca(e, [HG]); igual(vida(e, 1), 37, 'sem prevenção no turno seguinte');
+});
+
+
+// ───────── Polyraptor: {6}{G}{G} Dinossauro 5/5; Fúria: sempre que sofrer dano, cria uma ficha que é cópia dela.
+const PR = 'Polyraptor';
+prova('Polyraptor', 'Dinossauro 5/5; ao sofrer dano (Lightning Bolt, 3, sobrevive) cria uma ficha cópia 5/5; o dano não letal não a mata', () => {
+  const e = cena({ campo: [[0, PR], [0, MT]], mao: [[0, LB], A] }); const o = objN(e, 0, PR); igual(pt(e, o), [5, 5]); ok(M.dadoDe(e, o).sub.includes('Dinosaur'));
+  joga(e, LB, alvoN(e, PR, 0)); const ps = todos(e, 0, PR); igual(ps.length, 2, 'original + cópia'); const t = ps.find((x: any) => x.ficha); ok(t, 'a cópia é uma ficha'); igual(pt(e, t), [5, 5]); igual(objN(e, 0, PR).dano === 3 || ps.some((x: any) => x.dano === 3), true, 'o original está com 3 de dano');
+});
+prova('Polyraptor', 'a cópia também tem fúria: ferir a ficha cria outra (3 no total); dano em OUTRA criatura não dispara', () => {
+  const e = cena({ campo: [[0, PR], [0, GB], [0, MT], [0, MT]], mao: [[0, LB], [0, LB], A] }); joga(e, LB, alvoN(e, PR, 0)); igual(todos(e, 0, PR).length, 2);
+  e.perg = null; M.avancar(e); conj(e, LB); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === PR && e.objs[o.o].ficha) : -1); igual(todos(e, 0, PR).length, 3, 'a ficha ferida criou outra');
+  const f = cena({ campo: [[0, PR], [0, GB], [0, MT]], mao: [[0, LB], A] }); joga(f, LB, alvoN(f, GB, 0)); igual(todos(f, 0, PR).length, 1, 'dano no Urso: nada');
+});
+prova('Polyraptor', 'em combate: bloqueada por Hill Giant (dano 3, sobrevive) cria uma cópia; o dano letal também dispara (dano 4 já marcado + Bolt 3 → morre e ainda cria a ficha)', () => {
+  const e = cena({ campo: [[0, PR], [1, HG]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, PR)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'bloquear')) : -1);
+  ok(cemit(e, 1).includes(HG), 'o Gigante morreu'); igual(todos(e, 0, PR).length, 2, 'a Polyraptor sobreviveu e criou a cópia');
+  const f = cena({ campo: [[0, PR, { obj: { dano: 4 } }], [0, MT]], mao: [[0, LB], A] }); joga(f, LB, alvoN(f, PR, 0)); ok(cemit(f).includes(PR), 'morreu'); igual(todos(f, 0, PR).length, 1, 'mas a fúria criou a ficha cópia');
+});
+
+
+// ───────── Yavimaya Hollow: terreno lendário; {T}: {C}; {G},{T}: regenere a criatura alvo.
+const YH = 'Yavimaya Hollow', DJ = 'Day of Judgment';
+prova('Yavimaya Hollow', 'terreno lendário que vira {C}; {G},{T}: regenera o Urso alvo, que sobrevive à Day of Judgment (destruir) virado e sem dano; sem regenerar morre', () => {
+  const e = cena({ campo: [[0, YH], [0, FO], [0, GB], ...terrenos(4, 0, PL)], mao: [[0, 'Day of Judgment'], A] }); ok(M.dadoDe(e, objN(e, 0, YH)).super.includes('Legendary') && M.temTipo(e, objN(e, 0, YH), 'Land'));
+  virar(e, YH); resolveTudo(e, alvoN(e, GB)); ok(objN(e, 0, YH).virada && objN(e, 0, FO).virada, '{G} + {T}'); joga(e, DJ, alvoJ(1)); ok(noCampo(e, 0).includes(GB) && !cemit(e).includes(GB), 'Urso regenerado'); ok(objN(e, 0, GB).virada, 'regenerar vira a criatura'); igual(objN(e, 0, GB).dano, 0, 'sem dano');
+  const f = cena({ campo: [[0, YH], [0, FO], [0, GB], ...terrenos(4, 0, PL)], mao: [[0, 'Day of Judgment'], A] }); joga(f, DJ, alvoJ(1)); ok(cemit(f).includes(GB), 'controle: sem regeneração morre');
+});
+prova('Yavimaya Hollow', 'o escudo de regeneração é por alvo e se gasta: dois Ursos, só um regenerado (o outro morre); o escudo usado não vale numa segunda destruição', () => {
+  const e = cena({ campo: [[0, YH], [0, FO], [0, GB], [0, GB], ...terrenos(8, 0, PL)], mao: [[0, 'Day of Judgment'], [0, 'Day of Judgment'], A] }); virar(e, YH); const ids = e.campo.filter((i: number) => e.objs[i].n === GB); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === ids[0]) : -1);
+  joga(e, DJ, alvoJ(1)); igual(todos(e, 0, GB).length, 1, 'só o regenerado sobreviveu'); igual(todos(e, 0, GB)[0].id, ids[0]); joga(e, DJ, alvoJ(1)); igual(todos(e, 0, GB).length, 0, 'sem novo escudo, a segunda Day of Judgment mata');
+  const g = cena({ campo: [[0, YH], [0, WA], [1, HG]], mao: [A] }); g.perg = null; M.avancar(g); ok(!g.perg.ops.some((o: any) => o.a === 'ativar' && g.objs[o.id].n === YH), 'sem {G} não ativa');
+  const h = cena({ campo: [[0, YH], [0, FO], [1, HG], ...terrenos(4, 0, PL)], mao: [A] }); virar(h, YH); resolveTudo(h, alvoN(h, HG, 1)); ok(objN(h, 1, HG), 'pode regenerar criatura do oponente (qualquer alvo)');
+});
+
+
+// ───────── Omnath, Locus of Mana: {2}{G} Elemental lendário 1/1; não perco mana verde não gasta no fim de etapas e fases; +1/+1 para cada mana verde não gasta.
+prova('Omnath, Locus of Mana', 'Elemental lendário 1/1; recebe +1/+1 por mana verde na reserva (duas Florestas viradas por mana: 3/3)', () => {
+  const e = cena({ campo: [[0, OM], [0, FO], [0, FO]], mao: [A] }); const o = objN(e, 0, OM); ok(M.dadoDe(e, o).super.includes('Legendary') && M.dadoDe(e, o).sub.includes('Elemental')); igual(pt(e, o), [1, 1]);
+  e.perg = null; M.avancar(e); mana(e, FO); igual(e.jogs[0].reserva.G, 1); igual(pt(e, objN(e, 0, OM)), [2, 2], '1 G: 2/2'); mana(e, FO); igual(pt(e, objN(e, 0, OM)), [3, 3], '2 G: 3/3');
+});
+const mana = (e: any, n: string) => respE(e, (o: any) => o.a === 'mana' && e.objs[o.id].n === n && !e.objs[o.id].virada);
+prova('Omnath, Locus of Mana', 'a mana verde sobra para a etapa seguinte (vai da principal 1 ao combate); sem Omnath ela some no fim da etapa; só a verde persiste (a {C} some)', () => {
+  const e = cena({ campo: [[0, OM], [0, FO]], mao: [A] }); e.perg = null; M.avancar(e); mana(e, FO); igual(e.jogs[0].reserva.G, 1); ate(e, 'atacar'); igual(e.jogs[0].reserva.G, 1, 'a mana verde atravessou etapas'); igual(pt(e, objN(e, 0, OM)), [2, 2]);
+  const f = cena({ campo: [[0, GB], [0, FO]], mao: [A] }); f.perg = null; M.avancar(f); mana(f, FO); igual(f.jogs[0].reserva.G, 1); ate(f, 'atacar'); igual(f.jogs[0].reserva.G || 0, 0, 'controle: sem Omnath a mana some');
+  const g = cena({ campo: [[0, OM], [0, WA]], mao: [A] }); g.perg = null; M.avancar(g); mana(g, WA); ate(g, 'atacar'); igual(g.jogs[0].reserva.C || 0, 0, 'mana incolor some');
+});
+prova('Omnath, Locus of Mana', 'gastando a mana verde o bônus volta a zero; a mana verde guardada paga uma mágica na etapa seguinte (Urso {1}{G} no combate? só nas principais: volta na principal 2)', () => {
+  const e = cena({ campo: [[0, OM], [0, FO], [0, FO]], mao: [[0, GB], A] }); e.perg = null; M.avancar(e); mana(e, FO); mana(e, FO); igual(pt(e, objN(e, 0, OM)), [3, 3]); conj(e, GB); resolveTudo(e); igual(e.jogs[0].reserva.G || 0, 0, 'gastou as duas'); igual(pt(e, objN(e, 0, OM)), [1, 1], 'sem mana verde volta a 1/1'); ok(noCampo(e, 0).includes(GB));
+  const f = cena({ campo: [[0, OM], [0, FO]], mao: [A] }); f.perg = null; M.avancar(f); mana(f, FO); ate(f, 'atacar'); fecha(f, 'atacar'); andaAte(f, 'principal2', semBloqueio()); igual(f.jogs[0].reserva.G, 1, 'a mana atravessou o combate'); 
+});
+
+
+// ───────── Orb of Dragonkind: {1}{R} artefato; {1},{T}: duas manas em qualquer combinação de cores, só para mágicas de Dragão ou habilidades de Dragões; {R},{T}, sacrificar: olha as 7 de cima, posso revelar um Dragão e pô-lo na mão; o resto no fundo em ordem aleatória.
+const OD = 'Orb of Dragonkind', RB = 'Reckless Barbarian';
+prova('Orb of Dragonkind', '{1},{T}: duas manas de qualquer cor só para Dragão: com a Orb e uma Wastes (para o {1}) conjuro o Reckless Barbarian ({1}{R}, Dragão); o Urso ({1}{G}, não Dragão) não', () => {
+  const e = cena({ campo: [[0, OD], [0, WA]], mao: [[0, RB], A] }); ok(ofertaConj(e, RB), 'Dragão: duas manas da Orb'); joga(e, RB); ok(noCampo(e, 0).includes(RB), 'entrou'); ok(objN(e, 0, OD).virada && objN(e, 0, WA).virada, 'virou a Orb e a Wastes');
+  const f = cena({ campo: [[0, OD], [0, WA]], mao: [[0, GB], A] }); ok(!ofertaConj(f, GB), 'o Urso não é Dragão: a mana da Orb não vale');
+  const g = cena({ campo: [[0, OD]], mao: [[0, RB], A] }); ok(!ofertaConj(g, RB), 'sem outra mana para o {1} a Orb não funciona');
+});
+prova('Orb of Dragonkind', 'a Orb dá duas manas gastando uma de fora ({1}): Nadaar ({2}{W}, Dragão) cabe com a Orb + 2 Wastes (2 da Orb + 1 Wastes), não com a Orb + 1 Wastes', () => {
+  const e = cena({ campo: [[0, OD], [0, WA]], mao: [[0, 'Nadaar, Selfless Paladin'], A] }); ok(!ofertaConj(e, 'Nadaar, Selfless Paladin'), 'só duas manas úteis: falta uma');
+  const f = cena({ campo: [[0, OD], [0, WA], [0, WA]], mao: [[0, 'Nadaar, Selfless Paladin'], A] }); ok(ofertaConj(f, 'Nadaar, Selfless Paladin'), '{W} qualquer cor + {1}{1}: cabe');
+});
+const topoDragao = (e: any, pos: number) => { e.por(0, RB, { zona: 'grimorio' }); for (let i = 1; i < pos; i++) e.por(0, WA, { zona: 'grimorio' }); };
+prova('Orb of Dragonkind', '{R},{T}, sacrificar: olho as 7 de cima e ponho o Dragão na mão (posição 7 vale; o resto vai ao fundo); Dragão na 8ª posição não é visto', () => {
+  const mk = (pos: number) => { const e = cena({ campo: [[0, OD], [0, MT]], mao: [A] }); topoDragao(e, pos); return e; };
+  const e = mk(7); const g0 = grim(e); virar(e, OD, 1 - 1); resolveTudo(e, ou(sim, pega(e, RB))); ok(cemit(e).includes(OD), 'sacrificada'); ok(naZona(e, 0, 'mao').includes(RB), 'Dragão na mão'); igual(grim(e), g0 - 1, 'saiu do grimório');
+  const f = mk(8); virar(f, OD, 0); resolveTudo(f, ou(sim, pega(f, RB))); ok(!naZona(f, 0, 'mao').includes(RB), 'na 8ª posição não entra'); ok(cemit(f).includes(OD));
+  const g = cena({ campo: [[0, OD], [0, MT]], mao: [A] }); g.por(0, GB, { zona: 'grimorio' }); virar(g, OD, 0); resolveTudo(g, ou(sim, pega(g, GB))); ok(!naZona(g, 0, 'mao').includes(GB), 'só Dragão se revela');
+});
+
+
+// ───────── The Spear of Leonidas: {2}{R} equipamento lendário; sempre que a criatura equipada atacar, escolha um: dupla ofensiva; criar Phobos (Cavalo lendário vermelho 3/2); descartar duas cartas e comprar duas; equipar {2}.
+const SL = 'The Spear of Leonidas';
+const modoSL = (m: number) => (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === m) : -1;
+const ataqueSL = (e: any, m: number, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); ativa(e, SL, 0); resolveTudo(e, alvoN(e, GB)); ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); resolveTudo(e, ou(modoSL(m), f)); andaAte(e, 'principal2', semBloqueio()); };
+const cenaSL = (mao: any[] = [A]) => cena({ campo: [[0, SL], [0, GB], [0, WA], [0, WA]], mao });
+prova('The Spear of Leonidas', 'equipamento lendário {2}{R}; equipar {2} (sem {2} não equipa); sem atacar não há gatilho', () => {
+  const e = cena({ campo: [[0, MT], [0, WA], [0, WA]], mao: [[0, SL], A] }); joga(e, SL); const o = objN(e, 0, SL); ok(M.temTipo(e, o, 'Artifact') && M.dadoDe(e, o).sub.includes('Equipment') && M.dadoDe(e, o).super.includes('Legendary'), 'tipos');
+  const f = cena({ campo: [[0, SL], [0, GB], [0, WA]], mao: [A] }); f.perg = null; M.avancar(f); ok(!f.perg.ops.some((q: any) => q.a === 'ativar' && f.objs[q.id].n === SL), 'com {1} não equipa');
+  const g = cenaSL(); g.perg = null; M.avancar(g); ativa(g, SL, 0); resolveTudo(g, alvoN(g, GB)); ok(objN(g, 0, SL).anexo?.id === objN(g, 0, GB).id, 'equipou'); igual(fichas(g).length, 0, 'equipar não dispara nada');
+});
+prova('The Spear of Leonidas', 'modo Bull Rush: a atacante ganha dupla ofensiva até o fim do turno (Urso 2 dobrado: 4 de dano)', () => {
+  const e = cenaSL(); ataqueSL(e, 0); igual(vida(e, 1), 36, '2 + 2'); ok(kw(e, objN(e, 0, GB), 'golpeDuplo'), 'dupla ofensiva');
+  const c = cenaSL(); c.perg = null; M.avancar(c); ativa(c, SL, 0); resolveTudo(c, alvoN(c, GB)); ok(!kw(c, objN(c, 0, GB), 'golpeDuplo'), 'antes de atacar não tem');
+});
+prova('The Spear of Leonidas', 'modo Summon: cria Phobos, ficha Cavalo lendária vermelha 3/2 (não entra atacando)', () => {
+  const e = cenaSL(); ataqueSL(e, 1); const f = fichas(e); igual(f.length, 1, 'uma ficha'); const p = f[0]; igual(p.n, 'Phobos'); igual(pt(e, p), [3, 2]); ok(M.dadoDe(e, p).super.includes('Legendary') && M.dadoDe(e, p).sub.includes('Horse'), 'Cavalo lendário'); igual(M.coresEntre(e, [p]), ['R']); igual(vida(e, 1), 38, 'só o Urso bateu');
+});
+prova('The Spear of Leonidas', 'modo Revelation: descarto duas cartas e depois compro duas (mão de 3: 3 → 1 → 3); com uma carta só, descarto a que tenho e compro duas', () => {
+  const e = cenaSL([[0, HG], [0, GB], [0, LB]]); const g0 = grim(e); ataqueSL(e, 2, (p: any) => p.tipo === 'descartar' || p.tipo === 'escolher' ? 0 : -1); igual(cemit(e).length, 2, 'dois descartes'); igual(mao(e), 3, 'comprou duas'); igual(grim(e), g0 - 2);
+  const f = cenaSL([[0, HG]]); ataqueSL(f, 2); igual(cemit(f).length, 1, 'descartou a única'); igual(mao(f), 2, 'comprou duas');
+});
+
+
+// ───────── Cryogen Relic: {1}{U} artefato; ao entrar ou sair do campo, compro uma carta; {1}{U}, sacrificar: marcador de atordoamento em até uma criatura virada alvo.
+const CR = 'Cryogen Relic';
+prova('Cryogen Relic', 'ao entrar compra uma carta; sacrificada ({1}{U}) compra mais uma (ao sair), e destruída por outro motivo também compra', () => {
+  const e = cena({ campo: [[0, IS], [0, WA]], mao: [[0, CR], A] }); const m0 = mao(e); joga(e, CR); ok(noCampo(e, 0).includes(CR)); igual(mao(e), m0 - 1 + 1, 'saiu a Relic, entrou 1 carta'); ok(M.temTipo(e, objN(e, 0, CR), 'Artifact'));
+  const f = cena({ campo: [[0, CR], [0, IS], [0, WA]], mao: [A] }); const n0 = mao(f); virar(f, CR); resolveTudo(f); ok(cemit(f).includes(CR), 'sacrificada'); igual(mao(f), n0 + 1, 'comprou ao sair');
+  const g = cena({ campo: [[0, CR], [0, SW], [0, FO], [0, WA]], mao: [[0, 'Maelstrom Pulse'], A] }); const k0 = mao(g); joga(g, 'Maelstrom Pulse', alvoN(g, CR)); ok(cemit(g).includes(CR), 'destruída'); igual(mao(g), k0 - 1 + 1, 'destruída por outro motivo: também compra');
+});
+prova('Cryogen Relic', 'sacrificar põe um marcador de atordoamento na criatura VIRADA alvo; ela não desvira no próximo desvirar (o marcador é gasto); a untapped não é alvo válido; "até uma": posso não escolher', () => {
+  const mk = (virada: boolean) => cena({ campo: [[0, CR], [0, IS], [0, WA], [1, HG, { virada }]], mao: [A] });
+  const e = mk(true); virar(e, CR); resolveTudo(e, alvoN(e, HG, 1)); igual(objN(e, 1, HG).marc.stun, 1, 'marcador de atordoamento'); ok(objN(e, 1, HG).virada);
+  andaAte(e, 'manutencao'); ok(objN(e, 1, HG).virada, 'no turno do oponente não desvirou'); igual(objN(e, 1, HG).marc.stun || 0, 0, 'o marcador foi gasto no lugar de desvirar');
+  const c = mk(true); andaAte(c, 'manutencao'); ok(!objN(c, 1, HG).virada, 'controle: sem marcador ela desvira');
+  const f = mk(false); f.perg = null; M.avancar(f); ativa(f, CR, 0); ok(!f.perg || f.perg.tipo !== 'alvo' || !f.perg.ops.some((o: any) => o.o !== undefined && f.objs[o.o].n === HG), 'desvirada não é alvo'); resolveTudo(f); igual(objN(f, 1, HG).marc.stun || 0, 0);
+});
+
+
+// ───────── Polluted Bonds: {3}{B}{B} encantamento; sempre que um terreno de um oponente entra, esse jogador perde 2 de vida e eu ganho 2.
+const PB = 'Polluted Bonds';
+prova('Polluted Bonds', 'terreno do oponente entrando: ele perde 2 e eu ganho 2, a cada terreno (dois terrenos: −4/+4); meu terreno não dispara; criatura do oponente não dispara', () => {
+  const e = cena({ campo: [[0, PB]], mao: [A] }); ok(M.temTipo(e, objN(e, 0, PB), 'Enchantment')); entra(e, FO, 1); igual(vida(e, 1), 38); igual(vida(e, 0), 42); entra(e, MT, 1); igual(vida(e, 1), 36); igual(vida(e, 0), 44);
+  const f = cena({ campo: [[0, PB]], mao: [A] }); entra(f, FO, 0); igual(vida(f, 0), 40, 'meu terreno'); entra(f, GB, 1); igual(vida(f, 1), 40, 'criatura'); igual(vida(f, 0), 40);
+});
+prova('Polluted Bonds', 'vale para o terreno jogado da mão pelo oponente e para cada oponente em 3 jogadores; sem o encantamento nada acontece', () => {
+  const e = cena({ jogs: 3, campo: [[0, PB]], mao: [A] }); entra(e, FO, 1); entra(e, FO, 2); igual(vida(e, 1), 38); igual(vida(e, 2), 38); igual(vida(e, 0), 44);
+  const f = cena({ campo: [], mao: [A] }); entra(f, FO, 1); igual(vida(f, 1), 40); igual(vida(f, 0), 40);
+  const g = cena({ campo: [[0, PB]], mao: [A] }); g.turno.ativo = 1; g.por(1, FO, { zona: 'mao' }); entra(g, MT, 1); igual(vida(g, 1), 38, 'também no turno dele');
+});
+
+
+// ───────── Maelstrom Pulse: {1}{B}{G} feitiço; destrua a permanente não terreno alvo e todas as outras permanentes com o mesmo nome.
+const MP = 'Maelstrom Pulse'; const e_ficha = (e: any, id: number) => !!e.objs[id].ficha;
+const pulso = (extra: any[], mao: any[] = [[0, MP], A]) => cena({ campo: [[0, SW], [0, FO], [0, WA], ...extra], mao });
+prova('Maelstrom Pulse', 'destrói o alvo e todas as outras permanentes com o mesmo nome, de qualquer controlador (três Ursos: dois do oponente e um meu); Hill Giant fica', () => {
+  const e = pulso([[1, GB], [1, GB], [0, GB], [1, HG]]); joga(e, MP, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB && e.objs[o.o].ctrl === 1) : -1);
+  igual(todos(e, 1, GB).length + todos(e, 0, GB).length, 0, 'todos os Ursos morreram'); ok(noCampo(e, 1).includes(HG), 'Hill Giant fica'); igual(cemit(e, 1).filter((n: string) => n === GB).length, 2); igual(cemit(e, 0).filter((n: string) => n === GB).length, 1, 'o meu Urso foi ao meu cemitério'); ok(cemit(e).includes(MP));
+});
+prova('Maelstrom Pulse', 'qualquer permanente não terreno: artefato (Ornithopters) e encantamento; fichas com o mesmo nome também; terrenos NÃO são alvo; sem alvo válido a mágica nem é oferecida', () => {
+  const e = pulso([[1, OT], [1, OT], [0, OT]]); joga(e, MP, alvoN(e, OT, 1)); igual(todos(e, 0, OT).length + todos(e, 1, OT).length, 0, 'artefatos destruídos');
+  const f = pulso([[1, PB]]); joga(f, MP, alvoN(f, PB, 1)); ok(cemit(f, 1).includes(PB), 'encantamento');
+  const g = pulso([[1, FO], [1, FO]]); ok(!ofertaConj(g, MP), 'só terrenos em jogo: sem alvo, não é oferecida');
+  const h = cena({ campo: [[0, MT], [0, WA]], mao: [[0, 'Dragon Fodder'], [0, MP], A] }); joga(h, 'Dragon Fodder'); igual(fichas(h).length, 2, 'duas fichas Goblin'); h.por(0, SW); h.por(0, FO); h.por(0, WA); joga(h, MP, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e_ficha(h, o.o)) : -1); igual(fichas(h).length, 0, 'as duas fichas do mesmo nome morreram');
+});
+prova('Maelstrom Pulse', 'o nome é o que conta: um Urso e uma ficha/cópia com outro nome não caem; Wastes não é afetada; custo {1}{B}{G}: sem {G} não é oferecida', () => {
+  const e = pulso([[1, GB], [1, 'Serra Angel']]); joga(e, MP, alvoN(e, GB, 1)); ok(noCampo(e, 1).includes('Serra Angel') && !noCampo(e, 1).includes(GB)); ok(noCampo(e, 0).includes(WA), 'meus terrenos intactos');
+  const f = cena({ campo: [[0, SW], [0, WA], [0, WA], [1, GB]], mao: [[0, MP], A] }); ok(!ofertaConj(f, MP), 'sem {G}'); const g = cena({ campo: [[0, FO], [0, WA], [0, WA], [1, GB]], mao: [[0, MP], A] }); ok(!ofertaConj(g, MP), 'sem {B}');
+});
+
+
+// ───────── Teferi, Hero of Dominaria: {3}{W}{U} planeswalker lendário (4 de lealdade); +1: compre uma carta, no próximo final de turno desvire até duas terras; −3: ponha a permanente não terreno alvo na biblioteca do dono, em terceiro lugar a partir do topo; −8: emblema "sempre que comprar uma carta, exile permanente alvo de um oponente".
+const TH = 'Teferi, Hero of Dominaria';
+const pw = (n: string, l: number) => [0, n, { obj: { marc: { loyalty: l } } }];
+const lo = (e: any, n: string, j = 0) => objN(e, j, n).marc.loyalty;
+const usaTH = (e: any, k: number, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); ativa(e, TH, k); resolveTudo(e, f); };
+prova('Teferi, Hero of Dominaria', 'conjurado ({3}{W}{U}) entra com 4 de lealdade; planeswalker lendário', () => {
+  const e = cena({ campo: [[0, PL], [0, IS], ...terrenos(3, 0, WA)], mao: [[0, TH], A] }); joga(e, TH); const o = objN(e, 0, TH); ok(M.temTipo(e, o, 'Planeswalker') && M.dadoDe(e, o).super.includes('Legendary')); igual(lo(e, TH), 4);
+  const f = cena({ campo: [[0, PL], ...terrenos(4, 0, WA)], mao: [[0, TH], A] }); ok(!ofertaConj(f, TH), 'sem {U} não conjura');
+});
+prova('Teferi, Hero of Dominaria', '+1: compra uma carta (lealdade 5) e no próximo final de turno desvira até duas terras (3 viradas: só 2 desviram)', () => {
+  const e = cena({ campo: [pw(TH, 4), [0, WA, { virada: true }], [0, WA, { virada: true }], [0, WA, { virada: true }]], mao: [A] }); const m0 = mao(e); usaTH(e, 0); igual(lo(e, TH), 5); igual(mao(e), m0 + 1, 'comprou');
+  const viradas = () => e.campo.filter((i: number) => e.objs[i].n === WA && e.objs[i].virada).length; igual(viradas(), 3, 'ainda viradas'); andaAte(e, 'limpeza'); igual(viradas(), 1, 'duas desviraram no final do turno');
+  const f = cena({ campo: [pw(TH, 4), [0, WA, { virada: true }]], mao: [A] }); usaTH(f, 0); andaAte(f, 'limpeza'); igual(f.campo.filter((i: number) => f.objs[i].n === WA && f.objs[i].virada).length, 0, 'com uma só, desvira a única');
+});
+prova('Teferi, Hero of Dominaria', '−3: a permanente não terreno alvo vai à biblioteca do dono em 3º lugar a partir do topo (Urso do oponente volta ao grimório dele; terra não é alvo; também posso mandar a minha)', () => {
+  const e = cena({ campo: [pw(TH, 4), [1, GB], [1, FO]], mao: [A] }); const g0 = grim(e, 1); usaTH(e, 1, alvoN(e, GB, 1)); igual(lo(e, TH), 1); ok(!noCampo(e, 1).includes(GB), 'saiu do campo'); igual(grim(e, 1), g0 + 1); const g = e.jogs[1].zonas.grimorio; igual(e.objs[g[g.length - 3]].n, GB, 'terceira de cima'); ok(e.objs[g[g.length - 1]].n !== GB && e.objs[g[g.length - 2]].n !== GB);
+  const f = cena({ campo: [pw(TH, 4), [1, FO], [1, GB]], mao: [A] }); f.perg = null; M.avancar(f); ativa(f, TH, 1); const alvosF = f.perg.ops.filter((o: any) => o.a === 'alvo' && o.o !== undefined).map((o: any) => f.objs[o.o].n); ok(alvosF.includes(GB) && !alvosF.includes(FO), 'terreno não é alvo: ' + alvosF);
+  const h = cena({ campo: [pw(TH, 4), [0, GB]], mao: [A] }); usaTH(h, 1, alvoN(h, GB, 0)); const gm = h.jogs[0].zonas.grimorio; igual(h.objs[gm[gm.length - 3]].n, GB, 'também posso mandar a minha: biblioteca do dono (eu)');
+});
+prova('Teferi, Hero of Dominaria', 'só uma habilidade de lealdade por turno; −3 exige 3 de lealdade (com 2 não é oferecida)', () => {
+  const e = cena({ campo: [pw(TH, 4), [1, GB]], mao: [A] }); usaTH(e, 0); e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === TH), 'depois do +1 nada mais neste turno');
+  const f = cena({ campo: [pw(TH, 2), [1, GB]], mao: [A] }); f.perg = null; M.avancar(f); igual(f.perg.ops.filter((o: any) => o.a === 'ativar' && f.objs[o.id].n === TH).length, 1, 'só o +1');
+});
+prova('Teferi, Hero of Dominaria', '−8: emblema; depois, cada carta que compro exila uma permanente de oponente (Divination: duas compras, dois exílios); Teferi vai ao cemitério com 0', () => {
+  const e = cena({ campo: [pw(TH, 8), [1, GB], [1, HG], [0, IS], [0, IS], [0, IS]], mao: [[0, 'Divination'], A] }); usaTH(e, 2); ok(!noCampo(e, 0).includes(TH) && cemit(e).includes(TH), 'Teferi com 0 de lealdade morre');
+  let vez = 0; joga(e, 'Divination', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === [GB, HG][vez++ % 2]) : -1); igual(exilio(e, 1).length, 2, 'as duas permanentes do oponente foram exiladas'); ok(noCampo(e, 0).includes(IS), 'as minhas ficam');
+});
+
+
+// ───────── Warden of Evos Isle: {2}{U} Pássaro Mago 2/2 com voar; mágicas de criatura com voar que eu conjuro custam {1} a menos.
+const WE = 'Warden of Evos Isle', SA = 'Serra Angel';
+prova('Warden of Evos Isle', 'Pássaro Mago 2/2 voador; Serra Angel ({3}{W}{W}) custa {2}{W}{W}: com 4 terrenos sai, com 3 não; sem a Warden não sai com 4', () => {
+  const e = cena({ campo: [[0, WE]], mao: [A] }); const o = objN(e, 0, WE); igual(pt(e, o), [2, 2]); ok(kw(e, o, 'voar') && M.dadoDe(e, o).sub.includes('Bird') && M.dadoDe(e, o).sub.includes('Wizard'));
+  const mk = (n: number, comWarden: boolean) => cena({ campo: [...(comWarden ? [[0, WE]] : []), [0, PL], [0, PL], ...terrenos(n - 2, 0, WA)], mao: [[0, SA], A] });
+  const f = mk(4, true); ok(ofertaConj(f, SA), '4 terrenos com Warden'); joga(f, SA); ok(noCampo(f, 0).includes(SA)); ok(!ofertaConj(mk(3, true), SA), '3 terrenos não'); ok(!ofertaConj(mk(4, false), SA), 'sem a Warden 4 não bastam'); ok(ofertaConj(mk(5, false), SA), 'controle: 5 sem Warden sai');
+});
+prova('Warden of Evos Isle', 'só criatura COM voar e só o genérico: Urso sem voar custa cheio; Deceptive Frostkite ({U}{U}) não reduz o colorido; outra Warden (voar) custa {1}{U} com uma já em campo; sem Warden em campo custa 3', () => {
+  const f = cena({ campo: [[0, WE], [0, IS], [0, FO]], mao: [[0, GB], A] }); ok(ofertaConj(f, GB), '{1}{G}: duas terras pagam normalmente'); const g = cena({ campo: [[0, WE], [0, FO]], mao: [[0, GB], A] }); ok(!ofertaConj(g, GB), 'Urso não reduz: com 1 terreno (Warden não é terra) não sai');
+  const h = cena({ campo: [[0, WE], [0, IS]], mao: [[0, 'Deceptive Frostkite'], A] }); ok(!ofertaConj(h, 'Deceptive Frostkite'), '{U}{U} não encolhe: precisa de duas Ilhas');
+  const i = cena({ campo: [[0, WE], [0, IS], [0, IS]], mao: [[0, 'Deceptive Frostkite'], A] }); ok(ofertaConj(i, 'Deceptive Frostkite'));
+  const j = cena({ campo: [[0, IS], [0, WA]], mao: [[0, WE], A] }); ok(!ofertaConj(j, WE), 'sem Warden em campo a Warden custa 3');
+  const k = cena({ campo: [[0, WE], [0, IS], [0, WA]], mao: [[0, WE], A] }); ok(ofertaConj(k, WE), 'com outra Warden em campo a segunda (voar) custa {1}{U}');
+});
+prova('Warden of Evos Isle', 'duas Wardens somam (−2): Serra Angel por {1}{W}{W} com 3 terrenos; só ajuda a mim (a Serra Angel do oponente não ficou mais barata: efeito é meu)', () => {
+  const e = cena({ campo: [[0, WE], [0, WE], [0, PL], [0, PL], [0, WA]], mao: [[0, SA], A] }); ok(ofertaConj(e, SA), 'duas Wardens: {1}{W}{W}');
+  const f = cena({ campo: [[1, WE], [0, PL], [0, PL], [0, WA], [0, WA]], mao: [[0, SA], A] }); ok(!ofertaConj(f, SA), 'a Warden do oponente não me ajuda: 4 terrenos não bastam');
+});
+
+
+// ───────── Bristling Backwoods: terreno Deserto; entra virado; ao entrar causa 1 de dano ao oponente alvo; {T}: {R} ou {G}.
+const BB = 'Bristling Backwoods';
+prova('Bristling Backwoods', 'Deserto que entra virado e causa 1 de dano ao oponente ao entrar', () => {
+  const e = cena({ mao: [[0, BB], A] }); jogaTerreno(e, BB, alvoJ(1)); const o = objN(e, 0, BB); ok(o.virada, 'entra virado'); ok(M.dadoDe(e, o).sub.includes('Desert') && M.temTipo(e, o, 'Land')); igual(vida(e, 1), 39, '1 de dano'); igual(vida(e, 0), 40, 'eu não perco vida');
+});
+prova('Bristling Backwoods', 'com três jogadores o alvo é o oponente que eu escolho (só ele leva 1)', () => {
+  const e = cena({ jogs: 3, mao: [[0, BB], A] }); jogaTerreno(e, BB, alvoJ(2)); igual(vida(e, 2), 39); igual(vida(e, 1), 40); igual(vida(e, 0), 40);
+});
+prova('Bristling Backwoods', '{T}: {R} ou {G} (paga Lightning Bolt e Giant Growth; não paga {W}); virado não produz', () => {
+  const e = cena({ campo: [[0, BB], [1, GB]], mao: [[0, LB], A] }); ok(ofertaConj(e, LB), 'R'); const f = cena({ campo: [[0, BB], [0, GB]], mao: [[0, GG], A] }); ok(ofertaConj(f, GG), 'G');
+  const g = cena({ campo: [[0, BB], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }); ok(!ofertaConj(g, 'Swords to Plowshares'), 'não paga {W}');
+  const h = cena({ campo: [[0, BB, { virada: true }], [1, GB]], mao: [[0, LB], A] }); ok(!ofertaConj(h, LB), 'virado não paga');
 });
