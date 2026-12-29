@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-farseer31.test.ts — FARSEER 29/12: faltas da fila consertadas no motor. Esperado: Oracle.
-import { prova, cena, M, igual, ok, conj, alvoJog, resolveTudo, terrenos, noCampo, objN, ativa } from './ajuda';
+import { prova, cena, M, igual, ok, conj, alvoJog, resolveTudo, terrenos, noCampo, objN, ativa, atacaCom, fecha, naZona } from './ajuda';
 
 // ── Sower of Discord ── "Flying. As this creature enters, choose two players. Whenever damage is dealt to one of the chosen
 // players, the other chosen player also loses that much life." (subst entra escolher jogador n 2 → escolha.jogs; quem 'outroEscolhido')
@@ -54,4 +54,33 @@ prova(SM, '−7 no oponente: controlo o próximo turno dele e depois ele segue n
 prova(SM, '−7 em mim mesmo não muda nada (722.2)', () => {
   const e = menos7(2, 0);
   igual(turnosVistos(e, 3), [[0, 0], [1, 1], [0, 0]]);
+});
+
+// ── Vraska the Unseen ── "+1: Until your next turn, whenever a creature deals combat damage to Vraska the Unseen, destroy that
+// creature." (efeitoTemporario proximoTurnoSeu com gat dano recebe este; doEvento no dano = a fonte)
+const VU = 'Vraska the Unseen';
+const passa = (e: any) => M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => ['passar', 'pronto', 'nenhum', 'nao'].includes(o.a))));
+const ateAtaqueDo = (e: any, j: number) => { for (let g = 0; g < 3000 && !e.fim; g++) { if (!e.perg) { M.avancar(e); continue; } if (e.perg.tipo === 'atacar' && e.turno.ativo === j) return; passa(e); } throw new Error('não chegou ao ataque'); };
+const ateFimCombate = (e: any) => { const n = e.turno.n; for (let g = 0; g < 3000 && !e.fim && e.turno.n === n && !['principal2', 'final'].includes(e.turno.passo); g++) { if (!e.perg) M.avancar(e); else passa(e); } };
+const vraskaMais1 = (bichos: any[]) => {
+  const e = cena({ campo: [[0, VU], ...bichos] }); objN(e, 0, VU).marc.loyalty = 5;
+  M.avancar(e); ativa(e, VU, 0); resolveTudo(e); igual(objN(e, 0, VU).marc.loyalty, 6, '+1'); return e;
+};
+const atacaVraska = (e: any, ...nomes: string[]) => {
+  ateAtaqueDo(e, 1); const v = objN(e, 0, VU); for (const n of nomes) { const c = objN(e, 1, n); c.doente = false; atacaCom(e, c, { o: v.id }); }
+  fecha(e, 'atacar'); ateFimCombate(e);
+};
+prova(VU, '+1: no turno do oponente, a criatura que dá dano de combate nela é destruída', () => {
+  const e = vraskaMais1([[1, 'Grizzly Bears']]); atacaVraska(e, 'Grizzly Bears');
+  igual(objN(e, 0, VU).marc.loyalty, 4, 'levou 2'); ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'), 'o urso foi destruído');
+});
+prova(VU, 'sem o +1 nada acontece com quem ataca', () => {
+  const e = cena({ campo: [[0, VU], [1, 'Grizzly Bears']] }); objN(e, 0, VU).marc.loyalty = 5; atacaVraska(e, 'Grizzly Bears');
+  ok(noCampo(e, 1).includes('Grizzly Bears'), 'o urso fica'); igual(objN(e, 0, VU).marc.loyalty, 3);
+});
+prova(VU, 'só quem deu dano nela: a outra que atacou o jogador fica', () => {
+  const e = vraskaMais1([[1, 'Grizzly Bears'], [1, 'Hill Giant']]);
+  ateAtaqueDo(e, 1); const v = objN(e, 0, VU); const u = objN(e, 1, 'Grizzly Bears'), h = objN(e, 1, 'Hill Giant'); u.doente = h.doente = false;
+  atacaCom(e, u, { o: v.id }); atacaCom(e, h, { jog: 0 }); fecha(e, 'atacar'); ateFimCombate(e);
+  ok(naZona(e, 1, 'cemiterio').includes('Grizzly Bears'), 'o urso foi'); ok(noCampo(e, 1).includes('Hill Giant'), 'o gigante fica');
 });
