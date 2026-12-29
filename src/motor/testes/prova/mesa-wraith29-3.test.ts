@@ -1,4 +1,4 @@
-// src/motor/testes/prova/mesa-wraith29-3.test.ts — WRAITHSEER nuvem 29/12: família "cópia para cada alvo" (Doppelgang).
+// src/motor/testes/prova/mesa-wraith29-3.test.ts — WRAITHSEER nuvem 29/12: famílias "cópia para cada alvo" (Doppelgang) e "cópia do causador do dano" (Impostor Syndrome).
 // O esperado vem do texto Oracle. O grimório da cena é só Wastes.
 // "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
 import { prova, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, tipos, resolvePilha } from './ajuda';
@@ -49,7 +49,25 @@ prova('Doppelgang', 'sem {G} ou sem {U} não conjura', () => {
 });
 
 
-// ── regra genérica ──
+// ───────── Impostor Syndrome: {4}{U}{U} encantamento; sempre que uma criatura NÃO-ficha sua causar dano de combate a um jogador, crie uma ficha que é cópia dela, exceto que não é lendária.
+const IS = 'Impostor Syndrome', GI = 'Gimli of the Glittering Caves';
+const copiasDe = (e: any, n: string) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0 && o.n === n);
+prova('Impostor Syndrome', 'encantamento {4}{U}{U}: conjura com 6 manas e dois azuis; com um {U} só não', () => {
+  const a = cena({ campo: [...terrenos(4, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, IS], A] }); joga(a, IS); ok(noCampo(a, 0).includes(IS)); ok(M.temTipo(a, objN(a, 0, IS), 'Enchantment'));
+  const b = cena({ campo: [...terrenos(5, 0, WA), ...terrenos(1, 0, 'Island')], mao: [[0, IS], A] }); ok(!podeConjurar(b, IS), 'com um {U} só não');
+});
+prova('Impostor Syndrome', 'Urso (não-ficha) causa dano de combate ao jogador: cria uma ficha cópia dele (2/2), sob meu controle; o oponente perde 2', () => {
+  const e = cena({ campo: [[0, IS], [0, GB, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GB]); igual(vida(e, 1), 38); igual(copiasDe(e, GB).length, 1, 'uma ficha'); igual(pt(e, copiasDe(e, GB)[0]), [2, 2]); igual(todos(e, 0, GB).length, 2);
+});
+prova('Impostor Syndrome', 'ficha (criatura-ficha minha) NÃO dispara; bloqueada (dano só na criatura) também não; duas atacantes não-ficha geram uma cópia cada', () => {
+  const e = cena({ campo: [[0, IS], [0, GB, { obj: { doente: false } }], [0, HG, { obj: { doente: false } }]], mao: [A] }); const f = ficha(e, 0, ['Elf'], true); f.doente = false; segue(e); ataca(e, [GB, HG, f.n]);
+  igual(copiasDe(e, GB).length, 1); igual(copiasDe(e, HG).length, 1); igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && M.dadoDe(e, o).sub?.includes('Elf')).length, 1, 'a ficha atacante não gerou cópia');
+});
+prova('Impostor Syndrome', 'a cópia de criatura lendária NÃO é lendária (Gimli, golpe duplo = dois danos = duas cópias, as três coexistem)', () => {
+  const e = cena({ campo: [[0, IS], [0, GI, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GI]); const c = copiasDe(e, GI); igual(c.length, 2, 'golpe duplo = duas fichas'); ok(c.every((o: any) => !M.dadoDe(e, o).super?.includes('Legendary')), 'não lendárias'); ok(M.dadoDe(e, objN(e, 0, GI)).super.includes('Legendary')); igual(todos(e, 0, GI).length, 3);
+});
+
+// ── regras genéricas das duas famílias ──
 // família "cópia para cada alvo": ficha com copiaDe {alvo:n} e vários objetos nesse alvo = uma leva de cópias por objeto (608.2c)
 prova('regra: ficha copiaDe alvo com vários alvos', 'com qtd 1 e dois alvos: uma cópia de CADA alvo (não duas do primeiro); com um alvo só segue uma cópia (Cackling Counterpart)', () => {
   const d = M.carta(DG), f0 = d.fx[0], q0 = f0.qtd; f0.qtd = 1;
@@ -59,4 +77,13 @@ prova('regra: ficha copiaDe alvo com vários alvos', 'com qtd 1 e dois alvos: um
     igual(fichas(e).filter((o: any) => o.n === GB).length, 1, 'uma do Urso'); igual(fichas(e).filter((o: any) => o.n === HG).length, 1, 'uma do Gigante');
   } finally { f0.qtd = q0; }
   const g = cena({ campo: [...terrenos(1, 0, WA), ...terrenos(2, 0, 'Island'), [0, GB]], mao: [[0, 'Cackling Counterpart'], A] }); joga(g, 'Cackling Counterpart', alvoN(g, GB, 0)); igual(fichas(g).filter((o: any) => o.n === GB).length, 1, 'alvo único: uma cópia');
+});
+// família "cópia do causador do dano": copiaDe doEvento num evento de dano = a fonte do dano (o evento não tem id; o ferido é ev.o)
+prova('regra: copiaDe doEvento no dano', 'sem aJogador, dano de combate em criatura copia quem CAUSOU (o Gigante atacante), não quem levou (o Urso que bloqueou)', () => {
+  const g0 = M.carta(IS).gat[0], aj = g0.aJogador; delete g0.aJogador;
+  try {
+    const e = cena({ campo: [[0, IS], [0, HG, { obj: { doente: false } }], [1, GB]], mao: [A] }); segue(e); ate(e, 'atacar'); atacaCom(e, objN(e, 0, HG)); fecha(e, 'atacar');
+    andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? Math.max(0, p.ops.findIndex((o: any) => o.a === 'bloquear')) : -1);
+    igual(vida(e, 1), 40, 'bloqueado'); igual(copiasDe(e, HG).length, 1, 'cópia do Gigante'); igual(copiasDe(e, GB).length, 0, 'nada do Urso');
+  } finally { g0.aJogador = aj; }
 });

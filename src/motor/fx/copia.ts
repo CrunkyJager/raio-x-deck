@@ -48,6 +48,8 @@ const excetoOk = (f: any) => (f.mantemHabil === undefined || f.mantemHabil === t
     || (Array.isArray(f[k]) && f[k].every((t: unknown) => typeof t === 'string')))
   && M.kwListaOk(f.kw) && M.kwListaOk(f.kwSeFalta) && (f.gat || []).every((g: any) => M.gatOk(g));
 M.excetoOk = excetoOk;
+// copiaDe 'doEvento': o objeto do evento; no dano (sem id) é quem CAUSOU o dano, ev.fonte ("copy of it": Impostor Syndrome)
+M.copiaDoEvento = (e: Estado, ctx: Ctx) => ctx.ev && e.objs[ctx.ev.ev === 'dano' ? ctx.ev.fonte : ctx.ev.id];
 // subst "você pode fazer esta entrar como cópia de [f] no campo, exceto …" (CR 707.5, 707.9b, 614.1c; entrada.ts):
 // tipos/sub/kw aqui SOMAM (são "além dos outros"); virada (Vesuva), dura (Cursed Mirror), marcExtra (Spark Double)
 // gat: Estrid's Invocation; ptCopia/soCores: Lazotep Convert
