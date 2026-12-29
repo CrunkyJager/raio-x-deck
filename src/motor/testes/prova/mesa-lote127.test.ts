@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-lote127.test.ts — T69 lote 127: as 24 cartas mais jogadas do EDHREC ainda sem prova (de Oakhollow Village a Mizzium Mortars).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas. O grimório da cena é só Wastes.
 // "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, tipos, resolvePilha } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, mais1, ate, atacaCom, fecha, andaAte, podeConjurar, tipos, resolvePilha } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const ou = (...fs: ((p: any) => number)[]) => (p: any) => { for (const f of fs) { const k = f(p); if (k >= 0) return k; } return -1; };
@@ -407,7 +407,7 @@ const DG = 'Doppelgang';
 prova('Doppelgang', 'X=1 (5 manas {G}{U}+3): uma cópia do permanente alvo; o original fica', () => {
   const e = cena({ campo: [...terrenos(3, 0, WA), [0, FO], [0, 'Island'], [0, HG]], mao: [[0, DG], A] }); joga(e, DG, ou(xMax, alvoN(e, HG, 0))); ok(cemit(e).includes(DG)); igual(todos(e, 0, HG).length, 2, 'original + cópia'); igual(fichas(e).filter((o: any) => o.n === HG).length, 1);
 });
-reprovada('Doppelgang', 'X=2 (8 manas): dois alvos (um meu, um do oponente) e DUAS cópias de cada, todas sob o MEU controle', 'o banco só copia o 1º alvo (fx ficha com em alvo 0): com X=2 o 2º permanente alvo não ganha cópia nenhuma (só 2 fichas do Urso, 0 do Gigante)', () => {
+prova('Doppelgang', 'X=2 (8 manas): dois alvos (um meu, um do oponente) e DUAS cópias de cada, todas sob o MEU controle', () => {
   const e = cena({ campo: [...terrenos(6, 0, WA), [0, FO], [0, 'Island'], [0, GB], [1, HG]], mao: [[0, DG], A] }); const ordem = [GB, HG];
   joga(e, DG, (p: any) => { if (p.tipo === 'x') return 0; if (p.tipo === 'alvo') { const n = ordem.shift(); return n ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1; } return -1; });
   const f = fichas(e); igual(f.filter((o: any) => o.n === GB).length, 2, 'duas cópias do Urso'); igual(f.filter((o: any) => o.n === HG).length, 2, 'duas cópias do Gigante'); ok(f.every((o: any) => o.ctrl === 0), 'minhas'); igual(todos(e, 1, HG).length, 1, 'o Gigante dele segue um só');
@@ -424,19 +424,18 @@ prova('Doppelgang', 'sem {G} ou sem {U} não conjura', () => {
 // ───────── Impostor Syndrome: {4}{U}{U} encantamento; sempre que uma criatura NÃO-ficha sua causar dano de combate a um jogador, crie uma ficha que é cópia dela, exceto que não é lendária.
 const IS = 'Impostor Syndrome', GI = 'Gimli of the Glittering Caves';
 const copiasDe = (e: any, n: string) => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && o.ctrl === 0 && o.n === n);
-const MOTIVO_IS = 'o gatilho não dispara: a criatura não-ficha minha causa dano de combate ao jogador (oponente perde a vida) e nenhuma ficha cópia é criada (banco: dano/combate/aJogador com quem {Creature, ficha:false, ctrl:voce} e copiaDe doEvento)';
 prova('Impostor Syndrome', 'encantamento {4}{U}{U}: conjura com 6 manas e dois azuis; com um {U} só não', () => {
   const a = cena({ campo: [...terrenos(4, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, IS], A] }); joga(a, IS); ok(noCampo(a, 0).includes(IS)); ok(M.temTipo(a, objN(a, 0, IS), 'Enchantment'));
   const b = cena({ campo: [...terrenos(5, 0, WA), ...terrenos(1, 0, 'Island')], mao: [[0, IS], A] }); ok(!podeConjurar(b, IS), 'com um {U} só não');
 });
-reprovada('Impostor Syndrome', 'Urso (não-ficha) causa dano de combate ao jogador: cria uma ficha cópia dele (2/2), sob meu controle; o oponente perde 2', MOTIVO_IS, () => {
+prova('Impostor Syndrome', 'Urso (não-ficha) causa dano de combate ao jogador: cria uma ficha cópia dele (2/2), sob meu controle; o oponente perde 2', () => {
   const e = cena({ campo: [[0, IS], [0, GB, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GB]); igual(vida(e, 1), 38); igual(copiasDe(e, GB).length, 1, 'uma ficha'); igual(pt(e, copiasDe(e, GB)[0]), [2, 2]); igual(todos(e, 0, GB).length, 2);
 });
-reprovada('Impostor Syndrome', 'ficha (criatura-ficha minha) NÃO dispara; bloqueada (dano só na criatura) também não; duas atacantes não-ficha geram uma cópia cada', MOTIVO_IS, () => {
+prova('Impostor Syndrome', 'ficha (criatura-ficha minha) NÃO dispara; bloqueada (dano só na criatura) também não; duas atacantes não-ficha geram uma cópia cada', () => {
   const e = cena({ campo: [[0, IS], [0, GB, { obj: { doente: false } }], [0, HG, { obj: { doente: false } }]], mao: [A] }); const f = ficha(e, 0, ['Elf'], true); f.doente = false; segue(e); ataca(e, [GB, HG, f.n]);
   igual(copiasDe(e, GB).length, 1); igual(copiasDe(e, HG).length, 1); igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && M.dadoDe(e, o).sub?.includes('Elf')).length, 1, 'a ficha atacante não gerou cópia');
 });
-reprovada('Impostor Syndrome', 'a cópia de criatura lendária NÃO é lendária (Gimli, golpe duplo = dois danos = duas cópias, as três coexistem)', MOTIVO_IS, () => {
+prova('Impostor Syndrome', 'a cópia de criatura lendária NÃO é lendária (Gimli, golpe duplo = dois danos = duas cópias, as três coexistem)', () => {
   const e = cena({ campo: [[0, IS], [0, GI, { obj: { doente: false } }]], mao: [A] }); segue(e); ataca(e, [GI]); const c = copiasDe(e, GI); igual(c.length, 2, 'golpe duplo = duas fichas'); ok(c.every((o: any) => !M.dadoDe(e, o).super?.includes('Legendary')), 'não lendárias'); ok(M.dadoDe(e, objN(e, 0, GI)).super.includes('Legendary')); igual(todos(e, 0, GI).length, 3);
 });
 

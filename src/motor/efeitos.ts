@@ -469,7 +469,7 @@ export function copiaDe(e: Estado, token: Ficha, ctx: Ctx) {
   const { copiaDe: de, ...resto } = token;
   // sacrificada: a sacrificada no custo (Cleaver Skaab), como estava ao sair (LKI: a face; 707.2 valores copiáveis)
   const sac = de === 'sacrificada' && ctx.sac && ctx.sac[0] && e.objs[ctx.sac[0].id] ? { ...e.objs[ctx.sac[0].id], face: ctx.sac[0].face } : null;
-  let src = de === 'sacrificada' ? sac : de === 'doEvento' ? ctx.ev && e.objs[ctx.ev.id] : de === 'este' ? e.objs[ctx.este] : objsDe(e, { em: de }, ctx)[0];
+  let src = de === 'sacrificada' ? sac : de === 'doEvento' ? M.copiaDoEvento(e, ctx) : de === 'este' ? e.objs[ctx.este] : objsDe(e, { em: de }, ctx)[0];
   if (!(src ||= M.srcDoLki(e, de, ctx)) || src.hab) return null;   // alvo que já saiu (Saw in Half): como estava (fx/extra.ts)
   const { faces, forma, ...base } = M.dadoBase(e, src);
   // as exceções (707.9b: "é Zombie além dos outros tipos", "não é lendária", "ganha pressa") somam ao copiado (fx/copia.ts);
