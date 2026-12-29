@@ -5,7 +5,7 @@ import { M, type Combate, type Estado, type Obj } from './nucleo';
 const kw = (e: Estado, o: Obj, k: string) => M.temKw(e, o, k);
 
 function podeBloquear(e: Estado, b: Obj, d: number) {
-  return b.ctrl === d && M.temTipo(e, b, 'Creature') && !b.virada && !M.estEste(e, b, 'naoPodeBloquear', true) && !M.bloqueioProibido(e, b);
+  return b.ctrl === d && M.temTipo(e, b, 'Creature') && !b.virada && !kw(e, b, 'decaida') && !M.estEste(e, b, 'naoPodeBloquear', true) && !M.bloqueioProibido(e, b);
 }
 function bloqueiaEste(e: Estado, b: Obj, at: Obj) {                                                          // 509.1b: restrições do atacante
   for (const s of M.dadoDe(e, at).est || []) {                                             // "não pode ser bloqueada (por X)"

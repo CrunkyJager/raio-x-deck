@@ -483,13 +483,13 @@ prova('Jadar, Ghoulcaller of Nephalia', 'sem Jadar em campo ninguém cria Zumbi;
   const e = cena({ campo: [], mao: [A] }); noFinal(e); igual(zumbis(e).length, 0);
   const f = cena({ campo: [[0, JA]], mao: [A] }); noFinal(f); M.mover(f, zumbis(f)[0].id, 'cemiterio'); igual(zumbis(f).length, 0, 'morreu'); meuProximo(f); noFinal(f); igual(zumbis(f).length, 1, 'novo Zumbi');
 });
-reprovada('Jadar, Ghoulcaller of Nephalia', 'decadência: o Zumbi NÃO pode bloquear (Jadar pode)', 'o motor não implementa decadência: o Zumbi decaído aparece como bloqueador possível', () => {
+prova('Jadar, Ghoulcaller of Nephalia', 'decadência: o Zumbi NÃO pode bloquear (Jadar pode)', () => {
   const e = cena({ campo: [[0, JA], [1, 'Hill Giant']], mao: [A] }); noFinal(e); const z = zumbis(e)[0]; const ids: any[] = [];
   andaAte(e, 'manutencao', naoBloqueia()); igual(e.turno.ativo, 1); for (const i of e.campo) e.objs[i].doente = false; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { ids.push(...p.ops.filter((o: any) => o.a === 'bloquear').map((o: any) => o.id)); return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
   if (ids.length) { ok(!ids.includes(z.id), 'Zumbi decaído não bloqueia'); ok(ids.includes(objN(e, 0, JA).id), 'Jadar pode'); }
   ok(ids.length > 0, 'o oponente atacou e houve escolha de bloqueio');
 });
-reprovada('Jadar, Ghoulcaller of Nephalia', 'o Zumbi ataca (2 de dano) e é sacrificado no fim do combate: sai do campo; no meu final seguinte vem outro', 'o motor não implementa decadência: o Zumbi que atacou NÃO é sacrificado no fim do combate (continua em campo)', () => {
+prova('Jadar, Ghoulcaller of Nephalia', 'o Zumbi ataca (2 de dano) e é sacrificado no fim do combate: sai do campo; no meu final seguinte vem outro', () => {
   const e = cena({ campo: [[0, JA]], mao: [A] }); noFinal(e); meuProximo(e); const z = zumbis(e)[0]; z.doente = false; ate(e, 'atacar'); atacaCom(e, z); fecha(e, 'atacar'); andaAte(e, 'principal2', naoBloqueia());
   igual(vida(e, 1), 38, '2 de dano'); igual(zumbis(e).length, 0, 'sacrificado no fim do combate'); noFinal(e); igual(zumbis(e).length, 1, 'novo Zumbi no final');
 });
@@ -588,19 +588,19 @@ prova('Keeper of the Accord', 'conta criatura de verdade: artefato que não é c
 prova('Keeper of the Accord', 'só no fim do turno do OPONENTE: no meu final não cria ficha nem busca, mesmo com ele na frente', () => {
   const e = cena({ campo: [[0, KE], [1, 'Grizzly Bears'], [1, 'Hill Giant'], ...terrenos(5, 1, 'Wastes')], mao: [A] }); naBiblioteca(e, 'Plains'); andaAte(e, 'final', naoBloqueia()); andaAte(e, 'limpeza', naoBloqueia()); igual(e.turno.ativo, 0); igual(soldados(e).length, 0); igual(noCampo(e, 0).filter((n: string) => n === 'Plains').length, 0);
 });
-reprovada('Keeper of the Accord', 'com o oponente com MAIS terrenos (5 × 0): posso buscar um Plains básico, que entra VIRADO; o grimório diminui', 'o gatilho dos terrenos nunca dispara: a condição maisTerrenosOponente:doEvento lê ev.j, mas o evento de fase traz ev.ativo (estado/filtros.ts:272), então devolve falso e o Plains não vem', () => {
+prova('Keeper of the Accord', 'com o oponente com MAIS terrenos (5 × 0): posso buscar um Plains básico, que entra VIRADO; o grimório diminui', () => {
   const e = cena({ campo: [[0, KE], ...terrenos(5, 1, 'Wastes')], mao: [A] }); naBiblioteca(e, 'Plains'); const g0 = grim(e); fimDele(e, ou(sim, pegaPlains(e)));
   const o = objN(e, 0, 'Plains'); ok(o, 'Plains no meu campo'); ok(o.virada, 'virado'); igual(grim(e), g0 - 1, 'saiu do grimório'); igual(soldados(e).length, 0, 'sem ficha (criaturas iguais)');
 });
-reprovada('Keeper of the Accord', 'a busca é opcional ("pode"): recusando nada vem; e só Plains BÁSICO (outro terreno no grimório não serve)', 'o gatilho dos terrenos nunca dispara: a condição maisTerrenosOponente:doEvento lê ev.j, mas o evento de fase traz ev.ativo (estado/filtros.ts:272), então devolve falso e o Plains não vem', () => {
+prova('Keeper of the Accord', 'a busca é opcional ("pode"): recusando nada vem; e só Plains BÁSICO (outro terreno no grimório não serve)', () => {
   const e = cena({ campo: [[0, KE], ...terrenos(5, 1, 'Wastes')], mao: [A] }); naBiblioteca(e, 'Plains'); fimDele(e, ou(nao)); igual(noCampo(e, 0).filter((n: string) => n === 'Plains').length, 0, 'recusei');
   const f = cena({ campo: [[0, KE], ...terrenos(5, 1, 'Wastes')], mao: [A] }); naBiblioteca(f, 'Forest', 'Island'); const g0 = grim(f); fimDele(f, ou(sim, pegaPlains(f))); igual(noCampo(f, 0).filter((n: string) => n === 'Plains').length, 0, 'sem Plains no grimório'); igual(grim(f), g0, 'nada saiu');
 });
-reprovada('Keeper of the Accord', 'terrenos iguais (2 × 2) ou ele com menos: não busca; meus terrenos entram na conta', 'o gatilho dos terrenos nunca dispara: a condição maisTerrenosOponente:doEvento lê ev.j, mas o evento de fase traz ev.ativo (estado/filtros.ts:272), então devolve falso e o Plains não vem', () => {
+prova('Keeper of the Accord', 'terrenos iguais (2 × 2) ou ele com menos: não busca; meus terrenos entram na conta', () => {
   const e = cena({ campo: [[0, KE], ...terrenos(2, 0, 'Wastes'), ...terrenos(2, 1, 'Wastes')], mao: [A] }); naBiblioteca(e, 'Plains'); fimDele(e, ou(sim, pegaPlains(e))); igual(noCampo(e, 0).filter((n: string) => n === 'Plains').length, 0, 'empate: não busca');
   const f = cena({ campo: [[0, KE], ...terrenos(3, 0, 'Wastes'), ...terrenos(2, 1, 'Wastes')], mao: [A] }); naBiblioteca(f, 'Plains'); fimDele(f, ou(sim, pegaPlains(f))); igual(noCampo(f, 0).filter((n: string) => n === 'Plains').length, 0, 'ele com menos');
 });
-reprovada('Keeper of the Accord', 'as duas condições juntas: ele na frente em criaturas E terrenos → Soldado 1/1 e Plains virado no mesmo fim de turno', 'o gatilho dos terrenos nunca dispara: a condição maisTerrenosOponente:doEvento lê ev.j, mas o evento de fase traz ev.ativo (estado/filtros.ts:272), então devolve falso e o Plains não vem', () => {
+prova('Keeper of the Accord', 'as duas condições juntas: ele na frente em criaturas E terrenos → Soldado 1/1 e Plains virado no mesmo fim de turno', () => {
   const e = cena({ campo: [[0, KE], [1, 'Grizzly Bears'], [1, 'Hill Giant'], ...terrenos(4, 1, 'Wastes')], mao: [A] }); naBiblioteca(e, 'Plains'); fimDele(e, ou(sim, pegaPlains(e)));
   igual(soldados(e).length, 1, 'Soldado'); ok(objN(e, 0, 'Plains') && objN(e, 0, 'Plains').virada, 'Plains virado');
 });
@@ -791,7 +791,7 @@ prova('Cloud of Faeries', '"até dois": com TRÊS terrenos virados desvira só d
 prova('Cloud of Faeries', 'a desvirada rende mana de novo: depois de entrar posso conjurar OUTRA mágica {1}{U} com os mesmos dois terrenos', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island']], mao: [[0, CF], [0, 'Opt'], A] }); naBiblioteca(e, 'Ponder'); joga(e, CF); ok(podeConjurar(e, 'Opt'), 'sobrou mana para Opt'); joga(e, 'Opt'); ok(cemit(e).includes('Opt'), 'Opt resolveu depois');
 });
-reprovada('Cloud of Faeries', 'Oracle diz "untap up to two lands" (sem "you control"): pode desvirar terreno do OPONENTE', 'o banco restringe a "ctrl: voce": a pergunta de desvirar só oferece terrenos meus, nunca o terreno virado do oponente', () => {
+prova('Cloud of Faeries', 'Oracle diz "untap up to two lands" (sem "you control"): pode desvirar terreno do OPONENTE', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [1, 'Forest', { virada: true }]], mao: [[0, CF], A] }); joga(e, CF, (p: any) => p.tipo !== 'acao' && p.ops.some((o: any) => o.id !== undefined && e.objs[o.id].ctrl === 1) ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].ctrl === 1) : -1);
   ok(!objN(e, 1, 'Forest').virada, 'a Floresta do oponente foi desvirada');
 });

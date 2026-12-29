@@ -185,6 +185,8 @@ const GAT_PERSISTIR = { ev: 'morre', fx: [{ op: 'persistir' }] };
 const GAT_IMORTAL = { ev: 'morre', fx: [{ op: 'persistir', marc: '+1/+1' }] };   // imortal (undying, 702.93a): o mesmo retorno, com +1/+1
 const GAT_DESAPARECER = { ev: 'fase', passo: 'manutencao', fx: [{ op: 'desaparecer' }] };   // 702.63a
 const GAT_MIRIADE = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'miriade' }] };
+// decadência (CR 702.147a): "when a creature with decayed attacks, sacrifice it at end of combat"
+const GAT_DECAIDA = { ev: 'ataca', quem: { este: true }, fx: [{ op: 'gatilhoAtrasado', quando: { ev: 'fase', passo: 'fimCombate', deQuem: 'voce', nesteTurno: true, fx: [{ op: 'sacrificar', em: 'este' }] } }] };
 const GAT_MORRE = { ev: 'morre' } as Gatilho;   // só para o extras() ler o evento do pós-vida
 const ESPIRITO = { pt: [1, 1], cores: 'WB', tipos: ['Creature'], sub: ['Spirit'], kw: [{ k: 'voar' }] };
 // esconderijo N (CR 702.75a): idem, um gatilho por instância (702.75b não junta)
@@ -349,7 +351,7 @@ M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[
   }
   if (ev.ev === 'ataca' && e.objs[ev.id]) {   // miríade (702.116a): um gatilho por instância
     const F = e.objs[ev.id];
-    for (const x of M.kwDe(e, F)) if (x.k === 'miriade') e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'miriade', g: GAT_MIRIADE, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } });
+    for (const x of M.kwDe(e, F)) { if (x.k === 'decaida') e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'decaida', g: GAT_DECAIDA, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } }); if (x.k === 'miriade') e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'miriade', g: GAT_MIRIADE, n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } }); }
   }
   // pós-vida N (CR 702.135a): "quando vai do campo para o cemitério, crie N Espíritos 1/1 brancos e pretos voadores";
   // a palavra-chave é lida como estava no campo (603.10a: snap); quem controla o gatilho = quem a controlava
