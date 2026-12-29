@@ -74,14 +74,18 @@ M.PROC.desvirarMax = (e, P, ask) => {
 // "desvire [filtro] que você controla durante a etapa de desvirar de cada outro jogador" (Unwinding Clock, Seedborn Muse;
 // 'este': Bender's Waterskin). Também de emblema (114.4, e.efTemp): Teferi, Who Slows the Sunset −7 ("de cada oponente":
 // em Commander todo outro jogador é oponente).
+const seVale = (e: Estado, se: any, voce: number, este?: number) => { try { return !!M.condicao(e, se, { voce, este }); } catch (_) { return false; } };
 const desvirarDe = (e: Estado, s: Estatica, voce: number, este?: number) => {
   if (s.modo !== 'desviraNoTurnoDeOutro' || !s.afeta || typeof s.afeta !== 'object' || !M.filtroOk(s.afeta)) return;
+  if (s.se && !seVale(e, s.se, voce, este)) return;   // "as long as…" (Quest for Renewal: 4+ marcadores)
   for (const o of M.objetosQue(e, { ...s.afeta, ctrl: 'voce', zona: 'campo' }, { voce, este })) M.desvirarObj(e, o);
 };
 M.desvirarNoTurnoDeOutro = (e: Estado, a: number) => {
   for (const id of M.indiceCampo(e).est) {
     const F = e.objs[id]; if (F.ctrl === a) continue;
-    for (const s of M.dadoDe(e, F).est || []) s.modo === 'desviraNoTurnoDeOutro' && s.afeta === 'este' ? M.desvirarObj(e, F) : desvirarDe(e, s, F.ctrl, F.id);
+    for (const s of M.dadoDe(e, F).est || []) 
+      s.modo === 'desviraNoTurnoDeOutro' && s.afeta === 'este'
+        ? (!s.se || seVale(e, s.se, F.ctrl, F.id)) && M.desvirarObj(e, F) : desvirarDe(e, s, F.ctrl, F.id);
   }
   for (const t of e.efTemp || []) if (t.ctrl !== a) for (const s of t.est || []) desvirarDe(e, s, t.ctrl);
 };

@@ -83,7 +83,7 @@ const comQuest = (n: number) => { const e = cena({ campo: [[0, QR], [0, GB, { vi
 prova(QR, 'com quatro marcadores desvira suas criaturas no passo de desvirar de cada outro jogador (terreno não)', () => {
   const e = comQuest(4); ok(!objN(e, 0, GB).virada, 'criatura desvirou'); ok(objN(e, 0, 'Forest').virada, 'terreno não (só criaturas)');
 });
-reprovada(QR, 'controle: com três marcadores não desvira nada no turno do outro', 'desvirar.ts desvirarDe ignora o se da estática desviraNoTurnoDeOutro: desvira mesmo com 3 marcadores', () => {
+prova(QR, 'controle: com três marcadores não desvira nada no turno do outro', () => {
   const e = comQuest(3); ok(objN(e, 0, GB).virada, 'continua virada');
 });
 
@@ -113,7 +113,7 @@ prova(YU, 'Grand Summon — {T}: mana de qualquer cor; a próxima criatura neste
   conjura(e, GB); const u = objN(e, 0, GB); ok(u, 'Urso pago com Yuna + Floresta'); igual(mais1(u), 2, 'dois +1/+1'); igual(pt(e, u), [4, 4]);
   e.por(0, 'Forest'); e.perg = null; conjura(e, 'Llanowar Elves'); igual(mais1(objN(e, 0, 'Llanowar Elves')), 0, 'a segunda não');
 });
-reprovada(YU, 'outra permanente sua com marcadores vai ao cemitério: põe esse número de +1/+1 na criatura-alvo', 'a conta marcadores (de evento) sem marc só lê marcadorPosto: no evento de zona (morreu com 3 +1/+1) dá 0, não lê o marcLki (contagem.ts)', () => {
+prova(YU, 'outra permanente sua com marcadores vai ao cemitério: põe esse número de +1/+1 na criatura-alvo', () => {
   const e = cena({ campo: [[0, YU], [0, GB], [0, 'Hill Giant']] }); const u = objN(e, 0, GB); (u.marc as any)['+1/+1'] = 3;
   e.perg = null; M.mover(e, u.id, 'cemiterio');
   M.avancar(e); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? alvoN(e, 'Hill Giant')(p) : sim(p));
