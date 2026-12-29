@@ -274,7 +274,7 @@ prova('Treasure Map', 'artefato {2}; {1},{T}: ponho um marcador landmark e viro 
   const e = cena({ campo: terrenos(4, 0, WA), mao: [[0, TMAP], A] }); joga(e, TMAP); const id = objN(e, 0, TMAP).id; ok(M.temTipo(e, e.objs[id], 'Artifact'), 'artefato'); igual(M.dadoDe(e, e.objs[id]).n, TMAP);
   usaMapa(e, id); igual((e.objs[id].marc as any).landmark, 1, '1 marcador'); ok(e.objs[id].virada, 'virou'); igual(tesouros(e), 0); usaMapa(e, id); igual((e.objs[id].marc as any).landmark, 2, '2 marcadores'); igual(tesouros(e), 0); igual(M.dadoDe(e, e.objs[id]).n, TMAP, 'ainda é o Mapa');
 });
-reprovada('Treasure Map', 'a vidência é Scry 1: a carta do topo pode ir ao FUNDO do grimório (pergunta "videncia": topo/fundo)', 'o banco usa a operação "vigiar" (surveil): a pergunta oferece topo/CEMITÉRIO em vez de topo/fundo, e a carta que eu mando embora vai ao cemitério', () => {
+prova('Treasure Map', 'a vidência é Scry 1: a carta do topo pode ir ao FUNDO do grimório (pergunta "videncia": topo/fundo)', () => {
   const e = cena({ campo: [[0, TMAP], ...terrenos(2, 0, WA)], mao: [A] }); noGrim(e, 'Brainstorm'); noGrim(e, 'Opt'); M.avancar(e); ativa(e, TMAP, 0); let tipo = '';
   resolveTudo(e, (p: any) => { tipo = tipo || p.tipo; return p.ops.findIndex((o: any) => o.a === 'fundo'); }); igual(tipo, 'videncia'); ok(!cemit(e).includes('Opt'), 'Scry não põe no cemitério'); igual(grim(e) > 0 && e.jogs[0].zonas.grimorio[0] !== undefined && e.objs[e.jogs[0].zonas.grimorio[0]].n, 'Opt', 'foi para o fundo');
 });
@@ -537,8 +537,12 @@ prova('Overlord of the Floodpits', 'no MEU final tira um marcador de tempo; NÃO
 prova('Overlord of the Floodpits', 'ao atacar (já criatura, custo cheio) compro duas e descarto uma de novo; 5 de dano voando', () => {
   const e = cena({ campo: [[0, OF, { obj: { doente: false } }]], mao: [A] }); const m = mao(e); segue(e); ataca(e, [OF]); igual(vida(e, 1), 35, '5 de dano'); igual(mao(e), m + 2 - 1, 'comprou 2 e descartou 1 ao atacar');
 });
-reprovada('Overlord of the Floodpits', 'iminente com marcadores de tempo NÃO é criatura: não pode ser declarada atacante', 'a permanente iminente (não é criatura segundo temTipo) aparece como atacante possível na declaração de ataques', () => {
-  const f = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, OF], A] }); jogaOpc(f, OF, true); objN(f, 0, OF).doente = false; segue(f); ate(f, 'atacar'); ok(!f.perg.ops.some((x: any) => x.a === 'atacar' && f.objs[x.id].n === OF), 'não é criatura: não ataca');
+prova('Overlord of the Floodpits', 'iminente com marcadores de tempo NÃO é criatura: não pode ser declarada atacante (o turno passa sem oferecer o ataque)', () => {
+  const f = cena({ campo: [...terrenos(3, 0, WA), ...terrenos(2, 0, 'Island')], mao: [[0, OF], A] }); jogaOpc(f, OF, true); const o = objN(f, 0, OF); o.doente = false; const n = f.turno.n; let viu = false;
+  andaAte(f, 'final', (p: any) => { if (p.ops.some((y: any) => y.a === 'atacar' && y.id === o.id)) viu = true; return -1; });
+  igual([f.turno.n, f.turno.passo], [n, 'final'], 'mesmo turno, etapa final'); igual(tempo(o), 4, 'ainda iminente'); ok(!viu, 'não é criatura: não ataca');
+  const g = cena({ campo: [[0, OF, { obj: { doente: false } }]], mao: [A] }); let viuG = false; const og = objN(g, 0, OF), ng = g.turno.n;
+  andaAte(g, 'final', (p: any) => { if (p.ops.some((y: any) => y.a === 'atacar' && y.id === og.id)) viuG = true; return -1; }); igual(g.turno.n, ng); ok(viuG, 'controle: já criatura (sem marcadores) é oferecida');
 });
 
 
