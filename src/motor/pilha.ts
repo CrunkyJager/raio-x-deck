@@ -206,7 +206,7 @@ const PROC = {
       hab: { fonte: o.id, fonteTs: o.ts, k: P.k, fx: a.fx, alvos: a.alvos || [], ficha: o.ficha || null, ...(a.naoCopiavel ? { naoCopia: true } : {}) },
       pil: { x, alvos, modos, ctrl: j, lki: { este: lkiDe(e, o) }, ...(tir ? { tirados: tir } : {}), ...(fis.sac.length ? { sac: fis.sac.map(id => lkiDe(e, e.objs[id])) } : {}), ...((fis.vir || []).length ? { vir: fis.vir.map(id => lkiDe(e, e.objs[id])) } : {}), ...(desan.length ? { mem: { desan } } : {}) } };   // "a sacrificada" / "a virada" (custo, LKI 608.2h)
     e.objs[id] = h; e.pilha.push(id); M.eventosAlvo(e, alvos, id, true); M.anotarTripulou(e, o, c, fis.vir || []);   // crewed (702.122)
-    if (mana) { (h.pil as any).tesouros = M.origemGasta(e, j, pl, mana, x, pa).Treasure || 0; pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
+    if (mana) { (h.pil as any).tesouros = M.origemGasta(e, j, pl, mana, x, pa).Treasure || 0; pa.habItem = id; pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     const snapA = { ...o, marc: { ...o.marc } }, tsA = o.ts;   // o custo pode sacrificar a fonte: o gatilho de ativar lê o LKI
@@ -234,7 +234,7 @@ const PROC = {
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a, pago, pac);                    // CR 106.6: a parte restrita fica marcada
     M.anotaOrigem(e, j, org, pac); for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
-    if (res) (J.restrita || (J.restrita = [])).push(res);
+    if (res) (J.restrita || (J.restrita = [])).push(res); M.marcaAoGastar(e, j, o, a, pac);   // aoGastar também com custo escolhido (Sunken Palace)
     for (const f of a.fx || []) if (ehExtraEsc(f)) M.executar(e, f, { voce: j, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);   // Peat Bog: sem marcador, sacrifica
     M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${tir || (c.tirarMarcador.qtd ?? 1)} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');
     M.agiu(e, j);

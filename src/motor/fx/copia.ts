@@ -76,7 +76,9 @@ Object.assign(H, {
         : f.em.todos ? objsDe(e, f, ctx).filter(o => !S0 || o.id !== S0.id) : objsDe(e, f, ctx).slice(0, 1);
       for (const O of Os) {
       if (!O || O.zona !== 'campo' || (f.em === 'este' && ctx.lki && ctx.lki.este && O.ts !== ctx.lki.este.ts)) continue;
-      const S = S0 || objsDe(e, { em: f.fonte }, ctx).find(x => (x.zona === 'campo' || x.zona === 'cemiterio') && x.id !== O.id);
+      const S = S0 || objsDe(e, { em: f.fonte }, ctx).find(x => (x.zona === 'campo' || x.zona === 'cemiterio') && x.id !== O.id)
+        // "becomes a copy of that spell" (The Everflowing Well): sem o objeto no campo/cemitério, a mágica do evento na pilha
+        || (f.fonte === 'doEvento' ? objsDe(e, { em: 'doEvento', de: 'pilha' }, ctx).find(x => x.zona === 'pilha' && !x.hab) : undefined);
       if (!S) return;
       const { faces, forma, ...base } = M.dadoBase(e, S), meu = O.ficha || M.carta(O.n);
       const clone = M.comExceto({ ...base, n: f.mantemNome ? O.n : base.n || S.n,

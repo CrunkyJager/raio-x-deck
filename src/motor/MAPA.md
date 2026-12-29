@@ -41,6 +41,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/filtros-hab.ts` | filtros de poder/resistência (poderAcimaBase, resistAcimaPoder) e de habilidade ativada (comHabMana, comAtvVirar) | 605.1a, 602.1 |
 | `estado/auras.ts` | Aura que mira objeto ao conjurar e ao resolver, anexar `anterior`/`virarAura`, destruir guardando como estava | 303.4a, 608.3a/b, 608.2h |
 | `qtd-diferenca.ts` | o que a quantidade soma e subtrai depois da conta: `soma` (número ou contada) e `menos` ("equal to the difference", Ancient Cellarspawn) | 107.1 |
+| `fx/escolher-bloqueios.ts` | op escolherBloqueios: quem resolve declara os bloqueios dos defensores só neste combate, sem obrigar (Odric, Master Tactician; fica em e.turno.combate) | 509.1 |
 | `combate-atrai.ts` | requisito do atacante "must be blocked if able" (est `deveSerBloqueada`, Anzrag): o defensor não fecha sem bloqueá-lo; IA básica `M.bloqueioDevido` | 509.1c |
 | `estado/barra-kw.ts` | "can't have or gain [palavra-chave]" numa estática contínua (`barraKw` com `tiraKw`): a perda vence qualquer timestamp e o marcador (Archetype of Imagination) | 613.1f, 613.7 |
 | `contagem.ts` | a forma única de contar ("quantas criaturas…") | 107 |
@@ -60,6 +61,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/magia-pilha.ts` | a mágica que já está na pilha muda: op dobrarX (Unbound Flourishing) e est copiaMais, a cópia a mais lida no copiarMagica (Twinning Staff) | 107.3, 614.1a |
 | `fx/proliferar.ts` | op proliferar (N vezes, Tekuthal): a fila e a rodada ficam no ctx e cada rodada fecha uma etapa, senão a escolha de uma rodada se repete na seguinte | 701.34 |
 | `fx/dobrar-marcadores.ts` | op dobrarMarcadores: cada tipo de marcador de permanentes (em) ou de um jogador (quem) dobra (Deepglow Skate, Aetheric Amplifier) | 701.10e |
+| `fx/descobrir.ts` | op descobrir (701.57), cascata (702.85) e soFiltro: exila do topo até a 1ª que bate em f, terreno incluso; fundoCom 'anterior': o exilado pelo efeito anterior vai junto ao fundo (Possibility Storm) | 701.57, 702.85 |
 | `fx/ripple.ts` | op ripple (revela N do topo, conjura de graça as de mesmo nome, resto no fundo; Thrumming Stone) e M.gatCascRipple, os gatilhos de cascata e ripple que o PROC.conjurar põe na fila | 702.60, 702.85 |
 | `fx/repetir.ts` | op repetirTalvez: "you may repeat this process" (Ad Nauseam), `enquanto` (Cultivator Colossus), `perguntaTambem` (condição E pergunta: "if you roll 15 or higher… you may roll again", Delina) e `juntaCriadas` (criadas = as fichas de todas as voltas) | 608.2c |
 | `pilha/suspender-ganho.ts` | anular com `para:'exilio'` e `suspender N`: exilada com N marcadores de tempo e, sem suspender, ganha suspender enquanto estiver no exílio (Delay) | 702.62a/b |

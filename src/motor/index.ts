@@ -35,6 +35,7 @@ import './substeventos';
 import './entrada';
 import './fx/zonas';
 import './fx/conjurar';
+import './fx/descobrir';
 import './fx/ripple';
 import './fx/permanentes'; import './fx/escolher-objeto'; import './fx/virar'; import './fx/amassar'; import './fx/anexar'; import './fx/fasear';
 import './fx/controle';   // op ganharControle (troca, ao acaso, jogador alvo)
@@ -53,6 +54,7 @@ import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
 import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)
 import './fx/lutar';
+import './fx/escolher-bloqueios';
 import './fx/turnos';   // próximo ativo: turno extra e turno pulado (500.11)   // 701.14: lutar é dano (prevenção, proteção, evento)
 import './fx/magia-pilha';   // mágica na pilha: dobrar o X (Unbound Flourishing), cópia a mais (Twinning Staff)
 import './fx/numero';   // número escolhido em segredo por jogador (Wheel of Misfortune)
