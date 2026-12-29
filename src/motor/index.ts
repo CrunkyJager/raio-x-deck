@@ -46,7 +46,7 @@ import './fx/anexada';
 import './fx/maldicao';
 import './fx/marcadores';
 import './fx/proliferar'; import './fx/dobrar-marcadores'; import './fx/lealdade-extra';
-import './fx/jogo';
+import './fx/jogo'; import './fx/dano-escolhido'; import './fx/levas';   // dano a "a creature or player" sem alvo (Comet)
 import './fx/aproveitar';
 import './ia/terreno-basico';
 import './ia/dragar';
