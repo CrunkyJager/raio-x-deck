@@ -1,7 +1,7 @@
 # Notas do projeto — Raio-X do Deck
 
 ## Mesa: emblemas na zona de comando (29/12/2026, FARSEER, ramo `v362`)
-- Emblemas de planeswalker (fx/temporario.ts `criarEmblema` → `e.emblemas`) aparecem na Mesa como um selo ✦ ao lado da zona de comando do dono (Jogar.svelte; CSS em index.html). O narrador diz quando um emblema é criado; o emblema com habilidade ativada acende quando dá para ativar e ativa com um clique (perguntas.ts acha o objeto pelo `oid` também em `ob.emb`).
+- Emblemas de planeswalker (fx/temporario.ts `criarEmblema` → `e.emblemas`) aparecem na Mesa como um selo ✦ ao lado da zona de comando do dono (Jogar.svelte; CSS em index.html). A vista da mesa (narrador.ts) leva os emblemas do jogador, sem repetir nome; o emblema com habilidade ativada acende quando dá para ativar e ativa com um clique (perguntas.ts acha o objeto pelo `oid` também em `ob.emb`).
 - Decidi sem você: o emblema fica fora das zonas do jogador (não é carta), só o selo na zona de comando.
 - Teste: src/mesa/emblema-mesa.test.ts.
 
