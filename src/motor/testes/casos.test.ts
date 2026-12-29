@@ -11,6 +11,7 @@ type Pred = (o: Opcao) => boolean;
 import { exemplos } from './cartas';
 import { bancoProprio, anotandoFaltas } from '../../dados/cartas';
 import { comCenaFaces } from './faces-cena';
+import { pagarSimbolos } from '../pagar-simbolos';
 const banco = anotandoFaltas(comCenaFaces(bancoProprio()));   // T43 faces: o que falta no banco para os casos de faces
 M.usarCartas(banco.db);
 
@@ -197,6 +198,15 @@ caso('614.12', 'Thriving Grove: escolhe cor (não verde) ao entrar; dá G ou a e
 caso('106.6', 'mana restrita (Unclaimed Territory) não entra na reserva comum; o {C} sim', () => {
   const e = cena({ campo: [[0, 'Unclaimed Territory']] });
   igual(M.fontesDeMana(e, 0).map(f => f.pacotes.map(M.fmtMana).join()), ['C']);
+});
+caso('106.6', "mana que não paga genérico (op mana semGenerico, chaves nW…): paga símbolo colorido, híbrido e {2/W}; o genérico não; a sobra continua presa", () => {
+  const S = (p: any, g = 0) => ({ cor: [], hib: [], fir: [], dois: [], g, neve: 0, ...p });
+  const R = { W: 1, U: 0, B: 0, R: 0, G: 1, C: 1, nW: 1, nG: 1 };
+  ok(M.pagarDaReserva(R, { g: 1, p: ['W'] }), '{1}{W}: o W preso no {W}, o C no {1}');
+  ok(!M.pagarDaReserva(R, { g: 2 }), '{2}: só o C paga genérico');
+  igual(pagarSimbolos(R, S({ hib: [['W', 'U']] }, 1))?.resto.nG, 1, 'híbrido {W/U} com o W preso; o G preso sobra e segue preso');
+  ok(pagarSimbolos(R, S({ dois: ['G'] }, 0)), '{2/G} com o G preso (parte colorida)');
+  ok(pagarSimbolos({ W: 2, U: 0, B: 0, R: 0, G: 0, C: 0, nW: 1 }, S({ cor: ['W'] }, 1)), 'W preso no {W}, o W livre no {1}');
 });
 caso('306.5b', 'planeswalker entra com a lealdade impressa e não morre nas ABE', () => {
   const e = cena({ campo: [[0, 'Chandra, Torch of Defiance']] });

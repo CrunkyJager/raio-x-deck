@@ -10,7 +10,7 @@ export const fmtM = (m: ManaPura) => TIPOS.map(c => `{${c}}`.repeat(Math.max(0, 
 /** a mana que as chaves marcadas ('id:k:escolha') dão, mais a reserva */
 function manaMarcada(q: any, sel: Set<any>): ManaPura {
   const r: ManaPura = { ...(q.reserva || {}) };
-  for (const f of q.fontes) for (const p of f.pacs) if (sel.has(p.v)) for (const c of TIPOS) r[c] = (r[c] || 0) + (p.mana[c] || 0);
+  for (const f of q.fontes) for (const p of f.pacs) if (sel.has(p.v)) for (const c in p.mana) r[c] = (r[c] || 0) + (p.mana[c] || 0);   // nW…: mana que não paga genérico (Jegantha)
   return r;
 }
 /** paga? e o texto do que falta / do que sobra para a reserva */

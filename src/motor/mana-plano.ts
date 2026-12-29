@@ -149,7 +149,7 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   const aplica = (rr: Mana, f: any, pac: Mana): Mana | null => {
     let n = rr;
     if (f.custo) { const pg = M.pagarDaReserva(rr, f.custo); if (!pg) return null; n = pg.resto; }
-    n = { ...n }; for (const c of TIPOS) n[c] += pac[c];
+    n = { ...n }; for (const c in pac) n[c] = (n[c] || 0) + pac[c];   // nW…: a parte que não paga genérico
     return n;
   };
   const fonteDe = (p: PassoMana) => fontes.find(x => x.id === p.id && x.k === p.k)!;

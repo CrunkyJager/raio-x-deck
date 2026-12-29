@@ -2531,6 +2531,10 @@
           "type": "boolean",
           "description": "op mana: a mana não some entre as etapas do combate, até o fim do combate (firebending N: gatilho ataca → mana N {R} ficaNoCombate)"
         },
+        "semGenerico": {
+          "type": "boolean",
+          "description": "op mana: essa mana não pode pagar custo genérico, só símbolos coloridos/híbridos/phyrexianos (CR 106.6; Jegantha, the Wellspring)"
+        },
         "semRegenerar": {
           "type": "boolean",
           "description": "op destruir: não pode ser regenerada (Pongify, Artifact Mutation)"

@@ -1568,6 +1568,8 @@ export interface RxFx {
    * op mana: a mana não some entre as etapas do combate, até o fim do combate (firebending N: gatilho ataca → mana N {R} ficaNoCombate)
    */
   ficaNoCombate?: boolean;
+  /** op mana: não paga custo genérico, só símbolo colorido (CR 106.6; Jegantha, the Wellspring) */
+  semGenerico?: boolean;
   /**
    * op destruir: não pode ser regenerada (Pongify, Artifact Mutation)
    */
