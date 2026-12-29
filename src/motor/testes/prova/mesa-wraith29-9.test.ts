@@ -27,3 +27,21 @@ for (const n of ["Dynaheir, Invoker Adept", "Jaya's Phoenix", 'Magus Lucea Kane'
   const e = cena({ campo: [[0, n]], mao: [A] }); const d = M.dadoDe(e, objN(e, 0, n)); const s = JSON.stringify(d);
   ok(s.includes('"proxima":true'), 'proxima'); ok(!/"op":"efeitoTemporario"[^\]]*"limite":"umaPorTurno"/.test(s), 'sem limite');
 });
+
+// ── família: "whenever … mentors a creature" (evento mentora, fx/mentor.ts) ──
+// Aegis of the Legion: equipada +1/+1 e mentor; quando a equipada mentora uma criatura, põe um marcador de escudo nela. Equipar {3}.
+const AL = 'Aegis of the Legion', GB = 'Grizzly Bears', HG = 'Hill Giant';
+const semBloqueio = (e: any, nome: string) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === nome) : -1;
+const atacar = (e: any, ns: string[], alvo: string) => { ate(e, 'atacar'); for (const n of ns) atacaCom(e, objN(e, 0, n)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio(e, alvo)); };
+const marc = (o: any, t: string) => (o.marc || {})[t] || 0;
+prova(AL, 'Hill Giant equipado (4/4, mentor) ataca com o Urso: o Urso ganha +1/+1 E um marcador de escudo; o Gigante não ganha escudo', () => {
+  const e = cena({ campo: [[0, HG], [0, GB]], mao: [A] }); const g = objN(e, 0, HG); e.por(0, AL, { obj: { anexo: { id: g.id, ts: g.ts } } });
+  igual([M.poder(e, g), M.resistencia(e, g)], [4, 4], '+1/+1'); ok(M.temKw(e, g, 'mentor'), 'mentor');
+  atacar(e, [HG, GB], GB); const u = objN(e, 0, GB); igual(marc(u, '+1/+1'), 1, 'mentor: +1/+1'); igual(marc(u, 'shield'), 1, 'escudo'); igual(marc(objN(e, 0, HG), 'shield'), 0);
+});
+prova(AL, 'controle: mentor de quem NÃO está equipado (Tributary Instructor) não dá escudo; e sem atacante de poder menor ninguém mentora (sem escudo)', () => {
+  const e = cena({ campo: [[0, 'Tributary Instructor'], [0, 'Memnite'], [0, GB]], mao: [A] }); const g = objN(e, 0, GB); e.por(0, AL, { obj: { anexo: { id: g.id, ts: g.ts } } });
+  atacar(e, ['Tributary Instructor', 'Memnite'], 'Memnite'); const m = objN(e, 0, 'Memnite'); igual(marc(m, '+1/+1'), 1, 'o Instructor mentorou'); igual(marc(m, 'shield'), 0, 'sem escudo');
+  const f = cena({ campo: [[0, GB], [0, HG]], mao: [A] }); const u = objN(f, 0, GB); f.por(0, AL, { obj: { anexo: { id: u.id, ts: u.ts } } });
+  atacar(f, [GB, HG], HG); igual(marc(objN(f, 0, HG), 'shield'), 0, 'Urso 3/3 não mentora o Gigante 3/3'); igual(marc(objN(f, 0, HG), '+1/+1'), 0);
+});

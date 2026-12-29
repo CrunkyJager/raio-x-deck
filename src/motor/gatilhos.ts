@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Estado, type Filtro, type Obj, type Pergun
   type Efeito, type Pendente, type Atacante, type Ref, type ZonaJog, type FonteGat } from './nucleo';
 import './gatilhos-kw';
 
-const EV_OK = new Set(['estado', 'rolaDado', 'ganhaMoeda', 'perdeMoeda', 'videncia', 'vigia', 'videnciaOuVigia', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
+const EV_OK = new Set(['estado', 'mentora', 'rolaDado', 'ganhaMoeda', 'perdeMoeda', 'videncia', 'vigia', 'videnciaOuVigia', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'crime', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'marcadorTirado', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura', 'bloqueada', 'anula', 'vaiExilio']);
 const CAMPOS_OK = new Set(['sozinha', 'herdaAlvos', 'cadaBloqueada', 'naoJogado', 'deLealdade', 'defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porFonte', 'porOponente', 'resolveSemAlvo', 'excesso']);
 const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado', 'desanexa']);   // sacrificado/desanexa saem do campo: olha para trás (603.10a)
@@ -75,7 +75,7 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'danoUmaVez': return bateEv(e, { ...g, ev: 'dano' }, ev, F);
     case 'conjura': return (ev.ev === 'conjura' || (g.ouCopia && ev.ev === 'copia')) && rj(g.jog || 'qualquer', ev.j) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && (!g.comManaDe || (ev.fontes || []).includes(F.id)) && q(e.objs[ev.id]);   // comManaDe 'este': a mana desta pagou (Tecutlan; só a do plano de pagamento, não a que já estava na reserva)   // de/naoDe: de onde foi conjurada
     case 'cicla': return ev.ev === 'cicla' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]);          // 702.29
-    case 'desanexa': return M.bateDesanexa(ev, q, e); case 'tripulada': return ev.ev === 'tripulada' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 702.122c: "whenever this Vehicle becomes crewed" (Mobilizer Mech); desanexa: "whenever this Equipment becomes unattached" (estado/desanexa.ts)
+    case 'mentora': return M.bateMentora(ev, q, e); case 'desanexa': return M.bateDesanexa(ev, q, e); case 'tripulada': return ev.ev === 'tripulada' && !!e.objs[ev.id] && e.objs[ev.id].ts === ev.ts && q(e.objs[ev.id]);   // 702.122c: "whenever this Vehicle becomes crewed" (Mobilizer Mech); desanexa: "whenever this Equipment becomes unattached" (estado/desanexa.ts)
     case 'desvira': return ev.ev === 'desvira' && q(e.objs[ev.id]);                                                 // 701.26b
     case 'jogaTerreno': return ev.ev === 'jogaTerreno' && rj(g.jog || 'voce', ev.j) && (!g.de || ev.de === g.de) && (!g.naoDe || ev.de !== g.naoDe) && q(e.objs[ev.id]);
     case 'marcadorPosto': return ev.ev === 'marcadorPosto' && (!g.marc || g.marc === ev.t) && (!g.jog || rj(g.jog, ev.j))   // jog: quem pôs ("whenever you put", All Will Be One)
@@ -411,7 +411,7 @@ M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[
   if (ev.ev === 'ataca' && e.objs[ev.id]) {
     const F = e.objs[ev.id], n = M.kwDe(e, F).filter(x => x.k === 'mentor').length;
     if (n) {
-      const g = { ev: 'ataca', alvos: [{ f: { tipo: ['Creature'], atacando: true, poder: { max: { conta: { de: 'este', o: 'poder' }, soma: -1 } }, zona: 'campo' } }], fx: [{ op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 1 }] };
+      const g = { ev: 'ataca', alvos: [{ f: { tipo: ['Creature'], atacando: true, poder: { max: { conta: { de: 'este', o: 'poder' }, soma: -1 } }, zona: 'campo' } }], fx: [{ op: 'marcador', em: { alvo: 0 }, tipoMarc: '+1/+1', qtd: 1 }, { op: 'mentorou', em: { alvo: 0 } }] };   // fx/mentor.ts
       const vezes = n * (1 + extras(e, F, g, ev));
       for (let v = 0; v < vezes; v++) e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: 'mentor', g, n: F.n, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev, snap: undefined } });
     }
