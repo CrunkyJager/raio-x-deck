@@ -281,7 +281,7 @@ prova('Gandalf the White', 'artefato entrando também dobra (Ornithopter é cria
   const e = cena({ campo: [[0, GW], [0, 'Soul Warden']], mao: [A] }); const o = naMaoPorNome(e, OT); e.perg = null; M.mover(e, o.id, 'campo'); M.avancar(e); resolveTudo(e); igual(vida(e, 0) - 40, 2, 'artefato + criatura: duas vezes');
   const f = cena({ campo: [[0, GW], [0, 'Soul Warden']], mao: [A] }); const k = f.por(1, 'Krenko, Mob Boss', { zona: 'mao' }); f.perg = null; M.mover(f, k.id, 'campo'); M.avancar(f); resolveTudo(f); igual(vida(f, 0) - 40, 2, 'lendária do oponente entrando: dobra o meu Soul Warden');
 });
-reprovada('Gandalf the White', 'saindo do campo também dobra: Blood Artist (criatura morre, oponente perde 1) dispara duas vezes quando uma criatura lendária minha MORRE, uma quando é criatura comum', 'o dobraGatilho do banco só lista os eventos "entra" e "sai": o gatilho de morte ("morre", Blood Artist) não dobra — morrer é sair do campo (700.4)', () => {
+prova('Gandalf the White', 'saindo do campo também dobra: Blood Artist (criatura morre, oponente perde 1) dispara duas vezes quando uma criatura lendária minha MORRE, uma quando é criatura comum', () => {
   const e = cena({ campo: [[0, GW], [0, 'Blood Artist'], [0, 'Krenko, Mob Boss'], [0, GB]], mao: [A] }); const v = vida(e, 1);
   let o = objN(e, 0, GB); e.perg = null; M.mover(e, o.id, 'cemiterio'); M.avancar(e); resolveTudo(e, alvoJ(1)); igual(v - vida(e, 1), 1, 'Urso comum morrendo: um');
   o = objN(e, 0, 'Krenko, Mob Boss'); e.perg = null; M.mover(e, o.id, 'cemiterio'); M.avancar(e); resolveTudo(e, alvoJ(1)); igual(v - vida(e, 1), 3, 'Krenko lendário morrendo: dois');
