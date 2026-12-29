@@ -34,3 +34,17 @@ prova(JG, 'controle: mana comum continua pagando genérico (Mind Stone com dois 
   const e = cena({ campo: [[0, 'Wastes'], [0, 'Wastes']], mao: [[0, 'Mind Stone'], A] }); ok(podeConjurar(e, 'Mind Stone'));
   igual(pagarSimbolos({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 2 }, { cor: [], hib: [], fir: [], dois: [], g: 2, neve: 0 })?.resto.C, 0);
 });
+
+// ── família "untap up to N lands" sem "you control" (Cloud of Faeries, Snap, Teferi Hero of Dominaria): qualquer terreno ──
+// Snap {1}{U}: "Return target creature to its owner's hand. Untap up to two lands."
+const SN = 'Snap';
+const doOponente = (e: any) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears')
+  : p.tipo !== 'acao' && p.ops.some((o: any) => o.id !== undefined && e.objs[o.id].ctrl === 1) ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].ctrl === 1) : -1;
+prova(SN, 'devolve a criatura alvo à mão do dono e "untap up to two lands" alcança terreno do OPONENTE', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [1, 'Grizzly Bears'], [1, 'Forest', { virada: true }]], mao: [[0, SN], A] });
+  M.avancar(e); conj(e, SN); resolveTudo(e, doOponente(e)); ok(!noCampo(e, 1).includes('Grizzly Bears'), 'Urso voltou à mão'); ok(!objN(e, 1, 'Forest').virada, 'Floresta do oponente desvirada');
+});
+prova(SN, 'controle: sem escolher o do oponente desvira os meus (as Ilhas que paguei voltam)', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [1, 'Grizzly Bears']], mao: [[0, SN], A] }); M.avancar(e); conj(e, SN); resolveTudo(e);
+  igual(e.campo.filter((i: number) => e.objs[i].ctrl === 0 && e.objs[i].n === 'Island' && e.objs[i].virada).length, 0, 'Ilhas desviradas');
+});
