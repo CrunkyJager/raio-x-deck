@@ -76,7 +76,7 @@ prova('Horizon Stone', 'a incolor que já está na reserva fica e segue valendo 
   const e = cena({ campo: [[0, 'Horizon Stone']] }); e.jogs[0].reserva = { ...M.zeroMana(), C: 3 }; M.esvaziarReservas(e); igual(e.jogs[0].reserva.C, 3, 'as 3 incolores ficam'); M.esvaziarReservas(e); igual(e.jogs[0].reserva.C, 3, 'continua ao esvaziar de novo');
   ok(M.temTipo(e, objN(e, 0, 'Horizon Stone'), 'Artifact')); const f = cena({ campo: terrenos(4, 0, WA), mao: [[0, 'Horizon Stone'], A] }); ok(!podeConjurar(f, 'Horizon Stone'), '{5} com 4 terrenos não'); const g = cena({ campo: terrenos(5, 0, WA), mao: [[0, 'Horizon Stone'], A] }); ok(podeConjurar(g, 'Horizon Stone'), '{5}');
 });
-reprovada('Horizon Stone', 'com {C}{C}{C} e {U}{U} na reserva, ao trocar de etapa a Pedra deixa cinco {C} (a incolor já existente fica e a azul vira incolor)', 'M.manaQueFica soma a "sobra" da incolor depois de já ter somado as outras cores em r.C: a incolor que já estava na reserva é contada de menos (3 C + 2 U viram 3 C, não 5; perde-se 2 de mana)', () => {
+prova('Horizon Stone', 'com {C}{C}{C} e {U}{U} na reserva, ao trocar de etapa a Pedra deixa cinco {C} (a incolor já existente fica e a azul vira incolor)', () => {
   const e = cena({ campo: [[0, 'Horizon Stone']] }); e.jogs[0].reserva = { ...M.zeroMana(), C: 3, U: 2 }; M.esvaziarReservas(e); igual(e.jogs[0].reserva.C, 5, '3 + 2');
 });
 prova('Horizon Stone', 'controle: sem a pedra a mana esvazia; a pedra do oponente não protege a minha mana', () => {
