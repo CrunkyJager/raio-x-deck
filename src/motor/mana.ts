@@ -107,7 +107,9 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
     if (f.prod && f.prod.cadaCor) { pac = pac.map(p => { const n = { ...p }; for (const c of cs) n[c] += q; return n; }); continue; }
     if (f.combinar && cs.length > 1 && q > 1) { pac = pac.flatMap(p => M.pacCombinar(cs, q, p)); continue; }   // mana-plano.ts
     const novo: any[] = [];
-    for (const p of pac) for (const c of cs) { const n = { ...p }; n[c] += q; novo.push(n); }
+    for (const p of pac) for (const c of cs) {
+      const n = { ...p }; n[c] += q; if (f.semGenerico) n['n' + c] = (n['n' + c] || 0) + q; novo.push(n);   // nW…: semGenerico (pagar-simbolos.ts)
+    }
     pac = novo;
   }
   if (atv.custo && atv.custo.virar) pac = M.multiplicarMana(e, o.ctrl, pac, o);   // "tap a permanent for mana": ×N (mana-plano.ts)
@@ -204,7 +206,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   M.anotarAtivada(e, j, o); pagarCustoAtv(e, o, a.custo, pf.tir[escolha]);
   M.anotaOrigem(e, j, org, p);
   if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
-  const R = e.jogs[j].reserva; for (const c of TIPOS) R[c] += p[c];
+  const R = e.jogs[j].reserva; for (const c in p) R[c] = (R[c] || 0) + p[c];   // + nW… (semGenerico)
   M.log(e, e.jogs[j].nome, 'mana de', o.n, fmt(p));
   M.extraMana(e, a, j, id, p, para);   // a dor (605.3b); com aoGastar a mana fica marcada (Opal Palace)
   if (a.custo.virar) for (const [F, f, quem] of gatsMana(e, o)) if (quem !== j && !e.jogs[quem].saiu) {   // gatilho de mana de outro jogador (Fertile Ground do oponente no seu terreno)

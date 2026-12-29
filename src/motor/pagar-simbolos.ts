@@ -34,8 +34,16 @@ export function pagarSimbolos(reserva: ManaPura, s: Simbolos, vidaDisp = 0): { r
     // genérico: incolor primeiro; depois as cores do próprio custo (a mágica vermelha gasta o vermelho e deixa as outras
     // cores para as outras mágicas: Klauth R4 G2 paga {3}{R} e sobra GG); o que faltar, uma mana por vez da cor que mais
     // sobra (não zera uma cor só). Savage Ventmaw: R3 G3 paga {3}{R} e sobra GG para o {1}{G}; antes sobrava RR.
+    // semGenerico (CR 106.6, Jegantha: "can't be spent to pay generic mana costs"): nW… = quanto daquela cor só paga símbolo
+    // colorido. Os símbolos coloridos gastam essa parte primeiro; o que sobrar dela fica fora do genérico e volta no resto.
+    const presa: ManaPura = {};
+    for (const c of CORES) {
+      const n = Math.min(reserva['n' + c] || 0, reserva[c] || 0); if (!n) continue;
+      presa[c] = Math.max(0, n - ((reserva[c] || 0) - (q[c] || 0))); q[c] -= presa[c];
+    }
     gasta('C', g); for (const c of new Set([...s.cor, ...s.fir, ...s.dois])) gasta(c, g);
     while (g > 0) { const c = CORES.reduce((m, x) => (q[x] || 0) > (q[m] || 0) ? x : m); if (!(q[c] > 0)) break; gasta(c, 1); }
+    for (const c of CORES) if (presa[c] !== undefined) { q[c] += presa[c]; if (presa[c]) q['n' + c] = presa[c]; else delete q['n' + c]; }
     return g > 0 ? null : { resto: q, vida: v };
   };
   return resto(r, 0, 0);

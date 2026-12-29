@@ -54,7 +54,7 @@ Object.assign(H, {
   },
   // mana na resolução (CR 106.3: Neheb, Birgi). prod em lista = uma cor à escolha (combinar: cada mana a sua, Radha); ficaNoTurno: até o fim do turno
   mana: {
-    campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar'],
+    campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar', 'semGenerico'],
     ok: f => f.prod !== undefined && !M.ehReflexo(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       if (f.quem === 'alvoJogador') { for (const j of jogsDe(e, f, ctx)) H.mana.fx(e, { ...f, quem: undefined }, { ...ctx, voce: j }, ask); return; }   // 106.4
@@ -67,7 +67,7 @@ Object.assign(H, {
       const c = cs.length === 1 ? cs[0] : ask!(ctx.voce, 'escolha', cs.map((v: string) => ({ a: 'cor', v })), { o: 'cor' }).v;
       // restrita (CR 106.6, Klauth: "spend this mana only to cast spells"): vai para J.restrita; com ficaNoTurno fica até o fim do turno
       if (f.so) { const m = M.zeroMana(); m[c] = q; (J.restrita || (J.restrita = [])).push({ m, f: M.filtroSo(F, f.so), ...M.flagsSo(f.so), ...(f.ficaNoTurno ? { fica: e.turno.n } : {}) }); M.log(e, J.nome, 'recebe', c.repeat(q), '(só para ' + (M.fmtFiltroSo(M.filtroSo(F, f.so)) || 'mágicas') + ')'); return; }
-      J.reserva[c] += q;
+      J.reserva[c] += q; if (f.semGenerico) J.reserva['n' + c] = (J.reserva['n' + c] || 0) + q;   // só paga símbolo colorido (pagar-simbolos.ts)
       // "if any of that mana is spent on a creature spell, it gains haste" (Arena of Glory) / "when that mana is spent to cast…,
       // scry 1" (Path of Ancestry): a mana fica marcada na reserva comum (J.marcada) e o pagarMana (pilha.ts) vê onde foi gasta
       if (f.aoGastar) { const m = M.zeroMana(); m[c] = q; (J.marcada || (J.marcada = [])).push({ m, g: f.aoGastar, fonte: F.id ?? -1, fts: F.ts ?? 0, ctrl: ctx.voce, n: F.n || '?' }); }
