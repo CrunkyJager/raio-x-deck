@@ -11,11 +11,19 @@ M.ativadasDadas = (e: Estado, o: Obj, atvCarta: (d: any) => any[]): any[] => {
       if (s.modo !== 'ganhaAtivadas' || !s.afeta || typeof s.afeta !== 'object' || !s.f) continue;
       const ctx = { voce: F.ctrl, este: F.id };
       if (!M.bate(e, o, { ...s.afeta, zona: 'campo' }, ctx)) continue;
-      for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, ctx)) if (x.id !== o.id) r = r.concat(atvCarta(M.dadoDe(e, x)));
+      for (const x of M.objetosQue(e, { zona: 'campo', ...s.f }, ctx)) if (x.id !== o.id) r = r.concat(M.ganhaAjuste(s, atvCarta(M.dadoDe(e, x))));
     }
   }
   return r;
 };
+// ganhaUmaPorTurno: "You may activate each of those abilities only once each turn" (The Enigma Jewel, Locus of Enlightenment):
+// soLealdade: só as de lealdade (Nicol Bolas, Dragon-God). Cada ganha vira limite umaPorTurno (cópia guardada por habilidade: o k fica estável entre leituras)
+const UMA_TURNO = new WeakMap<any, any>();
+M.ganhaAjuste = (s: Estatica, l0: any[]): any[] => {
+  const l = s.soLealdade ? l0.filter(a => a.lealdade !== undefined) : l0; return !s.ganhaUmaPorTurno ? l : l.map(a => {
+  if (a.limite === 'umaPorTurno') return a;   // as de mana também ("each of those abilities"; mana.ts lê o limite)
+  let c = UMA_TURNO.get(a); if (!c) UMA_TURNO.set(a, (c = { ...a, limite: 'umaPorTurno' })); return c;
+}); };
 // "You may spend mana as though it were mana of any color to activate abilities of creatures you control" (609.4b):
 // est manaComoQualquerCor com afeta filtro = de quem é a habilidade ativada (lido com a fonte); M.custoAtv (mana.ts)
 const ehQualquerCor = (e: Estado, F: Obj, o: Obj) => (M.dadoDe(e, F).est || []).some((s: Estatica) => s.modo === 'manaComoQualquerCor'

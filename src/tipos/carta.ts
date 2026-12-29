@@ -3099,6 +3099,10 @@ export interface RxEst {
    */
   soLealdade?: true;
   /**
+   * ganhaAtivadas: cada habilidade ganha só uma vez por turno (The Enigma Jewel, Locus of Enlightenment: "You may activate each of those abilities only once each turn")
+   */
+  ganhaUmaPorTurno?: true;
+  /**
    * reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)
    */
   primeiraNoSeuTurno?: boolean;

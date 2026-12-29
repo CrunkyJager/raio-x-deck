@@ -69,3 +69,37 @@ prova('Horizon Stone', 'controle: com Omnath, Locus of Mana a verde fica verde e
   const e = cena({ campo: [[0, 'Horizon Stone'], [0, 'Omnath, Locus of Mana']] }); reserva(e, 0, { G: 2, U: 1, C: 1 }); M.esvaziarReservas(e);
   igual(e.jogs[0].reserva.G, 2); igual(e.jogs[0].reserva.C, 2); igual(e.jogs[0].reserva.U, 0);
 });
+
+// ── família "tem as habilidades ativadas das exiladas por esta" (ganhaAtivadas com f exiladaPorEste, 607.2a) ──
+// The Enigma Jewel // Locus of Enlightenment: "Locus of Enlightenment has each activated ability of the nonland cards exiled with it.
+// You may activate each of those abilities only once each turn. Whenever you activate an ability that isn't a mana ability, copy it.
+// You may choose new targets for the copy."
+const EJ = 'The Enigma Jewel', PP = 'Prodigal Pyromancer';
+const alvoJog1 = (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1;
+const cenaLocus = (exiladas: string[]) => {
+  const e = cena({ campo: [[0, EJ], [0, 'Wastes']], mao: [A] }); const J = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === EJ); J.face = 0; J.virada = false; e.vCamada = (e.vCamada || 0) + 1;   // virou a face à mão: as leituras do campo recalculam
+  for (const n of exiladas) { const x = e.por(0, n, { zona: 'exilio' }); x.exPor = { id: J.id, ts: J.ts, t: e.turno.n }; }
+  return { e, J };
+};
+const ofertas = (e: any, n: string) => { e.perg = null; M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === n).length; };
+prova('The Enigma Jewel', 'Locus: tem o "{T}: 1 de dano" da Prodigal Pyromancer exilada e copia a habilidade (o oponente leva 2)', () => {
+  const { e } = cenaLocus([PP]); igual(ofertas(e, EJ), 1, 'a habilidade ganha');
+  ativa(e, EJ, 0); resolveTudo(e, alvoJog1); igual(e.jogs[1].vida, 38, '1 + a cópia: ' + JSON.stringify((e.log || []).slice(-8)));
+});
+prova('The Enigma Jewel', 'Locus: cada habilidade ganha só uma vez por turno (desvirada à mão, não volta a ser oferecida)', () => {
+  const { e, J } = cenaLocus([PP]); ativa(e, EJ, 0); resolveTudo(e, alvoJog1); J.virada = false; igual(ofertas(e, EJ), 0, 'já usada neste turno');
+});
+prova('The Enigma Jewel', 'Locus: a de mana da exilada (Llanowar Elves) também vem, e mana não é copiada', () => {
+  const { e, J } = cenaLocus([PP, 'Llanowar Elves']); igual(M.atvDe(e, J).length, 2, 'as duas ganhas'); ok(M.atvDe(e, J).some((a: any) => a.deMana), 'a de mana');
+});
+prova('The Enigma Jewel', 'controle: a carta exilada por outra fonte não dá habilidade; a frente (Jewel) não tem as ganhas', () => {
+  const { e, J } = cenaLocus([]); const x = e.por(0, PP, { zona: 'exilio' }); x.exPor = { id: 9999, ts: 1, t: 1 }; igual(M.atvDe(e, J).length, 0);
+  J.face = null; const y = e.por(0, PP, { zona: 'exilio' }); y.exPor = { id: J.id, ts: J.ts, t: 1 }; igual(M.atvDe(e, J).length, 2, 'a frente: só as duas dela');
+});
+// Hazel's Brewmaster: "Foods you control have all activated abilities of all creature cards exiled with Hazel's Brewmaster."
+prova("Hazel's Brewmaster", 'a Food minha ganha o "{T}: 1 de dano" da criatura exilada pela Hazel; a do oponente não', () => {
+  const e = cena({ campo: [[0, "Hazel's Brewmaster"]], mao: [A] }); const H0 = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === "Hazel's Brewmaster");
+  const x = e.por(0, PP, { zona: 'exilio' }); x.exPor = { id: H0.id, ts: H0.ts, t: e.turno.n };
+  const [minha] = M.criarFichas(e, 0, { nome: 'Food' }, 1), [dele] = M.criarFichas(e, 1, { nome: 'Food' }, 1); e.vCamada = (e.vCamada || 0) + 1;
+  igual(M.atvDe(e, minha).length, 2, 'a da Food + a do Pyromancer'); igual(M.atvDe(e, dele).length, 1, 'só a da Food');
+});

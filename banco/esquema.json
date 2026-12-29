@@ -4490,6 +4490,10 @@
           "const": true,
           "description": "ganhaAtivadas: só as habilidades de lealdade dos objetos de f (Nicol Bolas, Dragon-God: \"has all loyalty abilities of all other planeswalkers on the battlefield\")"
         },
+        "ganhaUmaPorTurno": {
+          "const": true,
+          "description": "ganhaAtivadas: cada habilidade ganha só uma vez por turno (The Enigma Jewel, Locus of Enlightenment: \"You may activate each of those abilities only once each turn\")"
+        },
         "primeiraNoSeuTurno": {
           "type": "boolean",
           "description": "reduzCusto aoMirar: só a primeira habilidade ativada que você ativa no seu turno mirando o afetado (Professor Hojo)"
