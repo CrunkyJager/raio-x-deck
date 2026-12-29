@@ -31,7 +31,7 @@ M.custoSuportado = (c: Custo) => {
   if (c && ((c.desanexar !== undefined && !M.desanOk(c.desanexar)) || !M.tirarMarcsOk(c.tirarMarcadores))) return false;   // desanexar.ts, tirar-marcadores.ts
   // "exile três cartas de criatura do seu cemitério" (Drivnod) / "exile uma carta azul da sua mão" (Force of Will): {zona, f, qtd}
   if (c && c.exilarDe !== undefined && !(c.exilarDe && typeof c.exilarDe === 'object' && ['cemiterio', 'mao', 'campo'].includes(c.exilarDe.zona) && M.filtroOk(c.exilarDe.f || {})
-    && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && (c.exilarDe.comCampo === undefined || (c.exilarDe.comCampo === true && c.exilarDe.zona === 'cemiterio')) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona', 'comCampo'].includes(k)))) return false;
+    && (c.exilarDe.qtd === undefined || Number.isInteger(c.exilarDe.qtd)) && (c.exilarDe.comCampo === undefined || (c.exilarDe.comCampo === true && c.exilarDe.zona === 'cemiterio')) && M.minExiOk(c.exilarDe) && Object.keys(c.exilarDe).every(k => ['f', 'qtd', 'zona', 'comCampo', 'min'].includes(k)))) return false;
   return true;
 };
 // candidatos a sacrificar/descartar de um custo
@@ -85,7 +85,7 @@ export function custoFisicoOk(e: Estado, j: number, o: Obj | null, c: Custo, { d
   if (c.desvirarOutros && candDesv(e, j, c, o && o.id).length < (c.desvirarOutros.qtd || 1)) return false;
   if (c.virarOutros && c.virarOutros.poder !== undefined && candVir(e, j, c, o && o.id).reduce((s, x) => s + Math.max(0, M.poderNoCusto(e, x, c.virarOutros)), 0) < c.virarOutros.poder) return false;   // tripular N (702.122a)
   if (c.revelar && candRev(e, j, c, daMao).length < (c.revelar.qtd || 1)) return false;
-  if (c.exilarDe && candExi(e, j, c, daMao || (o && o.id)).length < (c.exilarDe.qtd || 1)) return false;
+  if (c.exilarDe && candExi(e, j, c, daMao || (o && o.id)).length < (c.exilarDe.min || c.exilarDe.qtd || 1)) return false;   // min: "one or more" (artesanato)
   return true;
 }
 // mana possível de um jogador (limite de cima, rápido): reserva + o máximo de cada fonte de virar

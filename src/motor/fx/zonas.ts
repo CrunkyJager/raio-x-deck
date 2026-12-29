@@ -109,7 +109,7 @@ Object.assign(H, {
       else for (const id of ids) M.mover(e, id, f.para, { topo: f.fundo === 'dono' ? noTopo(e, id, ask) : !f.fundo, pos: f.posicao });
       if (f.tramar) M.ficaTramada(e, ids); if (f.faceBaixo && f.para === 'exilio') for (const id of ids) { const X = e.objs[id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = []; } }   // 406.3: exilada virada para baixo, ninguém vê
       if (f.para === 'campo' && f.em && typeof f.em.alvo === 'number') ctx.alvos = ctx.alvos.map((g: AlvoEscolhido[]) => (g || []).map(a => a.o !== undefined && ids.includes(a.o) && e.objs[a.o].zona === 'campo' ? { ...a, ts: e.objs[a.o].ts } : a)); if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const id of ids) if (e.objs[id].zona === 'exilio') e.objs[id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts, t: e.turno.n }; }   // "exiled with this" (607.2a); alvos: o alvo posto no campo segue sendo 'it' para os efeitos seguintes (marcador, pressa, atrasado: From the Rubble, Puppeteer Clique; 400.7)
-      ctx.movidos = movidos(e, ids); if (f.para === 'campo' && ids.includes(ctx.este)) ctx.esteVoltou = e.objs[ctx.este].ts;   // 608.2c: 'este'
+      ctx.movidos = movidos(e, ids); if (f.para === 'campo' && ids.includes(ctx.este)) M.esteVoltou(e, ctx);   // 608.2c; artesanato 702.167c
     },
   },
   // "look at target player's hand" (Gitaxian Probe): só informação no log; aleatorio + qtd 1 = "a card at random from" (Urza's Bauble)

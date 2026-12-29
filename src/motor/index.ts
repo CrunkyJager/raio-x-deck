@@ -17,6 +17,7 @@ import './mana-custo';   // custo pago com a própria fonte (exilar, tirar marca
 import './mana-origem';   // de que fonte veio a mana gasta (Tesouro, criatura)
 import './pilha';
 import './pilha/sacrificarX';
+import './pilha/artesanato';   // craft (702.167)
 import './pilha/xAlvo';
 import './pilha/barganha';   // 702.166: barganha
 import './pilha/equipe';   // teamwork N (HULK SMASH!)

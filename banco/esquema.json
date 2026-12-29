@@ -1039,6 +1039,14 @@
           "type": "boolean",
           "description": "tem habilidade ativada de mana (deMana, 605.1a): \"artifact card with a mana ability\" (Moonsilver Key)"
         },
+        "nomeDeExilada": {
+          "const": true,
+          "description": "tem o nome de uma carta exilada por esta fonte (exiladaPorEste, 607.2a): \"Your opponents can't cast spells with the same name as a card exiled with Godsend\""
+        },
+        "comAtv": {
+          "type": "boolean",
+          "description": "tem habilidade ativada (as de mana também, as dadas por outros e as palavras-chave ativadas: equipar, ciclar…): \"nonlands with activated abilities\" (artesanato da The Enigma Jewel)"
+        },
         "comAtvVirar": {
           "type": "boolean",
           "description": "tem habilidade ativada (as de mana também, e as dadas por outros) com {T} no custo: \"creature that has an activated ability with {T} in its cost\" (Magewright's Stone)"
@@ -1573,6 +1581,11 @@
                 "zona"
               ],
               "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "sem qtd: exila min ou mais, quem paga escolhe quantas (\"Craft with one or more\" = 1, \"four or more\" = 4; 702.167a). As exiladas ficam ligadas à face que volta (filtro exiladaPorEste; kw de 'exiladas')"
+                },
                 "comCampo": {
                   "const": true,
                   "description": "com zona cemiterio: serve também um permanente seu do campo que bata em f (\"exile a creature you control or a creature card from your graveyard\", artesanato 702.167: Tithing Blade)"
@@ -3582,7 +3595,7 @@
         },
         "de": {
           "type": "string",
-          "description": "ninjutsu: 'comando' = ninjutsu de comandante (702.49d: também da zona de comando; Yuriko). proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo"
+          "description": "ninjutsu: 'comando' = ninjutsu de comandante (702.49d: também da zona de comando; Yuriko). 'exiladas' (numa estática): a palavra-chave k das cartas exiladas por este, com os parâmetros delas (\"has flying as long as an exiled card used to craft it has flying\", 702.167c: Wretched Bonemass). proteção de/resguardo: cor (W/U/B/R/G, ou várias: 'WB'), 'coresDoAnterior' (as cores do que o efeito anterior moveu, Éowyn), 'cadaCor' (de cada cor: uma palavra só, não 5), 'tudo', tipo"
         },
         "tipo": {
           "type": "string"

@@ -23,12 +23,7 @@ export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responde
 export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, daMao: Id, ask: Responder, porPoder = false,
   serve?: (ids: number[]) => boolean) {
   const r: Record<'sac' | 'desc' | 'dev' | 'vir' | 'desv' | 'rev' | 'exi', number[]> = { sac: [], desc: [], dev: [], vir: [], desv: [], rev: [], exi: [] };
-  if (c.exilarDe) {
-    for (let i = 0; i < (c.exilarDe.qtd || 1); i++) {
-      const ops = candExi(e, j, c, daMao || fonte).filter(o => !r.exi.includes(o.id)).map(o => ({ a: 'exilar', id: o.id }));
-      r.exi.push(ask(j, 'custo', ops, { o: 'exilar' }).id);
-    }
-  }
+  if (c.exilarDe) r.exi = M.escolherExiCusto(e, j, c, daMao || fonte, ask);   // pilha/artesanato.ts (min: "one or more")
   if (c.revelar) {
     for (let i = 0; i < (c.revelar.qtd || 1); i++) {
       const ops = candRev(e, j, c, daMao).filter(o => !r.rev.includes(o.id)).map(o => ({ a: 'revelar', id: o.id }));

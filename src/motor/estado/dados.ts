@@ -364,7 +364,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
       if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
       if (P && (F.ts || 0) < P) return true;
-      for (const x of s.kw || []) { if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }
+      for (const x of s.kw || []) { if (x.de === 'exiladas') { for (const y of M.kwDasExiladas(e, F, x.k)) { kw.push(y); kts.push(F.ts || 0); } continue; } if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }
       for (const x of s.tiraKw || []) { tira.push(M.kwTira(x)); tiraTs.push(M.tsDaPerda(s, F)); }
       if (s.habil) { for (const g of s.habil.gat || []) gat.push(g); for (const a of s.habil.atv || []) atv.push(a); }
       return true;
@@ -381,7 +381,7 @@ function camadas0(e: Estado, o: Obj, lote?: any[]) {
       if (s.p !== undefined && !SO_KW) p += qtdCamada(e, s, s.p, F, ctx, o);
       if (s.r !== undefined && !SO_KW) r += qtdCamada(e, s, s.r, F, ctx, o);
       if (P && (F.ts || 0) < P) continue;   // camada 6 mais velha que a perda
-      for (const x of s.kw || []) { if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }   // "protection from the chosen card type/color" (Serra's Emissary): o que a fonte escolheu ao entrar
+      for (const x of s.kw || []) { if (x.de === 'exiladas') { for (const y of M.kwDasExiladas(e, F, x.k)) { kw.push(y); kts.push(F.ts || 0); } continue; } if (x.de !== 'escolhido') { kw.push(x); kts.push(F.ts || 0); continue; } const v = F.escolha && (F.escolha.tipoCarta || F.escolha.cor); if (v) { kw.push(kwEscolhido(x, v)); kts.push(F.ts || 0); } }   // "protection from the chosen card type/color" (Serra's Emissary): o que a fonte escolheu ao entrar
       for (const x of s.tiraKw || []) { tira.push(M.kwTira(x)); tiraTs.push(M.tsDaPerda(s, F)); }
       if (s.habil) { for (const g of s.habil.gat || []) gat.push(g); for (const a of s.habil.atv || []) atv.push(a); }
     }

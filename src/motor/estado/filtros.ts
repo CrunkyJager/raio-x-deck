@@ -6,7 +6,7 @@ import { LOTE, PARCIAL, lendoCamada, perdendo } from './dados';
 import { bateHabPt } from './filtros-hab';
 import { bateNome, ehEscolhido, tipoCartaEmComum, tipoCartaEscolhido, tipoEmComum, tiposCriatura } from './tipos-comum';
 
-const FILTRO_OK = new Set(['duplaFace', 'portador', 'transformada', 'alheia', 'comHabMana', 'comAtvVirar', 'convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
+const FILTRO_OK = new Set(['duplaFace', 'portador', 'transformada', 'alheia', 'comHabMana', 'comAtvVirar', 'comAtv', 'nomeDeExilada', 'convocou', 'comX', 'postaPorEste', 'entrouNoTurno', 'conjurada', 'atacouNoTurno', 'lutouNoTurno', 'tripulouEste', 'este', 'outro', 'ouEste', 'tipo', 'nao', 'sub', 'super', 'ctrl', 'dono', 'cor', 'zona', 'virada', 'comandante', 'ficha', 'vm', 'poder', 'atacando',
   'equipada', 'anexadoA', 'presaA', 'comAnexo', 'combateCom', 'ehAlvo', 'encantada', 'comEquipamento', 'nome', 'ou', 'manaGasta', 'manaDe', 'tipoEmComum', 'corEmComum', 'tipoCartaEmComum', 'tipoTodos', 'historico', 'lembrada', 'kw', 'comMarcador', 'semMarcador', 'exiladaPorEste', 'miraUm', 'feridaPorEsteNoTurno', 'ctrlFeridoEmCombatePorEste', 'naoBloqueada', 'modificada', 'topo', 'nomeUnico', 'maiorPoder', 'poderAcimaBase', 'resistAcimaPoder', 'resist', 'tipoCartaEmComum', 'naoAlvo', 'nomeDoAlvo', 'naoNome', 'selada', 'soMiraEste', 'soMiraUma', 'semKw', 'pareadaComEste', 'doLote', 'foraDaCorEscolhida', 'nCores', 'compradaNoTurno', 'moidaNoTurno', 'maiorVm', 'vmPar', 'suspeita', 'incitada', 'selouEste', 'miradoPeloEvento', 'feriuVoceNoTurno', 'escolhidoPorEste', 'exiladaNoTurno', 'aoCemiterioNoTurno', 'conjuradaComMana']);   // doLote: "for each of them" (Kambal), o lote do gatilho de grupo (603.2c)
 M.filtroOk = f => Object.keys(f || {}).every(k => FILTRO_OK.has(k)) && (!f || (M.tipoFiltroOk(f.tipo) && M.tipoFiltroOk(f.tipoTodos))) && (!f || f.ou === undefined || (Array.isArray(f.ou) && f.ou.length > 1 && f.ou.every((g: Filtro) => !!g && typeof g === 'object' && M.filtroOk(g))));
 const ehEquipada = (e: Estado, o: Obj, ctx: Ctx) => { const F = e.objs[ctx.este!], A = F && F.zona === 'campo' && F.anexo; return !!A && A.id === o.id && A.ts === o.ts; };   // "other commanders" do Equipamento (Dancer's Chakrams)
@@ -99,7 +99,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   // maiorPoder: true = estritamente maior que cada outra criatura do campo (Selvala); 'empate' = maior ou empatada no campo todo (Fenrir);
   // 'doCtrl' = maior ou empatada entre as do MESMO controlador ("greatest power among creatures that player controls": Crackling Doom)
   if (f.maiorPoder && !(M.temTipo(e, o, 'Creature') && e.campo.every(id => { const x = e.objs[id]; if (id === o.id || !M.temTipo(e, x, 'Creature') || (f.maiorPoder === 'doCtrl' && x.ctrl !== o.ctrl)) return true; return f.maiorPoder === true ? M.poder(e, x) < M.poder(e, o) : M.poder(e, x) <= M.poder(e, o); }))) return false;
-  if (!bateHabPt(e, o, f, d)) return false;   // poder/resistência e habilidades ativadas: estado/filtros-hab.ts
+  if (!bateHabPt(e, o, f, d, ctx)) return false;   // poder/resistência e habilidades ativadas: estado/filtros-hab.ts
   // nome único: true = "doesn't have the same name as another permanent you control" (Yenna); 'criaturaOuCemiterio' =
   // "… as another creature you control or a creature card in your graveyard" (Guardian Project)
   if (f.nomeUnico) {
