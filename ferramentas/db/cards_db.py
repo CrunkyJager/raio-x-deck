@@ -28,7 +28,7 @@ ARQ = os.path.join(RAIZ, 'cards-db.js')
 PREFIXO = 'window.CARD_DB='
 CABECALHO = {'User-Agent': 'RaioXDoDeck/1.0 (base de cartas)', 'Accept': 'application/json'}
 REGRA = ['m', 'v', 't', 'o', 'ci', 'gc', 'pm', 'ban', 'p']
-FORA = {'token', 'double_faced_token', 'art_series', 'emblem'}
+FORA = {'token', 'double_faced_token', 'art_series', 'emblem', 'front_card'}
 
 def ler_base(arq=ARQ):
     txt = open(arq, encoding='utf-8').read()

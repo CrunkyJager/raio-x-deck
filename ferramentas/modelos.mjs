@@ -35,7 +35,7 @@ const PEDACOS = process.argv.includes('--pedacos');   // quebra a frase em custo
 const bulk = readdirSync(os.homedir() + '/.cache/raiox/scryfall').filter(a => a.startsWith('oracle-cards')).sort().pop();
 let cartas = gunzipSync(readFileSync(os.homedir() + '/.cache/raiox/scryfall/' + bulk)).toString('utf8')
   .split('\n').filter(Boolean).map(l => JSON.parse(l))
-  .filter(c => c.legalities?.commander === 'legal' && !['token', 'double_faced_token', 'art_series', 'emblem'].includes(c.layout));
+  .filter(c => c.legalities?.commander === 'legal' && !['token', 'double_faced_token', 'art_series', 'emblem', 'front_card'].includes(c.layout));
 if (POP) cartas = cartas.filter(c => c.edhrec_rank).sort((a, b) => a.edhrec_rank - b.edhrec_rank).slice(0, POP);
 
 // ---- classes de palavra (tiradas das próprias linhas de tipo) ----

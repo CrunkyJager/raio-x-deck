@@ -24,7 +24,7 @@ def carrega():
         linhas = f if a.endswith(('.jsonl', '.jsonl.gz')) else json.load(f)
         for l in linhas:
             c = json.loads(l) if isinstance(l, str) else l
-            if c.get('layout') in ('token', 'double_faced_token', 'art_series', 'emblem'): continue
+            if c.get('layout') in ('token', 'double_faced_token', 'art_series', 'emblem', 'front_card'): continue
             nomes = [c['name']] + [x['name'] for x in c.get('card_faces', [])[:1]]
             for nm in nomes:
                 _idx.setdefault(nm.lower(), c)
