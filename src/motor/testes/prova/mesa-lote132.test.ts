@@ -513,7 +513,7 @@ prova('Nulldrifter', '{7} (seis Wastes + uma Ilha): pelo custo normal fica em jo
   const o = objN(e, 0, ND); igual(pt(e, o), [4, 4]); ok(kw(e, o, 'voar')); ok(M.dadoDe(e, o).sub.includes('Eldrazi') && M.dadoDe(e, o).sub.includes('Elemental')); ok(!cemit(e).includes(ND), 'não foi sacrificado');
   const f = cena({ campo: terrenos(2, 0, WA), mao: [[0, ND], A] }); ok(!podeConjurar(f, ND), 'duas manas Wastes: nada');
 });
-reprovada('Nulldrifter', 'só terrenos incolores (sete Wastes): o custo normal {7} é pago normalmente', 'com sete Wastes (sem {U}) a Nulldrifter não é oferecida: o custo normal some quando a evocação não é pagável', () => {
+prova('Nulldrifter', 'só terrenos incolores (sete Wastes): o custo normal {7} é pago normalmente', () => {
   const e = cena({ campo: terrenos(7, 0, WA), mao: [[0, ND], A] }); ok(podeConjurar(e, ND), 'sete manas pagam {7}');
 });
 prova('Nulldrifter', 'evocar {2}{U}: com três manas conjura, compra duas e é sacrificado ao entrar (vai ao cemitério)', () => {
