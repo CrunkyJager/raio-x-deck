@@ -259,7 +259,7 @@ prova('Firemind Vessel', '{T}: duas manas: paga uma mágica de {1}{G} (Grizzly B
   const f = cena({ campo: [[0, FV]], mao: [[0, GB], A] }); ok(podeConjurar(f, GB), 'G + 1');
   const g = cena({ campo: [[0, FV]], mao: [[0, HG], A] }); ok(!podeConjurar(g, HG), 'só duas manas: Hill Giant ({3}{R}) não');
 });
-reprovada('Firemind Vessel', '{T}: duas manas de cores DIFERENTES: sozinho paga {U}{R} (Goblin Electromancer) e NÃO paga {U}{U} (Lord of Atlantis)', 'a mana do Vessel não respeita "cores diferentes": o banco escreve prod qualquer, qtd 2 (as duas da mesma cor), então o Vessel sozinho paga {U}{U} e não paga {U}{R}', () => {
+prova('Firemind Vessel', '{T}: duas manas de cores DIFERENTES: sozinho paga {U}{R} (Goblin Electromancer) e NÃO paga {U}{U} (Lord of Atlantis)', () => {
   const e = cena({ campo: [[0, FV]], mao: [[0, 'Goblin Electromancer'], A] }); ok(podeConjurar(e, 'Goblin Electromancer'), 'U+R');
   const f = cena({ campo: [[0, FV]], mao: [[0, 'Lord of Atlantis'], A] }); ok(!podeConjurar(f, 'Lord of Atlantis'), 'UU não sai de cores diferentes');
 });
