@@ -2,6 +2,7 @@
 // Cada chave é um `op` do formato RX; M.executar (efeitos.ts) chama H[op].fx. Ver src/motor/MAPA.md.
 import { M, type Ctx, type Efeito, type Estado, type Manipulador, type Obj, type Estatica, type Subst, type Gatilho, type Quantidade, type PalavraChave,
   type Atacante, type Combate } from '../nucleo';
+import { darKwCem } from '../pilha/flash-dado';
 import { H, dentroObj, dadoOk, ateOk, qtdOk, emOk, movidos, objsDe, jogsDe, qtdDe, habilDeOk, ganhoOk, gatSempre, modTipoOk, coresDoAnterior, naoPerdeGanho, EST_REGRA, REGRA_MOD, desviradas, escolherAte, escolherN, copiaDe } from '../efeitos';
 // "it can't be blocked by creatures of that color this turn" (Skrelv): o filtro de quem bloqueia, com a cor escolhida gravada
 const porOk = (s: Estatica) => s.modo === 'naoPodeSerBloqueada' && M.filtroOk(s.por);
@@ -66,8 +67,7 @@ Object.assign(H, {
       // "target instant or sorcery card in your graveyard gains flashback until end of turn" (Flashback, Snapcaster Mage):
       // a carta no cemitério, presa por id+ts no e.efTemp; custo = o custo de mana dela (lido no flashDe, pilha.ts)
       const noCem = objsDe(e, f, ctx).filter(o => o.zona === 'cemiterio');
-      if (noCem.length && (f.kw || []).length === 1 && f.kw[0].k === 'flashback' && !f.kw[0].custo && f.dura === 'fimDoTurno')
-        (e.efTemp || (e.efTemp = [])).push({ ctrl: ctx.voce, est: [{ modo: 'darFlashback' }], este: null, ids: noCem.map(o => ({ id: o.id, ts: o.ts })), fim: 'turno', ts: ++e.ts });
+      darKwCem(e, f, ctx, noCem);   // pilha/flash-dado.ts
       // a mágica conjurada (doEvento na pilha) que ganha só palavra-chave até o fim do turno: a permanente que ela vira a
       // mantém (M.mover passa o ts; Tyvar Kell, emblema: "it gains haste until end of turn"; Arena of Glory)
       const naPilha = f.em === 'doEvento' && (f.dura === 'fimDoTurno' || f.dura === 'proximoTurnoSeu') && (f.kw || []).length > 0 && f.p === undefined && f.r === undefined && !f.est && !f.gat && !f.sub && !f.cores && !f.habil;

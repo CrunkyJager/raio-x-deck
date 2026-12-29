@@ -35,7 +35,9 @@ Object.assign(H, {
       if (f.qtd !== undefined) {   // f + qtd {ate}: "exile any number of other nonland permanents you control" (Abdel Adrian): até N, pode nenhuma
         const l = M.objetosQue(e, f.f, ctx), n = Math.min(l.length, qtdDe(e, f.qtd, ctx));
         const ids = ask && n ? escolherN(ask, ctx.voce, 'escolha', l.map((o: Obj) => o.id), n, { podeMenos: true }) : [];
-        ctx.movidos = ids.map((id: number) => ({ id, ts: e.objs[id].ts })); M.log(e, e.jogs[ctx.voce].nome, 'escolhe', ids.length); return; }
+        // resultado: quantas escolheu ("reveal any number of Dragon cards from your hand … X is 2 plus the number revealed", Invasion of Tarkir)
+        ctx.movidos = ids.map((id: number) => ({ id, ts: e.objs[id].ts })); ctx.resultado = ids.length;
+        M.log(e, e.jogs[ctx.voce].nome, 'escolhe', ids.length); return; }
       const j = f.quem === 'cadaAtual' ? ctx.cadaAtual : ctx.voce, F = e.objs[ctx.este];
       if (f.acumula && !ctx.juntou) { ctx.movidos = []; ctx.juntou = true; }   // a 1ª escolha do lote zera o 'anterior'
       // a IA (1ª opção): o melhor que não é seu; dos seus, o pior (Riches: o oponente entrega uma das dele)
