@@ -110,3 +110,21 @@ prova(MK, 'o emblema fica depois que ele sai: na limpeza não descarto', () => {
   for (let g = 0; g < 3000 && !e.fim && e.turno.ativo === 0; g++) { if (!e.perg) M.avancar(e); else passa(e); }
   igual(e.jogs[0].zonas.mao.length, n, 'nada descartado');
 });
+
+// ── Dack Fayden ── "−6: You get an emblem with 'Whenever you cast a spell that targets one or more permanents, gain control
+// of those permanents.'" (emblema com gat alvoDe por mágica minha → ganharControle doEvento)
+const DF = 'Dack Fayden';
+const dackEmb = (campo: any[], mao: any[]) => {
+  const e = cena({ campo: [[0, DF], ...terrenos(3, 0, 'Forest'), ...campo], mao }); objN(e, 0, DF).marc.loyalty = 6;
+  M.avancar(e); ativa(e, DF, 1); resolveTudo(e); ok(!noCampo(e, 0).includes(DF), 'saiu com 0'); ok((e.efTemp || []).some((t: any) => t.emb), 'emblema'); return e;
+};
+prova(DF, '−6: conjuro Giant Growth na criatura do oponente e ela passa a ser minha', () => {
+  const e = dackEmb([[1, 'Grizzly Bears']], [[0, 'Giant Growth']]); const u = objN(e, 1, 'Grizzly Bears');
+  M.avancar(e); conj(e, 'Giant Growth'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === u.id) : -1);
+  igual(e.objs[u.id].ctrl, 0, 'o urso é meu'); ok(noCampo(e, 0).includes('Grizzly Bears'));
+});
+prova(DF, 'sem o emblema (só o Dack em campo) a mesma mágica não rouba nada', () => {
+  const e = cena({ campo: [[0, DF], ...terrenos(3, 0, 'Forest'), [1, 'Grizzly Bears']], mao: [[0, 'Giant Growth']] }); const u = objN(e, 1, 'Grizzly Bears');
+  M.avancar(e); conj(e, 'Giant Growth'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === u.id) : -1);
+  igual(e.objs[u.id].ctrl, 1);
+});
