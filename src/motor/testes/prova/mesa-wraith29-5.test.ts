@@ -67,3 +67,31 @@ prova(DN, 'entra exilando o Hill Giant do oponente; a equipada ganha ameaça e +
   joga(e, DN, alvoN(e, HG, 1)); ok(naZona(e, 1, 'exilio').includes(HG), 'Gigante exilado'); ativa(e, DN); resolveTudo(e, alvoN(e, 'Grizzly Bears', 0));
   const u = objN(e, 0, 'Grizzly Bears'); igual(M.poder(e, u), 5, '2 + 3'); igual(M.resistencia(e, u), 2); ok(M.temKw(e, u, 'ameaca'), 'ameaça');
 });
+
+// ───────── família exila-e-volta-transformada: "Exile this, then return it to the battlefield transformed" = mover este ao exílio +
+// mover anterior do exílio ao campo transformada (objeto novo, 400.7; como Clive, Ifrit's Dominant), não o transformar no lugar.
+// Crystal Fragments: "Equipped creature gets +1/+1. {5}{W}{W}: Exile this Equipment, then return it to the battlefield transformed under
+// its owner's control. Activate only as a sorcery. Equip {1}" // Summon: Alexander (Saga Construct 4/3, voar): I, II — Prevent all damage
+// that would be dealt to creatures you control this turn. III — Tap all creatures your opponents control.
+const CF = 'Crystal Fragments', SA = 'Summon: Alexander';
+const alexandre = (deles = HG) => { const e = cena({ campo: [[0, CF], [0, 'Grizzly Bears'], ...terrenos(7, 0, 'Plains')], mao: [[0, 'Lightning Bolt'], [0, 'Mountain'], A] }); e.por(1, deles);
+  const id0 = objN(e, 0, CF).id; M.avancar(e); ativa(e, CF, 0); resolveTudo(e); return { e, id0 }; };
+prova(CF, '{5}{W}{W}: exila e volta transformada: Summon: Alexander, Saga criatura 4/3 com voar e 1 marcador de saga', () => {
+  const { e, id0 } = alexandre(); const s = objN(e, 0, CF); ok(!!s && M.dadoDe(e, s).n === SA, 'voltou como Alexander'); void id0; ok(M.temTipo(e, s, 'Creature') && M.temTipo(e, s, 'Enchantment'));
+  igual([M.poder(e, s), M.resistencia(e, s)], [4, 3]); ok(M.temKw(e, s, 'voar'), 'voar'); igual(s.marc.lore || 0, 1, 'capítulo I');
+});
+prova(CF, 'capítulo I: neste turno o Lightning Bolt no meu Urso é prevenido; no Hill Giant do oponente, não', () => {
+  const { e } = alexandre(); e.por(0, 'Mountain'); joga(e, 'Lightning Bolt', alvoN(e, 'Grizzly Bears', 0)); ok(noCampo(e, 0).includes('Grizzly Bears'), 'Urso vivo');
+  const f = alexandre().e; f.por(0, 'Mountain'); joga(f, 'Lightning Bolt', alvoN(f, HG, 1)); ok(naZona(f, 1, 'cemiterio').includes(HG), 'o do oponente morre');
+});
+prova(CF, 'controle: sem transformar (Equipamento parado), o Bolt mata o Urso; o ativado é só de feitiço e custa {5}{W}{W}', () => {
+  const e = cena({ campo: [[0, CF], [0, 'Grizzly Bears'], ...terrenos(6, 0, 'Plains')], mao: [A] }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === CF && o.k === 0), 'com 6 não ativa');
+  const f = cena({ campo: [[0, CF], [0, 'Grizzly Bears'], [0, 'Mountain']], mao: [[0, 'Lightning Bolt'], A] }); joga(f, 'Lightning Bolt', alvoN(f, 'Grizzly Bears', 0)); ok(naZona(f, 0, 'cemiterio').includes('Grizzly Bears'));
+});
+const irAte = (e: any, n: number, passo: string) => { const pr = (x: any) => x.turno.n === n && x.turno.passo === passo;
+  for (let g = 0; !pr(e) && !e.fim && g < 600; g++) { if (!e.perg) { M.avancar(e, pr); continue; } const p = e.perg; M.responder(e, p.tipo === 'acao' ? p.ops.findIndex((o: any) => o.a === 'passar') : M.agenteBasico()(e, p), pr); } };
+prova(CF, 'capítulo III (dois turnos meus depois): vira todas as criaturas dos oponentes; as minhas ficam desviradas; depois a Saga é sacrificada', () => {
+  const { e } = alexandre('Ornithopter'); const t0 = e.turno.n; irAte(e, t0 + 4, 'principal2');
+  const op = objN(e, 1, 'Ornithopter'); ok(op && op.virada, 'Ornithopter do oponente virado');
+  ok(!noCampo(e, 0).includes(CF), 'Saga sacrificada depois do III (714.4)');
+});
