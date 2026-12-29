@@ -53,3 +53,22 @@ prova(BC, 'ao atacar exila o Lightning Bolt do cemitério do defensor e conjura 
 prova(BC, 'controle: sem mana sobrando ({3} não fecha) exila o Bolt mas não conjura a cópia: só os 2 do Urso', () => {
   const e = bengala(2), v = e.jogs[1].vida; atacaBengala(e); ok(naZona(e, 1, 'exilio').includes('Lightning Bolt')); igual(e.jogs[1].vida, v - 2);
 });
+
+// ───────── família custo-a-mais-na-permissão (601.2f): "for as long as that card remains exiled, its owner may play it. A spell cast
+// this way costs {2} more to cast." O op jogar só tinha custo NO LUGAR (custoJogar); agora custoMais soma ao custo que pagaria.
+// Invasion of Gobakhan: "When this Siege enters, look at target opponent's hand. You may exile a nonland card from it. For as long
+// as that card remains exiled, its owner may play it. A spell cast this way costs {2} more to cast."
+const IG = 'Invasion of Gobakhan', GB = 'Grizzly Bears';
+const invade = (forests: number) => { const e = cena({ campo: terrenos(2, 0, 'Plains'), mao: [[0, IG], A] }); e.por(1, GB, { zona: 'mao' }); e.por(1, 'Forest', { zona: 'mao' });
+  for (let i = 0; i < forests; i++) e.por(1, 'Forest');
+  conj(e, IG); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim')
+    : p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o]?.n === GB)); return e; };
+prova(IG, 'ao entrar exila o Urso da mão do oponente (o Forest, terreno, fica); no turno dele, com quatro Forests, ele conjura o Urso do exílio por {1}{G}+{2}', () => {
+  const e = invade(4); ok(naZona(e, 1, 'exilio').includes(GB), 'Urso exilado'); ok(naZona(e, 1, 'mao').includes('Forest'), 'terreno fica');
+  andaAte(e, 'final'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); M.avancar(e); conj(e, GB); resolveTudo(e); ok(noCampo(e, 1).includes(GB), 'conjurou do exílio');
+  igual(e.campo.filter((id: number) => e.objs[id].ctrl === 1 && e.objs[id].n === 'Forest' && !e.objs[id].virada).length, 0, 'pagou 4 (2 do Urso + 2 a mais)');
+});
+prova(IG, 'controle: com só três Forests (o {2} a mais não fecha) o Urso exilado não é oferecido', () => {
+  const e = invade(3); andaAte(e, 'final'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); M.avancar(e);
+  ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === GB), 'não oferecido com 3');
+});
