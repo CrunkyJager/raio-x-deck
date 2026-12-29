@@ -53,3 +53,25 @@ prova('Assimilation Aegis', 'controle: sem exilar nada, a equipada continua ela 
   const e = cenaAA(); joga(e, AA, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); ok(noCampo(e, 1).includes(SA), 'nada exilado');
   const urso = objN(e, 0, GB); equipa(e, GB); igual(M.dadoDe(e, urso).n, GB); igual([M.poder(e, urso), M.resistencia(e, urso)], [2, 2]);
 });
+
+// ── família "mana que muda o destino da mágica" (aoGastar semPilha + op exilarAoResolver, 614.1a/607.2a) ──
+// Forger's Foundry {2}{U}: "{T}: Add {U}. When you spend this mana to cast an instant or sorcery spell with mana value 3 or less, you may exile that spell
+// instead of putting it into its owner's graveyard as it resolves. {3}{U}{U}, {T}: You may cast any number of spells from among cards exiled with this artifact
+// without paying their mana costs. Activate only as a sorcery."
+const FF = "Forger's Foundry";
+const sim = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1;
+const nao = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1;
+const cenaFF = (mao: any[]) => cena({ campo: [[0, FF], ...terrenos(5, 0, 'Island')], mao: [...mao, A] });
+const comFF = (e: any, n: string, f: (p: any) => number) => { e.perg = null; M.avancar(e); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'mana' && e.objs[o.id].n === FF)); conj(e, n); resolveTudo(e, f); };
+prova("Forger's Foundry", 'Opt pago com a mana dela: ao resolver posso exilá-la em vez do cemitério; depois {3}{U}{U},{T} conjura de graça a exilada por ela', () => {
+  const e = cenaFF([[0, 'Opt']]); comFF(e, 'Opt', sim); ok(naZona(e, 0, 'exilio').includes('Opt') && !naZona(e, 0, 'cemiterio').includes('Opt'), 'Opt no exílio');
+  objN(e, 0, FF).virada = false; const m0 = e.jogs[0].zonas.mao.length; e.perg = null; M.avancar(e);
+  M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'ativar' && e.objs[o.id].n === FF && (o as any).k === 1)); resolveTudo(e, sim);
+  ok(naZona(e, 0, 'cemiterio').includes('Opt'), 'Opt conjurado de novo (agora ao cemitério): ' + naZona(e, 0, 'exilio')); ok(e.jogs[0].zonas.mao.length >= m0, 'comprou');
+});
+prova("Forger's Foundry", 'controle: recusando, o Opt vai ao cemitério; com a Foundry virada (Opt pago só com Ilhas) nem pergunta e vai ao cemitério', () => {
+  const e = cenaFF([[0, 'Opt']]); comFF(e, 'Opt', nao); ok(naZona(e, 0, 'cemiterio').includes('Opt'), 'recusei: cemitério');
+  const f = cenaFF([[0, 'Opt']]); objN(f, 0, FF).virada = true; let perguntou = false; f.perg = null; M.avancar(f); conj(f, 'Opt');
+  resolveTudo(f, (p: any) => { if (p.tipo === 'talvez' && p.ctx?.op === 'exilarAoResolver') perguntou = true; return sim(p); });
+  ok(!perguntou && naZona(f, 0, 'cemiterio').includes('Opt'), 'sem a mana dela: cemitério, sem pergunta');
+});

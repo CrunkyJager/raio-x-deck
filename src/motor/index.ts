@@ -88,7 +88,7 @@ import './fx/ameaca'; import './fx/extra';   // motor-faltas lote 21+ (depois de
 import './fx/repetir'; import './pilha/suspender-ganho';   // repetirTalvez; anulada vai ao exílio suspensa (Delay)
 import './fx/mover-se';   // mover com paraSe (Deadbridge Chant)
 import './fx/entra-marc';   // entraMarc do cavar/mover (Semester's End)
-import './fx/paradigma';   // 702.192a: exila e repete a cópia grátis em cada primeira principal sua
+import './fx/paradigma'; import './fx/exilar-resolve';   // 702.192a: exila e repete a cópia grátis em cada primeira principal sua
 import './fx/recompra';   // 702.27: recompra (custo em mana ou em permanente)
 import './fx/dano-turno';   // dano fora de combate das fontes vermelhas no turno (Ojer Axonil)
 import './fx/mudar-atacado';   // op mudarAtacado: reescolher quem a criatura atacante ataca (Misleading Signpost)

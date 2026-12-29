@@ -25,3 +25,17 @@ test('601.2c — alvos porJogador com max 1: um alvo de cada jogador (dois no to
   const esc = M.escolherAlvos(e, 0, d, fx, ctx0(), ask as any);
   expect(esc[0].length).toBe(2); expect(new Set(esc[0].map((a: any) => e.objs[a.o].ctrl))).toEqual(new Set([0, 1]));
 });
+
+// 614.1a + 607.2a: "exile that spell instead of putting it into its owner's graveyard as it resolves" — exilarAoResolver marca a mágica do evento;
+// ao resolver, sim → exílio com o vínculo (exPor = a fonte), não → segue para o cemitério
+test('614.1a — exilarAoResolver (em doEvento): a mágica marcada vai ao exílio ligada à fonte se quem controla quiser', () => {
+  const f = { op: 'exilarAoResolver', em: 'doEvento' }; expect(M.fxSuportado([f], {})).toBe(true); expect(M.fxSuportado([{ op: 'exilarAoResolver', em: 'este' }], {})).toBe(false);
+  for (const quer of ['sim', 'nao']) {
+    const e: any = cena({ campo: [[0, 'Sol Ring']], mao: [[0, 'Opt']] }); const fonte = e.objs[e.campo[0]], opt = e.objs[e.jogs[0].zonas.mao[0]];
+    M.mover(e, opt.id, 'pilha'); const o = e.objs[opt.id];
+    M.executar(e, f as any, { voce: 0, este: fonte.id, alvos: [], ilegal: {}, lki: { alvos: [] }, ev: { ev: 'conjura', id: o.id, ts: o.ts } } as any, null as any);
+    const tratou = M.exilaAoResolver(e, o, 0, true, () => ({ a: quer }));
+    expect(tratou).toBe(quer === 'sim'); if (quer === 'sim') { expect(o.zona).toBe('exilio'); expect(o.exPor.id).toBe(fonte.id); }
+    expect(M.exilaAoResolver(e, e.objs[opt.id], 0, false, () => ({ a: 'sim' }))).toBe(false);
+  }
+});
