@@ -28,10 +28,10 @@ function rodarProc(e: Estado) {
     if (ops.length === 1) { P.resp.push(0); A.ip++; return ops[0]; }     // uma opção só: não pergunta
     e.perg = { j, tipo, ops, ctx, proc: true }; throw PAUSA;
   };
-  ask.etapa = () => { P.resp = []; A.ip = 0; };
+  ask.etapa = () => { P.resp = []; A.ip = 0; P.et = (P.et || 0) + 1; };   // et: conta as etapas (modos.ts: a memória do naoRepete não pega a própria escolha no replay)
   try { PROC[P.tp as keyof typeof PROC](e, P, ask); } catch (err) { if (err !== PAUSA) throw err; }
 }
-M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any[] }; rodarProc(e); };
+M.iniciarProc = (e: Estado, proc: Proc) => { e.proc = { ...proc, resp: [] as any[], u: (e.procN = (e.procN || 0) + 1) }; rodarProc(e); };
 M.continuarProc = (e: Estado, k: number) => { e.proc.resp.push(k); rodarProc(e); };
 // ---------- leitura ----------
 // T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas

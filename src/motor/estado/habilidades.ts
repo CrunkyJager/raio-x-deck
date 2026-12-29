@@ -59,12 +59,14 @@ function kwTemp(temp: any[]) {
 const KW_MARC = new Set(Object.values(MARC_KW)); M.kwMarcPode = (k: string) => KW_MARC.has(k);
 // "cada card de Sliver na sua mão tem ciclo de Sliver {3}" (Homing Sliver): as camadas só olham o campo, então a
 // palavra-chave de ciclo dada à mão (afeta.zona 'mao') vira a ativada aqui, só para os cards do controlador da fonte
+// ciclar ou ninjutsu dado por estatica as cartas na mao (Satoru Umezawa)
+const ehNaMao = (x: PalavraChave) => ehCiclo(x) || x.k === 'ninjutsu' && !!x.custo;
 const cicloNaMao = (e: Estado, o: Obj) => {
   const r: any[] = [];
   for (const [id, s] of fontesCont(e).l) {
-    if (!s.afeta || typeof s.afeta !== 'object' || s.afeta.zona !== 'mao' || !(s.kw || []).some(ehCiclo)) continue;
+    if (!s.afeta || typeof s.afeta !== 'object' || s.afeta.zona !== 'mao' || !(s.kw || []).some(ehNaMao)) continue;
     const F = e.objs[id]; if (!F || F.ctrl !== o.dono || !M.bate(e, o, s.afeta, { voce: F.ctrl, este: id })) continue;
-    for (const x of s.kw) if (ehCiclo(x)) r.push(cicloDe(x));
+    for (const x of s.kw) if (ehCiclo(x)) r.push(cicloDe(x)); else if (x.k === 'ninjutsu' && x.custo) r.push(ninjutsuDe(x)[0]);   // Satoru Umezawa: ninjutsu da mao
   }
   return r;
 };

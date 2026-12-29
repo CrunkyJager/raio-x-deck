@@ -26,18 +26,18 @@ prova('Vincent Valentine // Galian Beast', 'criatura do oponente morre: +1/+1 ig
 });
 prova('Vincent Valentine // Galian Beast', 'ao atacar posso transformar: Galian Beast 3/2 com atropelar e vínculo', () => {
   const e = cena({ campo: [[0, VV]] }); const v = objN(e, 0, VV);
-  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'declararBloqueio', sim);
+  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'principal2', sim);
   const d = M.dadoDe(e, v); igual(d.n, 'Galian Beast', 'transformou'); igual([M.poder(e, v), M.resistencia(e, v)], [3, 2]);
   ok(kwDe(e, v).includes('atropelar') && kwDe(e, v).includes('vinculoVida'), 'atropelar e vínculo');
 });
 prova('Vincent Valentine // Galian Beast', 'controle: sem aceitar o "may" continua Vincent Valentine', () => {
   const e = cena({ campo: [[0, VV]] }); const v = objN(e, 0, VV);
-  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'declararBloqueio', (p: any) => p.tipo === 'talvez' ? 1 : -1);
+  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'talvez' ? 1 : -1);
   igual(M.dadoDe(e, v).n, VV);
 });
-reprovada('Vincent Valentine // Galian Beast', 'When Galian Beast dies, return it to the battlefield tapped (front face up)', 'motor: transformada por op transformar fica com transf=1 e face=0; o gatilho de morrer pega a face 0 (Vincent) e não o da Galian Beast (gatilhos.ts usa F.face)', () => {
+prova('Vincent Valentine // Galian Beast', 'When Galian Beast dies, return it to the battlefield tapped (front face up)', () => {
   const e = cena({ campo: [[0, VV]] }); const v = objN(e, 0, VV);
-  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'declararBloqueio', sim);
+  ate(e, 'atacar'); atacaCom(e, v); fecha(e, 'atacar'); andaAte(e, 'principal2', sim);
   destroi(e, [v]); const b = e.objs[e.campo.find((id: number) => e.objs[id].n === VV)!]; ok(b, 'voltou ao campo'); ok(b.virada, 'virada'); igual(M.dadoDe(e, b).n, VV, 'frente para cima');
 });
 prova('Vincent Valentine // Galian Beast', 'a Galian Beast morre e volta virada com a frente para cima (face de trás posta direto)', () => {

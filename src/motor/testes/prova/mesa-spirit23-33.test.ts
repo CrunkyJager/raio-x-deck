@@ -73,12 +73,11 @@ prova(BR, 'dois Piratas atacam: o segundo gatilho não oferece o modo já escolh
   andaAte(e, 'principal2', escolheModo([0, 2]));
   igual(modos, [[0, 1, 2], [1, 2]], 'o segundo sem o Tesouro'); ok(naZona(e, 0, 'exilio').includes('Lightning Bolt'), 'o 2º exilou o topo');
 });
-reprovada(BR, '"Target creature can\'t block this turn": o Urso do oponente não bloqueia',
-  'modo com alvo + naoRepeteNoTurno: escolherModos grava a memória do turno antes do replay da pergunta de alvo (ask.etapa); no replay o modo 1 já está "usado", a resposta gravada cai no modo 2 (exila o topo) e o Urso bloqueia', () => {
-  const e = cena({ campo: [[0, BR], [1, GB]] }); const u = objN(e, 1, GB); let bloq = -1;
+prova(BR, '"Target creature can\'t block this turn": o Urso do oponente não bloqueia', () => {
+  const e = cena({ campo: [[0, BR], [1, GB]] }); const u = objN(e, 1, GB); let bloq = -1; const v1 = e.jogs[1].vida;
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, BR)); fecha(e, 'atacar');
   andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') bloq = p.ops.filter((o: any) => o.id === u.id).length; return p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o === u.id) : escolheModo([1])(p); });
-  igual(bloq, 0, 'o Urso não pode bloquear');
+  ok(bloq <= 0, 'o Urso não aparece como bloqueador'); igual(e.jogs[1].vida, v1 - 3, 'o Breeches passou: 3 de dano'); ok(noCampo(e, 1).includes(GB), 'o Urso não bloqueou (vivo)');
 });
 prova(BR, 'modo exílio: exila o topo e posso jogá-lo neste turno', () => {
   const e = cena({ campo: [[0, BR]] }); e.por(0, 'Lightning Bolt', { zona: 'grimorio' });

@@ -60,7 +60,11 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
   const F = (es.naoRepeteNoTurno || es.naoRepete) && de !== undefined ? e.objs[de] : null, chave = F ? de + ':' + F.ts : null;
   const MT = !chave ? null : es.naoRepete ? (e.modosVida ||= { usados: {} })
     : (e.modosTurno && e.modosTurno.t === e.turno.n ? e.modosTurno : (e.modosTurno = { t: e.turno.n, usados: {} }));
-  const jaUsados = MT ? MT.usados[chave as string] || [] : [];
+  // o processo roda de novo a cada resposta (pilha.ts rodarProc): a escolha gravada por esta mesma etapa não conta como usada
+  // (Breeches: o modo com alvo sumia da lista no replay da pergunta de alvo e a resposta gravada caía noutro modo)
+  const tok = e.proc ? e.proc.u + ':' + (e.proc.et || 0) : null, mt = MT && MT.tok && MT.tok[chave as string];
+  const base0 = MT ? MT.usados[chave as string] || [] : [];
+  const jaUsados = mt && tok && mt.t === tok ? base0.slice(0, base0.length - mt.n) : base0;
   if (es.pontos) {                                                  // CR 700.2h: "choose up to N {P} worth of modes" (Season of the Burrow): cada
     const P = es.pontos, rep = new Set(es.repete || []);            // modo custa P[m] patinhas; repete: os modos que podem vir mais de uma vez (700.2d).
     let resto = es.maxPontos ?? 0;                                  // Modo com alvo que repete é escrito de novo, com alvo próprio (cada vez mira o seu)
@@ -96,7 +100,7 @@ export function escolherModos(e: Estado, j: number, d: Dado, f: Efeito, ask: Res
     const r = ask(j, 'modo', ops, { de, modos: f.modos }); if (r.a === 'pronto') break;
     modos.push(vai[r.m] ?? r.m);
   }
-  if (MT) MT.usados[chave as string] = jaUsados.concat(modos);
+  if (MT) { MT.usados[chave as string] = jaUsados.concat(modos); if (tok) (MT.tok ||= {})[chave as string] = { t: tok, n: modos.length }; }
   return modos.sort((a, b) => a - b);
 }
 M.escolherModos = (e: Estado, j: number, d: Dado, f: Efeito, ask: Responder, de?: number, cx?: Ctx) => escolherModos(e, j, d, f, ask, de, undefined, cx);

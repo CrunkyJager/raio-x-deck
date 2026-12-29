@@ -120,12 +120,12 @@ const comNinjutsu = (e: any, ninja: string, quem: string, volta: string) => {
   if (onde) resolveTudo(e, pegaN(e, volta)); return onde;
 };
 const satoru = (n: number) => cena({ campo: [[0, SU], [0, GB], [0, IS], [0, SW], ...terrenos(n, 0, IS)], mao: [[0, HG]] });
-reprovada(SU, 'o Hill Giant na mão ganha ninjutsu {2}{U}{B}: o Urso não bloqueado volta à mão e o Gigante entra virado atacando (bate 3)', 'o motor só monta o ninjutsu pela kw da própria carta (habilidades.ts atvCarta lê d.kw): a estática que dá ninjutsu às criaturas na mão não vira habilidade ativável', () => {
+prova(SU, 'o Hill Giant na mão ganha ninjutsu {2}{U}{B}: o Urso não bloqueado volta à mão e o Gigante entra virado atacando (bate 3)', () => {
   const e = satoru(2); const v1 = vida(e, 1);
   ok(comNinjutsu(e, HG, GB, GB), 'ninjutsu oferecido para o Gigante na mão'); andaAte(e, 'principal2');
   ok(noCampo(e, 0).includes(HG), 'Gigante no campo'); ok(naZona(e, 0, 'mao').includes(GB), 'Urso voltou'); igual(vida(e, 1), v1 - 3, 'o Gigante bateu 3');
 });
-reprovada(SU, 'controle: com só {U}{B}{U} (3 terrenos) o ninjutsu {2}{U}{B} não é oferecido', 'passaria só porque o motor não oferece ninjutsu nenhum (ver o caso acima)', () => {
+prova(SU, 'controle: com só {U}{B}{U} (3 terrenos) o ninjutsu {2}{U}{B} não é oferecido', () => {
   const e = satoru(1); ok(!comNinjutsu(e, HG, GB, GB)); ok(naZona(e, 0, 'mao').includes(HG));
 });
 
