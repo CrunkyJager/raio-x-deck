@@ -407,7 +407,7 @@ const DG = 'Doppelgang';
 prova('Doppelgang', 'X=1 (5 manas {G}{U}+3): uma cópia do permanente alvo; o original fica', () => {
   const e = cena({ campo: [...terrenos(3, 0, WA), [0, FO], [0, 'Island'], [0, HG]], mao: [[0, DG], A] }); joga(e, DG, ou(xMax, alvoN(e, HG, 0))); ok(cemit(e).includes(DG)); igual(todos(e, 0, HG).length, 2, 'original + cópia'); igual(fichas(e).filter((o: any) => o.n === HG).length, 1);
 });
-reprovada('Doppelgang', 'X=2 (8 manas): dois alvos (um meu, um do oponente) e DUAS cópias de cada, todas sob o MEU controle', 'o banco só copia o 1º alvo (fx ficha com em alvo 0): com X=2 o 2º permanente alvo não ganha cópia nenhuma (só 2 fichas do Urso, 0 do Gigante)', () => {
+prova('Doppelgang', 'X=2 (8 manas): dois alvos (um meu, um do oponente) e DUAS cópias de cada, todas sob o MEU controle', () => {
   const e = cena({ campo: [...terrenos(6, 0, WA), [0, FO], [0, 'Island'], [0, GB], [1, HG]], mao: [[0, DG], A] }); const ordem = [GB, HG];
   joga(e, DG, (p: any) => { if (p.tipo === 'x') return 0; if (p.tipo === 'alvo') { const n = ordem.shift(); return n ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1; } return -1; });
   const f = fichas(e); igual(f.filter((o: any) => o.n === GB).length, 2, 'duas cópias do Urso'); igual(f.filter((o: any) => o.n === HG).length, 2, 'duas cópias do Gigante'); ok(f.every((o: any) => o.ctrl === 0), 'minhas'); igual(todos(e, 1, HG).length, 1, 'o Gigante dele segue um só');

@@ -10,6 +10,24 @@ const porPreso = (por: any, ctx: Ctx) => ({ ...por, ...(por.cor === 'escolhida' 
   ...(por.ctrl === 'cadaAtual' ? { ctrl: 'jog' + (ctx.cadaAtual ?? -1) } : {}) });
 const regraTemp = (s: Estatica, ctx: Ctx) => ({ modo: s.modo, ...(s.por ? { por: porPreso(s.por, ctx) } : {}) });
 const SERVO = { n: 'Servo', tipos: ['Artifact', 'Creature'], sub: ['Servo'], pt: [1, 1], cores: '', vm: 0 };
+// cria uma leva de fichas de um molde já pronto (a cópia já resolvida); ctx.criadas recebe as criadas
+function criarLeva(e: Estado, f: Efeito, ctx: Ctx, ask: any, tok: any, q: number, hosp: Obj | null) {
+  const ptFixo = (x: Quantidade) => typeof x === 'number' || x === '*'; if (Array.isArray(tok.pt) && !tok.pt.every(ptFixo)) tok = { ...tok, pt: tok.pt.map((x: Quantidade) => ptFixo(x) ? x : Math.max(0, qtdDe(e, x, ctx))) };   // "X/X", "P/R igual a…": vale ao criar (Skullspore Nexus, Assemble the Entmoot); "*" fica na cópia (604.3, Master of Etherium)
+  // "para cada jogador que você está atacando, crie … virada e atacando aquele jogador" (Soaring Lightbringer, 506.2)
+  if (f.porJogadorAtacado) {
+    const C: Combate | null = e.turno.combate; if (!C) return;
+    const defs = [...new Set(C.atk.filter(r => r.alvo && r.alvo.jog !== undefined && e.objs[r.id] && e.objs[r.id].ctrl === ctx.voce).map(r => r.alvo.jog))];
+    for (const d of defs) for (const j of jogsDe(e, f, ctx)) for (const o of M.criarFichas(e, j, tok, q, { virada: true })) { ctx.criadas.push({ id: o.id, ts: o.ts }); M.porAtacando(e, o, { jog: d }); }
+    return;
+  }
+  for (const j of jogsDe(e, f, ctx)) for (const o of M.criarFichas(e, j, tok, q, { virada: !!f.virada })) {
+    ctx.criadas.push({ id: o.id, ts: o.ts }); if (hosp) M.prenderFicha(e, o, hosp);
+    // CR 508.4: "virada e atacando" — fora do combate só entra virada; no "para cada oponente", ataca aquele jogador
+    if (f.atacando && e.turno.combate) { const t = M.escolherAtacado(e, o.ctrl, ask || ((_j, _t, ops) => ops[0]), ctx.cadaAtual); if (t) M.porAtacando(e, o, t); }
+    // "that's blocking that creature" (Brimaz, 506.3/509.1h): entra bloqueando o atacante do evento 'bloqueia' (não foi declarada: não dispara "bloqueia")
+    if (f.bloqueando && e.turno.combate && ctx.ev && ctx.ev.atk !== undefined) { const r = e.turno.combate.atk.find((x: Atacante) => x.id === ctx.ev.atk && e.objs[x.id] && e.objs[x.id].ts === x.ts && e.objs[x.id].zona === 'campo'); if (r) { r.bloq.push({ id: o.id, ts: o.ts }); r.bloqueado = true; } }
+  }
+}
 
 Object.assign(H, {
   // "X ganha +N/+N e/ou palavra-chave até o fim do turno" (CR 611.2): números e conjunto afetado presos na resolução
@@ -136,23 +154,13 @@ Object.assign(H, {
       && (!f.token || !f.token.gat || f.token.gat.every((g: Gatilho) => M.gatOk(g))),   // a habilidade desencadeada da ficha também tem que ser lida (Munitions, Elemental do Wildfire Awakener)
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
       const q = qtdDe(e, f.qtd, ctx), hosp = M.hospedeFicha(e, f, ctx); if (hosp === false) return;   // token.anexadaA: fx/anexada.ts
-      let tok = f.token && f.token.copiaDe !== undefined ? copiaDe(e, f.token, ctx) : f.token;
-      if (!tok) return;
-      const ptFixo = (x: Quantidade) => typeof x === 'number' || x === '*'; if (Array.isArray(tok.pt) && !tok.pt.every(ptFixo)) tok = { ...tok, pt: tok.pt.map((x: Quantidade) => ptFixo(x) ? x : Math.max(0, qtdDe(e, x, ctx))) };   // "X/X", "P/R igual a…": vale ao criar (Skullspore Nexus, Assemble the Entmoot); "*" fica na cópia (604.3, Master of Etherium)
-      // "para cada jogador que você está atacando, crie … virada e atacando aquele jogador" (Soaring Lightbringer, 506.2)
-      if (f.porJogadorAtacado) {
-        const C: Combate | null = e.turno.combate; if (!C) return;
-        const defs = [...new Set(C.atk.filter(r => r.alvo && r.alvo.jog !== undefined && e.objs[r.id] && e.objs[r.id].ctrl === ctx.voce).map(r => r.alvo.jog))];
-        for (const d of defs) for (const j of jogsDe(e, f, ctx)) for (const o of M.criarFichas(e, j, tok, q, { virada: true })) { ctx.criadas.push({ id: o.id, ts: o.ts }); M.porAtacando(e, o, { jog: d }); }
-        return;
-      }
-      for (const j of jogsDe(e, f, ctx)) for (const o of M.criarFichas(e, j, tok, q, { virada: !!f.virada })) {
-        ctx.criadas.push({ id: o.id, ts: o.ts }); if (hosp) M.prenderFicha(e, o, hosp);
-        // CR 508.4: "virada e atacando" — fora do combate só entra virada; no "para cada oponente", ataca aquele jogador
-        if (f.atacando && e.turno.combate) { const t = M.escolherAtacado(e, o.ctrl, ask || ((_j, _t, ops) => ops[0]), ctx.cadaAtual); if (t) M.porAtacando(e, o, t); }
-        // "that's blocking that creature" (Brimaz, 506.3/509.1h): entra bloqueando o atacante do evento 'bloqueia' (não foi declarada: não dispara "bloqueia")
-        if (f.bloqueando && e.turno.combate && ctx.ev && ctx.ev.atk !== undefined) { const r = e.turno.combate.atk.find((x: Atacante) => x.id === ctx.ev.atk && e.objs[x.id] && e.objs[x.id].ts === x.ts && e.objs[x.id].zona === 'campo'); if (r) { r.bloq.push({ id: o.id, ts: o.ts }); r.bloqueado = true; } }
-      }
+      // "for each of X target permanents, create … copies of that permanent" (Doppelgang): uma leva por objeto do alvo
+      const de = f.token && f.token.copiaDe, varios = de && typeof de === 'object' && typeof de.alvo === 'number' ? objsDe(e, { em: de }, ctx) : [];
+      const umaDe = (o: Obj) => copiaDe(e, { ...f.token, copiaDe: 'cadaAtual' }, { ...ctx, cadaObj: { id: o.id, ts: o.ts, zona: o.zona } });
+      const moldes = varios.length > 1 ? varios.map(umaDe) : [de !== undefined ? copiaDe(e, f.token, ctx) : f.token];
+      const criadas: { id: number; ts: number }[] = [];
+      for (const tok of moldes) { if (tok) criarLeva(e, f, ctx, ask, tok, q, hosp); criadas.push(...ctx.criadas); ctx.criadas = []; }
+      ctx.criadas = criadas;
     },
   },
   // fundir (CR 701.42, 712.4): se você é dono e controla as duas, exila esta e a parceira (f) e põe no campo a carta
