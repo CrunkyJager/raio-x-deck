@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith23-2.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, naZona, noCampo, objN, ate, atacaCom, fecha, andaAte, resolveTudo, ativa, terrenos } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, naZona, noCampo, objN, ate, atacaCom, fecha, andaAte, resolveTudo, ativa, terrenos } from './ajuda';
 let cenaAtual: any = null;
 const cena = (cfg?: any): any => (cenaAtual = cenaBase(cfg));
 const resp = (a: string) => (_j: number, tipo: string, ops: any[]) => (tipo === 'aMenosQuePagar' ? ops.find(o => o.a === a) || ops[0] : ops[0]);
