@@ -328,7 +328,7 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
     (e.atras || (e.atras = [])).push({ g: GAT_REBOTE, ctrl, fonte: o.id, n: o.n, t: e.turno.n, lki: null, mem: { movidos: [{ id: o.id, ts: e.objs[o.id].ts }] } });
     return;
   }
-  if (M.exilaParadigma(e, o, ctrl, !!resolveu)) return;   // 702.192a (fx/paradigma.ts)
+  if (M.exilaParadigma(e, o, ctrl, !!resolveu) || M.exilaAoResolver(e, o, ctrl, !!resolveu, ask)) return;   // 702.192a (fx/paradigma.ts); Forger's Foundry
   if (cifra) { cifrar(e, o, cifra); return; } if (M.voltaRecompra(e, o, resolveu && recompra)) return;   // 702.99a; recompra 702.27a (fx/extra.ts)
   if (resolveu && o.face === 0 && M.destinoDaFace(e, o, ctrl)) return;          // Aventura → exílio (716.3d); presságio → grimório (pilha/conjurar.ts)
   M.mover(e, o.id, 'cemiterio');

@@ -254,6 +254,7 @@
       },
       "description": "rastreio de quem escreveu e quando"
     },
+    "anexadaCopia": { "const": "exiladaPorEste", "description": "Equipamento/Aura: a criatura a que está anexado é cópia da carta de criatura exilada por ele (Assimilation Aegis: \"for as long as this Equipment remains attached to it, that creature becomes a copy of a creature card exiled with this Equipment\"); a exilada vem do op exilar com dura enquantoNoCampo (607.2a)" },
     "exilaParaPagar": {
       "type": "object",
       "additionalProperties": false,
@@ -2455,6 +2456,7 @@
         },
         "fica": { "const": true, "description": "op buscar: acha e deixa a carta no grimório (sem para); o efeito seguinte usa em 'anterior' (\"search your library for … and cast that card\", Sunforger: conjura direto do grimório)" },
         "ouForaDoJogo": { "type": "boolean", "description": "op buscar: também nas suas cartas de fora do jogo (400.11; Invasion of Arcavios: \"search your library, graveyard, and/or outside the game\"); o motor guarda em zonas.foraDoJogo (Deck.foraDoJogo)" },
+        "paraOu": { "enum": ["mao", "cemiterio", "exilio", "grimorio"], "description": "op buscar: cada carta achada vai para o para OU para esta zona, à escolha de quem procura (Dina's Guidance: \"put it into your hand or graveyard\"); não é ouCemiterio (onde procurar)" },
         "ouCemiterio": {
           "type": "boolean",
           "description": "op buscar: procura no grimório e/ou no cemitério (Sanctum of All: \"search your library and/or graveyard\")"
