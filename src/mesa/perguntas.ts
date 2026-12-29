@@ -91,6 +91,9 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
       case 'nenhum': return p.ctx?.op === 'trocarTopo' ? 'Ficar com estas' : 'Nenhum';
       case 'comprar': return 'Comprar normalmente';
       case 'dragar': return `Dragar ${op.n}: moer ${op.n} e ${nomeOp(ob)} volta à mão`;
+      case 'emVez': {                                                // Abundance (subst compra com opcoes)
+        const fx = ((M.dadoDe(e, ob).subst || []).find((x: any) => x.opcoes)?.opcoes[op.k] || [])[0] || {}, al = (fx.ateAchar && fx.ateAchar.f) || {};
+        return `${nomeOp(ob)}: no lugar de comprar, revelar até achar ${(al.tipo || []).includes('Land') ? 'um terreno' : (al.nao || []).includes('Land') ? 'uma carta que não é terreno' : 'a opção ' + (op.k + 1)}`; }
       case 'cor': return { W: 'Branco', U: 'Azul', B: 'Preto', R: 'Vermelho', G: 'Verde' }[op.v as string] || op.v;
       case 'tipo': return op.v;
       case 'modo': return op.v;

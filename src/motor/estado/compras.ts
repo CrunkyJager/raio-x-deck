@@ -60,14 +60,25 @@ const dragarDado = (e: Estado, o: Obj) => {
 M.dragarDe = (e, o) => { const k = (M.dadoDe(e, o).kw || []).find(ehDragar);
   return k ? k.n : o.zona === 'cemiterio' ? dragarDado(e, o) : 0; };
 M.temDragar = (e: Estado, j: number) => e.jogs[j].zonas.cemiterio.some(id => M.dragarDe(e, e.objs[id]) > 0);
+// "you may instead choose land or nonland and …" (Abundance, 614.1a: subst compra talvez + opcoes): cada opção entra na
+// mesma pergunta do dragar ({a:'emVez', id, k}); o plano guarda {id, k} e a compra roda opcoes[k] no lugar
+const substOpc = (e: Estado, j: number) => indice(e).sb.flatMap(id => { const F = e.objs[id];
+  if (EM_CURSO.has(id)) return [];
+  const c = { voce: F.ctrl, este: F.id, alvos: [], ilegal: {}, lki: {} };
+  return (M.dadoDe(e, F).subst || []).filter((x: Subst) => x.ev === 'compra' && x.opcoes && (x.jog === 'voce' ? j === F.ctrl : x.jog === 'oponente'
+    ? j !== F.ctrl : true) && M.condicao(e, x.se, c)).map((s: Subst) => ({ F, s, c })); });
+M.compraPergunta = (e: Estado, j: number) => M.temDragar(e, j) || substOpc(e, j).length > 0;
 M.planoDragar = (e: Estado, j: number, brutas: number, ask: Perguntar) => {
-  if (!ask || !brutas || e.turno.passo === 'mulligan' || !M.temDragar(e, j)) return null;
+  if (!ask || !brutas || e.turno.passo === 'mulligan' || !M.compraPergunta(e, j)) return null;
   const J = e.jogs[j], g = J.zonas.grimorio, cem = J.zonas.cemiterio.filter(id => M.dragarDe(e, e.objs[id]) > 0), esc: any[] = [];
+  const opc = substOpc(e, j);
   let topo = g.length;                                              // g[topo-1] = a carta de cima que sobra na simulação
   for (let i = 0; i < brutas; i++) {
     const ops: any[] = [{ a: 'comprar' }];
     for (const id of cem) { const n = M.dragarDe(e, e.objs[id]); if (n <= topo) ops.push({ a: 'dragar', id, n }); }
+    for (const { F, s } of opc) s.opcoes.forEach((_: unknown, k: number) => ops.push({ a: 'emVez', id: F.id, k }));
     const r = ops.length > 1 ? ask(j, 'dragar', ops, { i }) : ops[0];
+    if (r.a === 'emVez') { esc.push({ id: r.id, k: r.k }); if (topo > 0) topo--; continue; }   // 1 carta sai, o resto vai para o fundo
     if (r.a !== 'dragar') { esc.push(null); if (topo > 0) topo--; continue; }
     esc.push(r.id); cem.splice(cem.indexOf(r.id), 1);
     for (let k = 0; k < r.n; k++) { const id = g[topo - 1 - k]; if (M.dragarDe(e, e.objs[id]) > 0) cem.push(id); }
@@ -86,7 +97,7 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
   if (usou) J.primPasso = e.turno.n;
   const feitas: number[] = [];   // as cartas compradas (comprar com revelar: Pact Weapon)
   for (let i = 0; i < brutas; i++) {
-    const g = J.zonas.grimorio, dr = plano && plano[i] !== null && plano[i] !== undefined ? e.objs[plano[i]] : null;
+    const g = J.zonas.grimorio, pi = plano ? plano[i] : null, dr = typeof pi === 'number' ? e.objs[pi] : null;
     if (dr && dr.zona === 'cemiterio' && dr.dono === j && M.dragarDe(e, dr) > 0 && g.length >= M.dragarDe(e, dr)) {   // 702.52a/b
       const n = M.dragarDe(e, dr);
       M.log(e, J.nome, 'draga', dr.n, '(moe ' + n + ')');
@@ -95,6 +106,12 @@ M.comprar = (e, j, qtd = 1, opc: any = {}) => {
       continue;
     }
     if (M.compraBarrada(e, j)) continue;                            // "can't draw more than one card each turn" (Narset, fx/extra.ts)
+    const ov = pi && typeof pi === 'object' && e.turno.passo !== 'mulligan' ? substOpc(e, j).find(x => x.F.id === pi.id) : null;
+    if (ov && ov.s.opcoes[pi.k]) {                                   // Abundance: a opção escolhida no lugar desta compra (614.1a)
+      M.log(e, J.nome, 'usa', ov.F.n, 'no lugar de comprar');
+      EM_CURSO.add(ov.F.id); try { for (const f of ov.s.opcoes[pi.k]) M.executar(e, f, ov.c, opc.ask || PRIMEIRA); } finally { EM_CURSO.delete(ov.F.id); }
+      continue;
+    }
     if (e.turno.passo !== 'mulligan' && compraEmVez(e, j, usou && i === 0, opc.ask)) continue;
     if (!g.length) { J.comprouVazio = true; continue; }
     const id = g[g.length - 1];

@@ -1181,7 +1181,7 @@ export interface RxFx {
    */
   talvez?: boolean;
   /**
-   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide ("that creature's controller may have this artifact deal 1 damage to it", Requiem Monolith); buscar com quem cadaJogador e decide 'voce': você procura no grimório de cada jogador ("For each player, search that player's library for a nonland card", Jace, Architect of Thought)
+   * cavar com 'oponente': um oponente escolhe qual carta você pega (Karn, Scion of Urza); cavar com 'controlador': quem controla o objeto do evento (no dano, a fonte) olha e pega (Gonti, Night Minister). talvez: quem decide; 'voce' = você decide por ele; 'ativo' = o jogador do turno ("the player whose turn it is may end the turn", Obeka); 'alvoJogador' = o jogador alvo decide pelo seu efeito ("target opponent may have you draw three cards", Combustible Gearhulk); 'controladorDoAlvo' = quem controla o objeto alvo 0 decide ("that creature's controller may have this artifact deal 1 damage to it", Requiem Monolith); buscar com quem cadaJogador e decide 'voce': você procura no grimório de cada jogador ("For each player, search that player's library for a nonland card", Jace, Architect of Thought)
    */
   decide?: 'voce' | 'alvoJogador' | 'ativo' | 'oponente' | 'controladorDoAlvo' | 'controlador';
   /**
@@ -1428,7 +1428,7 @@ export interface RxFx {
    */
   depoisDe?: 'principal2';
   /**
-   * faseExtra: qual (inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun; manutencao = uma etapa de manutenção extra logo depois desta etapa, 500.8: Paradox Haze)
+   * faseExtra: qual (final = uma etapa final extra logo depois desta, 500.8: Y'shtola Rhul; inicial = fase inicial extra: desvirar, manutenção, compra; Sphinx of the Second Sun; manutencao = uma etapa de manutenção extra logo depois desta etapa, 500.8: Paradox Haze)
    */
   fase?: 'combate' | 'principal' | 'inicial' | 'turno' | 'manutencao' | 'final';
   /**
@@ -2165,13 +2165,13 @@ export interface RxCond {
    */
   primeiroCombate?: boolean;
   /**
-   * é a primeira etapa de manutenção do turno ("first upkeep each turn": Paradox Haze; a extra de faseExtra manutencao não é)
-   */
-  primeiraManutencao?: boolean;
-  /**
    * é a primeira etapa final do turno ("if it's the first end step of the turn": Y'shtola Rhul; a extra de faseExtra final não é)
    */
   primeiroFinal?: boolean;
+  /**
+   * é a primeira etapa de manutenção do turno ("first upkeep each turn": Paradox Haze; a extra de faseExtra manutencao não é)
+   */
+  primeiraManutencao?: boolean;
   /**
    * é a fase de combate, de qualquer jogador (Marisi: 'can't cast spells during combat')
    */
@@ -3174,6 +3174,12 @@ export interface RxSubst {
   };
   emVez?: RxFxs;
   talvez?: boolean;
+  /**
+   * compra com talvez: "you may instead choose X or Y and …" (Abundance, 614.1a): na pergunta de compra (com o dragar) cada opção vira uma escolha; a escolhida roda no lugar da compra
+   *
+   * @minItems 2
+   */
+  opcoes?: [RxFxs, RxFxs, ...RxFxs[]];
   jog?: RxJogador;
   combate?: boolean;
   /**

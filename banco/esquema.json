@@ -4603,6 +4603,12 @@
         "talvez": {
           "type": "boolean"
         },
+        "opcoes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fxs" },
+          "minItems": 2,
+          "description": "compra com talvez: \"you may instead choose X or Y and …\" (Abundance, 614.1a): na pergunta de compra (com o dragar) cada opção vira uma escolha; a escolhida roda no lugar da compra"
+        },
         "jog": {
           "$ref": "#/$defs/jogador"
         },

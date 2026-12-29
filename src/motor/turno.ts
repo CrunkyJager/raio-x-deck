@@ -125,7 +125,7 @@ function acaoDoTurno(e: Estado) {
       break;
     case 'compra':                                                  // CR 504.1; 103.8a só em 2 jogadores
       if (!(T.n === 1 && e.jogs.length === 2) && !M.estSeu(e, a, 'pularCompra')) {   // pularCompra: "Skip your draw step" (Necropotence)
-        if (M.temDragar(e, a)) M.iniciarProc(e, { tp: 'compra', j: a, qtd: 1 });   // dragar (702.52a): pergunta antes de comprar
+        if (M.compraPergunta(e, a)) M.iniciarProc(e, { tp: 'compra', j: a, qtd: 1 });   // dragar (702.52a), Abundance: pergunta antes
         else M.comprar(e, a, 1);
       }
       break;
