@@ -261,3 +261,60 @@ prova('Robe of Stars', 'sem criatura equipada o Robe não faz nada; com só {1} 
   const e = cena({ campo: [[0, RS], [0, WA], [0, 'Plains'], [0, GB]], mao: [A] }); M.avancar(e); ativaK(e, RS, FASEAR); resolveTudo(e); igual(objN(e, 0, GB).zona, 'campo', 'ninguém equipado: o Urso continua'); igual(objN(e, 0, RS).zona, 'campo');
   const f = cena({ campo: [[0, RS], [0, WA], [0, WA], [0, GB]], mao: [A] }); equipaRobe(f); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && o.k === FASEAR && f.objs[o.id].n === RS), 'sem {W} não oferece');
 });
+
+
+// ───────── Treasure Map: {2} artefato; {1},{T}: vigie 1 (scry) e ponha um marcador landmark; se houver 3 ou mais, remova-os, vire e crie três Tesouros. Treasure Cove: {T}: {C}; {T}, sacrifique um Tesouro: compre uma carta.
+const TMAP = 'Treasure Map', COVE = 'Treasure Cove';
+const tesouros = (e: any) => fichas(e, 0).filter((o: any) => M.dadoDe(e, o).sub?.includes('Treasure')).length;
+const mantem = (p: any) => p.tipo === 'vigiar' || p.tipo === 'videncia' ? p.ops.findIndex((o: any) => o.a === 'topo') : -1;
+/** desvira o Mapa, reabre a prioridade e ativa o {1},{T}; mantenho a carta do topo */
+const usaMapa = (e: any, id: number, f = mantem) => { e.objs[id].virada = false; e.perg = null; M.avancar(e); ativa(e, TMAP, 0); resolveTudo(e, f); };
+prova('Treasure Map', 'artefato {2}; {1},{T}: ponho um marcador landmark e viro o Mapa (1º e 2º usos só marcam; ainda é o Mapa, sem Tesouros)', () => {
+  const e = cena({ campo: terrenos(4, 0, WA), mao: [[0, TMAP], A] }); joga(e, TMAP); const id = objN(e, 0, TMAP).id; ok(M.temTipo(e, e.objs[id], 'Artifact'), 'artefato'); igual(M.dadoDe(e, e.objs[id]).n, TMAP);
+  usaMapa(e, id); igual((e.objs[id].marc as any).landmark, 1, '1 marcador'); ok(e.objs[id].virada, 'virou'); igual(tesouros(e), 0); usaMapa(e, id); igual((e.objs[id].marc as any).landmark, 2, '2 marcadores'); igual(tesouros(e), 0); igual(M.dadoDe(e, e.objs[id]).n, TMAP, 'ainda é o Mapa');
+});
+reprovada('Treasure Map', 'a vidência é Scry 1: a carta do topo pode ir ao FUNDO do grimório (pergunta "videncia": topo/fundo)', 'o banco usa a operação "vigiar" (surveil): a pergunta oferece topo/CEMITÉRIO em vez de topo/fundo, e a carta que eu mando embora vai ao cemitério', () => {
+  const e = cena({ campo: [[0, TMAP], ...terrenos(2, 0, WA)], mao: [A] }); noGrim(e, 'Brainstorm'); noGrim(e, 'Opt'); M.avancar(e); ativa(e, TMAP, 0); let tipo = '';
+  resolveTudo(e, (p: any) => { tipo = tipo || p.tipo; return p.ops.findIndex((o: any) => o.a === 'fundo'); }); igual(tipo, 'videncia'); ok(!cemit(e).includes('Opt'), 'Scry não põe no cemitério'); igual(grim(e) > 0 && e.jogs[0].zonas.grimorio[0] !== undefined && e.objs[e.jogs[0].zonas.grimorio[0]].n, 'Opt', 'foi para o fundo');
+});
+prova('Treasure Map', 'sem mexer na carta do topo (fica no topo): a pergunta é mantida e o marcador entra mesmo assim', () => {
+  const e = cena({ campo: [[0, TMAP], ...terrenos(2, 0, WA)], mao: [A] }); noGrim(e, 'Brainstorm'); noGrim(e, 'Opt'); usaMapa(e, objN(e, 0, TMAP).id); igual(topo(e), 'Opt', 'mantida no topo'); igual((objN(e, 0, TMAP).marc as any).landmark, 1);
+});
+prova('Treasure Map', 'no 3º marcador: remove todos, vira Treasure Cove (terreno, não mais artefato) e cria três Tesouros desvirados; Cove: {T}: {C}', () => {
+  const e = cena({ campo: [[0, TMAP], ...terrenos(5, 0, WA)], mao: [A] }); const id = objN(e, 0, TMAP).id; for (let k = 0; k < 3; k++) usaMapa(e, id);
+  igual((e.objs[id].marc as any).landmark || 0, 0, 'marcadores removidos'); igual(M.dadoDe(e, e.objs[id]).n, COVE); ok(M.temTipo(e, e.objs[id], 'Land') && !M.temTipo(e, e.objs[id], 'Artifact'), 'terreno, não artefato'); igual(tesouros(e), 3, 'três Tesouros');
+  const t = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha && M.dadoDe(e, o).sub?.includes('Treasure')); ok(t.every((o: any) => M.temTipo(e, o, 'Artifact') && !o.virada), 'Tesouros desvirados e artefatos');
+  e.objs[id].virada = false; ok(M.fontesDeMana(e, 0).some((x: any) => x.id === id && x.pacotes.some((q: any) => q.C === 1)), 'Cove dá {C}');
+});
+prova('Treasure Map', 'Treasure Cove: {T}, sacrifique um Tesouro: compre uma carta (o Tesouro some; sem Tesouro não ativa)', () => {
+  const e = cena({ campo: [[0, TMAP], ...terrenos(5, 0, WA)], mao: [A] }); const id = objN(e, 0, TMAP).id; for (let k = 0; k < 3; k++) usaMapa(e, id);
+  e.objs[id].virada = false; e.perg = null; M.avancar(e); const m = mao(e); ativaK(e, TMAP, 1); resolveTudo(e); igual(mao(e), m + 1, 'comprei'); igual(tesouros(e), 2, 'um Tesouro sacrificado'); ok(e.objs[id].virada, 'Cove virou');
+  for (const t of e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha)) M.mover(e, t.id, 'cemiterio'); e.objs[id].virada = false; e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && o.k === 1 && e.objs[o.id].n === TMAP), 'sem Tesouro não oferece');
+});
+prova('Treasure Map', 'sem {1} livre ou virado não ativa', () => {
+  const e = cena({ campo: [[0, TMAP]], mao: [A] }); M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === TMAP), 'sem mana não');
+  const f = cena({ campo: [[0, TMAP, { virada: true }], [0, WA]], mao: [A] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && f.objs[o.id].n === TMAP), 'virado não');
+});
+
+
+// ───────── Karametra's Acolyte: {3}{G} Humano Druida 1/4; {T}: adicione {G} igual à sua devoção a verde.
+const KA = "Karametra's Acolyte", LH = 'Lifeblood Hydra';
+const gDe = (e: any, o: any) => { o.virada = false; o.doente = false; const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id).flatMap((x: any) => x.pacotes); return Math.max(0, ...ps.map((q: any) => q.G || 0)); };
+prova("Karametra's Acolyte", 'Humano Druida 1/4 de {3}{G}; sozinha a devoção é 1 ({G} do próprio custo) → {T}: {G}', () => {
+  const e = cena({ campo: [...terrenos(3, 0, WA), [0, FO]], mao: [[0, KA], A] }); joga(e, KA); const o = objN(e, 0, KA); ok(o); igual(pt(e, o), [1, 4]); ok(M.dadoDe(e, o).sub.includes('Human') && M.dadoDe(e, o).sub.includes('Druid'));
+  igual(gDe(e, o), 1, 'devoção 1');
+});
+prova("Karametra's Acolyte", 'a devoção soma cada {G} nos custos dos meus permanentes: Hydra {X}{G}{G}{G} (X=0 em campo) +3, Urso {1}{G} +1 → 1+3+1 = 5; ao sair um deles diminui', () => {
+  const e = cena({ campo: [[0, KA], [0, LH], [0, FO], [0, GB]], mao: [A] }); const o = objN(e, 0, KA); igual(gDe(e, o), 5, 'Acolyte 1 + Hydra 3 + Urso 1'); M.mover(e, objN(e, 0, LH).id, 'cemiterio'); igual(gDe(e, o), 2, 'sem a Hydra: 1 + 1');
+});
+prova("Karametra's Acolyte", 'não contam: terreno (sem custo), ficha, carta na mão, permanente do oponente nem símbolo de outra cor; híbrido {G/U} conta como verde', () => {
+  const e = cena({ campo: [[0, KA], [0, FO], [0, 'Wall of Omens'], [1, LH], [1, GB]], mao: [[0, LH], [0, GB], A] }); const o = objN(e, 0, KA); ficha(e, 0, ['Elf']); igual(gDe(e, o), 1, 'só o próprio Acolyte');
+  const f = cena({ campo: [[0, KA], [0, 'Murkfiend Liege']], mao: [A] }); igual(gDe(f, objN(f, 0, KA)), 4, 'Liege {2}{G/U}{G/U}{G/U} soma 3 + Acolyte 1');
+});
+prova("Karametra's Acolyte", 'o {G} dela paga conjuração de verdade ({G} paga Giant Growth) e não paga {W}', () => {
+  const e = cena({ campo: [[0, KA, { obj: { doente: false } }], [0, LH], [0, GB], [0, FO], [0, WA], [0, WA]], mao: [[0, 'Giant Growth'], A] }); M.avancar(e); ok(podeConjurar(e, 'Giant Growth'), '{G} do Acolyte (ou da Floresta) paga o feitiço');
+  const f = cena({ campo: [[0, KA, { obj: { doente: false } }], [0, WA]], mao: [[0, 'Wall of Omens'], A] }); ok(!podeConjurar(f, 'Wall of Omens'), '{G} não paga {W}');
+});
+prova("Karametra's Acolyte", 'enjoada (recém-entrada) não vira para mana; só 1 {T} por turno', () => {
+  const e = cena({ campo: [[0, KA, { obj: { doente: true } }]], mao: [A] }); const o = objN(e, 0, KA); const ps = M.fontesDeMana(e, 0).filter((x: any) => x.id === o.id); ok(ps.length === 0 || ps.every((x: any) => x.pacotes.length === 0), 'enjoada não produz');
+});
