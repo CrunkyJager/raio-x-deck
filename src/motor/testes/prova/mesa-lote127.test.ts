@@ -187,3 +187,77 @@ prova('Mizzium Mortars', 'sobrecarga {3}{R}{R}{R}: 4 de dano em CADA criatura do
   const g = cena({ campo: [...terrenos(5, 0, 'Mountain'), [1, HG]], mao: [[0, MM], A] }); M.avancar(g); igual(g.perg.ops.filter((o: any) => o.a === 'conjurar' && g.objs[o.id].n === MM).length, 1, 'com 5 manas só o normal');
   const h = cena({ campo: [...terrenos(6, 0, 'Mountain'), [0, GB]], mao: [[0, MM], A] }); joga(h, MM, sobre); ok(noCampo(h, 0).includes(GB), 'sobrecarga sem criatura dele: nada acontece, a minha fica'); ok(cemit(h).includes(MM));
 });
+
+
+// ───────── Spirit Link: {W} Aura (encante criatura); sempre que a criatura encantada causar dano, você ganha essa quantidade de vida.
+const SL = 'Spirit Link';
+/** ataco com `quem` e o oponente bloqueia `quem` com `bloq` (nome); devolvo ao fim do combate */
+const ataqueBloqueado = (e: any, quem: string, bloq: string) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, quem)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => { if (p.tipo !== 'bloquear') return -1; const k = p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === bloq); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }); };
+prova('Spirit Link', 'Aura {W} entra ligada à criatura alvo; não conjura sem criatura nem sem {W}', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, GB]], mao: [[0, SL], A] }); joga(e, SL, alvoN(e, GB, 0)); igual(ligado(objN(e, 0, SL)), objN(e, 0, GB).id, 'ligada ao Urso'); ok(M.dadoDe(e, objN(e, 0, SL)).sub.includes('Aura'));
+  const f = cena({ campo: [[0, 'Plains']], mao: [[0, SL], A] }); ok(!podeConjurar(f, SL), 'sem criatura não conjura');
+  const g = cena({ campo: [[0, 'Mountain'], [0, GB]], mao: [[0, SL], A] }); ok(!podeConjurar(g, SL), 'sem {W} não');
+});
+prova('Spirit Link', 'dano de combate ao oponente: ganho a quantidade causada (Urso 2 → +2; o oponente perde 2)', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, GB, { obj: { doente: false } }]], mao: [[0, SL], A] }); joga(e, SL, alvoN(e, GB, 0)); segue(e); ataca(e, [GB]); igual(vida(e, 1), 38, 'dano'); igual(vida(e, 0), 42, 'ganhei 2');
+});
+prova('Spirit Link', 'dano em criatura bloqueadora também conta, inteiro: Gigante 3/3 bloqueado por Muro 0/4 causa 3 → +3 (e o Muro não morreu)', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, HG, { obj: { doente: false } }], [1, 'Wall of Omens']], mao: [[0, SL], A] }); joga(e, SL, alvoN(e, HG, 0)); segue(e); ataqueBloqueado(e, HG, 'Wall of Omens');
+  ok(noCampo(e, 1).includes('Wall of Omens'), 'o Muro bloqueou e sobreviveu'); igual(vida(e, 0), 43, '+3'); igual(vida(e, 1), 40);
+});
+prova('Spirit Link', 'só o dano que a criatura CAUSA conta: o Urso bloqueado por um Gigante causa 2 e recebe 3 → ganho 2, não 5', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, GB, { obj: { doente: false } }], [1, HG]], mao: [[0, SL], A] }); joga(e, SL, alvoN(e, GB, 0)); segue(e); ataqueBloqueado(e, GB, HG);
+  ok(!noCampo(e, 0).includes(GB), 'o Urso morreu'); ok(cemit(e).includes(SL), 'a Aura foi junto'); igual(vida(e, 0), 42, '+2 só do dano que o Urso causou');
+});
+prova('Spirit Link', 'vale para qualquer dano, não só de combate: a Aura que eu ponho na criatura DO OPONENTE me dá vida quando ela causa dano em luta (Tracker)', () => {
+  const e = cena({ campo: [[0, UT, { obj: { doente: false } }], [0, HG], [0, 'Plains'], [0, 'Forest'], [0, 'Forest'], [1, GB]], mao: [[0, SL], A] }); joga(e, SL, alvoN(e, GB, 1)); igual(ligado(objN(e, 0, SL)), objN(e, 1, GB).id, 'no Urso dele');
+  ativa(e, UT, 0); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === HG && e.objs[o.o].ctrl === 0 && p.ops.length > 2) : -1);
+  igual(vida(e, 0), 42, 'o Urso dele causou 2 ao Gigante: +2 para mim');
+});
+
+
+// ───────── Blanchwood Armor: {2}{G} Aura; a criatura encantada recebe +1/+1 para cada Floresta que você controla.
+const BA = 'Blanchwood Armor';
+prova('Blanchwood Armor', 'Urso 2/2 com 3 Florestas fica 5/5 (+1/+1 por Floresta); Floresta entrando soma, saindo diminui; Aura {2}{G} precisa de criatura alvo', () => {
+  const e = cena({ campo: [...terrenos(3, 0, FO), [0, GB]], mao: [[0, BA], A] }); joga(e, BA, alvoN(e, GB, 0)); igual(ligado(objN(e, 0, BA)), objN(e, 0, GB).id); igual(pt(e, objN(e, 0, GB)), [5, 5]);
+  e.por(0, FO); igual(pt(e, objN(e, 0, GB)), [6, 6], 'quarta Floresta'); M.mover(e, todos(e, 0, FO)[0].id, 'cemiterio'); M.mover(e, todos(e, 0, FO)[0].id, 'cemiterio'); igual(pt(e, objN(e, 0, GB)), [4, 4], 'duas saíram: 2 Florestas');
+  const f = cena({ campo: [...terrenos(3, 0, FO)], mao: [[0, BA], A] }); ok(!podeConjurar(f, BA), 'sem criatura não conjura');
+});
+prova('Blanchwood Armor', 'só Florestas MINHAS: Floresta do oponente, Wastes e Ilha não contam; terreno com subtipo Floresta (Breeding Pool, Overgrown Tomb) conta', () => {
+  const e = cena({ campo: [[0, FO], [0, WA], [0, 'Island'], [1, FO], [1, FO], [0, GB]], mao: [[0, BA], A, [0, FO]] }); joga(e, BA, alvoN(e, GB, 0)); igual(pt(e, objN(e, 0, GB)), [3, 3], 'só 1 Floresta minha');
+  e.por(0, 'Breeding Pool'); igual(pt(e, objN(e, 0, GB)), [4, 4], 'Breeding Pool é Floresta Ilha'); e.por(0, 'Overgrown Tomb'); igual(pt(e, objN(e, 0, GB)), [5, 5], 'Overgrown Tomb é Pântano Floresta');
+});
+prova('Blanchwood Armor', 'conta as Florestas de quem CONTROLA a Aura, mesmo ligada à criatura do oponente (e o bônus é dele: a criatura do oponente fica maior)', () => {
+  const e = cena({ campo: [...terrenos(2, 0, FO), [0, 'Swamp'], [1, GB]], mao: [[0, BA], A] }); joga(e, BA, alvoN(e, GB, 1)); igual(ligado(objN(e, 0, BA)), objN(e, 1, GB).id); igual(pt(e, objN(e, 1, GB)), [4, 4], 'duas Florestas minhas');
+});
+prova('Blanchwood Armor', 'sem Floresta nenhuma não dá bônus; quando a criatura morre a Aura vai ao cemitério', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Plains'], [0, 'Forest'], [0, GB]], mao: [[0, BA], A] }); joga(e, BA, alvoN(e, GB, 0)); igual(pt(e, objN(e, 0, GB)), [3, 3]); M.mover(e, todos(e, 0, FO)[0].id, 'cemiterio'); igual(pt(e, objN(e, 0, GB)), [2, 2], 'zero Florestas');
+  M.mover(e, objN(e, 0, GB).id, 'cemiterio'); M.abe(e); ok(cemit(e).includes(BA), 'Aura no cemitério');
+});
+
+
+// ───────── Robe of Stars: {1}{W} Equipamento; a criatura equipada recebe +0/+3; {1}{W}: a criatura equipada sai de fase; Equipar {1}.
+const RS = 'Robe of Stars', FASEAR = 0, EQUIPAR = 1;
+/** ativa a habilidade número `k` do Equipamento (o `k` da oferta, não a posição) */
+const ativaK = (e: any, nome: string, k: number) => { if (!e.perg && !e.fim) M.avancar(e); const { passo, n } = e.turno; const i = e.perg.ops.findIndex((o: any) => o.a === 'ativar' && o.k === k && e.objs[o.id].n === nome); ok(i >= 0, 'habilidade ' + k + ' de ' + nome + ' não oferecida: ' + JSON.stringify(e.perg.ops)); M.responder(e, i, (x: any) => x.turno.passo !== passo || x.turno.n !== n); };
+const equipaRobe = (e: any, alvo = GB) => { ativaK(e, RS, EQUIPAR); resolveTudo(e, alvoN(e, alvo, 0)); };
+prova('Robe of Stars', 'Equipamento {1}{W} entra solto; Equipar {1} liga ao Urso (+0/+3 → 2/5, o poder não muda); sem criatura minha não equipa', () => {
+  const e = cena({ campo: [[0, 'Plains'], [0, WA], [0, GB], [0, WA]], mao: [[0, RS], A] }); joga(e, RS); const r = objN(e, 0, RS); ok(M.dadoDe(e, r).sub.includes('Equipment') && M.temTipo(e, r, 'Artifact')); igual(ligado(r), undefined, 'entra solto'); igual(pt(e, objN(e, 0, GB)), [2, 2]);
+  equipaRobe(e); igual(ligado(r), objN(e, 0, GB).id); igual(pt(e, objN(e, 0, GB)), [2, 5]);
+  const f = cena({ campo: [[0, RS], [0, WA]], mao: [A] }); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && o.k === EQUIPAR && f.objs[o.id].n === RS), 'sem criatura não oferece equipar');
+});
+prova('Robe of Stars', 'Equipar {1} troca de criatura: o +0/+3 sai da velha e vai para a nova; criatura do oponente não é alvo', () => {
+  const e = cena({ campo: [[0, RS], [0, WA], [0, WA], [0, GB], [0, HG], [1, 'Wall of Omens']], mao: [A] }); M.avancar(e); ativaK(e, RS, EQUIPAR); ok(e.perg.tipo === 'alvo'); ok(!e.perg.ops.some((o: any) => o.o !== undefined && e.objs[o.o].ctrl === 1), 'sem criaturas do oponente');
+  resolveTudo(e, alvoN(e, GB, 0)); igual(pt(e, objN(e, 0, GB)), [2, 5]); igual(pt(e, objN(e, 0, HG)), [3, 3]);
+  equipaRobe(e, HG); igual(pt(e, objN(e, 0, HG)), [3, 6], 'foi para o Gigante'); igual(pt(e, objN(e, 0, GB)), [2, 2], 'saiu do Urso'); igual(ligado(objN(e, 0, RS)), objN(e, 0, HG).id);
+});
+prova('Robe of Stars', '{1}{W}: a criatura equipada sai de fase junto com o Equipamento e volta no MEU próximo desvirar, ainda equipada; não toca outras criaturas', () => {
+  const e = cena({ campo: [[0, RS], [0, WA], [0, GB], [0, HG], [0, 'Plains'], [0, 'Plains'], [0, 'Plains']], mao: [A] }); equipaRobe(e); const urso = objN(e, 0, GB), robe = objN(e, 0, RS), gig = objN(e, 0, HG); igual(ligado(robe), urso.id);
+  ativaK(e, RS, FASEAR); resolveTudo(e); igual(urso.zona, 'faseado', 'Urso fora de fase'); igual(robe.zona, 'faseado', 'o Equipamento vai junto'); ok(!noCampo(e, 0).includes(GB), 'não está no campo'); igual(gig.zona, 'campo', 'o Gigante não');
+  andaAte(e, 'manutencao'); igual(e.turno.ativo, 1); igual(urso.zona, 'faseado', 'segue fora no turno do oponente'); andaAte(e, 'compra'); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 0);
+  igual(urso.zona, 'campo', 'voltou ao meu desvirar'); igual(robe.zona, 'campo'); igual(ligado(robe), urso.id, 'continua equipada'); igual(pt(e, urso), [2, 5]);
+});
+prova('Robe of Stars', 'sem criatura equipada o Robe não faz nada; com só {1} livre (sem {W}) não oferece sair de fase', () => {
+  const e = cena({ campo: [[0, RS], [0, WA], [0, 'Plains'], [0, GB]], mao: [A] }); M.avancar(e); ativaK(e, RS, FASEAR); resolveTudo(e); igual(objN(e, 0, GB).zona, 'campo', 'ninguém equipado: o Urso continua'); igual(objN(e, 0, RS).zona, 'campo');
+  const f = cena({ campo: [[0, RS], [0, WA], [0, WA], [0, GB]], mao: [A] }); equipaRobe(f); M.avancar(f); ok(!f.perg.ops.some((o: any) => o.a === 'ativar' && o.k === FASEAR && f.objs[o.id].n === RS), 'sem {W} não oferece');
+});
