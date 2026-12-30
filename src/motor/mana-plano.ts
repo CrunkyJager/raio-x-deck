@@ -127,6 +127,16 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
 // Busca em profundidade: fontes menos flexíveis primeiro (Floresta antes de Command Tower), poda por quantidade.
 // A dor (Karplusan Forest) fica depois das sem dor; os filtros (Signet) por último, pagos com o que já entrou.
 // Retorna {passos:[{id,k,escolha}], resto, vida} ou null.
+// CR 602.2b/605.3a: no mesmo pagamento cada habilidade de mana de um objeto ativa à parte; o que se gasta é o objeto: o {T} (uma vez só)
+// e ele sair do campo (sacrificar/exilar a si mesmo: depois disso nada mais dele). Eye of Ramos: {T}: {U} e depois "Sacrifice: {U}" = UU;
+// Saltcrusted Steppe (filtro, usoFiltro): {T}: {C} e a remoção de marcadores. ve = o que precisa estar livre; poe = o que fica gasto.
+const gastosFonte = (e: Estado, f: any): { ve: any[]; poe: any[] } => {
+  if (f.uso !== undefined) return { ve: [f.uso], poe: [f.uso] };   // filtro e cópia que se repete: uso próprio
+  const c: any = M.atvDe(e, e.objs[f.id])[f.k]?.custo || {}, sai = c.sacrificar === 'este' || c.exilarEste;
+  const ve: any[] = [...(c.virar ? [f.id] : []), ...(sai ? [f.id + ':sai'] : [])];
+  if (!ve.length) return { ve: [f.id + ':' + f.k], poe: [f.id + ':' + f.k] };
+  return { ve, poe: sai ? [...ve, f.id] : ve };              // saiu: o {T} dele não vem depois
+};
 M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite = 4000, excluir = null, para = null }: any = {}) => {
   if (vidaDisp && M.preferirMana(e, para)) { const s = M.planoMana(e, j, custo, { x, limite, excluir, para }); if (s) return s; }   // completado
   const R = M.reservaCom(e, j, para);                               // + a restrita que esta mágica pode gastar
@@ -180,9 +190,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
     if (tem >= precisa) { const p = M.pagarDaReserva(r, custo, { x, vidaDisp }); if (p) return enxugar(p); }
     if (i >= fontes.length || tem + sufixo[i] < precisa) return null;
     const f = fontes[i];
-    const uso = f.uso ?? f.id;                                     // a cópia da que se repete (rep) tem uso próprio
-    if (usados.has(uso)) return dfs(i + 1, tem);                 // mesma permanente com 2 habilidades de {T}: vira uma vez só
-    usados.add(uso);
+    const { ve, poe } = gastosFonte(e, f);                          // o que a ativação gasta do objeto (virar / ele sair)
+    if (ve.some(g => usados.has(g))) return dfs(i + 1, tem);       // mesma permanente com 2 habilidades de {T}: vira uma vez só
+    const novos = poe.filter(g => !usados.has(g)); for (const g of novos) usados.add(g);
     for (let k = 0; k < f.pacotes.length; k++) {
       const p = f.pacotes[k], antes = r, n = aplica(r, f, p);
       if (!n) continue;
@@ -191,7 +201,7 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
       const v = dfs(i + 1, soma(r)); if (v) return v;
       passos.pop(); r = antes;
     }
-    usados.delete(uso);
+    for (const g of novos) usados.delete(g);
     return dfs(i + 1, tem);
   };
   return dfs(0, soma(R));

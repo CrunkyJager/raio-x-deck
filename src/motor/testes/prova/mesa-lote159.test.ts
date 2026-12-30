@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-lote159.test.ts — T69 lote 159: as 24 cartas mais jogadas do EDHREC ainda sem prova (de Invasion of Lorwyn a Skull of Ramos).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
 // O grimório da cena é só Wastes (o topo é o fim da lista). "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
-import { prova, reprovada, cena as cenaBase, M, podeConjurarAgora, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena as cenaBase, M, podeConjurarAgora, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const tem = (e: any, o: any, t: string) => M.temTipo(e, o, t) || (M.dadoDe(e, o).sub || []).includes(t) || (M.dadoDe(e, o).super || []).includes(t);
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
@@ -189,17 +189,17 @@ prova('Eye of Ramos', '{3} artefato incolor; sem três manas não conjura', ramo
 prova('Eye of Ramos', '{T}: {U} (paga Brainstorm; não paga {R}); virado não produz {R}', ramosVirar(RAMOS.Eye));
 prova('Eye of Ramos', 'sacrifique: {U} — virado ainda paga sacrificando; sem pagar com virar', ramosSacrifica(RAMOS.Eye));
 prova('Eye of Ramos', 'pagar com o sacrifício manda o artefato ao cemitério', ramosCemiterio(RAMOS.Eye));
-reprovada('Eye of Ramos', 'virar para {U} E sacrificar para outro {U} no mesmo pagamento (Lord of Atlantis com {U}{U})', 'a fonte de mana só entra uma vez por objeto no pagamento: virar + sacrificar do mesmo artefato (duas habilidades de mana) não soma dois U (fontesDeMana lista k0 e k1, mas Lord of Atlantis não é conjurável)', ramosDois(RAMOS.Eye));
+prova('Eye of Ramos', 'virar para {U} E sacrificar para outro {U} no mesmo pagamento (Lord of Atlantis com {U}{U})', ramosDois(RAMOS.Eye));
 prova('Tooth of Ramos', '{3} artefato incolor; sem três manas não conjura', ramosCusto(RAMOS.Tooth));
 prova('Tooth of Ramos', '{T}: {W} (paga Mother of Runes; não paga {R}); virado não produz {R}', ramosVirar(RAMOS.Tooth));
 prova('Tooth of Ramos', 'sacrifique: {W} — virado ainda paga sacrificando; virado não paga {W}{W}', ramosSacrifica(RAMOS.Tooth));
 prova('Tooth of Ramos', 'pagar com o sacrifício manda o artefato ao cemitério', ramosCemiterio(RAMOS.Tooth));
-reprovada('Tooth of Ramos', 'virar para {W} E sacrificar para outro {W} no mesmo pagamento (Serra Angel com {W}{W})', 'a fonte de mana só entra uma vez por objeto no pagamento: virar + sacrificar do mesmo artefato (duas habilidades de mana) não soma dois W (fontesDeMana lista k0 e k1, mas Serra Angel não é conjurável)', ramosDois(RAMOS.Tooth));
+prova('Tooth of Ramos', 'virar para {W} E sacrificar para outro {W} no mesmo pagamento (Serra Angel com {W}{W})', ramosDois(RAMOS.Tooth));
 prova('Skull of Ramos', '{3} artefato incolor; sem três manas não conjura', ramosCusto(RAMOS.Skull));
 prova('Skull of Ramos', '{T}: {B} (paga Dark Ritual; não paga {R}); virado não produz {R}', ramosVirar(RAMOS.Skull));
 prova('Skull of Ramos', 'sacrifique: {B} — virado ainda paga sacrificando; virado não paga {B}{B}', ramosSacrifica(RAMOS.Skull));
 prova('Skull of Ramos', 'pagar com o sacrifício manda o artefato ao cemitério', ramosCemiterio(RAMOS.Skull));
-reprovada('Skull of Ramos', 'virar para {B} E sacrificar para outro {B} no mesmo pagamento (Vampire Nighthawk com {B}{B})', 'a fonte de mana só entra uma vez por objeto no pagamento: virar + sacrificar do mesmo artefato (duas habilidades de mana) não soma dois B (fontesDeMana lista k0 e k1, mas Vampire Nighthawk não é conjurável)', ramosDois(RAMOS.Skull));
+prova('Skull of Ramos', 'virar para {B} E sacrificar para outro {B} no mesmo pagamento (Vampire Nighthawk com {B}{B})', ramosDois(RAMOS.Skull));
 
 const pegaCav = (e: any, ...nomes: string[]) => (p: any) => p.tipo === 'cavar' ? (k => k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'nenhum'))(p.ops.findIndex((o: any) => o.a === 'cavar' && nomes.includes(e.objs[o.id].n))) : -1;
 const pegaBusca = (e: any, nome: string) => (p: any) => p.tipo === 'buscar' ? p.ops.findIndex((o: any) => o.a === 'buscar' && e.objs[o.id].n === nome) : -1;
