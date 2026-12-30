@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-wraith23-17.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela CAUSA (uma família por bloco).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. Parte em `falta` não se testa.
 import { test } from 'vitest';
-import { prova, reprovada, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, conj, ativa, mais1, andaAte, ate, atacaCom, fecha } from './ajuda';
+import { prova, cena, M, ok, igual, respE, resolveTudo, naZona, noCampo, objN, terrenos, conj, ativa, mais1, andaAte, ate, atacaCom, fecha } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 
 // ── família marcador +X/+Y (122.1a, 613.4c): o P/R só somava +1/+1 e −1/−1; agora todo marcador "+X/+Y" entra ──
@@ -170,5 +170,4 @@ prova(TF, 'controle: três fichas mas só dois nomes (Clue, Clue, Food) não pag
 });
 
 // ── Ojer Pakpatiq: dar palavra-chave (rebote) a mágica na pilha — não consertada nesta rodada ──
-reprovada('Ojer Pakpatiq, Deepest Epoch', 'Whenever you cast an instant spell from your hand, it gains rebound',
-  'o motor não dá palavra-chave a mágica na pilha (as camadas só valem no campo; modificar em doEvento só mexe em permanente): peça grande (camada sobre objeto na pilha + rebote lido de lá), sem tempo seguro nesta rodada', () => {});
+// consertada no wraith30-33 (WRAITHSEER nuvem 30/12): op ganhaKwMagia → pil.kwGanhas; casos em mesa-wraith30-33.test.ts (o Templo tirar marcador na mana segue no falta)

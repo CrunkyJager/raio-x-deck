@@ -148,7 +148,6 @@ test('regra: cores repetidas entre as lembradas — incolor e terreno filtrado n
 });
 
 // ── reprovadas nesta rodada (sem conserto genérico seguro no tempo; o motivo vai no caso) ──
-reprovada('Jeweled Amulet', "Note the type of mana spent…; {T}, remove a charge counter: add one mana of the last noted type",
-  'família "mana do tipo anotado": o motor não guarda o tipo da mana gasta num custo de ativação, e a fonte de mana com tirarMarcador + tipo variável não cabe no plano de pagamento', () => {});
+// Jeweled Amulet: consertada no wraith30-33 (WRAITHSEER nuvem 30/12): anotarMana + prod 'anotada'; casos em mesa-wraith30-33.test.ts
 // The Masamune (parte do emblema): consertada 30/12 (extrasEmblema em gatilhos.ts); casos em mesa-spirit23-52.test.ts.
 // Rona, Herald of Invasion // Rona, Tolarian Obliterator: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)

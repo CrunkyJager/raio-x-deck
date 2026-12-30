@@ -69,7 +69,7 @@ Object.assign(H, {
   mover: {
     campos: ['para', 'de', 'virada', 'f', 'fundo', 'sobControle', 'transformada', 'atacando', 'comEste', 'faceBaixo', 'aleatorio', 'exilaAoSair', 'tiraTipo', 'posicao', 'doFundo', 'anexarA', 'nomesDiferentes', 'vmTotal', 'cadaPaga', 'paraSe', 'porJogador', 'tramar', 'entraMarc'],   // anexarA: Storm Herald (303.4f)
     qtd: q => qtdOk(q) || ateOk(q) || ateContaOk(q),   // até X contado: "up to X land cards" (The Gitrog, Ravenous Ride)
-    ok: f => M.entraMarcOk(f.entraMarc) && (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd) || (f.doFundo === true && f.de === 'grimorio' && qtdOk(f.qtd))))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)),
+    ok: f => M.entraMarcOk(f.entraMarc) && (['mao', 'campo', 'cemiterio', 'exilio', 'grimorio'].includes(f.para) || (f.para === 'comando' && f.em !== undefined)) && (f.em !== undefined || (f.f && (typeof f.qtd === 'number' || ateOk(f.qtd) || ateContaOk(f.qtd) || (f.doFundo === true && f.de === 'grimorio' && qtdOk(f.qtd))))) && (f.paraSe === undefined || M.paraSeOk(f)) && [f.virada, f.atacando].every(x => x === undefined || typeof x === 'boolean' || M.filtroOk(x)) && (f.faceBaixo === undefined || f.faceBaixo === true || (f.para === 'campo' && !!f.faceBaixo && Array.isArray(f.faceBaixo.tipos))),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) { let ids: number[] | undefined;   // soAs: virada/atacando com filtro = só as que batem (Summoner's Grimoire)
       const soAs = (x: any, id: number) => x === true || (!!x && typeof x === 'object' && M.bate(e, e.objs[id], { ...x, zona: e.objs[id].zona }, ctx));
       // em 'este' com de: a carta que acabou de ir para lá (o gatilho de mudar de zona acha o objeto novo, CR 603.6/400.7)
@@ -94,7 +94,7 @@ Object.assign(H, {
       // CR 303.4f/303.4g: Aura posta no campo sem ser conjurada escolhe a hospedeira (fx/aura-posta.ts); sem nenhuma, fica onde está
       const host = new Map<number, any>();
       if (f.para === 'campo') ids = ids.filter(id => { const t = M.hospedeiraPosta(e, id, f, ctx, ask); if (t && t !== true) host.set(id, t); return !!t; });
-      const ent = f.para === 'campo' ? ids.map(id => ({ ...M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: soAs(f.virada, id), ...(f.transformada ? { face: 0 } : {}) }, ask), ...M.marcEntrando(e, f.entraMarc, id, ctx) })) : [];
+      const ent = f.para === 'campo' ? ids.map(id => ({ ...M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: soAs(f.virada, id), ...(f.transformada ? { face: 0 } : {}) }, ask), ...(f.faceBaixo && typeof f.faceBaixo === 'object' ? { baixo: f.faceBaixo } : {}), ...M.marcEntrando(e, f.entraMarc, id, ctx) })) : [];
       // CR 508.4: entra atacando (sem declarar: não dispara "ataca"); quem controla escolhe quem ela ataca, entre os que poderia atacar
       const atk = f.atacando && e.turno.combate ? ent.map(p => soAs(f.atacando, p.id) ? M.escolherAtacado(e, p.ctrl, ask) : undefined) : [];
       // posta no campo por esta habilidade (Kodama: "if it wasn't put onto the battlefield with this ability"): e.postoAgora

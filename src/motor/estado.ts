@@ -11,6 +11,7 @@ import './estado/habilidades';
 import './estado/filtros';
 import './estado/tipo-filtro';   // 'tipo' do filtro só com tipo de carta (subtipo vai em 'sub')
 import './estado/base';
+import './estado/virada-dita';   // virada para baixo com características ditas (Yedora, 708.2b)
 import './estado/auras';
 import './estado/marcadores-conta';   // marcador +X/+Y no P/R, marcadores de todo tipo, seJogar
 import './estado/leituras';

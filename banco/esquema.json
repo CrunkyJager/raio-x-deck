@@ -1911,6 +1911,8 @@
             "escolherOpcao",
             "terminarTurno",
             "rolarDado",
+            "anotarMana",
+            "ganhaKwMagia",
             "apostaDano",
             "jogoDoCaos",
             "numeroSecreto",
@@ -1999,6 +2001,7 @@
                 "comandante",
                 "refletida",
                 "escolhida",
+                "anotada",
                 "deSeusTerrenos",
                 "cadaCorSuas",
                 "doTerreno"
@@ -2658,8 +2661,11 @@
           "description": "op exilar/mover para o exílio: \"it becomes plotted\" (702.170): o dono pode conjurá-la de graça, como feitiço, num turno seguinte, mesmo sem a palavra-chave tramar (Jace Reawakened, Aven Interrupter)"
         },
         "faceBaixo": {
-          "const": true,
-          "description": "exila virada para baixo (406.3): ninguém vê, só quem olhou ao exilar (cavar: 'look at ... and exile face down', Lobelia) ou quem o efeito deixa; sem características no exílio (406.3a)"
+          "anyOf": [
+            { "const": true },
+            { "type": "object", "properties": { "tipos": { "type": "array", "items": { "type": "string" } }, "sub": { "type": "array", "items": { "type": "string" } }, "pt": { "type": "array", "items": { "type": "integer" } } }, "required": ["tipos"], "additionalProperties": false }
+          ],
+          "description": "true: exila virada para baixo (406.3): ninguém vê, só quem olhou ao exilar (cavar: 'look at ... and exile face down', Lobelia) ou quem o efeito deixa; sem características no exílio (406.3a) · objeto {tipos, sub, pt} (op mover para o campo): entra virada para baixo só com essas características, sem nome, custo nem outra habilidade (708.2b; tipo básico de terreno dá a mana, 305.6); só desvira se a carta tiver metamorfose/disfarce (\"face down… It's a Forest land\", Yedora)"
         },
         "transformada": {
           "type": "boolean",
