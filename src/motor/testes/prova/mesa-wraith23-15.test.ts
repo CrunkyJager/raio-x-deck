@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith23-15.test.ts — WRAITHSEER nuvem 23/12: famílias de "falta" consertadas pela causa. Esperado: Oracle.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, respE, resolveTudo, objN, naZona, terrenos, podeConjurar, ate, atacaCom, fecha, andaAte, ativa } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, respE, resolveTudo, objN, naZona, terrenos, podeConjurar, ate, atacaCom, fecha, andaAte, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const GB = 'Grizzly Bears';
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
@@ -164,11 +164,8 @@ prova('regra 603.2c', 'conjuradaComMana: só a permanente conjurada com mana gas
   ok(M.filtroOk({ conjuradaComMana: false }), 'filtro aceito');
 });
 
-// ---------- família: virada para baixo que não é criatura 2/2 (REPROVADA: estado/base.ts dadoVirada só conhece a 2/2) ----------
+// ---------- família: virada para baixo que não é criatura 2/2 (consertada 30/12) ----------
 // Yedora, Grave Gardener: "Whenever another nontoken creature you control dies, you may return it to the battlefield face down under
 // its owner's control. It's a Forest land. (It has no other types or abilities.)"
-reprovada('Yedora, Grave Gardener', 'o Urso que morre volta virada como Floresta (terreno sem outros tipos)',
-  'falta viradaComo terreno Floresta em dadoVirada, mover para o campo virada e "não pode ser desvirada"', () => {
-    const e = cena({ campo: [[0, 'Yedora, Grave Gardener'], [0, GB]], mao: [[0, OR]] }); M.mover(e, objN(e, 0, GB).id, 'cemiterio'); M.avancar(e); resolveTudo(e);
-    const f = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.faceBaixo); ok(f && M.temTipo(e, f, 'Land') && !M.temTipo(e, f, 'Creature'), 'Floresta virada');
-  });
+// consertada no wraith30-33 (WRAITHSEER nuvem 30/12): mover faceBaixo {tipos, sub}; casos com cena em mesa-wraith30-33.test.ts
+
