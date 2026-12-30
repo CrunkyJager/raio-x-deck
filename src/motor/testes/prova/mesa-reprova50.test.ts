@@ -140,7 +140,7 @@ prova('Hall of the Bandit Lord', 'mana do Hall gasta em mágica que não é de c
 });
 
 // The Warring Triad — "{T}, Mill a card: Target player adds one mana of any color." (alvo o oponente: a mana é DELE)
-reprovada('The Warring Triad', 'alvo o oponente: a mana vai para a reserva do oponente, não para a minha', 'a mana vai para quem controla (fx mana lê quem alvoJogador, a carta usa {alvo:0}); a cor também é escolhida por quem controla', () => {
+prova('The Warring Triad', 'alvo o oponente: a mana vai para a reserva do oponente, não para a minha', () => {
   const e = cena({ campo: [[0, 'The Warring Triad']], mao: [[0, 'Ornithopter']] }); M.avancar(e); const c0 = naZona(e, 0, 'cemiterio').length;
   ativa(e, 'The Warring Triad'); if (e.perg && e.perg.tipo === 'alvo') respE(e, (o: any) => o.a === 'alvo' && o.jog === 1);
   igual(naZona(e, 0, 'cemiterio').length, c0 + 1, 'moí a minha carta'); igual(naZona(e, 1, 'cemiterio').length, 0, 'a do oponente fica');
@@ -953,29 +953,40 @@ prova(ST2, 'biblioteca do oponente acaba no meio da repetição: não trava e el
 });
 
 // ── EXARCH nuvem 23/12: cartas novas da SPIRITSEER (mesa-spirit23-56/58/59/60) reabertas pelo próprio `falta` do banco ──
-reprovada('Ozai, the Phoenix King', 'mana não gasta vira vermelha em vez de sumir (a firebending 4 não some no fim do combate)', 'falta "If you would lose unspent mana, that mana becomes red instead": o caso do spirit23-60 espera a reserva zerar depois do combate, o contrário do Oracle', () => {
-  const e: any = cena({ campo: [[0, 'Ozai, the Phoenix King']] }); e.jogs[0].reserva.R = 4; M.avancar(e);
-  igual(e.jogs[0].reserva.R, 4, 'a mana que ia sumir fica vermelha');
+prova('Ozai, the Phoenix King', 'mana não gasta vira vermelha em vez de sumir (a firebending 4 não some no fim do combate)', () => {
+  const e: any = cena({ campo: [[0, 'Ozai, the Phoenix King']] }); e.perg = null;   // corpo completado (WRAITHSEER nuvem 30/12): o esboço não esvaziava a reserva
+  e.jogs[0].reserva = { ...M.zeroMana(), R: 2, G: 2 }; M.esvaziarReservas(e);
+  igual([e.jogs[0].reserva.R, e.jogs[0].reserva.G], [4, 0], 'a mana que ia sumir fica vermelha');
 });
-reprovada('Final Act', 'quinto modo: cada oponente perde todos os marcadores (3 jogadores)', 'o modal só tem quatro modos (falta "Each opponent loses all counters")', () => {
+prova('Final Act', 'quinto modo: cada oponente perde todos os marcadores (3 jogadores)', () => {
   const e: any = cena({ jogs: 3, campo: [...terrenos(6, 0, 'Swamp')], mao: [[0, 'Final Act']] });
-  e.jogs[1].marc = { poison: 3 }; e.jogs[2].marc = { poison: 2 };
-  igual([e.jogs[1].marc.poison, e.jogs[2].marc.poison], [0, 0], 'todos os oponentes sem marcadores');
+  e.jogs[1].veneno = 3; e.jogs[2].veneno = 2; e.jogs[2].marc = { energy: 4 }; e.perg = null; M.avancar(e);   // corpo completado (WRAITHSEER nuvem 30/12): o esboço não conjurava
+  conj(e, 'Final Act'); resolveTudo(e, (p: any) => { if (p.tipo !== 'modo') return -1; const k = p.ops.findIndex((o: any) => o.m === 4 && !(p.ja || []).includes(4)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.m === undefined); });
+  igual([e.jogs[1].veneno || 0, e.jogs[2].veneno || 0, e.jogs[2].marc.energy || 0], [0, 0, 0], 'todos os oponentes sem marcadores');
 });
-reprovada('Ikra Shidiqi, the Usurper', 'criatura sua causa dano de combate a jogador: ganha vida igual à resistência dela', 'gatilho de vida não escrito (só Ameaça e Parceiro foram provados)', () => {
-  const e: any = cena({ campo: [[0, 'Ikra Shidiqi, the Usurper']] }); const v = e.jogs[0].vida;
+prova('Ikra Shidiqi, the Usurper', 'criatura sua causa dano de combate a jogador: ganha vida igual à resistência dela', () => {
+  const e: any = cena({ campo: [[0, 'Ikra Shidiqi, the Usurper']] }); e.pend = []; const v = e.jogs[0].vida;   // corpo completado (WRAITHSEER nuvem 30/12): o esboço não atacava
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Ikra Shidiqi, the Usurper')); fecha(e, 'atacar'); andaAte(e, 'principal2'); resolveTudo(e);
   igual(e.jogs[0].vida, v + 7, 'ela tem resistência 7');
 });
-reprovada('Guild Artisan', 'comandante ataca e eu tenho MAIS vida que todos: dois Tesouros (nenhum oponente tem mais vida)', 'o motor compara com a maior vida entre todos os jogadores, eu incluído: com vida 40 contra 30 e 25 não cria', () => {
-  const e: any = cena({ jogs: 3, campo: [[0, "Guild Artisan"]] });
-  e.jogs[0].vida = 40; e.jogs[1].vida = 30; e.jogs[2].vida = 25;
-  igual(e.campo.filter((id: number) => e.objs[id].n === 'Treasure').length, 2);
+prova('Guild Artisan', 'comandante ataca e eu tenho MAIS vida que todos: dois Tesouros (nenhum oponente tem mais vida)', () => {
+  const e: any = cena({ jogs: 3, campo: [[0, "Guild Artisan"]] }); const k = e.por(0, 'Grizzly Bears'); k.cmd = true; e.perg = null;   // corpo completado (WRAITHSEER nuvem 30/12): o esboço não atacava
+  e.jogs[0].vida = 40; e.jogs[1].vida = 30; e.jogs[2].vida = 25; k.doente = false; k.entrouT = -1;
+  ate(e, 'atacar'); atacaCom(e, k, { jog: 1 }); fecha(e, 'atacar'); andaAte(e, 'principal2'); resolveTudo(e);   // ataca o de 30: nenhum OPONENTE tem mais (os meus 40 não contam)
+  igual(e.campo.filter((id: number) => e.objs[id].n === 'Treasure' && e.objs[id].ctrl === 0).length, 2);
 });
-reprovada('Detection Tower', '{1},{T}: oponentes e criaturas deles com antimagia podem ser alvo das minhas mágicas e habilidades', 'habilidade não escrita (só o {T}: {C} foi provado)', () => {
-  const e: any = cena({ campo: [[0, 'Detection Tower']] });
-  ok(opsDe(e, 'ativar').some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Detection Tower' && o.i === 1), 'segunda habilidade');
+prova('Detection Tower', '{1},{T}: oponentes e criaturas deles com antimagia podem ser alvo das minhas mágicas e habilidades', () => {
+  const e: any = cena({ campo: [[0, 'Detection Tower'], [0, 'Mountain'], [0, 'Mountain'], [1, 'Slippery Bogle'], [1, 'Crystal Barricade']], mao: [[0, 'Lightning Bolt']] });   // corpo completado (WRAITHSEER nuvem 30/12)
+  const bogle = objN(e, 1, 'Slippery Bogle'); ok(!M.alcancavel(e, bogle, 0), 'antes: antimagia');
+  e.perg = null; M.avancar(e); ativa(e, 'Detection Tower', 0); resolveTudo(e, () => -1); ok(objN(e, 0, 'Detection Tower').virada, 'ativou ({T})');
+  ok(M.alcancavel(e, bogle, 0), 'depois: o Bogle do oponente é alvo das minhas');
+  e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Lightning Bolt');
+  ok(e.perg && e.perg.ops.some((o: any) => o.jog === 1), 'o oponente com antimagia (Barricade) também');
 });
-reprovada('Breaching Dragonstorm', 'carta não-terreno de VM 9 ou mais exilada vai para a mão (o motor pula e segue exilando, como descobrir)', 'falta: usa descobrir 8, que não para na carta grande nem a põe na mão e manda as outras ao fundo em vez de deixá-las exiladas', () => {
-  const e: any = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, 'Breaching Dragonstorm']] });
-  ok(naZona(e, 0, 'mao').length > 0, 'a carta grande está na mão');
+prova('Breaching Dragonstorm', 'carta não-terreno de VM 9 ou mais exilada vai para a mão (o motor pula e segue exilando, como descobrir)', () => {
+  const e: any = cena({ campo: terrenos(5, 0, 'Mountain'), mao: [[0, 'Breaching Dragonstorm']] }); e.pend = []; e.jogs[0].zonas.grimorio.length = 0;   // corpo completado (WRAITHSEER nuvem 30/12): o esboço não conjurava
+  for (const n of ['Island', 'Darksteel Forge', 'Forest']) e.por(0, n, { zona: 'grimorio' }); e.perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Breaching Dragonstorm'); resolveTudo(e, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1);
+  ok(naZona(e, 0, 'mao').includes('Darksteel Forge') && !noCampo(e, 0).includes('Darksteel Forge'), 'a carta grande está na mão');
+  ok(naZona(e, 0, 'exilio').includes('Forest'), 'a de cima fica exilada'); igual(naZona(e, 0, 'grimorio'), ['Island'], 'a de baixo fica no grimório');
 });

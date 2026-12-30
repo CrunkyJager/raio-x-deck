@@ -41,14 +41,20 @@ M.escolherBusca = (e: Estado, p: Pergunta) => {
 // (o paraSe é o mesmo do mover, fx/mover-se.ts; aqui também com virada). O filtro lê a carta onde ela está (grimório)
 // paraOu: "put it into your hand or graveyard" (Dina's Guidance) — cada achada vai ao para OU ao paraOu, à escolha de quem procura
 // (pergunta 'destinoOu', a 1ª opção é o para); não é ouCemiterio, que diz ONDE procurar (Sanctum of All)
+// para 'campo' + paraOu: "you may put that card onto the battlefield. If you don't put the card onto the battlefield, put it into
+// your hand" (Scholar of New Horizons): a busca é obrigatória, só o campo é opcional (pergunta 'talvez'; não = paraOu)
 const paraOuOk = (f: Efeito) => f.paraOu === undefined || (['mao', 'cemiterio', 'exilio', 'grimorio'].includes(f.paraOu)
-  && f.paraOu !== (f.para ?? 'mao') && !f.destinos && !f.paraSe && !f.fica && !['campo'].includes(f.para));
+  && f.paraOu !== (f.para ?? 'mao') && !f.destinos && !f.paraSe && !f.fica && !(f.para === 'campo' && f.talvez));
 M.paraSeBuscaOk = (f: Efeito) => paraOuOk(f) && (f.paraSe === undefined || (M.paraSeOk({ ...f, em: undefined }) && !f.destinos && !f.fica
   && [undefined, true].includes(f.paraSe.virada) && Object.keys(f.paraSe).every(k => ['f', 'para', 'virada'].includes(k))));
 const destino0 = (e: Estado, f: Efeito, o: Obj, ctx: Ctx) => f.paraSe && M.bate(e, o, { ...f.paraSe.f, zona: o.zona }, ctx)
   ? { para: f.paraSe.para, virada: !!f.paraSe.virada } : { para: f.fica ? 'grimorio' : f.para || 'mao', virada: !!f.virada };
 M.destinoBusca = (e: Estado, f: Efeito, o: Obj, ctx: Ctx, ask?: any, quem?: number) => {
   const d = destino0(e, f, o, ctx);
-  if (f.paraOu && ask && ask(quem ?? ctx.voce, 'destinoOu', [{ a: d.para }, { a: f.paraOu }], { id: o.id, op: 'buscar' }).a === f.paraOu) d.para = f.paraOu;
+  if (!f.paraOu || !ask) return d;
+  const quemDecide = quem ?? ctx.voce;
+  if (d.para === 'campo') {                                   // "you may put that card onto the battlefield": não → paraOu
+    if (ask(quemDecide, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { id: o.id, op: 'buscarCampo' }).a !== 'sim') { d.para = f.paraOu; d.virada = false; }
+  } else if (ask(quemDecide, 'destinoOu', [{ a: d.para }, { a: f.paraOu }], { id: o.id, op: 'buscar' }).a === f.paraOu) d.para = f.paraOu;
   return d;
 };

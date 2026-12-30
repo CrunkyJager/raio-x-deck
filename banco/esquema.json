@@ -2483,7 +2483,7 @@
         },
         "fica": { "const": true, "description": "op buscar: acha e deixa a carta no grimório (sem para); o efeito seguinte usa em 'anterior' (\"search your library for … and cast that card\", Sunforger: conjura direto do grimório)" },
         "ouForaDoJogo": { "type": "boolean", "description": "op buscar: também nas suas cartas de fora do jogo (400.11; Invasion of Arcavios: \"search your library, graveyard, and/or outside the game\"); o motor guarda em zonas.foraDoJogo (Deck.foraDoJogo)" },
-        "paraOu": { "enum": ["mao", "cemiterio", "exilio", "grimorio"], "description": "op buscar: cada carta achada vai para o para OU para esta zona, à escolha de quem procura (Dina's Guidance: \"put it into your hand or graveyard\"); não é ouCemiterio (onde procurar)" },
+        "paraOu": { "enum": ["mao", "cemiterio", "exilio", "grimorio"], "description": "op buscar: cada carta achada vai para o para OU para esta zona, à escolha de quem procura (Dina's Guidance: \"put it into your hand or graveyard\"); não é ouCemiterio (onde procurar); com para campo: \"you may put that card onto the battlefield. If you don't put the card onto the battlefield, put it into your hand\" (Scholar of New Horizons), a busca é obrigatória e só o campo é opcional" },
         "seBuscou": { "const": true, "description": "op embaralhar: só embaralha se o buscar anterior (ouCemiterio/ouForaDoJogo) procurou no grimório (\"If you search your library this way, shuffle\", Grand Master of Flowers)" },
         "ouCemiterio": {
           "type": "boolean",
