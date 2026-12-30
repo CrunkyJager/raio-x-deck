@@ -31,7 +31,8 @@ export function cifrar(e: Estado, o: Obj, C: Obj) {
 // Duas partes por causa do processo com perguntas: M.alvosDaCopia pergunta (antes de mexer), M.criarCopia mexe.
 M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responder, obrigatorio = false) => {
   const alvos: Esc[][] = (o.pil.alvos || []).map((l: Esc[]) => (l || []).map((a: Esc) => ({ ...a })));
-  if (!novoAlvo || !alvos.some(l => l.length)) return { alvos, novos: false };
+  const aura = !o.hab && (!!o.pil.encObj || o.pil.encJog !== undefined);   // 303.4f/707.10c: a Aura mira o que encanta (fora de pil.alvos)
+  if (!novoAlvo || (!alvos.some(l => l.length) && !aura)) return { alvos, novos: false };
   if (!obrigatorio && ask(j, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'novoAlvo', id: o.id, n: o.n }).a === 'nao') return { alvos, novos: false };
   const d = o.hab ? { fx: o.hab.fx, alvos: o.hab.alvos } : M.unirD(M.dadoDe(e, o), o.pil.opc);
   const fx = M.unirFx(fxEfetivo(d, d.fx || [], o.pil.modos), !o.hab && o.pil.opc);   // habilidade: os alvos dela
@@ -43,13 +44,30 @@ M.alvosDaCopia = (e: Estado, o: Obj, j: number, novoAlvo: boolean, ask: Responde
     const l = tipo === 'alvo' ? ops.filter((p: any) => !atual(p)) : ops; return ask(q, tipo, l.length ? l : ops, c);
   }, { etapa: () => ask.etapa() });
   const outro = obrigatorio ? semAtual : ask;
-  const esc = escolherAlvos(e, j, dFixo, fx, { voce: j, este: o.id, x: o.pil.x }, outro, undefined, o.pil.opc);
-  return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true };
+  const cx = { voce: j, este: o.id, x: o.pil.x }, esc = alvos.some(l => l.length) ? escolherAlvos(e, j, dFixo, fx, cx, outro, undefined, o.pil.opc) : [];
+  const mira = aura ? novaMiraAura(e, o, j, ask, obrigatorio) : {};
+  return { alvos: alvos.map((l: Esc[], i: number) => esc[i] && esc[i].length === l.length ? esc[i] : l), novos: true, ...mira };
+};
+// cópia de mágica de Aura com novos alvos (Changing Loyalty com réplica; 707.10c, 303.4f): o que ela encanta é escolhido de
+// novo entre os legais (o mesmo vale); obrigatorio tira o atual se houver outro. Sem candidato fica o da original.
+const novaMiraAura = (e: Estado, o: Obj, j: number, ask: Responder, obrigatorio: boolean): { encObj?: Esc; encJog?: number } => {
+  const d = M.dadoDe(e, o), eo = o.pil.encObj, ej = o.pil.encJog;
+  if (eo) {
+    const A = M.alvoAura(d), cx = { voce: j, este: o.id, alvos: [], ilegal: {} };
+    const ops = A ? M.alvosPossiveis(e, A, cx).map((x: any) => ({ a: 'alvo', ...x })) : [];
+    const outros = ops.filter((p: any) => p.o !== eo.o), l = obrigatorio && outros.length ? outros : ops; if (!l.length) return {};
+    const r = ask(j, 'encantar', l, { id: o.id, aura: true }); return r && r.o !== undefined ? { encObj: { o: r.o, ts: r.ts } } : {};
+  }
+  const vivos = M.vivos(e), quem = M.encantarJog(d) === 'oponente' ? vivos.filter((x: number) => x !== j) : vivos;
+  const ops = quem.map((x: number) => ({ a: 'jogador', jog: x }));
+  if (!ops.length) return {};
+  const r = ask(j, 'jogador', ops, { id: o.id, encantar: true });
+  return r && r.jog !== undefined && r.jog !== ej ? { encJog: r.jog } : {};
 };
 // "this spell can't be copied" (Display of Power): subst {ev:'copiada', quem:{este, zona:'pilha'}, muda:{impedir}}, como a 'anulada'.
 SUBST.copiada = s => SUBST.anulada(s) && !!s.quem!.este;
-type PlanoCopia = { alvos: Esc[][]; novos: boolean; pressaSac?: boolean; naoLendaria?: boolean };
-M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac, naoLendaria }: PlanoCopia) => {
+type PlanoCopia = { alvos: Esc[][]; novos: boolean; pressaSac?: boolean; naoLendaria?: boolean; encObj?: Esc; encJog?: number };
+M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac, naoLendaria, encObj, encJog }: PlanoCopia) => {
   if (!o.hab && (M.dadoDe(e, o).subst || []).some((sb: any) => sb.ev === 'copiada' && sb.quem && sb.quem.este && M.substOk(sb))) {
     M.log(e, o.n, 'não pode ser copiada'); return null;                // "this spell can't be copied" (Display of Power)
   }
@@ -61,9 +79,9 @@ M.criarCopia = (e: Estado, o: Obj, j: number, { alvos, novos, pressaSac, naoLend
     ...(naoLendaria && !o.hab ? { clone: M.comExceto(M.dadoBase(e, o), { naoLendaria: true }) } : {}),   // "isn't legendary" (707.10c; ficha 608.3f)
     ...(o.hab ? { hab: { ...o.hab } } : {}),   // CR 707.10: cópia de habilidade ativada/desencadeada (a fonte é a mesma, 707.10a)
     pil: { ...o.pil, ctrl: j, alvos, opc: o.pil.opc || pressaSac ? { ...o.pil.opc, ...(pressaSac ? { pressaSac } : {}) } : o.pil.opc,
-      lki: o.hab ? o.pil.lki : undefined } };
+      lki: o.hab ? o.pil.lki : undefined, ...(encObj ? { encObj } : {}), ...(encJog !== undefined ? { encJog } : {}) } };
   e.pilha.push(id);
-  if (novos) M.eventosAlvo(e, alvos, id);                           // "becomes the target" vale para a cópia (ward)
+  if (novos) M.eventosAlvo(e, encObj ? [...alvos, [encObj]] : alvos, id);                           // "becomes the target" vale para a cópia (ward)
   M.log(e, e.jogs[j].nome, 'copia', o.n, M.descAlvos(e, alvos));
   if (M.evento && !o.hab) M.evento(e, { ev: 'copia', id, j });     // CR 707.10: copiar não é conjurar; só "cast or copy" (magecraft) dispara
   return e.objs[id];

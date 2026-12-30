@@ -36,3 +36,21 @@ prova('Jace, Unraveler of Secrets', '−8: o emblema anula só a PRIMEIRA mágic
   ok(e.efTemp.some((t: any) => t.emb), 'o emblema existe');
   igual(duasBolts(e), [40, 37], 'a primeira é anulada, a segunda bate');
 });
+
+// ───────── Família 2: cópia de mágica de Aura com "you may choose new targets" (replicar, 702.56a; 707.10c; 303.4f)
+const CL = 'Changing Loyalty';
+const replica = (e: any, nome: string, primeira: string, segunda: string | null) => { let enc = 0;
+  joga(e, nome, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => o.v?.replicar === 1)
+    : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (segunda ? 'sim' : 'nao'))
+    : p.tipo === 'encantar' ? p.ops.findIndex((o: any) => e.objs[o.o].n === (enc++ === 0 ? primeira : segunda)) : -1); };
+prova('Changing Loyalty', 'regra: recusando novos alvos (o "may" do 707.10c) a cópia da Aura fica na mesma criatura da original', () => {
+  const e = cena({ campo: [...terrenos(4, 0, SW), [1, HG], [1, GB]], mao: [[0, CL], A] }); replica(e, CL, HG, null);
+  const l = auras(e, CL); igual(l.length, 2, 'duas Auras'); igual(l.map((a: any) => e.objs[a.anexo.id].n), [HG, HG], 'as duas no Gigante');
+});
+prova('Changing Loyalty', 'replicar {2}: a cópia encanta outra criatura (Urso); quando o Urso morre volta sob meu controle, o Gigante fica com o oponente', () => {
+  const e = cena({ campo: [...terrenos(5, 0, SW), [0, 'Mountain'], [1, HG], [1, GB]], mao: [[0, CL], [0, BO], A] }); replica(e, CL, HG, GB);
+  const l = auras(e, CL); igual(l.length, 2, 'duas Auras'); igual(l.map((a: any) => e.objs[a.anexo.id].n).sort(), [GB, HG], 'Gigante e Urso');
+  ok(l.find((a: any) => e.objs[a.anexo.id].n === GB).ficha, 'a do Urso é a cópia (ficha)');
+  joga(e, BO, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1);
+  igual(objN(e, 0, GB)?.ctrl, 0, 'o Urso voltou sob meu controle'); igual(objN(e, 1, HG)?.ctrl, 1, 'o Gigante segue do oponente');
+});
