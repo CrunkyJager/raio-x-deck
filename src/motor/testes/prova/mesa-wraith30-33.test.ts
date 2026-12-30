@@ -57,3 +57,19 @@ prova(JA, 'com marcador a primeira não pode ser ativada; sem marcador a segunda
   A.marc.charge = 0; igual(M.coresDeProd(e, A, 'anotada'), ['U'], 'a nota fica'); ok(!podeConjurarAgora(e, 'Opt'), 'sem marcador não paga');
 });
 
+// ---------- família: mágica na pilha ganha palavra-chave por efeito de resolução (op ganhaKwMagia → pil.kwGanhas, lida em kwDadasNaPilha) ----------
+// Ojer Pakpatiq, Deepest Epoch: "Whenever you cast an instant spell from your hand, it gains rebound."
+const OP = 'Ojer Pakpatiq, Deepest Epoch';
+const comOjer = (mao: string[]) => { const e = cena({ campo: [[0, OP], [0, 'Island'], [0, 'Island'], [0, 'Island']], mao: mao.map(n => [0, n]) }); e.perg = null!; M.avancar(e); return e; };
+prova(OP, 'regra: ganhaKwMagia dá a palavra-chave à mágica na pilha (M.temKw) e ela some quando a mágica sai da pilha', () => {
+  const e = comOjer(['Opt']); conj(e, 'Opt'); const o = e.objs[e.pilha[0]];
+  M.executar(e, { op: 'ganhaKwMagia', em: { todos: { nome: 'Opt', zona: 'pilha' } }, kw: [{ k: 'rebote' }] } as any, { voce: 0, este: objN(e, 0, OP).id, alvos: [], ilegal: {}, lki: {} }, (_j: any, _t: any, ops: any[]) => ops[0]);
+  ok(o.n === 'Opt' && M.temKw(e, o, 'rebote'), 'Opt na pilha tem rebote');
+});
+prova(OP, 'instantânea conjurada da mão ganha rebote: resolve e vai para o exílio, não para o cemitério', () => {
+  const e = comOjer(['Opt']); conj(e, 'Opt'); resolveTudo(e);
+  ok(naZona(e, 0, 'exilio').includes('Opt'), 'Opt exilado (rebote)'); ok(!naZona(e, 0, 'cemiterio').includes('Opt'), 'não no cemitério');
+});
+prova(OP, 'feitiço não ganha rebote (só "instant spell")', () => {
+  const e = comOjer(['Divination']); conj(e, 'Divination'); resolveTudo(e); ok(naZona(e, 0, 'cemiterio').includes('Divination'), 'Divination no cemitério');
+});

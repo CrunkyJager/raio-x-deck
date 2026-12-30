@@ -6,6 +6,7 @@ import { M, type Estado, type Estatica, type Obj, type PalavraChave } from '../n
 // Fontes: estática de permanente e efeito temporário/emblema (t.mag: só a próxima mágica). Lidas também pelo M.kwDe/M.temKw.
 M.kwDadasNaPilha = (e: Estado, o: Obj): PalavraChave[] => { const r: PalavraChave[] = [];
   if (!o || o.zona !== 'pilha' || o.hab) return r;
+  if (o.pil && o.pil.kwGanhas) r.push(...o.pil.kwGanhas);   // "it gains rebound" (Ojer Pakpatiq): op ganhaKwMagia, fx/kw-magia.ts
   const da = (s: Estatica, ctrl: number, este: number) => { if (s.modo === 'continuo' && s.afeta
     && typeof s.afeta === 'object' && s.afeta.zona === 'pilha' && (s.kw || []).length
     && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este }) && (!s.primeiraNoTurno || M.primeiraQueBate(e, o, s.afeta, ctrl, este))

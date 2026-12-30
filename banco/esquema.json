@@ -1908,6 +1908,7 @@
             "terminarTurno",
             "rolarDado",
             "anotarMana",
+            "ganhaKwMagia",
             "apostaDano",
             "jogoDoCaos",
             "numeroSecreto",

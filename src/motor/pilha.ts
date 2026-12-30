@@ -321,9 +321,9 @@ function tirarDaPilha(e: Estado, o: Obj, resolveu?: boolean, ask?: Responder) {
     return;
   }
   const ctrl = o.pil && o.pil.ctrl, deZona = o.pil && o.pil.de, recompra = !!(o.pil && o.pil.opc && o.pil.opc.recompra);
-  const cifra = resolveu && M.temKw(e, o, 'cifrar') ? escolheCifra(e, o, ctrl, ask!) : null;   // pergunta antes de mexer
+  const cifra = resolveu && M.temKw(e, o, 'cifrar') ? escolheCifra(e, o, ctrl, ask!) : null, rebote = resolveu && deZona === 'mao' && M.temKw(e, o, 'rebote');   // antes do pil sair (o dado pela pilha: kw-dadas.ts)
   o.pil = null;
-  if (resolveu && deZona === 'mao' && M.temKw(e, o, 'rebote')) {                 // 702.88a rebote: exila ao resolver; na sua próxima manutenção, pode conjurá-la de graça
+  if (rebote) {                 // 702.88a rebote: exila ao resolver; na sua próxima manutenção, pode conjurá-la de graça
     M.mover(e, o.id, 'exilio'); M.log(e, o.n, 'vai para o exílio (rebote)');
     (e.atras || (e.atras = [])).push({ g: GAT_REBOTE, ctrl, fonte: o.id, n: o.n, t: e.turno.n, lki: null, mem: { movidos: [{ id: o.id, ts: e.objs[o.id].ts }] } });
     return;

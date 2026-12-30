@@ -71,6 +71,7 @@ import './fx/reserva';   // dobrarReserva (Doubling Cube)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
 import './fx/dado';
+import './fx/kw-magia';   // a mágica na pilha ganha palavra-chave (Ojer Pakpatiq: rebote)
 import './fx/anotar-mana';   // anota o tipo da mana gasta na ativação (Jeweled Amulet)   // 706: rolar dado com evento (Mr. House)
 import './fx/topo'; import './fx/revela-mao';
 import './turno';
