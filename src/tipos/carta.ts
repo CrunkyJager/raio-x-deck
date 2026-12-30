@@ -297,6 +297,7 @@ export type RxJogador =
       | 'controladorDoFerido'
       | 'numMaior'
       | 'numNaoMenor'
+      | 'atacouVoceUltimoTurno'
     )
   | {
       alvo: number;
@@ -657,6 +658,10 @@ export interface RxFiltro {
    * o controlador deste objeto levou dano de combate da fonte que lê o filtro ('este') neste turno, e ela ainda é o mesmo objeto (Steel Hellkite: "whose controller was dealt combat damage by this creature this turn")
    */
   ctrlFeridoEmCombatePorEste?: true;
+  /**
+   * este objeto causou dano de COMBATE a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Witch-king of Angmar: "a creature of their choice that dealt combat damage to you this turn")
+   */
+  feriuVoceEmCombateNoTurno?: true;
   /**
    * este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: "target creature that dealt damage to you this turn")
    */
@@ -1304,7 +1309,7 @@ export interface RxFx {
   est?: RxEst[];
   subst?: RxSubst[];
   /**
-   * gatilhoAtrasado: quantia fixada ao criar o atrasado (608.2h), lida nos efeitos dele como {conta:{de:'X'}} (Nine-Lives Familiar: "with one fewer revival counter" = marcadores do evento menos 1)
+   * gatilhoAtrasado e reflexo: quantia fixada ao criar o gatilho (608.2h; reflexo: "where X is the number of creatures tapped this way", Teferi Akosa of Zhalfir), lida nos efeitos dele como {conta:{de:'X'}} (Nine-Lives Familiar: "with one fewer revival counter" = marcadores do evento menos 1)
    */
   x?: RxQtd;
   /**
@@ -2965,7 +2970,7 @@ export interface RxEst {
   pBase?: RxQtd;
   rBase?: RxQtd;
   /**
-   * custoAlternativo: o que paga em vez do custo de mana
+   * custoAlternativo: o que paga em vez do custo de mana. Em afeta, zona "mao" só quando o Oracle diz "from your hand"; "spells you cast" sem zona = zona "qualquer" (comandante, cemitério, exílio, topo; 601.2b)
    */
   pagar?: RxCustoAtv;
   /**
@@ -2973,7 +2978,7 @@ export interface RxEst {
    */
   f?: RxFiltro;
   /**
-   * dobraGatilho/naoDispara: só gatilhos destes eventos
+   * dobraGatilho/naoDispara: só gatilhos destes eventos, lidos pela causa (700.4): "sai" vale para todo gatilho de saída do campo (morre, vai ao cemitério vindo do campo, sacrificado); "morre" também para "vai ao cemitério vindo do campo" de criatura
    */
   evs?: string[];
   /**
@@ -2988,6 +2993,13 @@ export interface RxEst {
    * continuo: perde estes tipos (deus com devoção baixa)
    */
   tiraTipo?: string[];
+  /**
+   * continuo afeta 'este' (camada 4, 613.1d; 205.3): ganha os tipos de criatura dos objetos que batem f, além dos seus; junta 'ultimo': só os do de ts mais novo ("creature types of the last creature card exiled with it. It's still a Shapeshifter", Duplicant)
+   */
+  subDe?: {
+    f: RxFiltro;
+    junta?: 'ultimo';
+  };
   /**
    * continuo: os afetados perdem estas palavras-chave (Colossus Hammer: "and loses flying")
    */
@@ -3021,7 +3033,7 @@ export interface RxEst {
    */
   trocaSub?: boolean;
   /**
-   * naoPodeAtacar/ataqueCusta: o defensor (jogador e/ou permanente)
+   * naoPodeAtacar/ataqueCusta: o defensor (jogador e/ou permanente) · atacaComDefensor afeta este com jog 'atacouVoceUltimoTurno': só pode atacar (como sem defensor) os jogadores que atacaram você no último turno deles, não os planeswalkers (Weathered Sentinels) · naoPodeAtacar com contra {jog voce} e afeta filtro num efeitoTemporario: as que batem não atacam você nem seus planeswalkers; dentro do repetirCada, ctrl 'cadaAtual' fica preso no jogador da vez (Orzhov Advokist)
    */
   contra?: {
     jog?: RxJogador;
@@ -3375,6 +3387,7 @@ export interface RxContagem {
         | 'desanexadas'
         | 'cada'
         | 'tipoMaisComum'
+        | 'equipada'
         | 'se'
         | 'custo'
         | 'viradas'

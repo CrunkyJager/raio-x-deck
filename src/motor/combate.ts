@@ -44,7 +44,7 @@ function podeAtacar(e: Estado, o: Obj, a: number) {
   if (o.ctrl !== a || !M.temTipo(e, o, 'Creature') || o.virada) return false;           // 508.1a
   if (o.doente && !kw(e, o, 'pressa')) return false;                                       // 302.6
   // 702.3b, 508.1c; atacaComDefensor: "as though it didn't have defender" (Assault Formation)
-  if ((kw(e, o, 'defensor') && !estEste(e, o, 'atacaComDefensor', false)) || estEste(e, o, 'naoPodeAtacar', true)) return false;
+  if ((kw(e, o, 'defensor') && !M.atacaComDefensor(e, o)) || estEste(e, o, 'naoPodeAtacar', true)) return false;
   if (proibidaDeAtacar(e, o)) return false;
   return M.atacaNoExtra(e, o);   // combate extra restrito (combate-extra.ts: Bumi)
 }
@@ -52,7 +52,7 @@ function podeAtacar(e: Estado, o: Obj, a: number) {
 // (CR 310.8), que só existe quando a batalha entra pelo motor (T18): por ora não é atacada.
 // Custo de atacar (Ghostly Prison) é pago no fim da declaração (cobrarCombate, abaixo).
 function alvosAtaque(e: Estado, a: number) {
-  const r: any[] = [], semAtaque = new Set(M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && s.contra.jog === 'voce' && !t.ids).map(({ t }) => t.ctrl));   // "não podem atacar você" (efeito temporário)
+  const r: any[] = [], semAtaque = new Set(M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && s.contra.jog === 'voce' && !t.ids && !s.afeta).map(({ t }) => t.ctrl));   // "não podem atacar você" (efeito temporário)
   for (const j of M.vivos(e)) {
     if (j === a) continue; if (!semAtaque.has(j)) r.push({ jog: j });
     for (const o of e.campo.map(i => e.objs[i]))
@@ -139,12 +139,12 @@ M.PROC.atacar = (e, P, ask) => {
   const alvosDe = (id: number) => {   // incitada (701.38b): ataca quem não a incitou, se puder (sobra o incitador sem outro alvo)
     const inc = M.tempDe(e, 'incitado').filter(({ s, t }) => M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl)
       .concat(M.estDaEquipada(e, e.objs[id], 'incitado').map(([F]: [Obj, unknown]) => F.ctrl));   // Aura que incita (Shiny Impetus)
-    const nao = M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && t.ids && M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl).concat(M.naoAtacaEst(e, id));   // "they can't attack you or planeswalkers you control" (Illusionist's Gambit; Eriette: fx/ataque.ts)
+    const nao = M.tempDe(e, 'naoPodeAtacar').filter(({ s, t }) => s.contra && (t.ids || s.afeta) && M.tempAfeta(e, e.objs[id], s, t)).map(({ t }) => t.ctrl).concat(M.naoAtacaEst(e, id));   // "they can't attack you or planeswalkers you control" (Illusionist's Gambit; Eriette: fx/ataque.ts)
     let ls = alvos;
     if (nao.length) ls = alvos.filter(t => !nao.includes(defDe(e, t)));
     else { const v = votoDe(e.objs[id]); if (v.length) ls = alvos.filter(t => !v.includes(defDe(e, t)));   // voto (Promise of Loyalty): não ataca aquele jogador nem os planeswalkers dele
       else if (inc.length) { const fora = alvos.filter(t => !inc.includes(defDe(e, t))); ls = fora.length ? fora : alvos; } }
-    if (P.fora) ls = ls.filter(t => !fora(id, t)); ls = M.semReataque(e, id, ls);   // Port Razer: não volta a atacar quem já atacou
+    if (P.fora) ls = ls.filter(t => !fora(id, t)); ls = M.soDefensorContra(e, id, M.semReataque(e, id, ls));   // Port Razer: não volta a atacar quem já atacou
     const bj = bisDe(id); if (bj !== undefined && ls.some(t => t.jog === bj)) return ls.filter(t => t.jog === bj);   // bis (702.141a): aquele oponente, se puder
     return ls;
   };

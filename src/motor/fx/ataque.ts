@@ -44,3 +44,24 @@ M.maiorVm = (e: Estado, ops: any[]): number => {
 /** "no more than one creature can attack [este] each combat" (The Eternal Wanderer, 508.1c): o teto do planeswalker atacado */
 M.maxNeste = (e: Estado, id: number): number => Math.min(Infinity, ...(M.dadoDe(e, e.objs[id]).est || [])
   .filter((s: Estatica) => s.modo === 'maxAtacantesNeste').map((s: Estatica) => s.qtd as number));
+// "during their last turn" (506.2): os jogadores que cada um atacou (não os planeswalkers deles) no turno mais recente dele, guardados no
+// fim do turno (turno.ts) em J.atacouUlt. Lido pelo contra {jog:'atacouVoceUltimoTurno'}.
+M.guardarAtaques = (e: Estado) => {
+  const T = e.turno, J = e.jogs[T.ativo] as any; if (!J) return;
+  J.atacouUlt = [...new Set((T.ataques || []).filter((r: any) => r.j === T.ativo && !r.entrou && r.jog !== undefined).map((r: any) => r.jog))];
+};
+/** os jogadores que atacaram j no último turno deles */
+M.atacaramUlt = (e: Estado, j: number): number[] => M.vivos(e).filter((x: number) => x !== j && ((e.jogs[x] as any).atacouUlt || []).includes(j));
+// est atacaComDefensor com contra {jog:'atacouVoceUltimoTurno'}: "can attack players who attacked you during their last turn as though it
+// didn't have defender" (Weathered Sentinels, 702.3b): os jogadores que esta pode atacar mesmo com defensor (só eles, não os planeswalkers)
+const defensorContra = (e: Estado, o: Obj): number[] | null => {
+  const ss = (M.dadoDe(e, o).est || [])
+    .filter((s: Estatica) => s.modo === 'atacaComDefensor' && s.afeta === 'este' && s.contra?.jog === 'atacouVoceUltimoTurno');
+  return ss.length ? M.atacaramUlt(e, o.ctrl) : null;
+};
+M.atacaComDefensor = (e: Estado, o: Obj) => M.estEste(e, o, 'atacaComDefensor', false) || !!defensorContra(e, o)?.length;
+/** alvosDe (combate.ts): com defensor, liberada só pelo contra → só aqueles jogadores */
+M.soDefensorContra = (e: Estado, id: number, ls: any[]) => {
+  const o = e.objs[id]; if (!M.temKw(e, o, 'defensor') || M.estEste(e, o, 'atacaComDefensor', false)) return ls;
+  const js = defensorContra(e, o); return js ? ls.filter((t: any) => t.jog !== undefined && js.includes(t.jog)) : ls;
+};
