@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.370.0 — 30/12/2026 · Objeto novo do evento de zona, X do custo antes dos alvos, primeira mágica do turno, réplica de Aura com novo alvo
+- Objeto novo do evento de zona (CR 400.7d): o emblema da Tamiyo, the Moon Sage devolve a carta que acabou de chegar ao cemitério.
+- Palavra-chave dada a mágica na pilha: Samut, Tyrant of Naktamun (split second). Vínculo com a vida no dano de habilidade da própria permanente (702.15b).
+- X do custo adicional fixado antes dos alvos (CR 601.2b → 601.2c): Immoral Bargain. Reflexo com X da contagem: Teferi −3 da Invasion of New Phyrexia.
+- "First spell each turn" conta por turno também no emblema: Jace, Unraveler of Secrets. Réplica de Aura escolhe novo alvo: Changing Loyalty.
+- "Sacrifique a menos que devolva" vira escolha do jogador (CR 118.12): Karoo.
+- Lotes 142, 143 e 145 provados em jogo. Prova de novo pelo EXARCH (reprovas 77 e 78): Karoo e Sorin, Vengeful Bloodlord reabertas.
+- Cartas provadas em jogo: 4955/5427 (91,3%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.369.0 — 30/12/2026 · Última informação presa à fonte, Duplicant ganha os tipos, River of Tears, 6 rodadas de prova de novo
 - Última informação da presa à fonte (CR 608.2h): Fiendlash, Pain for All, Blazing Sunsteel.
 - Custo alternativo de permanente vale em qualquer zona: Leyline of Mutation, Rooftop Storm, Demon of Fate's Design.
