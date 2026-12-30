@@ -15,8 +15,9 @@ const animHabilOk = (h: any) => !!h && Object.keys(h).length > 0 && Object.keys(
   && (h.gat || []).every((g: Gatilho) => M.gatOk(g)) && (h.atv === undefined || (Array.isArray(h.atv) && h.atv.length > 0
     && h.atv.every((a: any) => !!a && M.custoSuportado(a.custo || {}) && M.fxSuportado(a.fx, { topo: false }))))
   && (h.est || []).every((s: Estatica) => s.afeta === 'este' && Object.keys(s).length === 2 && EST_REGRA.includes(s.modo));
+// enquantoMarcador: "for as long as it has a shadow counter" (Minas Morgul); a atv/est dada vai no o.anim e cai junto (Ultima: "has '{T}: Add {C}'")
 const duraOk = (f: Efeito) => ['fimDoTurno', 'sempre', 'proximoTurnoSeu'].includes(f.dura) || (f.dura === 'enquantoNoCampo' && !f.habil)
-  || (f.dura === 'enquantoMarcador' && typeof f.tipoMarc === 'string' && !f.habil);   // "for as long as it has a shadow counter" (Minas Morgul)
+  || (f.dura === 'enquantoMarcador' && typeof f.tipoMarc === 'string' && (!f.habil || !f.habil.gat));
 const fimDe = (f: Efeito, ctx: Ctx) => f.dura === 'fimDoTurno' ? 'turno' : f.dura === 'proximoTurnoSeu' ? ctx.voce : null;
 const listaStr = (l: unknown) => l === undefined || (Array.isArray(l) && l.every(t => typeof t === 'string'));
 
@@ -55,9 +56,12 @@ Object.assign(H, {
         // todosTipos (Mirror Entity, 205.3m): "ganha todos os tipos de criatura" = metamorfo dado (lido em tiposCriatura)
         const kw = f.todosTipos ? [...(f.kw || []), { k: 'metamorfo' }] : f.kw;
         // 613.1f: perde as habilidades antes do que o mesmo efeito dá (tE maior volta): a kw e a habilidade da ficha do subtipo
-        if (f.tiraTudo) (o.anim || (o.anim = [])).push({ ts: o.ts, semHab: true, tE: ++e.ts, fim });   // ("becomes a Treasure artifact with…", 111.10)
+        // o perder tudo também acaba sem o marcador (611.2b)
+        const doMarc = f.dura === 'enquantoMarcador' ? { src: { id: o.id, ts: o.ts, marc: f.tipoMarc } } : {};
+        // ("becomes a Treasure artifact with…", 111.10)
+        if (f.tiraTudo) (o.anim || (o.anim = [])).push({ ts: o.ts, semHab: true, tE: ++e.ts, fim, ...doMarc });
         (o.anim || (o.anim = [])).push({ ts: o.ts, tipos: f.tipos, sub: f.sub, soSub: !!f.soSub, pt, kw, cores: f.cores, fim, tE: ++e.ts, ...mais,
-          ...(f.dura === 'enquantoMarcador' ? { src: { id: o.id, ts: o.ts, marc: f.tipoMarc } } : {}), ...(f.tiraTudo ? M.atvFichaDe(f.sub) : {}) });
+          ...doMarc, ...(f.tiraTudo ? M.atvFichaDe(f.sub) : {}) });
         if (f.habil && f.habil.gat) o.ganhos = { ...(o.ganhos || {}), gat: [...((o.ganhos && o.ganhos.gat) || []), ...f.habil.gat] };   // 613.1f
         M.log(e, o.n, 'vira', [pt ? pt.join('/') : '', ...(f.sub || []), ...(f.tipos || [])].filter(Boolean).join(' '));
       }

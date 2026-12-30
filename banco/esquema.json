@@ -2734,7 +2734,7 @@
         },
         "xDe": {
           "$ref": "#/$defs/qtd",
-          "description": "com op escolher o numero: o menor número possível (padrão 0; o maior vem de xAte, padrão 10). \"As this enters, choose a number between 1 and 10\" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)"
+          "description": "com op escolher o numero: o menor número possível (padrão 0; vale também com xAte: Yusri \"between 1 and 5\" = xDe 1, xAte 5; o maior vem de xAte, padrão 10). \"As this enters, choose a number between 1 and 10\" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)"
         },
         "xAte": {
           "$ref": "#/$defs/qtd",
