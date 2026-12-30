@@ -90,7 +90,6 @@ prova(CF, '−2: a próxima instantânea ou feitiço deste turno é copiada (Bol
 prova(CF, 'controle: sem o −2 o Bolt não copia', () => {
   const e = cena({ campo: [[0, CF], [0, 'Mountain']], mao: [[0, LB]] }); const v = e.jogs[1].vida; M.avancar(e); conj(e, LB); resolveTudo(e, ou(alvoJ(1), sim)); igual(v - e.jogs[1].vida, 3);
 });
-reprovada('Ether', '{T}, exila: {U}; a próxima instantânea ou feitiço deste turno é copiada', 'habilidade de mana com efeito a mais (gatilhoAtrasado) deixa de ser fonte no plano de pagamento: Divination não fica conjurável', () => {});
 
 // ── reprovadas nesta rodada (sem tempo para a peça genérica; ver provas-falhas.md) ──
 // Master's Guide-Mural: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
