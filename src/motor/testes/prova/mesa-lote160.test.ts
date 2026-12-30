@@ -148,8 +148,12 @@ prova('Basri, Devoted Paladin', '−1: neste turno, toda criatura que ataca ganh
 prova('Basri, Devoted Paladin', 'sem usar o −1, atacar não dá contador a ninguém; o −1 usado no turno vale para o ataque do mesmo turno', () => {
   const f = cena({ campo: [pw(BD, 4), [0, GB]], mao: [A] }); ataca(f, [GB]); igual(marc(objN(f, 0, GB), '+1/+1'), 0, 'sem usar');
 });
-reprovada('Basri, Devoted Paladin', '−1 vale SÓ "this turn": no turno seguinte (depois do −1) o atacante não ganha contador', 'o gatilho temporário do −1 (efeitoTemporario com gat, dura fimDoTurno) não expira: no turno seguinte a criatura que ataca ainda ganha o contador +1/+1', () => {
-  const e = cena({ campo: [pw(BD, 4), [0, GB]], mao: [A] }); usa(e, BD, 1); proximoTurno(e); ataca(e, [GB]); igual(marc(objN(e, 0, GB), '+1/+1'), 0, 'turno seguinte');
+// (WRAITHSEER nuvem 30/12) o efeito do −1 já expirava na limpeza (turno.ts: efTemp com fim 'turno'); o caso antigo contava o
+// contador do PRÓPRIO turno do −1: o proximoTurno deixa o agente básico atacar com o Urso. Agora o turno do −1 passa sem ataque.
+prova('Basri, Devoted Paladin', '−1 vale SÓ "this turn": no turno seguinte (depois do −1) o atacante não ganha contador', () => {
+  const semAtaque = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+  const e = cena({ campo: [pw(BD, 4), [0, GB]], mao: [A] }); usa(e, BD, 1); for (const p of ['final', 'manutencao', 'principal1', 'final', 'manutencao', 'principal1']) andaAte(e, p, semAtaque);
+  igual(e.turno.ativo, 0, 'voltou ao meu turno'); igual(marc(objN(e, 0, GB), '+1/+1'), 0, 'não atacou no turno do −1'); ataca(e, [GB]); igual(marc(objN(e, 0, GB), '+1/+1'), 0, 'turno seguinte');
 });
 prova('Basri, Devoted Paladin', '−6: minhas criaturas ganham +2/+2 e voar até o fim do turno (Urso 4/4 voando; a do oponente não); lealdade 6 → 0 e Basri vai ao cemitério; não é oferecido com 5', () => {
   const e = cena({ campo: [pw(BD, 6), [0, GB], [0, HG], [1, SA]], mao: [A] }); usa(e, BD, 2); igual(pt(e, objN(e, 0, GB)), [4, 4]); igual(pt(e, objN(e, 0, HG)), [5, 5]); ok(kw(e, objN(e, 0, GB), 'voar') && kw(e, objN(e, 0, HG), 'voar')); igual(pt(e, objN(e, 1, SA)), [4, 4], 'a do oponente não'); ok(!vivo(e, BD)); ok(cemit(e).includes(BD));

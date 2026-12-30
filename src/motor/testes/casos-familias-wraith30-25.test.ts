@@ -2,6 +2,8 @@
 import { test, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { cena, M, ativa, resolveTudo, andaAte } from './prova/ajuda';
+import { bancoProprio } from '../../dados/cartas';
 
 // Família "json que não bate com o Oracle" (Pick Your Poison descrevia outra carta, EXARCH 30/12): o oracleHash de cada
 // arquivo do banco é sha1(texto Oracle)[:8] (banco/ferramentas/oraculo.py); o texto vem do cards-db.js (só para ler o
@@ -19,5 +21,25 @@ test('banco × Oracle: oracleHash, valor de mana e tipos de cada carta batem com
     if (hash !== d.oracleHash || c[1] !== d.vm || !(d.tipos || []).every((t: string) => String(c[2]).includes(t))) ruim.push(d.n);
   }
   expect(vistas).toBeGreaterThan(4000);
+  expect(ruim).toEqual([]);
+});
+
+// 611.2b + 514.2 (família "gatilho temporário com prazo", Basri, Devoted Paladin −1, EXARCH 30/12): efeitoTemporario com gat e
+// dura fimDoTurno vira um efTemp com fim 'turno' que sai na limpeza; no turno seguinte o gatilho não existe mais. O caso
+// reprovado contava o contador do próprio turno do −1 (o agente atacou nele). Trava: carta do banco cujo Oracle dá
+// "whenever … this turn" por efeito usa dura fimDoTurno (nunca 'sempre' sem emblema, que não expiraria).
+test('611.2b — gatilho de efeitoTemporario com dura fimDoTurno sai na limpeza e não dispara no turno seguinte', () => {
+  const BD = 'Basri, Devoted Paladin';
+  const e: any = cena({ campo: [[0, BD, { obj: { marc: { loyalty: 4 } } }], [0, 'Grizzly Bears']], mao: [[0, 'Ornithopter']] });
+  e.perg = null; M.avancar(e); ativa(e, BD, 1); resolveTudo(e);
+  expect(e.efTemp.filter((t: any) => t.gat.length && t.fim === 'turno').length).toBe(1);
+  const semAtaque = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+  andaAte(e, 'limpeza', semAtaque); andaAte(e, 'manutencao', semAtaque);
+  expect((e.efTemp || []).some((t: any) => t.gat.length)).toBe(false);
+  const db = bancoProprio(); const ruim: string[] = [];
+  const anda = (x: any, n: string) => { if (Array.isArray(x)) x.forEach(y => anda(y, n)); else if (x && typeof x === 'object') {
+    if (x.op === 'efeitoTemporario' && (x.gat || []).length && !x.emblema && !['fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoTurnoDele'].includes(x.dura)) ruim.push(n);
+    Object.values(x).forEach(y => anda(y, n)); } };
+  for (const n of Object.keys(db)) anda(db[n], n);
   expect(ruim).toEqual([]);
 });
