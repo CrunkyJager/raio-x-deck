@@ -188,7 +188,9 @@ Object.assign(H, {
       if (f.talvez ? !esc.length : ctx.pagou === undefined) ctx.pagou = esc.length > 0; lembrarSac(e, ctx, esc);   // "if you do" (Victimize; talvez: Braids)
     },
   },
-  embaralhar: { fx(e, f, ctx) { for (const j of jogsDe(e, f, ctx)) M.embaralhar(e, e.jogs[j].zonas.grimorio); } },
+  // seBuscou: "If you search your library this way, shuffle" (Grand Master of Flowers): pula se o buscar anterior não precisou do grimório
+  embaralhar: { campos: ['seBuscou'], ok: f => f.seBuscou === undefined || f.seBuscou === true,
+    fx(e, f, ctx) { if (f.seBuscou && ctx.buscouGrimorio === false) return; for (const j of jogsDe(e, f, ctx)) M.embaralhar(e, e.jogs[j].zonas.grimorio); } },
   buscar: {                                                         // CR 701.19 (pode não achar: 701.19b)
     // fica: acha e deixa no grimório para o efeito seguinte (em 'anterior') conjurar de lá ("search … and cast that card", Sunforger)
     campos: ['f', 'para', 'revelar', 'virada', 'destinos', 'noDe', 'tipoTerrenoComum', 'nomesDiferentes', 'ouCemiterio',
@@ -213,6 +215,8 @@ Object.assign(H, {
           pegou = p1.concat(p1.length ? escolherN(ask, quemEscolhe, 'buscar', cand.filter(id => id !== p1[0] && (M.dadoDe(e, e.objs[id]).sub || []).some((x: string) => tt.includes(x))), n - 1, { podeMenos: true }) : []);
         } else if (f.vmTotal !== undefined) pegou = M.porVmTotal(e, ask, quemEscolhe, cand, qtdDe(e, f.qtd, ctx), f, ctx, 'buscar');
         else pegou = escolherN(ask, quemEscolhe, 'buscar', cand, qtdDe(e, f.qtd, ctx), { podeMenos: true, ...(f.nomesDiferentes ? { distinto: (id: number) => e.objs[id].n } : {}) });
+        // "and/or": achou tudo fora do grimório → não precisou procurar nele (o embaralhar seBuscou pula)
+        if (f.ouCemiterio || f.ouForaDoJogo) ctx.buscouGrimorio = !pegou.length || pegou.some(id => e.objs[id].zona === 'grimorio');
         if (agente !== undefined) for (const id of pegou) plano.push({ id, j, para: 'exilio', agente }); else if (f.destinos) {   // Cultivate
           let resto = pegou.slice();
           for (const d of f.destinos) {
