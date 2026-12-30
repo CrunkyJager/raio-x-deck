@@ -735,7 +735,7 @@ reprovada(HCR, 'modo "vira cópia de outra criatura sua alvo": vira o Hill Giant
   ok(e.campo.filter((id: number) => e.objs[id].ctrl === 0 && e.objs[id].n === 'Hill Giant').length === 2, 'agora dois Hill Giant meus'); ok(!!d);
 });
 const SCH2 = 'Scholar of New Horizons';
-reprovada(SCH2, 'oponente com mais terrenos mas EU RECUSO pôr no campo: a Plains vai à mão (Oracle: "if you don\'t put the card onto the battlefield, put it into your hand")', 'recusando pôr no campo a Plains volta ao grimório: o buscar-à-mão só vale se o oponente NÃO tem mais terrenos (falta o "se não pôs no campo")', () => {
+prova(SCH2, 'oponente com mais terrenos mas EU RECUSO pôr no campo: a Plains vai à mão (Oracle: "if you don\'t put the card onto the battlefield, put it into your hand")', () => {
   const e = cena({ campo: [[0, SCH2], [0, 'Hill Giant'], [1, 'Forest'], [1, 'Forest']] }); e.por(0, 'Plains', { zona: 'grimorio' });
   objN(e, 0, SCH2).marc['+1/+1'] = 0; (objN(e, 0, 'Hill Giant').marc as any).oil = 1; M.avancar(e); ativa(e, SCH2);
   resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : pegaN(e, 'Hill Giant')(p));
