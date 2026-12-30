@@ -75,9 +75,12 @@ const ataca = (e: any, n: string) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, 
 
 // ── Sozin's Comet ──
 const SC = "Sozin's Comet";
-reprovada(SC, 'cada criatura minha ganha dobra de fogo 5 até o fim do turno: ao atacar adiciona {R}{R}{R}{R}{R}', 'o motor guarda o gatilho ganho (o.ganhos.gat) por modificar com em todos, mas ele não dispara ao atacar (com em alvo dispara: Fire Nation Turret)', () => {
-  const e = cena({ campo: [...terrenos(5, 0), [0, GB]], mao: [[0, SC]] }); conjura(e, SC);
-  ataca(e, GB); resolveTudo(e); const fc = e.jogs[0].ficaC; ok(fc && fc.m.R === 5, 'cinco {R} até o fim do combate ' + JSON.stringify(fc));
+prova(SC, 'cada criatura minha ganha dobra de fogo 5 até o fim do turno: ao atacar adiciona {R}{R}{R}{R}{R}', () => {
+  // a mana dura até o fim do combate: medir na etapa de bloqueadores (o Hill Giant do oponente faz a pergunta), não depois dele
+  const e = cena({ campo: [...terrenos(5, 0), [0, GB], [1, HG]], mao: [[0, SC]] }); conjura(e, SC);
+  ataca(e, GB); let noBloqueio = -1;
+  andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { noBloqueio = e.jogs[0].reserva.R || 0; return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
+  igual(noBloqueio, 5, 'cinco {R} no combate'); igual(e.jogs[0].reserva.R || 0, 0, 'some no fim do combate');
 });
 prova(SC, 'controle: criatura que entra depois não ganha; no turno seguinte acabou', () => {
   const e = cena({ campo: [...terrenos(5, 0)], mao: [[0, SC]] }); conjura(e, SC); const b = e.por(0, GB, { doente: false });
