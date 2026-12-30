@@ -38,14 +38,7 @@ M.permJogar = (e: Estado, j: number, o: Obj) => { const l = e.permJogar; if (!l 
 // recapitular (CR 702.34): conjurar do cemitério pelo custo de recapitular; ao sair da pilha vai para o exílio (702.34a)
 // palavra-chave k numa mágica na pilha (as camadas não olham a pilha): as dela + est continuo afeta {zona:'pilha'} das
 // permanentes do controlador (First Sliver: cascata; Prismari: tempestade) + os efeitos temporários iguais (Yidris)
-M.kwNaPilha = (e: Estado, o: Obj, k: string) => { let n = (M.dadoDe(e, o).kw || []).filter((x: PalavraChave) => x.k === k).length;
-  const da = (s: Estatica, ctrl: number, este: number) => s.modo === 'continuo' && s.afeta && typeof s.afeta === 'object' && s.afeta.zona === 'pilha'
-    && ctrl === o.ctrl && M.bate(e, o, s.afeta, { voce: ctrl, este }) && (!s.primeiraNoTurno || M.primeiraQueBate(e, o, s.afeta, ctrl, este))
-    && (!s.se || M.condicao(e, s.se, { voce: ctrl, este })) ? (s.kw || []).filter((x: PalavraChave) => x.k === k).length : 0;   // se: Maelstrom Nexus
-  for (const id of e.campo) { const p = e.objs[id]; for (const s of M.dadoDe(e, p).est || []) n += da(s, p.ctrl, p.id); }
-  for (const t of e.efTemp || []) if (!t.mag || (t.mag.id === o.id && t.mag.ts === o.ts)) for (const s of t.est) n += da(s, t.ctrl, -1); return n;
-};
-M.cascatas = (e: Estado, o: Obj) => M.kwNaPilha(e, o, 'cascata');   // 702.85
+import './kw-dadas';   // M.kwDadasNaPilha, M.kwNaPilha, M.cascatas
 export const flashDe = (e: Estado, o: Obj) => { const d = M.dadoDe(e, o), k = (d.kw || []).find((x: PalavraChave) => (x.k === 'flashback' || (x.k === 'harmonizar' && o.zona !== 'mao')) && (x.custo || x.pagar)); return k ? k.custo || {} : o.zona === 'cemiterio' && saltoDe(d) ? d.custo || {} : o.zona === 'cemiterio' ? flashDado(e, o) : null; };
 // jump-start (702.133a): do cemitério pelo custo de mana da própria carta + descartar uma carta (custoAdDe, custosalt.ts); depois exila (o.flash)
 export const saltoDe = (d: any) => (d.kw || []).some((x: PalavraChave) => x.k === 'saltoInicial'); M.saltoDe = saltoDe;
