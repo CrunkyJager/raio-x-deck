@@ -3090,6 +3090,31 @@ caso('502.3', 'Unwinding Clock: seus artefatos desviram na etapa de desvirar dos
   ateTurno(e, 3, 'manutencao');
   igual([e.turno.ativo, sr.virada, gb.virada], [1, false, true]);
 });
+caso('113.7a', 'fonte da habilidade que saiu do campo usa a última informação com as palavras-chave concedidas: Prodigal Pyromancer com Basilisk Collar morre com o dano na pilha e o vínculo ainda me cura', () => {
+  const e = cena({ campo: [[0, 'Prodigal Pyromancer']] }); const py = objN(e, 0, 'Prodigal Pyromancer');
+  e.por(0, 'Basilisk Collar', { obj: { anexo: { id: py.id, ts: py.ts } } }); ok(M.kwDe(e, py).some((k: any) => k.k === 'vinculoVida'), 'vínculo do Collar');
+  const cx: any = { voce: 0, este: py.id, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { este: M.lkiDe(e, py), alvos: [] } };
+  M.mover(e, py.id, 'cemiterio'); M.executar(e, { op: 'dano', em: { alvo: 0 }, qtd: 1 } as any, cx, null);
+  igual(e.jogs[1].vida, 39); igual(e.jogs[0].vida, 41, 'vínculo da última informação');
+  const f = cena({ campo: [[0, 'Prodigal Pyromancer']] }); const p2 = objN(f, 0, 'Prodigal Pyromancer');
+  const c2: any = { voce: 0, este: p2.id, alvos: [[{ jog: 1 }]], ilegal: {}, lki: { este: M.lkiDe(f, p2), alvos: [] } };
+  M.mover(f, p2.id, 'cemiterio'); M.executar(f, { op: 'dano', em: { alvo: 0 }, qtd: 1 } as any, c2, null); igual(f.jogs[0].vida, 40, 'sem Collar: sem vínculo');
+});
+caso('110.2', 'mover por filtro "you control" no campo não exige ser o dono (bounce land: Azorius Chancery): a Ilha do oponente sob meu controle volta à mão DELE; a minha sob controle dele não é candidata', () => {
+  const fx: any = { op: 'mover', f: { tipo: ['Land'], ctrl: 'voce', zona: 'campo' }, qtd: 1, para: 'mao' };
+  const e = cena({ campo: [[0, 'Island', { obj: { dono: 1 } }], [1, 'Island', { obj: { dono: 0 } }]] });
+  M.executar(e, fx, { voce: 0, ilegal: {}, lki: {} } as any, (_j: number, _t: string, os: any[]) => os[0]);
+  igual(e.jogs[1].zonas.mao.map((id: number) => e.objs[id].n), ['Island'], 'na mão do dono'); igual(e.jogs[0].zonas.mao.length, 0, 'nada na minha');
+  ok(e.campo.some((id: number) => e.objs[id].ctrl === 1 && e.objs[id].dono === 0), 'a minha sob controle dele fica');
+});
+caso('702.41', 'afinidade lê o filtro f da palavra-chave (tipo, subtipo, ficha): Junk Winder (fichas) conta só fichas minhas, Thrumming Hivepool (Slivers) só Slivers meus', () => {
+  const e = cena({ mao: [[0, 'Junk Winder'], [0, 'Thrumming Hivepool']] });
+  const jw = e.objs[e.jogs[0].zonas.mao[0]], th = e.objs[e.jogs[0].zonas.mao[1]];
+  const cx: any = { voce: 0, ilegal: {}, lki: {} }; M.executar(e, { op: 'ficha', quem: 'voce', qtd: 2, token: { nome: 'Treasure' } }, cx, null);
+  e.por(1, 'Mind Stone'); e.por(0, 'Mind Stone'); e.por(0, 'Muscle Sliver'); e.por(1, 'Muscle Sliver');
+  igual(M.custoComImposto(e, jw).g, 3, 'Junk Winder: 5 − 2 fichas minhas (a Mind Stone não é ficha)');
+  igual(M.custoComImposto(e, th).g, 5, 'Hivepool: 6 − 1 Sliver meu (o do oponente não conta)');
+});
 caso('702.41', 'afinidade por artefatos (Mycosynth Golem): {1} a menos por artefato seu; buscar "quantas quiser" (Ugin −11) e grupo na saída (Ratchet) lidos', () => {
   const e = cena({ campo: [[0, 'Sol Ring'], [0, 'Mind Stone'], [0, 'Arcane Signet'], [1, 'Mind Stone']], mao: [[0, 'Mycosynth Golem']] });
   const mg = e.objs[e.jogs[0].zonas.mao[0]];
