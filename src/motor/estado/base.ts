@@ -42,8 +42,8 @@ const dadoFundida = (e: Estado, o: Obj) => {
 // que muda é guardado por dado base + mudança (WeakMap), então ler continua sem alocar.
 const TIPO_ESTE = new WeakMap<object, any[]>();
 // (com kw/P/R junto — Skyknight Squire "has flying and is a Knight" — fica só a parte de tipo; o resto vai pelas camadas)
-export const tipoEste = (d: Dado): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if (!l) TIPO_ESTE.set(d, (l = (d.est || []).filter((s: Estatica) => s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo))
-  .map((s: Estatica) => !s.p && !s.r && !s.kw && !s.habil && s.pBase === undefined ? s : { modo: s.modo, afeta: s.afeta, tipo: s.tipo, sub: s.sub, tiraTipo: s.tiraTipo, se: s.se, ...(Number.isInteger(s.pBase) ? { pt: [s.pBase, s.rBase] } : {}) }))); return l as any[]; };   // pBase/rBase: 7b junto do tipo ("is a 7/7 Dragon God creature", Grand Master of Flowers)
+export const tipoEste = (d: Dado): any[] => { let l: any[] | undefined = TIPO_ESTE.get(d); if (!l) TIPO_ESTE.set(d, (l = (d.est || []).filter((s: Estatica) => s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo || s.subDe))
+  .map((s: Estatica) => !s.p && !s.r && !s.kw && !s.habil && s.pBase === undefined ? s : { modo: s.modo, afeta: s.afeta, tipo: s.tipo, sub: s.sub, subDe: s.subDe, tiraTipo: s.tiraTipo, se: s.se, ...(Number.isInteger(s.pBase) ? { pt: [s.pBase, s.rBase] } : {}) }))); return l as any[]; };   // pBase/rBase: 7b junto do tipo ("is a 7/7 Dragon God creature", Grand Master of Flowers)
 const TIPO_EQUIP = new WeakMap<object, any[]>();   // a parte de tipo/P-R base das estáticas da 'equipada' (estaticas.ts equipTipo)
 export const tipoEquip = (d: Dado): any[] => { let l: any[] | undefined = TIPO_EQUIP.get(d); if (!l) TIPO_EQUIP.set(d, (l = (d.est || []).flatMap((s: Estatica) => M.estTipoEquipOk(s) ? [equipTipo(s)] : M.morfoEquip(s)))); return l as any[]; };
 const SUB_TERRA = new Set(['Plains', 'Island', 'Swamp', 'Mountain', 'Forest', 'Desert', 'Gate', 'Lair', 'Locus', 'Mine', 'Power-Plant', 'Tower', "Urza's", 'Cave', 'Sphere', 'Town']);   // CR 205.3i

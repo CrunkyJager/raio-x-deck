@@ -93,5 +93,8 @@ export const mana = (e: EstadoTeste, nome: string) => respE(e, o => o.a === 'man
 export const terrenos = (n: number, j = 0, t = 'Mountain') => Array(n).fill(0).map(() => [j, t]);
 /** a mágica `n` aparece para conjurar (o motor acha como pagar com o que está no campo) */
 export const podeConjurar = (e: EstadoTeste, n: string) => { if (!e.perg && !e.fim) M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); };
+/** a mágica `n` está entre as opções de j AGORA, sem avançar: o podeConjurar sem pergunta avança, e sem jogada a prioridade passa
+ *  sozinha (117.3d) até o próximo passo/turno, onde a condição do turno já mudou ("if you played a land this turn": River of Tears) */
+export const podeConjurarAgora = (e: EstadoTeste, n: string, j = 0) => M.opcoesPrioridade(e, j).some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n);
 /** passa a prioridade até chegar no passo (para nele) */
 export const passarAte = (e: EstadoTeste, passo: string) => { let g = 0; while (e.turno.passo !== passo && !e.fim) { const pr = (x: Estado) => x.turno.passo === passo; M.avancar(e, pr); if (e.perg && e.perg.tipo === 'acao') M.responder(e, 0, pr); if (++g > 500) throw new Error('não chegou em ' + passo); } };

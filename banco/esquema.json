@@ -4351,6 +4351,16 @@
           },
           "description": "continuo: perde estes tipos (deus com devoção baixa)"
         },
+        "subDe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["f"],
+          "properties": {
+            "f": { "$ref": "#/$defs/filtro" },
+            "junta": { "enum": ["ultimo"] }
+          },
+          "description": "continuo afeta 'este' (camada 4, 613.1d; 205.3): ganha os tipos de criatura dos objetos que batem f, além dos seus; junta 'ultimo': só os do de ts mais novo (\"creature types of the last creature card exiled with it. It's still a Shapeshifter\", Duplicant)"
+        },
         "tiraKw": {
           "type": "array",
           "items": {

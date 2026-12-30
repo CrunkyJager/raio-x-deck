@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova72.test.ts — EXARCH nuvem 30/12: ângulos que faltavam nas provas das cartas consertadas.
 // O esperado vem do texto Oracle, nunca do que o motor devolve.
-import { prova, reprovada, cena, M, ok, igual, respE, naZona, noCampo, resolveTudo, objN, terrenos, mais1, podeConjurar, conj, andaAte } from './ajuda';
+import { prova, cena, M, ok, igual, respE, naZona, noCampo, resolveTudo, objN, terrenos, mais1, podeConjurar, podeConjurarAgora, conj, andaAte } from './ajuda';
 
 // ── Talion: 3 jogadores; poder/resistência (não só VM); só uma perda por mágica ──
 const TA = 'Talion, the Kindly Lord';
@@ -63,10 +63,11 @@ prova('River of Tears', 'sem terreno jogado (o terreno já estava no campo): dá
   ok(podeConjurar(cena({ campo: [[0, 'River of Tears'], [0, 'Swamp']], mao: [[0, 'Opt']] }), 'Opt'), '{U}');
   ok(!podeConjurar(cena({ campo: [[0, 'River of Tears']], mao: [[0, 'Vampiric Tutor']] }), 'Vampiric Tutor'), 'sem {B}');
 });
-reprovada('River of Tears', 'jogou o terreno: o Rio dá {B} em vez de {U} (não os dois): com o Rio e o Wastes não se conjura Opt {U}', 'o motor conjura Opt {U} com o Rio depois de jogar terreno (a conta de mana ainda deixa o {U} sair; o {B} "em vez" não é exclusivo)', () => {
+// 30/12 (WRAITHSEER): o motor já dava só {B}; o caso avançava (sem jogada a prioridade passa sozinha) e lia a Opt no turno seguinte
+prova('River of Tears', 'jogou o terreno: o Rio dá {B} em vez de {U} (não os dois): com o Rio e o Wastes não se conjura Opt {U}', () => {
   const e = cena({ campo: [[0, 'River of Tears']], mao: [[0, 'Wastes'], [0, 'Opt']] }); M.avancar(e);
-  M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Wastes'), () => true); if (!e.perg) M.avancar(e);
-  ok(!podeConjurar(e, 'Opt'), 'sem {U}');
+  M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Wastes'), () => true);
+  ok(!podeConjurarAgora(e, 'Opt'), 'sem {U}');
 });
 
 // ── Semester's End: zero alvos ("any number"); criatura que já tinha marcador volta só com o novo ──
@@ -184,7 +185,7 @@ prova(PH, 'o jogador 1 encantado em jogo de 3: o Arena dele dispara 2 vezes no t
 
 // ── Duplicant: tipos de criatura do card exilado ──
 const DU = 'Duplicant';
-reprovada(DU, 'exila a Serra Angel (Angel): o Duplicant tem os tipos de criatura Angel e segue Shapeshifter ("creature types of the last creature card exiled")', 'a falta continua: o formato não copia subtipos de outro objeto (banco/cartas/duplicant.json, campo falta); o Duplicant fica só Shapeshifter', () => {
+prova(DU, 'exila a Serra Angel (Angel): o Duplicant tem os tipos de criatura Angel e segue Shapeshifter ("creature types of the last creature card exiled")', () => {
   const e = cena({ campo: [...terrenos(6, 0, 'Mountain'), [1, 'Serra Angel']] as [number, string][], mao: [[0, DU]] }); M.avancar(e);
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === DU);
   resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Serra Angel') : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);

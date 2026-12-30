@@ -1,7 +1,7 @@
 // src/motor/estado/dados.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Ctx, type Dado, type Estado, type Estatica, type Obj, type PalavraChave, type Quantidade, type Ref } from '../nucleo';
 import { ANEL_LEND, CORES, NADA, TRAVA, afeta, animFonteOk, comEscolhido, comKw, comNivel, comProto, comTexto, comoAura, corEst, corM, kwEscolhido, misto, semCriatura, semHab, tipoEquip, tipoEste, tipoFiltro } from './base';
-import { ptBase, ptFiltroOk } from './pt-base'; import { comComandantes } from './do-comandante';
+import { ptBase, ptFiltroOk } from './pt-base'; import { comComandantes } from './do-comandante'; import { comSubDe } from './sub-de';
 import { PERDE_OK, comPtTs, corDe, perdaTemp, semCor, semPt, somaTemp } from './estaticas';
 
 export let PARCIAL: { o: any; d: any } | null = null;
@@ -30,7 +30,7 @@ function dadoCampo(e: Estado, o: Obj) {
   const st = TRAVA.lendoTipo ? [] : tipoEste(d), lendo = !TRAVA.lendoTipo;
   if (lendo) TRAVA.lendoTipo++;
   try {
-    for (let s of st) { if ((s.sub || []).includes('escolhido')) { const t = o.escolha && o.escolha.tipo; if (!t) continue; s = comEscolhido(s, t); } if (!s.se || cs(s, { voce: o.ctrl, este: o.id })) L.push([o.ts, s]); }
+    for (let s of st) { if (s.subDe) s = comSubDe(e, s, { voce: o.ctrl, este: o.id }); if ((s.sub || []).includes('escolhido')) { const t = o.escolha && o.escolha.tipo; if (!t) continue; s = comEscolhido(s, t); } if (!s.se || cs(s, { voce: o.ctrl, este: o.id })) L.push([o.ts, s]); }
     if (lendo) for (const id of indice(e).tp) {
       const F = e.objs[id]; if (F && presoA(e, F, o)) for (const s of tipoEquip(M.dadoDe(e, F))) if (!s.se || cs(s, { voce: F.ctrl, este: F.id })) L.push([F.ts, s]);
     }
