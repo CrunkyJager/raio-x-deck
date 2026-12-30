@@ -172,12 +172,11 @@ const usaFoundry = (e: any, exila: string[], alvo: string) => {
   resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === alvo)
     : p.tipo === 'custo' ? (n < exila.length ? p.ops.findIndex((o: any) => o.a === 'exilar' && e.objs[o.id].n === exila[n++]) : p.ops.findIndex((o: any) => o.a === 'parar')) : -1);
 };
-reprovada(FF, 'a soma dos VM exiladas vale: Sol Ring (1) + Mind Stone (2) devolvem um artefato de VM 3 (e até o Sol Ring exilado devolve outro Sol Ring)',
-  'o X sempre vale 0: exiladasCusto lê ctx.exi, mas a habilidade ativada só guarda os ids em pil.mem.exiCusto (pilha.ts:207), então só volta carta de VM 0 — os testes do wraith30-21 só cobrem VM 0 (passam por acaso)', () => {
+prova(FF, 'a soma dos VM exiladas vale: Sol Ring (1) + Mind Stone (2) devolvem um artefato de VM 3 (e até o Sol Ring exilado devolve outro Sol Ring)', () => {
   const e = cena({ campo: [[0, FF], [0, PL], [0, PL], [0, PL], [0, SOL], [0, MS], [0, VC, { zona: 'cemiterio' }]], mao: [A] }); objN(e, 0, FF).doente = false;
   usaFoundry(e, [SOL, MS], VC); ok(noCampo(e, 0).includes(VC), 'o Chimes (VM 3 = 1 + 2) voltou');
 });
-reprovada(FF, 'exilar só o Sol Ring (VM 1) devolve um Sol Ring do cemitério (VM 1 ≤ X = 1)', 'mesmo motivo: X sempre 0', () => {
+prova(FF, 'exilar só o Sol Ring (VM 1) devolve um Sol Ring do cemitério (VM 1 ≤ X = 1)', () => {
   const e = cena({ campo: [[0, FF], [0, PL], [0, PL], [0, PL], [0, SOL], [0, MS], [0, SOL, { zona: 'cemiterio' }]], mao: [A] }); objN(e, 0, FF).doente = false;
   usaFoundry(e, [SOL], SOL); igual(noCampo(e, 0).filter((n: string) => n === SOL).length, 1, 'o Sol Ring do cemitério voltou (o exilado foi embora)');
 });

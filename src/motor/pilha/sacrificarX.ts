@@ -26,7 +26,8 @@ M.sacrificarXAd = (e: Estado, j: number, o: Obj, c: Custo, ask: Responder, fixo?
 };
 // as sacrificadas do custo: as da habilidade/mágica que resolve, ou as da mágica-fonte ainda na pilha (gatilho dela)
 M.sacDoCtx = (e: Estado, ctx: Ctx, de?: string) => { if (de === 'desanexadas') return ctx.desan || [];   // pilha/desanexar.ts
-  if (de === 'exiladasCusto') return ctx.exi || [];   // exiladas no custo (Food Chain; pilha/manaesc.ts)
+  // exiladas no custo: LKI na mana (Food Chain; pilha/manaesc.ts) ou ids em pil.mem.exiCusto na ativada da pilha (Fabrication Foundry)
+  if (de === 'exiladasCusto') return ctx.exi || ((ctx as any).exiCusto || []).map((id: number) => M.lkiDe(e, e.objs[id])).filter(Boolean);
   const S = e.objs[ctx.este]; return ctx.sac || (S && S.zona === 'pilha' && !S.hab && S.pil && S.pil.sac) || []; };
 // agente: sacrifica só fichas, sem deixar a vida abaixo de 6 (cada cópia do Plumb perde 1)
 M.xSacrificio = (e: Estado, j: number, ops: { v: number }[], id: number) => {
