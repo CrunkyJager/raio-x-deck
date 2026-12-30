@@ -98,7 +98,7 @@ prova('Omnath, Locus of the Void', 'terreno que entra sob controle do oponente n
   M.esvaziarReservas(e); igual(e.jogs[1].reserva.G || 0, 0, 'a dele esvazia (o Omnath é só meu)'); igual(e.jogs[1].reserva.C || 0, 0);
 });
 
-// ---------- Vraska the Unseen: +1 reprovado (reaberta) ----------
+// ---------- Vraska the Unseen: +1 consertado no v0.361; provas em mesa-farseer31 e mesa-wraith30-17 ----------
 
 // ---------- Lavaclaw Reaches / Wandering Fumarole: a animação e a ativada acabam no fim do turno ----------
 const nAtv = (e: any, n: string) => { if (!e.perg) M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'ativar' && e.objs[o.id].n === n).length; };
