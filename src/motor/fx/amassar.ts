@@ -4,6 +4,16 @@
 import { M, type Ctx, type Efeito, type Estado, type Manipulador } from '../nucleo';
 import { H, qtdDe } from '../efeitos';
 
+// o molde da ficha que a ação "empower [tipo]" cria (texto de lembrete do Oracle, igual em todas as cartas que fortalecem)
+const MOLDE_FORTALECER: Record<string, { cores: string; atv: any[] }> = {
+  Jace: { cores: 'U', atv: [
+    { custo: {}, lealdade: -1, fx: [{ op: 'vigiar', quem: 'voce', qtd: 1 }] },
+    { custo: {}, lealdade: -3, fx: [{ op: 'comprar', quem: 'voce', qtd: 1 }] },
+  ] },
+};
+const fichaFortalecer = (sub: string) => { const m = MOLDE_FORTALECER[sub], atv = m ? { atv: structuredClone(m.atv) } : {};
+  return { n: sub, tipos: ['Planeswalker'], super: ['Legendary'], sub: [sub], cores: m ? m.cores : '', ...atv }; };
+
 Object.assign(H, {
   // CR 701.47: amassar [tipo] N. Sem Armada (criatura Army) sua, cria uma ficha 0/0 preta [tipo] Army; depois escolhe
   // uma Armada sua (a maior), põe N marcadores +1/+1 e, se não for do [tipo], ela passa a ser também (701.47a).
@@ -26,8 +36,9 @@ Object.assign(H, {
     },
   },
   // "fortalecer [tipo] N" (Jace: Way of the Pyromancer, Theorist's Sanctum, Jace, Reality Sculptor): põe N marcadores de
-  // lealdade numa ficha planeswalker [tipo] sua; sem nenhuma, cria antes uma ficha planeswalker lendária [tipo] incolor com
-  // lealdade 0 (os marcadores entram antes das ações de estado, 704.5i não a mata). Mesma forma do amassar (701.47).
+  // lealdade numa ficha planeswalker [tipo] sua; sem nenhuma, cria antes a ficha planeswalker [tipo] da ação (fichaFortalecer:
+  // a Jace é azul com "[−1]: Surveil 1" e "[−3]: Draw a card."; tipo sem molde: incolor e sem habilidades) com lealdade 0
+  // (os marcadores entram antes das ações de estado, 704.5i não a mata). Mesma forma do amassar (701.47).
   fortalecer: {
     campos: ['sub'],
     ok: f => (f.quem === undefined || f.quem === 'voce') && Array.isArray(f.sub) && f.sub.length === 1 && typeof f.sub[0] === 'string' && f.em === undefined,
@@ -35,7 +46,7 @@ Object.assign(H, {
       const q = qtdDe(e, f.qtd, ctx), j = ctx.voce, sub = (f.sub as string[])[0];
       const minhas = () => e.campo.map(id => e.objs[id]).filter(o => o.ctrl === j && o.ficha && M.temTipo(e, o, 'Planeswalker')
         && (M.dadoDe(e, o).sub || []).includes(sub));
-      if (!minhas().length) M.criarFichas(e, j, { n: sub, tipos: ['Planeswalker'], super: ['Legendary'], sub: [sub], cores: '' }, 1);
+      if (!minhas().length) M.criarFichas(e, j, fichaFortalecer(sub), 1);
       const a = minhas().sort((x, y) => (y.marc.loyalty || 0) - (x.marc.loyalty || 0))[0];
       if (!a) return;
       if (q > 0) M.porMarcadores(e, a, 'loyalty', q);

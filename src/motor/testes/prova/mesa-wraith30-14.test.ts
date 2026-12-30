@@ -37,3 +37,26 @@ prova('Foot Chopper', 'Hill Giant 3/3 equipado bate no jogador: sacrifico e comp
   const n0 = mao(f); ate(f, 'atacar'); atacaCom(f, n); fecha(f, 'atacar'); andaAte(f, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : sim(p));
   igual(vida(f, 1), 39); igual(mao(f), n0 + 1, 'uma carta (poder 1)');
 });
+
+// ───────── Família 2: a ficha do "fortalecer Jace" (empower)
+prova('Way of the Necromancer', 'regra: fortalecer Jace sem Jace ficha cria a ficha AZUL lendária Jace com [−1]: Surveil 1 e [−3]: Draw a card; com uma, só põe lealdade', () => {
+  const e = cena({ campo: [[0, GB]], mao: [A] }); const ctx = ctxDe();
+  M.executar(e, { op: 'fortalecer', quem: 'voce', sub: ['Jace'], qtd: 4 }, ctx, () => ({ a: 'nao' })); const j = jaces(e);
+  igual(j.length, 1); ok(cor(e, j[0]).includes('U'), 'azul'); ok((M.dadoDe(e, j[0]).super || []).includes('Legendary')); igual(leal(j[0]), 4);
+  const atv = M.dadoDe(e, j[0]).atv || []; igual(atv.map((a: any) => a.lealdade), [-1, -3], 'as duas habilidades'); igual(atv.map((a: any) => a.fx[0].op), ['vigiar', 'comprar']);
+  M.executar(e, { op: 'fortalecer', quem: 'voce', sub: ['Jace'], qtd: 2 }, ctx, () => ({ a: 'nao' })); igual(jaces(e).length, 1, 'não cria outra'); igual(leal(jaces(e)[0]), 6);
+});
+prova('Way of the Necromancer', 'a ficha Jace (2 de lealdade) usa o −1: vigio 1 e fica com 1; o −3 não cabe em 2', () => {
+  const e = cena({ campo: [[0, SW], [0, WA]], mao: [[0, 'Way of the Necromancer'], A] }); joga(e, 'Way of the Necromancer'); const j = jaces(e)[0];
+  ok(cor(e, j).includes('U'), 'azul'); igual(leal(j), 2); e.perg = null; M.avancar(e);
+  const ops = e.perg.ops.filter((o: any) => o.a === 'ativar' && o.id === j.id); igual(ops.length, 1, 'só o −1 (o −3 pede 3): ' + JSON.stringify(ops));
+  let vigiou = false; ativa(e, 'Jace', 0); resolveTudo(e, (p: any) => { if (p.tipo === 'vigiar') { vigiou = true; return p.ops.findIndex((o: any) => o.a === 'cemiterio'); } return -1; });
+  ok(vigiou, 'vigiar 1'); igual(leal(j), 1); igual(naZona(e, 0, 'cemiterio').length, 1, 'a carta vigiada foi ao cemitério');
+});
+prova('Way of the Necromancer', 'com 4 de lealdade (Way of the Pyromancer + Way of the Necromancer) o −3 compra uma carta', () => {
+  const e = cena({ campo: [[0, SW], [0, SW], [0, MT], [0, MT]], mao: [[0, 'Way of the Necromancer'], [0, 'Way of the Pyromancer'], A] });
+  joga(e, 'Way of the Pyromancer'); joga(e, 'Way of the Necromancer'); igual(jaces(e).length, 1, 'uma só ficha Jace'); const j = jaces(e)[0]; igual(leal(j), 4);
+  e.perg = null; M.avancar(e); const at = M.dadoDe(e, j).atv || []; const ops = e.perg.ops.filter((o: any) => o.a === 'ativar' && o.id === j.id);
+  const k = ops.findIndex((o: any) => at[o.k] && at[o.k].lealdade === -3); ok(k >= 0, 'o −3 oferecido: ' + JSON.stringify(ops)); const m0 = mao(e);
+  ativa(e, 'Jace', k); resolveTudo(e); igual(mao(e), m0 + 1, 'comprou uma'); igual(leal(j), 1, '4 − 3');
+});

@@ -355,8 +355,7 @@ prova('Way of the Necromancer', '{1}{B} encantamento lendário; ao entrar cria a
   ok(!podeConjurar(cena({ campo: T(2, WA), mao: [[0, WN], A] }), WN), 'sem {B}'); const e = cena({ campo: [[0, SW], [0, WA]], mao: [[0, WN], A] }); ok(podeConjurar(e, WN)); joga(e, WN);
   const o = objN(e, 0, WN); ok(tem(e, o, 'Enchantment') && tem(e, o, 'Legendary')); const j = e.campo.map((i: number) => e.objs[i]).filter((x: any) => x.ficha && tem(e, x, 'Planeswalker')); igual(j.length, 1, 'uma ficha Planeswalker'); ok(subs(e, j[0]).includes('Jace')); igual(leal(j[0]), 2, 'lealdade 2');
 });
-reprovada('Way of the Necromancer', 'a ficha Jace é AZUL e tem as habilidades [−1]: vigiar 1 e [−3]: comprar uma carta',
-  'a ficha Jace sai incolor e sem habilidades (fortalecer cria só lealdade, fx/amassar.ts); o Oracle pede planeswalker azul com −1 vigiar 1 e −3 comprar', () => {
+prova('Way of the Necromancer', 'a ficha Jace é AZUL e tem as habilidades [−1]: vigiar 1 e [−3]: comprar uma carta', () => {
   const e = cena({ campo: [[0, SW], [0, WA]], mao: [[0, WN], A] }); joga(e, WN); const j = e.campo.map((i: number) => e.objs[i]).find((x: any) => x.ficha && tem(e, x, 'Planeswalker')); ok(cor(e, j).includes('U'), 'azul'); e.perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].ficha), '−1 vigiar oferecido');
 });
 prova('Way of the Necromancer', 'com um Jace que NÃO é ficha em campo (Jace, Arcane Strategist) cria mesmo assim a ficha: o Jace de verdade não ganha marcadores', () => {
