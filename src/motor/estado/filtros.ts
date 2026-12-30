@@ -115,6 +115,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
 // com milhares de Goblins atacando, cada pergunta varria a lista inteira (Shared Animosity contava O(n²) por gatilho)
 const ATK_SET = new WeakMap<any[], { n: number; s: Set<string> }>();
 M.atacando = (e: Estado, o: Obj) => {
+  if ((o as any).atkLKI !== undefined) return (o as any).atkLKI;   // a foto de quem saiu do campo (estado/zonas.ts, 603.10a)
   const C = e.turno.combate; if (!C) return false;
   const l = C.atk || []; if (!l.length) return false;
   let c = ATK_SET.get(l); if (!c || c.n !== l.length) ATK_SET.set(l, c = { n: l.length, s: new Set(l.map((r: Atacante) => r.id + ':' + r.ts)) });
@@ -270,7 +271,8 @@ M.condicao = (e, se, ctx) => {
   if (se.esteEm) { const E = e.objs[ctx.este]; if (!E || !se.esteEm.includes(E.zona)) return false; }   // "as long as this is in your graveyard" (Anger, Wonder)
   if (se.objBate) {                                                 // o objeto (este, doEvento, equipada, criadas, alvo) bate no filtro? nao: o contrário
     // doEvento que saiu do campo: como estava ao sair (LKI, 603.10a — "criatura sem voar morre" olha o marcador que ela tinha)
-    const lki = se.objBate.em === 'doEvento' && ctx.ev && ctx.ev.snap && ctx.ev.de === 'campo' ? [ctx.ev.snap] : M.antesDe(ctx, se.objBate.em, e);
+    const lki = se.objBate.em === 'doEvento' && ctx.ev && ctx.ev.snap && ctx.ev.de === 'campo' ? [ctx.ev.snap]
+      : (se.objBate.em === 'doEvento' && M.fotoCombate(e, ctx.ev)) || M.antesDe(ctx, se.objBate.em, e);   // fotoCombate: leituras.ts
     const naPilha = se.objBate.em === 'doEvento' && ctx.ev && (ctx.ev.ev === 'conjura' || ctx.ev.ev === 'copia');   // a mágica conjurada está na pilha (Boromir, Warden)
     const b = (lki || M.objsDe(e, { em: se.objBate.em, ...(naPilha ? { de: 'pilha' } : {}) }, ctx)).some((o: Obj) => M.bate(e, o, se.objBate.f || {}, ctx));
     if (b === !!se.objBate.nao) return false;

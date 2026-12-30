@@ -105,7 +105,7 @@ prova(GK, 'outra criatura minha que não atacava morre: 1 de dano em cada oponen
   destroi(e, objN(e, 0, GB)); M.avancar(e); resolveTudo(e);
   igual([vida(e, 0), vida(e, 1), vida(e, 2)], [v[0], v[1] - 1, v[2] - 1]); igual(mao(e), m0);
 });
-reprovada(GK, 'outra criatura minha que estava atacando morre: compro uma (sem dano)', 'o motor não guarda "estava atacando" na criatura que morreu (LKI 603.10a): objBate doEvento atacando dá falso e sai 1 de dano no lugar da compra', () => {
+prova(GK, 'outra criatura minha que estava atacando morre: compro uma (sem dano)', () => {
   const e = cena({ campo: [[0, GK], [0, GB], [1, HG]] }); const b = objN(e, 0, GB);
   ate(e, 'atacar'); atacaCom(e, b); fecha(e, 'atacar'); const v1 = vida(e, 1), m0 = mao(e);
   andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === HG) : -1);

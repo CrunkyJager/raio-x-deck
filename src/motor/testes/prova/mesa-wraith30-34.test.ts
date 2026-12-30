@@ -17,3 +17,21 @@ prova('Crystalline Crawler', 'Converge — This creature enters with a +1/+1 cou
   igual(mais1(objN(e, 0, CC)), 4);
 });
 
+// ── família: "if it was attacking" na criatura que saiu (603.10a: a foto guarda o combate; no gatilho pendente vai no combLki) ──
+const GK = 'Garna, Bloodfist of Keld', GB = 'Grizzly Bears', HG = 'Hill Giant', KD = 'Kardur, Doomscourge';
+const vida = (e: any, j: number) => e.jogs[j].vida;
+const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
+const bloqueiaCom = (e: any, n: string) => andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear' && e.objs[o.id].n === n) : -1);
+prova('Regra: estava atacando (LKI)', 'atacante que morre bloqueado conta como atacando para quem o vê sair; sem atacar, não', () => {
+  const e = cena({ campo: [[1, KD], [0, GB], [1, HG]] }); const v0 = vida(e, 0);
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); bloqueiaCom(e, HG);
+  ok(naZona(e, 0, 'cemiterio').includes(GB), 'o Urso morreu bloqueado'); igual(vida(e, 0), v0 - 1, 'Kardur: uma criatura atacante morreu (oponente do Kardur perde 1)');
+  const s = cena({ campo: [[1, KD], [0, GB]] }); const w0 = vida(s, 0);
+  M.executar(s, { op: 'destruir', em: 'este' }, { voce: 0, este: objN(s, 0, GB).id, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' })); M.avancar(s); resolveTudo(s);
+  igual(vida(s, 0), w0, 'fora do combate: não estava atacando');
+});
+prova('Garna, Bloodfist of Keld', 'Whenever another creature you control dies, draw a card if it was attacking (morre bloqueada: compro, sem dano)', () => {
+  const e = cena({ campo: [[0, GK], [0, GB], [1, HG]] });
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); const v1 = vida(e, 1), m0 = mao(e); bloqueiaCom(e, HG);
+  ok(naZona(e, 0, 'cemiterio').includes(GB), 'o Urso morreu'); igual([mao(e), vida(e, 1)], [m0 + 1, v1]);
+});
