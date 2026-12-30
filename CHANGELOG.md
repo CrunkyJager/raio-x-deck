@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.368.0 — 30/12/2026 · Custo alternativo de permanente é escolha, subtipo Time Lord, 4 rodadas de prova de novo
+- Custo alternativo dado por permanente (CR 118.9, 601.2b) é escolha do jogador, não só quando sai mais barato: Fist of Suns.
+- Subtipo composto (Time Lord, CR 205.3m) fica inteiro na linha de tipo: Trenzalore Clocktower.
+- "Pode" decidido pelo jogador alvo (CR 608.2d); dobrar/anular gatilho olha a causa do evento (sair do campo, morrer, CR 700.4).
+- Lotes 138 e 139 provados em jogo (Trenzalore e Fiendlash reprovadas no início; Trenzalore já consertada).
+- Prova de novo pelo EXARCH (reprovas 66 a 70): 59 cartas consertadas PROVADAS; Leyline of Mutation reaberta (não valia para o comandante na zona de comando).
+- Cartas provadas em jogo: 4833/5427 (89,1%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.367.0 — 29/12/2026 · Dia e noite, Karn Liberated recomeça o jogo, Horizon Stone e Forger's Foundry jogam inteiras
 - Dia e noite (CR 726) e diurno/noturno (702.145): Weaver of Blossoms e as outras com Daybound/Nightbound.
 - Recomeçar o jogo (CR 727): o −14 de Karn Liberated.
