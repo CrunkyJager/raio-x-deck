@@ -74,7 +74,7 @@ Object.assign(H, {
       if (f.em === 'este' && f.de) { const o = e.objs[ctx.este]; ids = o && o.zona === f.de && !o.hab ? [o.id] : []; }
       // em alvo com de: o alvo que o efeito anterior acabou de mover para lá ("exile target creature, then return it", Ephemerate; 400.7: objeto novo, achado por ctx.movidos)
       else if (f.de && f.em && typeof f.em === 'object' && Number.isInteger(f.em.alvo)) { const v = objsDe(e, f, ctx).map(o => o.id); ids = [...v, ...((ctx.alvos || [])[f.em.alvo] || []).map((a: AlvoEscolhido) => a.o).filter((id: number) => { const o = e.objs[id]; return o && !v.includes(id) && o.zona === f.de && [...(ctx.movidos || []), ...(ctx.exilados || [])].some((m: Ref) => m.id === id && m.ts === o.ts); })]; }   // exilados: com busca no meio (Sword of Hearth and Home)
-      else if (f.em !== undefined) ids = objsDe(e, f, ctx).map(o => o.id);   // porJogador: fx/porjogador.ts
+      else if (f.em !== undefined) ids = M.escolherEntre(e, ask, f, ctx, objsDe(e, f, ctx).map(o => o.id));   // porJogador: fx/porjogador.ts
       else if (f.porJogador) ids = M.escolherPorJogador(e, ask, f, ctx); else {       // "ponha N cartas da sua mão…" (Brainstorm)
         const j = jogsDe(e, f, ctx)[0]; if (j === undefined) return;
         const z = f.de || f.f.zona || 'mao';

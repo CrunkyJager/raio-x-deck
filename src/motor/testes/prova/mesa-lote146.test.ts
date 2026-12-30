@@ -306,7 +306,7 @@ prova('Vow of Duty', 'na criatura do OPONENTE: 5/5 com vigilância, e ela não p
 prova('Vow of Duty', 'a encantada do oponente também não ataca o meu planeswalker (nenhuma opção de ataque sobra para ela)', () => {
   const e = cena({ campo: [[0, PL], ...T(2, WA), [1, HG], pw('Sorin, Vengeful Bloodlord', 4)], mao: [[0, VD], A] }); encanta(e, HG, 1); const at = atacantesDele(e); ok(!at.includes(HG), 'sem ataque possível: ' + at);
 });
-reprovada('Vow of Duty', 'a restrição é só contra MIM: a minha criatura encantada ataca o oponente normalmente (Urso 4/4 bate 4 e, com vigilância, não vira)', 'o motor trata o naoPodeAtacar da Aura (afeta equipada, contra voce) como "não ataca ninguém": estEste/estDaEquipada em combate.ts ignora o `contra`, então a criatura minha encantada não consegue atacar nem o oponente', () => {
+prova('Vow of Duty', 'a restrição é só contra MIM: a minha criatura encantada ataca o oponente normalmente (Urso 4/4 bate 4 e, com vigilância, não vira)', () => {
   const f = cena({ campo: [[0, PL], ...T(2, WA), [0, GB]], mao: [[0, VD], A] }); encanta(f, GB); forte(f); ataca(f, [GB]); igual(vida(f, 1), 36, 'bateu 4'); ok(!virado(f, GB), 'vigilância: não virou');
 });
 

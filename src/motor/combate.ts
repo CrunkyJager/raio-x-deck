@@ -15,7 +15,7 @@ function estEste(e: Estado, o: Obj, modo: string, seNaoLe: boolean) {
     if (!s.se) return true;
     try { if (M.condicao(e, s.se, { voce: o.ctrl, este: o.id })) return true; } catch (_) { if (seNaoLe) return true; }
   }
-  for (const [F, s] of M.estDaEquipada(e, o, modo)) {                                       // dada por Equipamento/Aura presa a ela
+  for (const [F, s] of M.estDaEquipada(e, o, modo).filter(([, s]: [Obj, Estatica]) => !s.contra)) {   // de Equipamento/Aura presa a ela; contra: naoAtacaEst
     if (!s.se) return true;
     try { if (M.condicao(e, s.se, { voce: F.ctrl, este: F.id })) return true; } catch (_) { if (seNaoLe) return true; }
   }
