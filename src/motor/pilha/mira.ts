@@ -44,6 +44,8 @@ M.gastoPorTipo = (R0: any, resto: any) => ({ coresPagas: [...'WUBRG'].filter(k =
   manaPorTipo: Object.fromEntries([...'WUBRGC'].map(k => [k, R0[k] - resto[k]])) });
 // contagem de este: sem cores = coresPagas (quantas cores); com cores = a mana gasta desses tipos (WUBRG e C), da mágica na pilha ou do LKI
 M.gastoDeEste = (ob: Obj | undefined, L: any, cores?: string) => {
-  if (!cores) return (ob && ob.zona === 'pilha' && ob.coresPagas) || L?.este?.coresPagas || 0;
-  const P = (ob?.zona === 'pilha' && ob.manaPorTipo) || L?.este?.manaPorTipo || {}; return [...cores].reduce((t, k) => t + (P[k] || 0), 0);
+  const viva = ob && (ob.zona === 'pilha' || ob.zona === 'campo');   // campo: a permanente que veio da mágica (estado/zonas.ts)
+  if (!cores) return (viva && ob.coresPagas) || L?.este?.coresPagas || 0;
+  const P = (viva && ob.manaPorTipo) || L?.este?.manaPorTipo || {};
+  return [...cores].reduce((t, k) => t + (P[k] || 0), 0);
 };

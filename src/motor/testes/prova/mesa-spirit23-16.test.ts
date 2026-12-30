@@ -33,7 +33,7 @@ prova(AE, 'controle: sem o Archetype o Urso não tem hexproof e o Bogle tem', ()
 
 // ── Wash Away ──
 const WA = 'Wash Away', MD = 'Storm Crow';
-reprovada(WA, 'Cleave {1}{U}{U}: sem os colchetes anula a mágica conjurada da mão (Storm Crow do oponente não entra)', 'o motor só oferece custo alternativo de mana mais barato que o normal (pilha/conjurar.ts altInfo): o cleave {1}{U}{U} nunca aparece', () => {
+prova(WA, 'Cleave {1}{U}{U}: sem os colchetes anula a mágica conjurada da mão (Storm Crow do oponente não entra)', () => {
   const e = cena({ campo: terrenos(3, 0, IS), mao: [[0, WA]] }); oponenteConjura(e, MD, 2);
   jogaCusto(e, WA, false); ok(!noCampo(e, 1).includes(MD), 'não entrou'); ok(naZona(e, 1, 'cemiterio').includes(MD), 'no cemitério');
 });

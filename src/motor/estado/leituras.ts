@@ -6,8 +6,13 @@ import { afeta } from './base';
 import { PERDE_OK } from './estaticas';
 
 /** o objeto está bloqueando neste combate (509.1h; quem saiu do campo saiu do combate, 506.4) */
-M.bloqueando = (e: Estado, o: Obj) => (e.turno.combate?.atk || []).some((r: Atacante) => r.bloq.some((b: Ref) => b.id === o.id && b.ts === o.ts));
+M.bloqueando = (e: Estado, o: Obj) => (o as any).bloqLKI ??   // bloqLKI: a foto de quem saiu (zonas.ts)
+  (e.turno.combate?.atk || []).some((r: Atacante) => r.bloq.some((b: Ref) => b.id === o.id && b.ts === o.ts));
 /** "attacking or blocking creature" (Eiganjo): filtro atacando 'ouBloqueando' */
+// gatilho pendente de quem saiu do campo: o snap some; "if it was attacking" (Garna) vem do
+// combLki (gatilhos.ts, 603.10a)
+M.fotoCombate = (e: Estado, ev: any) => ev && !ev.snap && ev.combLki && e.objs[ev.id]
+  ? [{ ...e.objs[ev.id], atkLKI: !!ev.combLki.atk, bloqLKI: !!ev.combLki.bloq }] : null;
 M.atacaOuBloqueia = (e: Estado, o: Obj) => M.atacando(e, o) || M.bloqueando(e, o);
 /** "spell or ability with a single target" (Redirect Lightning, Bolt Bend; 115.7): um alvo só (objeto ou jogador) */
 /** "cards in your hand drawn this turn" (Sylvan Library): comprada neste turno e ainda o mesmo objeto (o.compT, gravado em M.comprar) */
