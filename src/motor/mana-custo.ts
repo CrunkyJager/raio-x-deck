@@ -27,7 +27,19 @@ const quantos = (o: Obj, a: Ativada): number[] => {
   return r;
 };
 /** pacotes de uma fonte com o número de marcadores tirados de cada um (tir[i] vai junto com pac[i] ao pagar) */
-M.pacotesFonte = (e: Estado, o: Obj, a: Ativada, ctx: any = {}): { pac: Mana[] | null; tir: number[] } => {
+// "Tap X untapped tokens you control: Add X mana" (Hazel of the Rootbloom, 107.3a/605.3): virarOutros com qtd 'X' na mana.
+// Quem paga escolhe o X (de 1 até as candidatas livres): um pacote por X, como o "any number" de marcadores; vx[i] diz quantas vira.
+M.qtdVirMin = (c: Custo) => c.virarOutros.qtd === 'X' ? 1 : (c.virarOutros.qtd || 1);
+const pacotesVirX = (e: Estado, o: Obj, a: Ativada, ctx: any) => {
+  const pac: Mana[] = [], tir: number[] = [], vx: number[] = [], n = M.virMana(e, o, a.custo).length;
+  for (let x = n; x >= 1; x--) {   // do maior ao menor: o plano prefere o primeiro que cobre
+    const p = M.pacotesDe(e, o, a, { ...ctx, x }); if (!p) return { pac: null, tir: [], vx: [] };
+    for (const y of p) { pac.push(y); tir.push(0); vx.push(x); }
+  }
+  return { pac, tir, vx };
+};
+M.pacotesFonte = (e: Estado, o: Obj, a: Ativada, ctx: any = {}): { pac: Mana[] | null; tir: number[]; vx?: number[] } => {
+  if (a.custo && a.custo.virarOutros && a.custo.virarOutros.qtd === 'X') return pacotesVirX(e, o, a, ctx);
   const qs = quantos(o, a);
   if (qs.length === 1) return { pac: M.pacotesDe(e, o, a, { ...ctx, tirados: qs[0] }), tir: qs.map(() => qs[0]) };   // a mesma lista: escolha k
   const pac: Mana[] = [], tir: number[] = [];

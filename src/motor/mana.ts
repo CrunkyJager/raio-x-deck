@@ -132,7 +132,8 @@ M.pacotesDe = (e: Estado, o: Obj, atv: Ativada, ctx: any = {}) => {
 // descartarMao: fora do soVirar (LED); exilarEste/tirarMarcador: da própria fonte (mana-custo.ts)
 const CUSTO_OK = new Set(['virar', 'mana', 'sacrificar', 'vida', 'virarOutros', 'moer', 'descartarMao', 'exilarEste', 'tirarMarcador']);
 M.custoManaOk = (c: Custo) => Object.keys(c || {}).every(k => CUSTO_OK.has(k)) && (!c.sacrificar || M.sacManaOk(c.sacrificar))
-  && (!c.virarOutros || (M.custoSuportado({ virarOutros: c.virarOutros }) && c.virarOutros.qtd !== 'X')) && M.custoDaFonteOk(c);   // X: Hazel (falta)
+  && (!c.virarOutros || (M.custoSuportado({ virarOutros: c.virarOutros }) && (c.virarOutros.qtd !== 'X' || !c.tirarMarcador)))
+  && M.custoDaFonteOk(c);   // X: Hazel (mana-custo.ts)
 const virMana = M.virMana = (e: Estado, o: Obj, c: Custo) => M.candVir(e, o.ctrl, c, o.id).filter((x: Obj) => !M.atvDe(e, x).some(a => a.deMana))
   .sort((a: Obj, b: Obj) => M.pesoVir(e, a) - M.pesoVir(e, b));
 M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
@@ -140,13 +141,14 @@ M.podeCustoAtv = (e: Estado, o: Obj, c: Custo) => {
   if (c.virar && (o.virada || M.enjooAtv(e, o))) return false;   // CR 302.6, 702.10
   if (c.vida && (typeof c.vida !== 'number' || e.jogs[o.ctrl].vida < c.vida || M.vidaFixa(e, o.ctrl))) return false; // CR 119.4, 119.8
   if (c.mana && !M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana)) return false;
-  if (c.virarOutros && virMana(e, o, c).length < (c.virarOutros.qtd || 1)) return false;   // 302.6 não vale: não é o {T} delas
+  if (c.virarOutros && virMana(e, o, c).length < M.qtdVirMin(c)) return false;   // 302.6 não vale: não é o {T} delas
   if (c.moer && e.jogs[o.ctrl].zonas.grimorio.length < c.moer) return false;   // "Mill a card" como custo (Millikin): sem carta, não paga
   if (c.sacrificar && c.sacrificar !== 'este' && !M.candSacMana(e, o, c).length) return false;   // Goose sem Comida (mana-sac.ts)
   return M.podeCustoDaFonte(e, o, c);
 };
-const pagarCustoAtv = (e: Estado, o: Obj, c: Custo, tir: number) => {
-  if (c.virarOutros) for (const x of virMana(e, o, c).slice(0, c.virarOutros.qtd || 1)) M.viraPara(e, x, o);
+const pagarCustoAtv = (e: Estado, o: Obj, c: Custo, tir: number, vx?: number) => {
+  const nv = c.virarOutros && (vx ?? M.qtdVirMin(c)), vs = c.virarOutros ? virMana(e, o, c).slice(0, nv) : [];   // vx: o X (Hazel)
+  if (c.virarOutros && vs.length < nv) throw new Error('mana ilegal: ' + o.n); for (const x of vs) M.viraPara(e, x, o);
   if (c.virar) { e.viraMana = o.id; M.virarObj(e, o); e.viraMana = null; }   // o evento vira vê que é para mana (Forbidden Orchard)
   if (c.mana) e.jogs[o.ctrl].reserva = M.pagarDaReserva(e.jogs[o.ctrl].reserva, c.mana).resto;
   if (c.vida) M.perderVida(e, o.ctrl, c.vida, { pago: true });
@@ -203,7 +205,7 @@ M.ativarMana = (e: Estado, j: number, id: number, k: number, escolha = 0, para: 
   const o = e.objs[id], a = M.atvDe(e, o)[k];
   if (o.ctrl !== j || !a.deMana || !M.podeCustoAtv(e, o, a.custo)) throw new Error('mana ilegal: ' + o.n);
   const pf = M.pacotesFonte(e, o, a, { para }), p = pf.pac[escolha], org = M.tiposOrigem(e, o);
-  M.anotarAtivada(e, j, o); pagarCustoAtv(e, o, a.custo, pf.tir[escolha]);
+  M.anotarAtivada(e, j, o); pagarCustoAtv(e, o, a.custo, pf.tir[escolha], pf.vx && pf.vx[escolha]);
   M.anotaOrigem(e, j, org, p);
   if (a.limite === 'umaPorTurno') o.usos = { ...o.usos, [k]: e.turno.n };   // objeto novo: a simulação não suja o original
   const R = e.jogs[j].reserva; for (const c in p) R[c] = (R[c] || 0) + p[c];   // + nW… (semGenerico)

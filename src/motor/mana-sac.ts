@@ -25,8 +25,9 @@ M.candSacMana = (e: Estado, o: Obj, c: Custo) => M.objetosQue(e, { ...(c.sacrifi
 M.reservaSac = (e: Estado, o: Obj, c: Custo, usados: Set<number>) => {
   const pega: number[] = [];
   if (c.virarOutros) {
-    const xs = M.virMana(e, o, c).filter((y: Obj) => !usados.has(y.id)).slice(0, c.virarOutros.qtd || 1);
-    if (xs.length < (c.virarOutros.qtd || 1)) return false;
+    const livres = M.virMana(e, o, c).filter((y: Obj) => !usados.has(y.id));
+    const xs = c.virarOutros.qtd === 'X' ? livres : livres.slice(0, M.qtdVirMin(c));   // X: reserva todas (Hazel)
+    if (xs.length < M.qtdVirMin(c)) return false;
     pega.push(...xs.map((y: Obj) => y.id));
   }
   if (c.sacrificar && c.sacrificar !== 'este') {

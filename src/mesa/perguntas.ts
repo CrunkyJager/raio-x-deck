@@ -211,7 +211,7 @@ export function criarPerguntas(s: Sessao, hu: any, foto: (k: number) => void) {
         p.ops.forEach((o: any, k: number) => {
           if (o.a !== 'manaEsc') return;
           const ob = e.objs[o.id], a = M.atvDe(e, ob)[o.k], c = a.custo, pac = (M.pacotesDe(e, ob, a) || []).filter((x: any) => M.somaMana(x) > 0)[o.escolha];
-          const cu = c.sacrificar && c.sacrificar !== 'este' ? ' (sacrifica uma)' : c.tirarMarcador ? ` (tira ${c.tirarMarcador.qtd || 1} marcadores)` : c.exilarEste ? ' (exila da mão)' : '';
+          const cu = o.jog !== undefined ? ` (para ${e.jogs[o.jog].nome})` : c.sacrificar && c.sacrificar !== 'este' ? ' (sacrifica uma)' : c.tirarMarcador ? ` (tira ${c.tirarMarcador.qtd || 1} marcadores)` : c.exilarEste ? ' (exila da mão)' : '';
           ops.push({ v: 'me' + k, n: `${ob.n}${cu} → ${pac ? M.fmtMana(pac).replace(/[WUBRGC]/g, '{$&}') : 'mana'}`, k, a: 'mana' });
         });
         p.ops.forEach((o: any, k: number) => {
