@@ -823,9 +823,15 @@
             },
             {
               "const": "criaturaOuCemiterio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["f"],
+              "properties": { "f": { "$ref": "#/$defs/filtro" } }
             }
           ],
-          "description": "true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)"
+          "description": "{f}: não tem o nome de nenhum objeto que bate em f (\"with a different name than each Aura you control\": Light-Paws); true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)"
         },
         "maiorPoder": {
           "enum": [true, "empate", "doCtrl"],
@@ -2734,7 +2740,7 @@
         },
         "xDe": {
           "$ref": "#/$defs/qtd",
-          "description": "com op escolher o numero: o menor número possível (padrão 0; o maior vem de xAte, padrão 10). \"As this enters, choose a number between 1 and 10\" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)"
+          "description": "com op escolher o numero: o menor número possível (padrão 0; vale também com xAte: Yusri \"between 1 and 5\" = xDe 1, xAte 5; o maior vem de xAte, padrão 10). \"As this enters, choose a number between 1 and 10\" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)"
         },
         "xAte": {
           "$ref": "#/$defs/qtd",
@@ -4072,6 +4078,10 @@
         "comX": {
           "const": true,
           "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
+        },
+        "kwAtv": {
+          "enum": ["ninjutsu", "ciclar", "equipar", "tripular", "eternizar"],
+          "description": "ativa: só a ativada desta palavra-chave (\"Whenever you activate a ninjutsu ability\": Satoru Umezawa; com limite umaPorTurno: \"triggers only once each turn\")"
         },
         "deLealdade": {
           "const": true,

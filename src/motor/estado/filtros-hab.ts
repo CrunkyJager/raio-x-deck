@@ -17,3 +17,17 @@ export function bateHabPt(e: Estado, o: Obj, f: Filtro, d: Dado, ctx?: any): boo
   return true;
 }
 const KW_ATV = new Set(['equipar', 'ciclar', 'tripular', 'desenterrar', 'ninjutsu', 'embalsamar', 'eternizar', 'reconfigurar', 'fortificar', 'transmutar']);
+// a palavra-chave da ativada (702.49 ninjutsu, 702.29 ciclar, 702.6 equipar…): vai no evento 'ativa' e o gatilho filtra por kwAtv
+// ("Whenever you activate a ninjutsu ability": Satoru Umezawa)
+const KW_MARCA: [string, string][] = [['_ninjutsu', 'ninjutsu'], ['_ciclar', 'ciclar'], ['_equipar', 'equipar'],
+  ['_tripular', 'tripular'], ['_eternizar', 'eternizar']];
+M.kwDaAtivada = (a: any): string | undefined => (KW_MARCA.find(([m]) => a && a[m]) || [])[1];
+// nome único: true = "doesn't have the same name as another permanent you control" (Yenna); 'criaturaOuCemiterio' =
+// "… as another creature you control or a creature card in your graveyard" (Guardian Project);
+// {f}: "with a different name than each Aura you control" (Light-Paws) — não tem o nome de nenhum outro que bate em f
+M.nomeUnicoOk = (e: Estado, o: Obj, nu: any, ctx: any): boolean => {
+  if (typeof nu === 'object') return !M.objetosQue(e, nu.f, ctx).some((x: Obj) => x.id !== o.id && x.n === o.n);
+  const nm = o.n, voce = ctx.voce, J = e.jogs[voce], cr = nu === 'criaturaOuCemiterio';
+  if (e.campo.some(id => id !== o.id && e.objs[id].ctrl === voce && e.objs[id].n === nm && (!cr || M.temTipo(e, e.objs[id], 'Creature')))) return false;
+  return !(cr && J && J.zonas.cemiterio.some(id => id !== o.id && e.objs[id].n === nm && M.temTipo(e, e.objs[id], 'Creature')));
+};

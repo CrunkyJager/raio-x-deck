@@ -7,7 +7,7 @@ import './gatilhos-kw';
 
 const EV_OK = new Set(['estado', 'mentora', 'rolaDado', 'ganhaMoeda', 'perdeMoeda', 'videncia', 'videnciaFundo', 'vigia', 'videnciaOuVigia', 'viraParaMana', 'tripulada', 'desanexa', 'danoPrevenido', 'gasta', 'destranca', 'destrancaTotal', 'viradaParaCima', 'entra', 'morre', 'sai', 'vaiCemiterio', 'ataca', 'atacantesDeclarados', 'atacaJogador', 'reflexo', 'bloqueia', 'naoBloqueada', 'dano',
   'conjura', 'fase', 'compra', 'crime', 'ganhaVida', 'perdeVida', 'perdeJogo', 'alvoDe', 'descarta', 'capitulo', 'nivel', 'sala', 'completaMasmorra', 'tomaIniciativa', 'danoUmaVez', 'cicla', 'desvira', 'jogaTerreno', 'prolifera', 'marcadorPosto', 'marcadorTirado', 'sacrificado', 'saiCemiterio', 'moe', 'fichaCriada', 'vira', 'explora', 'ficaMonstruosa', 'portador', 'ativa', 'disparaAtacando', 'procura', 'bloqueada', 'anula', 'vaiExilio']);
-const CAMPOS_OK = new Set(['sozinha', 'herdaAlvos', 'cadaBloqueada', 'naoJogado', 'deLealdade', 'defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porFonte', 'porOponente', 'resolveSemAlvo', 'excesso']);
+const CAMPOS_OK = new Set(['sozinha', 'herdaAlvos', 'cadaBloqueada', 'naoJogado', 'deLealdade', 'defensor', 'naoPorEste', 'ouConjurada', 'comManaDe', 'ev', 'juntaJogadores', 'porVoce', 'fx', 'quem', 'alvos', 'se', 'zonaAtiva', 'jog', 'passo', 'deQuem', 'aJogador', 'jogAlvo', 'combate', 'por', 'grupo', 'n', 'talvez', 'limite', 'aOponente', 'de', 'naoDe', 'aJogadorOuPw', 'aJogadorOuBatalha', 'paraZona', 'marc', 'recebe', 'ouCopia', 'primeiraNoTurno', 'naoPrimeira', 'nCompra', 'naoMorre', 'revelaTerreno', 'porAtivada', 'comX', 'porFonte', 'porOponente', 'resolveSemAlvo', 'excesso', 'kwAtv']);
 const SAIDA = new Set(['morre', 'sai', 'vaiCemiterio', 'sacrificado', 'desanexa']);   // sacrificado/desanexa saem do campo: olha para trás (603.10a)
 // CR 104.4b/732: laço obrigatório = empate. Muitos disparos não bastam (Krenko com 700 goblins + Purphoros é finito):
 // passado LACO, cada disparo da mesma habilidade grava a assinatura do estado; laço = a mesma assinatura de novo.
@@ -90,8 +90,9 @@ function bateEv(e: Estado, g: Gatilho, ev: Evento, F: FonteGat): boolean {
     case 'capitulo': return ev.ev === 'capitulo' && ev.id === F.id && ev.ts === F.ts && ev.de < g.n && ev.para >= g.n;   // CR 714.2b
     // masmorras.ts: entrar numa sala (309.4c), completar (309.7), tomar a iniciativa (727.2); jog: de quem (padrão: você)
     case 'sala': case 'completaMasmorra': case 'tomaIniciativa': case 'procura': case 'anula': return ev.ev === g.ev && rj(g.jog || 'voce', ev.j);
-    case 'ativa':   // 602.2 (não de mana); snap: LKI da fonte que o custo sacrificou (Harsh Mentor); {X}; deLealdade: só de lealdade (Rowan's Talent)
-      return ev.ev === 'ativa' && rj(g.jog || 'voce', ev.j) && q(ev.snap || e.objs[ev.id]) && (!g.comX || !!ev.comX) && (!g.deLealdade || !!ev.leal);
+    case 'ativa':   // 602.2 (não de mana); snap: LKI da fonte sacrificada (Harsh Mentor); {X}; deLealdade (Rowan's Talent); kwAtv: ninjutsu… (Satoru)
+      return ev.ev === 'ativa' && rj(g.jog || 'voce', ev.j) && q(ev.snap || e.objs[ev.id]) && (!g.comX || !!ev.comX) && (!g.deLealdade || !!ev.leal)
+        && (!g.kwAtv || ev.kwAtv === g.kwAtv);
     case 'portador': return ev.ev === 'portador' && rj(g.jog || 'voce', ev.j) && q(e.objs[ev.id]);   // 701.54a: "whenever you choose a creature as your Ring-bearer" (mesmo a de antes)
     case 'nivel': return ev.ev === 'nivel' && ev.id === F.id && ev.ts === F.ts && ev.n === g.n;   // CR 716.2b: "quando esta Classe vira nível N"
     case 'fase': return ev.ev === 'fase' && (ev.passo === g.passo || ((g.passo === 'proximaPrincipal' || g.passo === 'cadaPrincipal') && /^principal/.test(ev.passo))) && rj(g.deQuem || 'voce', ev.ativo);
@@ -457,7 +458,6 @@ function ordemIndiferente(e: Estado, ps: Pendente[]) {
     return g.fx.every((fx: Efeito) => ADITIVO(fx) || (MOVE_EV(fx) && p.ev && !fontes.has(p.ev.id)));
   });
 }
-
 // ---------- pôr na pilha (603.3b): ativo primeiro, cada um na ordem que escolher ----------
 M.PROC.gatilhos = (e, P, ask) => {
   const ordem: any[] = []; const n = e.jogs.length;
