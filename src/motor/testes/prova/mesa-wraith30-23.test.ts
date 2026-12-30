@@ -5,7 +5,7 @@
 // Família 2 (prevenção e redireção de dano): o 'depois' da prevenção conhece o evento (em/quem doEvento = a fonte e quem a controla) e pode
 //   causar dano (substdano.ts) — Comeuppance; alvo escolhido pelo controlador de outro alvo (escolheCtrlDe, pilha/escolher.ts) — Mogg Assassin.
 // O esperado vem do texto Oracle. "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, objN, andaAte, ate, fecha, respE, naZona, conj, resolveTudo } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, objN, andaAte, ate, fecha, respE, naZona, conj, resolveTudo } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const GB = 'Grizzly Bears', HG = 'Hill Giant', SA = 'Serra Angel';
@@ -79,7 +79,7 @@ prova(WK, 'o oponente me ataca com Urso e Gigante (a Anjo fica): ele sacrifica u
 });
 
 // ───────── Jeska, Thrice Reborn: lealdade inicial por comandante conjurado, 0 (dano de combate triplicado) e −X ficam para depois
-reprovada('Jeska, Thrice Reborn', 'lealdade inicial, 0 e −X', 'três peças sem ligação com esta família: contagem de comandantes conjurados da zona de comando (903.8) para a lealdade inicial, substituição de dano "triplicado até seu próximo turno" presa à criatura alvo e habilidade −X com até três alvos; fica o falta', () => {});
+// caso antigo de corpo vazio virado (WRAITHSEER nuvem 30/12): provas com cena em mesa-wraith30-36.test.ts
 
 // ───────── Comeuppance: "Prevent all damage that would be dealt this turn to you and planeswalkers you control by sources you don't control.
 // If damage from a creature source is prevented this way, Comeuppance deals that much damage to that creature. If damage from a noncreature

@@ -41,3 +41,30 @@ prova(TZ, '−7: cartas da mão vão para o campo viradas para baixo como criatu
   igual(vs.length, 2, 'as duas cartas'); for (const o of vs) igual([M.poder(e, o), M.resistencia(e, o), M.temTipo(e, o, 'Artifact'), M.temTipo(e, o, 'Creature'), M.temTipo(e, o, 'Land')], [5, 5, true, true, false]);
   igual(T.marc.loyalty, 1, 'lealdade 8 − 7');
 });
+
+// ── família: peças já existentes (o falta estava velho): conta comandanteConjurado na entrada, efeitoTemporario com subst em alvo lembrado, −X ──
+const JK = 'Jeska, Thrice Reborn';
+const ativaJ = (e: any, J: any, leal: any, f: (p: any) => number) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'ativar' && o.id === J.id && M.atvDe(e, J)[o.k ?? o.i]?.lealdade === leal); resolveTudo(e, f); };
+prova('Regra: lealdade inicial contada', 'planeswalker com leal 0 e subst de entrada contada: entra com tantos marcadores quantos o efeito conta', () => {
+  const e = cena({ cmd: [JK], campo: terrenos(3, 0, 'Mountain') }); const J = e.objs[e.jogs[0].cmd[0]];
+  conjura(e, JK); igual([J.zona, J.marc.loyalty], ['campo', 1], 'conjurada da zona de comando uma vez: 1');
+  const s = cena({ cmd: [JK], campo: terrenos(3, 0, 'Mountain') }); const K = s.objs[s.jogs[0].cmd[0]];
+  const G = s.por(0, 'Grizzly Bears', { zona: 'comando' }); G.cmd = true; s.jogs[0].cmd.push(G.id); s.jogs[0].imposto[G.id] = 2;   // parceiro conjurado duas vezes
+  conjura(s, JK); igual(K.marc.loyalty, 3, 'soma de todos os comandantes: 2 do Urso + 1 desta (903.8)');
+});
+prova(JK, 'entra com 1 lealdade por vez que conjurei comandante da zona de comando; sem conjurar do comando (da mão) entra com 0 e morre', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Mountain'), mao: [[0, JK]] }); conjura(e, JK); ok(!noCampo(e, 0).includes(JK), 'nenhum comandante conjurado: 0 de lealdade (704.5i)');
+});
+prova(JK, '0: até meu próximo turno, o dano de combate da criatura alvo a um oponente é triplicado', () => {
+  const e = cena({ campo: [[0, JK, { obj: { marc: { loyalty: 2 } } }], [0, 'Grizzly Bears', { doente: false }], [0, 'Hill Giant', { doente: false }]] }); const J = objN(e, 0, JK);
+  ativaJ(e, J, 0, alvoN(e, 'Grizzly Bears')); ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Grizzly Bears')); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar');
+  andaAte(e, 'principal2'); igual(e.jogs[1].vida, 40 - 6 - 3, 'Urso 2×3 = 6; Hill Giant normal 3');
+});
+prova(JK, '−X: X de dano em cada um de até três alvos', () => {
+  const e = cena({ campo: [[0, JK, { obj: { marc: { loyalty: 3 } } }], [1, 'Grizzly Bears'], [1, 'Hill Giant']] }); const J = objN(e, 0, JK);
+  let k = 0; const quer = [(o: any) => o.jog === 1, (o: any) => o.o !== undefined && e.objs[o.o].n === 'Grizzly Bears', (o: any) => o.a === 'pronto'];
+  const xs: string[] = []; ativaJ(e, J, '-X', (p: any) => { if (p.tipo === 'alvo') return p.ops.findIndex(quer[Math.min(k++, 2)]); if (p.tipo === 'x') { xs.push(p.tipo); return p.ops.findIndex((o: any) => o.v === 2); } return -1; });
+  ok(xs.length === 1, 'perguntou o X');
+  igual([noCampo(e, 1).includes('Grizzly Bears'), e.jogs[1].vida, J.marc.loyalty], [false, 38, 1], 'X = 2 no oponente e no Urso; o Hill Giant não foi alvo; lealdade 3 − 2');
+  ok(noCampo(e, 1).includes('Hill Giant'), 'até três: dois alvos valem');
+});
