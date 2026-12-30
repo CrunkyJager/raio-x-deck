@@ -41,9 +41,10 @@ if (POP) cartas = cartas.filter(c => c.edhrec_rank).sort((a, b) => a.edhrec_rank
 // ---- classes de palavra (tiradas das próprias linhas de tipo) ----
 const TIPOS_CARTA = ['artifact', 'creature', 'enchantment', 'land', 'planeswalker', 'instant', 'sorcery', 'battle', 'kindred', 'tribal'];
 const BASICOS = ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'];
-const subtipos = new Set();
+const SUB_COMPOSTOS = ['Time Lord']; // CR 205.3m: um subtipo só
+const subtipos = new Set(SUB_COMPOSTOS);
 for (const c of cartas) for (const tl of (c.card_faces ? c.card_faces.map(f => f.type_line) : [c.type_line])) {
-  const d = (tl || '').split(' — ')[1]; if (d) for (const s of d.split(' ')) if (s && !BASICOS.includes(s)) subtipos.add(s);
+  const d = (tl || '').split(' — ')[1]; if (d) for (const s of SUB_COMPOSTOS.reduce((t, x) => t.replace(x, ''), d).split(' ')) if (s && !BASICOS.includes(s)) subtipos.add(s);
 }
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const reSub = new RegExp('\\b(' + [...subtipos].sort((a, b) => b.length - a.length).map(esc).join('|') + ')s?\\b', 'g');

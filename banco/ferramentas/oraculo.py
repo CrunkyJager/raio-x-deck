@@ -72,10 +72,22 @@ def mana(s):
         else: out.setdefault('p', []).append(sim)
     return out
 
+# subtipos de duas palavras (CR 205.3m: "Time Lord" é UM tipo de criatura); a linha de tipo separa por espaço
+SUB_COMPOSTOS = ['Time Lord']
+
+def separa_subtipos(dir_):
+    """'Time Lord Doctor' → ['Time Lord', 'Doctor'] (subtipo composto fica inteiro)"""
+    pal, out, i = dir_.split(), [], 0
+    while i < len(pal):
+        dupla = ' '.join(pal[i:i + 2])
+        if dupla in SUB_COMPOSTOS: out.append(dupla); i += 2
+        else: out.append(pal[i]); i += 1
+    return out
+
 def linha_tipo(t):
     esq, _, dir_ = t.partition(' — ')
     pal = esq.split()
-    return ([x for x in TIPOS if x in pal], [x for x in SUPERS if x in pal], dir_.split())
+    return ([x for x in TIPOS if x in pal], [x for x in SUPERS if x in pal], separa_subtipos(dir_))
 
 def _pt(v):
     try: return int(v)

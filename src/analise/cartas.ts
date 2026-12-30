@@ -4,6 +4,7 @@ import { bancoRaiox, papelIA, carregarIndice, nomesDoBanco } from '../dados/port
 import { perfilBanco, ehMetamorfo, limiteCopias } from './banco';
 export { limiteCopias };
 import { est } from './estado';
+import { separarSubtipos } from './subtipos';
 
 // ---------- base de cartas ----------
 await carregarIndice();   // T49: sem o cards-db.js no index, os nomes vêm do db/indice.json; as cartas, por identidade (run)
@@ -93,7 +94,7 @@ export function themesOf(c: Carta, cmdThemes?: Set<string> | null) {
   for (const th of THEMES) if (th.rx.test(c.o) || (th.type && th.type.test(c.t)) || (cmdThemes && th.typeIfCmd && cmdThemes.has(th.k) && th.typeIfCmd.test(c.t.split(' // ')[0]))) out.add(th.k);
   return out;
 }
-export function subtypes(c: Carta): string[] { const right = (c.t.split(' // ')[0].split(' — ')[1] || ''); return /Creature|Kindred|Tribal/.test(c.t) ? right.split(' ').filter(Boolean) : []; }
+export function subtypes(c: Carta): string[] { const right = (c.t.split(' // ')[0].split(' — ')[1] || ''); return /Creature|Kindred|Tribal/.test(c.t) ? separarSubtipos(right) : []; }
 
 /** T67: as tribos do deck: a maior (A.tribe) e as outras que o comandante pede pelo banco (Rin and Seri: Cat e Dog) */
 export function tribosDe(A: { tribe: [string, number] | null; tribos?: string[] }): string[] { return A.tribos || (A.tribe ? [A.tribe[0]] : []); }
