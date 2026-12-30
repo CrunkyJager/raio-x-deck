@@ -38,11 +38,11 @@ prova("Demon of Fate's Design", 'vida 2 e encantamento de VM 3: não dá para pa
   const e = cena({ campo: [[0, DF]], mao: [[0, 'Rhystic Study'], A] }); e.jogs[0].vida = 2;
   ok(!podeConjurar(e, 'Rhystic Study'));
 });
-reprovada("Demon of Fate's Design", 'comandante (Sythis, VM 3) com 2 de vida: não paga 3 de vida (119.4)', 'da zona de comando o motor oferece o custo em vida mesmo com vida menor que o VM (da mão recusa)', () => {
-  const e = cena({ cmd: [SY], campo: [[0, DF]], mao: [A] }); e.jogs[0].vida = 2;
+prova("Demon of Fate's Design", 'comandante (Sythis, {G}{W} = VM 2) com 1 de vida: não paga 2 de vida (119.4)', () => {   // WRAITHSEER 30/12: a Sythis é VM 2 (Scryfall), não 3; com 2 de vida pagar 2 é legal
+  const e = cena({ cmd: [SY], campo: [[0, DF]], mao: [A] }); e.jogs[0].vida = 1;
   ok(!podeConjurar(e, SY));
 });
-prova("Demon of Fate's Design", 'controle: comandante com 3 de vida paga os 3', () => {
+prova("Demon of Fate's Design", 'controle: comandante com 3 de vida paga os 2 (VM 2)', () => {
   const e = cena({ cmd: [SY], campo: [[0, DF]], mao: [A] }); e.jogs[0].vida = 3;
   ok(podeConjurar(e, SY));
 });
