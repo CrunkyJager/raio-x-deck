@@ -559,9 +559,9 @@ prova('Vivien on the Hunt', '+1: moo cinco cartas e as criaturas moídas (Urso e
   usaPW(e, VV, 1, (p: any) => { const k = p.ops.findIndex((o: any) => o.o !== undefined && [GB, HG].includes(e.objs[o.o]?.n)); return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); }); igual(lo(e, VV), 5); igual(grim(e), g0 - 5, 'moeu cinco');
   ok(naMaoN(e).includes(GB) && naMaoN(e).includes(HG), 'criaturas na mão: ' + naMaoN(e)); igual(mao(e), m0 + 2); igual(cemit(e, 0).filter((n: string) => n === WA).length, 3, 'Wastes ficaram no cemitério');
 });
-reprovada('Vivien on the Hunt', '+1: "any number of creature cards" — posso levar menos que todas (nenhuma, por exemplo), deixando a criatura moída no cemitério', 'o motor não pergunta: põe TODAS as criaturas moídas na mão; não dá para deixar uma (Griselbrand, p.ex.) no cemitério', () => {
+prova('Vivien on the Hunt', '+1: "any number of creature cards" — posso levar menos que todas (nenhuma, por exemplo), deixando a criatura moída no cemitério', () => {
   const e = cena({ campo: [pw(VV, 4) as any], mao: [A] }); noTopo(e, SA); for (let i = 0; i < 4; i++) noTopo(e, WA); noTopo(e, GB); const m0 = mao(e);
-  usaPW(e, VV, 1, (p: any) => p.ops.findIndex((o: any) => o.a === 'pronto')); igual(mao(e), m0, 'nenhuma escolhida'); ok(cemit(e, 0).includes(GB), 'Urso moído fica no cemitério');
+  usaPW(e, VV, 1, (p: any) => p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum')); igual(mao(e), m0, 'nenhuma escolhida'); ok(cemit(e, 0).includes(GB), 'Urso moído fica no cemitério');
 });
 prova('Vivien on the Hunt', '+1: só as cinco do topo são moídas — a criatura que estava abaixo (a 6ª, Serra Angel) continua no grimório', () => {
   const e = cena({ campo: [pw(VV, 4) as any], mao: [A] }); noTopo(e, SA); for (let i = 0; i < 4; i++) noTopo(e, WA); noTopo(e, GB); usaPW(e, VV, 1); ok(naMaoN(e).includes(GB), 'Urso (topo) na mão'); ok(!cemit(e, 0).includes(SA) && !naMaoN(e).includes(SA), 'Serra Angel não moída'); ok(noGrim(e, SA) !== undefined);

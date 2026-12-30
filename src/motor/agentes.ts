@@ -169,7 +169,8 @@ const basico = (e: Estado, p: Pergunta) => {
       const k = p.ops.findIndex(op => op.a === p.tipo); return k >= 0 ? k : 0;
     }
     case 'escolherCarta': {           // marcadores numa criatura escolhida (Finality): a de maior resistência
-      if (p.ctx?.op !== 'marcador') return p.ctx?.op === 'mover' && (p.ctx.para === 'campo' || p.ctx.contra) ? M.maiorVm(e, p.ops) : 0;   // a maior
+      const maior = p.ctx?.op === 'mover' && (p.ctx.para === 'campo' || p.ctx.contra || p.ctx.pega);   // pega: "any number of … this way"
+      if (p.ctx?.op !== 'marcador') return maior ? M.maiorVm(e, p.ops) : 0;   // a maior
       if (p.ctx.cor) return 0;          // cadaCor (Call the Spirit Dragons): a 1ª é o emparelhamento máximo (cinco Dragões distintos = vence)
       return melhorOp(p.ops, op => op.id === undefined ? -99 : M.resistencia(e, o(op.id)));
     }

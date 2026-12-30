@@ -74,6 +74,14 @@ M.anulaPorOk = (e: Estado, sb: any, voce: number) => { if (!sb.por) return true;
 M.soFeitico = (e: Estado, j: number) => M.indiceCampo(e).est.some((id: number) => { const F = e.objs[id];
   return F && F.ctrl !== j && (M.dadoDe(e, F).est || []).some((s: any) => s.modo === 'soComoFeitico' && s.afeta === 'cadaOponente'); });
 /** "ponha N cartas …" do op mover sem em: quem move escolhe; até N (qtd {ate}); nomesDiferentes: Eerie Ultimatum */
+// mover com em 'todos' + qtd {ate}: "put any number of creature cards milled this way into your hand" (Vivien on the Hunt): quem faz
+// escolhe 0..N, uma a uma ('nenhum' para); ctx.pega: o agente leva as de maior VM. Sem qtd {ate}: todas.
+M.escolherEntre = (e: Estado, ask: any, f: any, ctx: any, ids: number[]): number[] => {
+  const ate = f.qtd && typeof f.qtd === 'object' && Object.keys(f.qtd).length === 1 && 'ate' in f.qtd;
+  if (!ate || !f.em || typeof f.em !== 'object' || !('todos' in f.em) || ![undefined, 'voce'].includes(f.quem)) return ids;
+  const q = f.qtd.ate, lim = q === 'qualquer' ? Infinity : q === 'X' ? ctx.x || 0 : typeof q === 'number' ? q : M.qtd(e, q, ctx) ?? 0;
+  return M.escolherN(ask, ctx.voce, 'escolherCarta', ids, Math.min(lim, ids.length), { podeMenos: true, ctx: { op: 'mover', para: f.para, pega: true } });
+};
 M.escolherMover = (e: Estado, ask: any, j: number, cand: number[], nq: number, f: any, ctx?: any): number[] =>
   f.cadaPaga ? M.cadaPaga(e, ask, j, cand, nq, f, ctx) : f.vmTotal !== undefined ? M.porVmTotal(e, ask, j, cand, nq, f, ctx)
   : M.escolherN(ask, j, 'escolherCarta', cand, nq,
