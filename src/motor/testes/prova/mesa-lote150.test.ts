@@ -507,7 +507,7 @@ prova('Gruesome Slaughter', 'a habilidade pede {T}: Wurmcoil já virada não pod
 prova('Gruesome Slaughter', 'Wurmcoil tem toque mortífero e vínculo com a vida: o dano da habilidade mata até a Serra Angel 4/4 e me dá 6 de vida (40 → 46)', () => {
   const e = cena({ campo: [[0, WE], [1, SA], ...T(6, WA)], mao: [[0, GS], A] }); joga(e, GS); virar(e, WE, 0, alvoN(e, SA, 1)); ok(cemit(e, 1).includes(SA), 'Serra morreu'); igual(vida(e, 0), 46, 'vínculo com a vida');
 });
-reprovada('Gruesome Slaughter', 'Gold Myr (incolor, com habilidade própria de mana) também ganha "{T}: dano igual ao poder"', 'a criatura incolor que já tem habilidade de mana (Gold Myr) não recebe a habilidade dada: depois da mágica só aparece a opção de mana, nenhum "ativar"', () => {
+prova('Gruesome Slaughter', 'Gold Myr (incolor, com habilidade própria de mana) também ganha "{T}: dano igual ao poder"', () => {
   const e = cena({ campo: [[0, GM], [1, GB], ...T(6, WA)], mao: [[0, GS], A] }); joga(e, GS); ok(temAtiv(e, GM), 'Gold Myr deveria ter a habilidade'); virar(e, GM, 0, alvoN(e, GB, 1)); igual(vida(e, 1), 40);
 });
 

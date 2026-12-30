@@ -40,3 +40,19 @@ prova('Mister Gutsy', 'morre com dois +1/+1: duas fichas Junk, e cada uma ativa 
   joga(e, 'Murder', (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Mister Gutsy') : -1);
   igual(junks(e).length, 2, 'duas Junk'); ok(ofertaAtiv(e, 'Junk'), 'Junk ativa'); virar(e, 'Junk', 0); ok(exilio(e).includes(PL));
 });
+
+// ───────── família "pagamento vira primeiro o que não perde nada" (601.2g/h: quem paga escolhe as fontes): entre fontes de mana
+// iguais, o plano automático vira o terreno antes da criatura e antes da fonte que tem outra habilidade de {T}
+const temAtivN = (e: any, n: string) => { e.perg = null; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === n); };
+prova('Llanowar Elves', 'regra: com terrenos que bastam, conjurar o Urso ({1}{G}) vira os Forests e deixa o Llanowar Elves desvirado para atacar', () => {
+  const e = cena({ campo: [[0, 'Llanowar Elves'], [0, FO], [0, FO]], mao: [[0, GB], A] }); joga(e, GB); ok(noCampo(e, 0).includes(GB)); ok(!objN(e, 0, 'Llanowar Elves').virada, 'o Elfo ficou desvirado');
+});
+prova('Gruesome Slaughter', 'Gold Myr (incolor, com {T}: {W}) também ganha "{T}: dano igual ao poder" e o pagamento com 6 Wastes não o vira: o Myr (1/1) causa 1 ao Urso do oponente', () => {
+  const e = cena({ campo: [[0, 'Gold Myr'], [1, GB], ...T(6, WA)], mao: [[0, 'Gruesome Slaughter'], A] }); joga(e, 'Gruesome Slaughter'); ok(!objN(e, 0, 'Gold Myr').virada, 'Myr desvirado');
+  ok(temAtivN(e, 'Gold Myr'), 'Gold Myr oferece a habilidade dada');
+  e.perg = null; M.avancar(e); ativa(e, 'Gold Myr', 0);
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1); igual(objN(e, 1, GB).dano, 1, 'dano = poder do Myr (1)'); ok(objN(e, 0, 'Gold Myr').virada, 'virou para a habilidade');
+});
+prova('Gruesome Slaughter', 'controle: com só 6 manas no total (5 Wastes + Gold Myr) o Myr paga e fica virado, sem usar a habilidade', () => {
+  const e = cena({ campo: [[0, 'Gold Myr'], [1, GB], ...T(5, WA)], mao: [[0, 'Gruesome Slaughter'], A] }); joga(e, 'Gruesome Slaughter'); ok(objN(e, 0, 'Gold Myr').virada); ok(!temAtivN(e, 'Gold Myr'));
+});

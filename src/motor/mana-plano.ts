@@ -135,8 +135,9 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
   const livre = (f: any) => !excluir || !excluir.length || (!excluir.includes(f.id) && M.reservaSac(e, e.objs[f.id], M.atvDe(e, e.objs[f.id])[f.k].custo, res));
   const propria = para?.hab?.fonte;   // a dona da habilidade vira por último: animada e virada, não ataca nem bloqueia (Foriysian Totem)
   const fontes: any[] = M.fontesDeMana(e, j, { soVirar: true, para }).filter(livre)
-    .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length, dor: dor(f), propria: f.id === propria ? 1 : 0 }))
-    .sort((a, b) => a.sac - b.sac || a.propria - b.propria || a.dor - b.dor || a.flex - b.flex || b.max - a.max);   // a que se sacrifica por último
+    .map(f => ({ ...f, max: Math.max(...f.pacotes.map(soma)), flex: f.pacotes.length, dor: dor(f), propria: f.id === propria ? 1 : 0,
+      perde: perdeAoVirar(e, e.objs[f.id]) }))   // perde: terreno antes de criatura/fonte com outro {T}
+    .sort((a, b) => a.sac - b.sac || a.propria - b.propria || a.dor - b.dor || a.perde - b.perde || a.flex - b.flex || b.max - a.max);   // sacrifica por último
   for (const f of M.filtrosDeMana(e, j, para, excluir)) {
     for (let k = 0; k < f.rep; k++) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length, uso: k ? f.id + ':' + k : f.id });
   }
@@ -196,6 +197,11 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
 // com 1 de vida, Talisman antes da Spire deixava a Spire ilegal (banco de 30, Breya: "mana ilegal: Spire of Industry")
 // Só com a vida curta: com vida de sobra a ordem do plano vale, porque o filtro (Sungrass Prairie, {1},{T}: GW) gasta
 // a mana de quem ativou antes; a Spire na frente deixava o {R} dela para o filtro comer (banco de 30, Cloud: Chaos Warp sem R)
+// o que a fonte deixa de fazer se virar para mana: criatura que ataca/bloqueia (M.pesoVir) e cada outra habilidade
+// com {T} (própria ou dada: Gold Myr com o "{T}: dano" do Gruesome Slaughter). Entre fontes iguais, vira primeiro o terreno
+export function perdeAoVirar(e: Estado, o: Obj) {
+  return M.pesoVir(e, o) + M.atvDe(e, o).filter((a: Ativada) => !a.deMana && a.custo && a.custo.virar).length;
+}
 M.ordemPassos = (e: Estado, passos: any[]) => {
   const vida = (p: any) => +(M.atvDe(e, e.objs[p.id])[p.k]?.custo?.vida || 0);
   const custa = passos.reduce((s, p) => s + vida(p), 0);
