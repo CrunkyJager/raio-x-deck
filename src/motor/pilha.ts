@@ -206,7 +206,7 @@ const PROC = {
       hab: { fonte: o.id, fonteTs: o.ts, k: P.k, fx: a.fx, alvos: a.alvos || [], ficha: o.ficha || null, ...(a.naoCopiavel ? { naoCopia: true } : {}) },
       pil: { x, alvos, modos, ctrl: j, lki: { este: lkiDe(e, o) }, ...(tir ? { tirados: tir } : {}), ...(fis.sac.length ? { sac: fis.sac.map(id => lkiDe(e, e.objs[id])) } : {}), ...((fis.vir || []).length ? { vir: fis.vir.map(id => lkiDe(e, e.objs[id])) } : {}), ...(desan.length || fis.exi.length ? { mem: { ...(desan.length ? { desan } : {}), ...(fis.exi.length ? { exiCusto: fis.exi } : {}) } } : {}) } };   // exiCusto: as exiladas do custo (artesanato 702.167c: pilha/artesanato.ts)   // "a sacrificada" / "a virada" (custo, LKI 608.2h)
     e.objs[id] = h; e.pilha.push(id); M.eventosAlvo(e, alvos, id, true); M.anotarTripulou(e, o, c, fis.vir || []);   // crewed (702.122)
-    if (mana) { (h.pil as any).tesouros = M.origemGasta(e, j, pl, mana, x, pa).Treasure || 0; pa.habItem = id; pagarMana(e, j, pl, mana, x, pa); }   // Mr. House: fx/dado.ts
+    if (mana) { (h.pil as any).tesouros = M.origemGasta(e, j, pl, mana, x, pa).Treasure || 0; pa.habItem = id; pagarMana(e, j, pl, mana, x, pa); (h.pil as any).manaPorTipo = pa.manaPorTipo; }   // Mr. House: fx/dado.ts
     if (imp.vida) M.perderVida(e, j, imp.vida, { pago: true });
     const ninja = a._ninjutsu && fis.dev.length ? (e.turno.combate.atk.find((x: Ref) => x.id === fis.dev[0] && x.ts === e.objs[fis.dev[0]].ts) || {}).alvo : null;   // o defensor do que voltou (702.49c)
     const snapA = { ...o, marc: { ...o.marc } }, tsA = o.ts;   // o custo pode sacrificar a fonte: o gatilho de ativar lê o LKI

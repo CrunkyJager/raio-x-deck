@@ -1907,6 +1907,7 @@
             "escolherOpcao",
             "terminarTurno",
             "rolarDado",
+            "anotarMana",
             "apostaDano",
             "jogoDoCaos",
             "numeroSecreto",
@@ -1995,6 +1996,7 @@
                 "comandante",
                 "refletida",
                 "escolhida",
+                "anotada",
                 "deSeusTerrenos",
                 "cadaCorSuas",
                 "doTerreno"

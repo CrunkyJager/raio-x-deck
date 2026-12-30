@@ -70,7 +70,8 @@ import './fx/destruir';   // destruir, com 'escolha até N e destrua o resto' (M
 import './fx/reserva';   // dobrarReserva (Doubling Cube)
 import './fx/votar';   // votação (Council's dilemma: Tivit)
 import './fx/fim-turno';   // 723.1: terminar o turno (Obeka)
-import './fx/dado';   // 706: rolar dado com evento (Mr. House)
+import './fx/dado';
+import './fx/anotar-mana';   // anota o tipo da mana gasta na ativação (Jeweled Amulet)   // 706: rolar dado com evento (Mr. House)
 import './fx/topo'; import './fx/revela-mao';
 import './turno';
 import './fx/recomecar';   // 727: recomeçar o jogo (Karn Liberated); embrulha o M.abe do turno.ts

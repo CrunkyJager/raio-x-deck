@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith30-33.test.ts — WRAITHSEER nuvem 30/12: reprovadas antigas consertadas pela causa.
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, cena, M, ok, igual, resolveTudo, objN, naZona } from './ajuda';
+import { prova, cena, M, ok, igual, resolveTudo, objN, naZona, ativa, conj, podeConjurar, podeConjurarAgora } from './ajuda';
 
 const GB = 'Grizzly Bears', YG = 'Yedora, Grave Gardener';
 const destroi = (e: any, j: number, n: string) => { M.executar(e, { op: 'destruir', em: { todos: { nome: n, zona: 'campo' } } }, { voce: j, este: objN(e, j, n).id, alvos: [], ilegal: {}, lki: {} }, (_j: any, _t: any, ops: any[]) => ops[0]); M.abe(e); e.perg = null!; M.avancar(e); };
@@ -32,5 +32,28 @@ prova(YG, '"you may": recusando, o Urso fica no cemitério', () => {
 prova(YG, 'criatura do oponente que morre não volta ("you control")', () => {
   const e = cena({ campo: [[0, YG], [1, GB]] }); destroi(e, 1, GB); resolveTudo(e, sim);
   igual(viradas(e).length, 0); ok(naZona(e, 1, 'cemiterio').includes(GB), 'fica no cemitério');
+});
+
+// ---------- família: mana do tipo anotado (anotarMana grava o tipo gasto no custo da ativação; prod 'anotada') ----------
+// Jeweled Amulet: "{1}, {T}: Put a charge counter on this artifact. Note the type of mana spent to pay this activation cost. Activate only
+// if there are no charge counters on this artifact. {T}, Remove a charge counter from this artifact: Add one mana of this artifact's last noted type."
+const JA = 'Jeweled Amulet';
+const carrega = (terreno: string, mao: any[] = []) => {
+  const e = cena({ campo: [[0, JA], [0, terreno]], mao }); e.perg = null!; M.avancar(e);
+  ativa(e, JA, 0); resolveTudo(e); const A = objN(e, 0, JA); A.virada = false; e.perg = null!; M.avancar(e); return { e, A };
+};
+prova(JA, 'regra: anotarMana guarda o tipo pago na ativação (Ilha → U) e prod "anotada" dá esse tipo; sai do campo, a nota some (400.7)', () => {
+  const { e, A } = carrega('Island'); igual(A.marc.charge, 1, 'marcador de carga'); igual(M.coresDeProd(e, A, 'anotada'), ['U']);
+  M.mover(e, A.id, 'mao'); M.mover(e, e.por(0, JA, { zona: 'mao' }).id, 'campo'); igual(M.coresDeProd(e, objN(e, 0, JA), 'anotada'), [], 'objeto novo: sem nota');
+});
+prova(JA, 'carregado com Ilha: paga o Opt ({U}) sozinho, tirando o marcador; carregado com Montanha não paga', () => {
+  const { e, A } = carrega('Island', [[0, 'Opt']]); ok(podeConjurar(e, 'Opt'), 'Opt conjurável só com o Amuleto');
+  conj(e, 'Opt'); resolveTudo(e); igual(A.marc.charge || 0, 0, 'tirou o marcador'); ok(naZona(e, 0, 'cemiterio').includes('Opt'), 'Opt resolveu');
+  const m = carrega('Mountain', [[0, 'Opt']]); ok(!podeConjurar(m.e, 'Opt'), 'mana vermelha anotada não paga {U}');
+});
+prova(JA, 'com marcador a primeira não pode ser ativada; sem marcador a segunda não dá mana (a nota fica)', () => {
+  const { e, A } = carrega('Island', [[0, 'Opt']]);
+  igual(M.opcoesPrioridade(e, 0).filter((o: any) => o.a === 'ativar' && o.id === A.id && o.k === 0).length, 0, '"Activate only if there are no charge counters"');
+  A.marc.charge = 0; igual(M.coresDeProd(e, A, 'anotada'), ['U'], 'a nota fica'); ok(!podeConjurarAgora(e, 'Opt'), 'sem marcador não paga');
 });
 
