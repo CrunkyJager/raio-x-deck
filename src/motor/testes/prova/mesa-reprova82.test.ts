@@ -41,7 +41,7 @@ prova(VV, '+1 com só duas cartas no grimório: mói as duas (sem erro) e a cria
   e.perg = null; M.avancar(e); ativa(e, VV, 1); resolveTudo(e); igual(naZona(e, 0, 'grimorio').length, 0, 'grimório vazio'); ok(mao(e).includes(GB), 'Urso na mão'); ok(cemit(e).includes(WA));
 });
 
-reprovada(GS, 'Oracle "creatures you control" (611.2c): criatura incolor que entra DEPOIS de resolver não ganha a habilidade', 'o efeito temporário é contínuo e vale também para criatura incolor que entra depois da resolução (o Ornithopter conjurado depois oferece o ativar); Oracle/CR 611.2c: só as que já estavam em jogo', () => {
+prova(GS, 'Oracle "creatures you control" (611.2c): criatura incolor que entra DEPOIS de resolver não ganha a habilidade', () => {
   const e = cena({ campo: [[0, 'Wurmcoil Engine'], ...T(6, WA)], mao: [[0, GS], A] }); joga(e, GS); ok(temAtiv(e, 'Wurmcoil Engine'), 'Wurmcoil ganhou');
   joga(e, OR); ok(noCampo(e, 0).includes(OR), 'Ornithopter conjurado depois'); const o = objN(e, 0, OR); o.doente = false; e.perg = null; M.avancar(e);
   igual(e.perg.ops.filter((o2: any) => o2.a === 'ativar' && e.objs[o2.id].n === OR).length, 0, 'Ornithopter que entrou depois não ganha');
