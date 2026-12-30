@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.375.0 — 30/12/2026 · Embaralhar só se procurou no grimório, adaptar, entrar sob controle do oponente, gatilho que não sacrifica ficha
+- "If you search your library this way, shuffle": achando a carta só no cemitério o grimório não é embaralhado (Grand Master of Flowers, Raven Clan War-Axe, Finale of Devastation, Sanctum of All, Elspeth, Undaunted Hero, Invasion of Arcavios e Invasion of Ikoria).
+- Adaptar (CR 701.46) e "a próxima adaptação como se sem marcadores" (Biomancer's Familiar).
+- "Enters under the control of an opponent of your choice" e habilidade que qualquer jogador ativa (Xantcha, Sleeper Agent).
+- Gatilho seu não sacrifica nem exila ficha de criatura sua (The Master, Multiplied).
+- Rottenmouth Viper, Fabrication Foundry e as famílias dos wraith30-21 a 25 juntadas; prova de novo nos reprova 86 a 96.
+- Cartas provadas em jogo: 5373/5427 (99,0%). Decks da Mesa 719/719. Vitest verde (19455), erros 0.
+
 ## v0.374.0 — 30/12/2026 · Resto ao fundo do grimório, mana para outro jogador, duas habilidades de mana no mesmo objeto, "any other target" exclui a fonte
 - "Put the rest on the bottom … in a random order": o resto vai ao FUNDO, não volta ao topo (Pictures of Spider-Man, Memorial to Unity, Invasion of Ixalan, Kinnan, Bonder Prodigy); trava nova no Oracle exige o fundo em todo cavar assim. Kindred Summons embaralha o resto no grimório.
 - Terra de depósito: o {T}: {C} soma com a remoção de marcadores no mesmo pagamento (Saltcrusted Steppe e a família).
