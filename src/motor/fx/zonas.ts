@@ -84,7 +84,7 @@ Object.assign(H, {
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
         if (f.doFundo && z === 'grimorio') ids = e.jogs[j].zonas.grimorio.filter(id => cand.includes(id)).slice(0, nq);   // do fundo, sem escolha
         else if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe
-        else ids = M.escolherMover(e, ask, f.decide === 'alvoJogador' ? jogsDe(e, { op: 'mover', quem: 'alvoJogador' }, ctx)[0] ?? j : j, cand, nq, f, ctx) as number[];   // estado/leituras.ts (cadaPaga: fx/extra.ts)
+        else ids = M.escolherMover(e, ask, f.decide && f.decide !== 'voce' ? jogsDe(e, { op: 'mover', quem: f.decide }, ctx)[0] ?? j : j, cand, nq, f, ctx) as number[];   // decide = quem escolhe (alvoJogador, atacado = o defensor: The Kami War); estado/leituras.ts (cadaPaga: fx/extra.ts)
       } ids = M.semFichaFora(e, ids) as number[]; if (f.paraSe) return M.moverParaSe(e, f, ctx, ask, ids);   // 111.8; as que batem vão para outra zona (Deadbridge Chant; fx/mover-se.ts)
       if (f.para === 'comando') ids = ids.filter(id => e.objs[id].cmd);   // só comandante vai para a zona de comando (Hellkite Courser, 903)
       // transformada (CR 712.14a): entra com a face de trás; carta que não é de transformar fica onde está

@@ -126,8 +126,7 @@ prova('The Legend of Roku', 'III — exila e volta transformada (Avatar Roku) co
 prova('Welcome to . . .', 'III — destrói as Walls, exila e volta transformada (Jurassic Park, terreno) como objeto novo', () => {
   const { e, v, novo } = capIII('Welcome to . . .'); ok(v && novo, 'objeto novo'); igual([M.dadoDe(e, v).n, M.temTipo(e, v, 'Land')], ['Jurassic Park', true]);
 });
-reprovada('The Kami War', 'O-Kagachi Made Manifest ataca: o JOGADOR DEFENSOR escolhe a carta não-terreno do meu cemitério que volta à mão',
-  'o op mover não tem "quem escolhe = jogador defensor" (escrito: você escolhe); peça nova de escolha por outro jogador fica para outra rodada', () => {});
+// The Kami War (O-Kagachi: o JOGADOR DEFENSOR escolhe): virou prova em mesa-wraith30-35.test.ts (mover decide 'atacado', WRAITHSEER nuvem 30/12)
 
 // ---------- família 7: "<Planeswalker> can be your commander" (planeswalker comandante já vale desde a v0.340, como Tasha) ----------
 const JK = 'Jeska, Thrice Reborn';
