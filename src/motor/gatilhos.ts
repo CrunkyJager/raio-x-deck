@@ -122,10 +122,10 @@ const zonas = (g: Gatilho): string[] => g.zonaAtiva || (deQualquerLugar(g) ? ['c
 
 // ---------- gatilho atrasado (CR 603.7) ----------
 // e.atras = [{g, ctrl, fonte, n, t (turno em que nasceu), lki, mem, ts}]. g é um gatilho comum com nesteTurno/proximoTurno (M.atrasadoOk: atrasados.ts).
-function atrasados(e: Estado, ev: Evento) {
+function atrasados(e: Estado, ev: Evento, desde = 0) {   // desde: só os criados depois (Ether: o atrasado nasce da mana paga na própria conjuração, 601.2g-i)
   if (!e.atras || !e.atras.length) return;
   for (const A of e.atras) {
-    if (A.feito || (A.g.proximoTurno && e.turno.n <= A.t)) continue;
+    if (A.feito || (desde && !(A.ts > desde)) || (A.g.proximoTurno && e.turno.n <= A.t)) continue;
     if (A.g.nesteTurno && e.turno.n !== A.t) { A.feito = true; continue; }
     const F = { id: A.fonte, ctrl: A.ctrl, ts: A.lki ? A.lki.ts : -1, movidos: A.mem && A.mem.lembradas };   // quem {lembrada}: "that token" (Ugin +1)
     if (['oponenteEscolhido', 'donoDoAlvo'].includes(A.g.deQuem!) && (ev.ev !== 'fase' || ev.ativo !== A.mem?.jog)) continue;   // o jogador preso ao criar
@@ -150,7 +150,7 @@ function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os cria
       for (let v = 1 + (t.emb ? M.gatExtrasEmblema(e, t.ctrl, g, ev) : 0); v > 0; v--) e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined }, mem: g._mem });
     }
   }
-} M.temporariosNovos = temporarios;
+} M.temporariosNovos = (e: Estado, ev: Evento, desde: number) => { temporarios(e, ev, desde); atrasados(e, ev, desde); };
 
 // ---------- dobraGatilho (CR 603.2d): "dispara uma vez a mais" ----------
 // est {modo:'dobraGatilho', afeta: filtro da FONTE, evs?: só esses eventos, causa?: objeto que causa}. Cada uma soma 1 (duas Harmonic Prodigy = 3).
