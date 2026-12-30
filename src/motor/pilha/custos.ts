@@ -132,7 +132,8 @@ const planoConvocar = (e: Estado, j: number, custo: Custo, x: number, excluir: I
 export const plano = (e: Estado, j: number, custo: Custo, x: number, excluir: Ids, para?: Para): PlanoPago | null => {
   if (custo.agua) return planoAgua(e, j, custo, excluir, para, (c, fora) => plano(e, j, c, x, fora, para));
   const exi = exilaDe(e, para);   // delve e "exile any number of … cards from your hand" (March of Swirling Mist): pilha/exilar-paga.ts
-  if (exi && (custo.g || (!exi.delve && custo.x && x))) return planoExila(e, j, custo, x, excluir, para as Obj, exi, c => plano0(e, j, c, x, excluir, para));
+  if (exi && (custo.g || (!exi.delve && custo.x && x))) return planoExila(e, j, custo, x, excluir, para as Obj, exi,
+    (c, fora) => plano0(e, j, c, x, fora || excluir, para));
   if (para && !para.hab && M.convoca(e, j, para)) return planoConvocar(e, j, custo, x, excluir, para);
   const G = (custo.g || 0) + Math.max(0, (custo.x || 0) * x - (custo.redX || 0)), fora = new Set(excluir || []);   // improvisar paga o {X} (702.126a)
   if (!para || para.hab || !G || !M.improvisa(e, j, para)) return M.planoHarmonizar(e, j, custo, x, excluir, para, plano0);

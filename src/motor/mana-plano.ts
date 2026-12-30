@@ -99,7 +99,8 @@ M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null
 // custo da própria fonte junto com mana (terras de depósito: "{1}, Remove X storage counters: Add X mana in any combination",
 // Calciform Pools): o tirar marcador/exilar entra como no mana-custo.ts; um pacote por quantos tira (pacotesFonte)
 const custoFiltro = (c: Custo) => !!c && ((!!c.mana && !c.mana.x) || Number.isInteger(c.vida))
-  && Object.keys(c).every(k => ['mana', 'virar', 'vida', 'tirarMarcador', 'exilarEste'].includes(k) || (k === 'sacrificar' && c.sacrificar === 'este'))
+  && Object.keys(c).every(k => ['mana', 'virar', 'vida', 'tirarMarcador', 'exilarEste', 'virarOutros'].includes(k)
+    || (k === 'sacrificar' && c.sacrificar === 'este'))   // virarOutros com vida: Hazel of the Rootbloom
   && M.custoDaFonteOk(c);
 // CR 605.3a/602.1: habilidade de mana sem {T} nem outro custo que gaste a fonte (só vida: "Pay 3 life: Add {R}", Treasonous
 // Ogre) pode ser ativada de novo enquanto houver como pagar: entra no plano até rep vezes (a vida dá floor(vida/N); teto 8)

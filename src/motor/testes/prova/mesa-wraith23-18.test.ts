@@ -28,12 +28,12 @@ prova(SS, 'controle: X = 0 não vira artefato nenhum e dá +0/+0; {T}: Add {C} c
   const u = objN(e, 0, 'Grizzly Bears'); igual(M.poder(e, u), 2);
   igual(e.campo.filter((id: number) => e.objs[id].n === 'Ornithopter' && e.objs[id].virada).length, 0);
 });
-test('regra: virarOutros qtd X — o X vai de 0 ao número de desviradas que batem no filtro, e só fora de habilidade de mana', () => {
+test('regra: virarOutros qtd X — o X vai de 0 ao número de desviradas que batem no filtro, e também na habilidade de mana (WRAITHSEER 30/12)', () => {
   const e = forja(), o = objN(e, 0, SS), a = M.dadoDe(e, o).atv[1];
   const ops = M.opsXAtivar(e, 0, o, a, a.custo.mana, [o.id], false, false).map((p: any) => p.v);
   igual(ops, [3, 2, 1, 0], 'três Ornithopters desvirados');
   igual(M.custoComX(a.custo, 2).virarOutros.qtd, 2); ok(!('virarOutros' in M.custoComX(a.custo, 0)), 'X = 0: sem virar');
-  ok(!M.custoManaOk({ virar: true, virarOutros: { qtd: 'X' } } as any), 'mana com X de viradas ainda não (Hazel)');
+  ok(M.custoManaOk({ virar: true, virarOutros: { qtd: 'X' } } as any), 'mana com X de viradas: um pacote por X (Hazel, mesa-wraith30-21.test.ts)');
   const comX = cartas().filter(d => (d.atv || []).some((t: any) => t.custo && t.custo.virarOutros && t.custo.virarOutros.qtd === 'X')).map(d => d.n);
   ok(comX.includes(SS), 'a Forja usa o campo');
 });

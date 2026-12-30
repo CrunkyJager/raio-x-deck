@@ -29,7 +29,8 @@ function forragem(e: Estado, j: number, o: Obj, k: number): number {
 /** índice da opção 'manaEsc' que abre uma mágica boa, ou -1 */
 export function manaEscParaJogada(e: Estado, p: Pergunta, basico: Agente): number {
   if (p.tipo !== 'acao' || e.turno.ativo !== p.j || e.pilha.length || !/^principal/.test(e.turno.passo)) return -1;
-  const esc = p.ops.map((op: any, i: number) => ({ op, i })).filter(({ op }) => op.a === 'manaEsc');
+  const esc = p.ops.map((op: any, i: number) => ({ op, i })).filter(({ op }) => op.a === 'manaEsc' && op.jog === undefined);
+  // (op.jog: dar a mana a outro jogador, Victory Chimes, não abre jogada sua)
   if (!esc.length) return -1;
   const jaDa = new Set(p.ops.filter((op: any) => op.a === 'conjurar').map((op: any) => op.id));
   for (const { op, i } of esc) {

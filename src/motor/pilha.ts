@@ -227,13 +227,13 @@ const PROC = {
     const tir = quantosTirar(e, j, o, c.tirarMarcador, ask);        // "remove any number of charge counters" (Mana Battery)
     const pac0 = M.pacoteDoX(e, j, o, a, tir, P.escolha || 0, ask);   // antes de pagar: o custo pode mudar o que ela produz (manaesc.ts)
     const fis = escolherCustoFisico(e, j, c, o.id, null, ask); e.proc = null;
-    const J = e.jogs[j], sac = fis.sac.map(id => e.objs[id].n), org = M.tiposOrigem(e, o);
+    const J = e.jogs[P.jog ?? j], sac = fis.sac.map(id => e.objs[id].n), org = M.tiposOrigem(e, o);   // jog: "a player of your choice adds" (Victory Chimes)
     if (c.mana) J.reserva = M.pagarDaReserva(J.reserva, c.mana).resto;
     const pago = M.pagoLki(e, fis), pac = M.pacotesDoPago(e, o, a, tir, pago, pac0);   // a qtd pode ler o que o custo paga (Food Chain)
     pagarFisico(e, j, o, tir ? { ...c, tirarMarcador: { ...c.tirarMarcador, qtd: tir } } : c, fis);
     if (a.limite === 'umaPorTurno' || a.limite === 'umaSo') (o.usos = o.usos || {})[P.k] = e.turno.n;
     const res = restritaEsc(e, o, a, pago, pac);                    // CR 106.6: a parte restrita fica marcada
-    M.anotaOrigem(e, j, org, pac); for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
+    M.anotaOrigem(e, P.jog ?? j, org, pac); for (const cor in pac) J.reserva[cor] += pac[cor] - (res ? res.m[cor] : 0);
     if (res) (J.restrita || (J.restrita = [])).push(res); M.marcaAoGastar(e, j, o, a, pac);
     for (const f of a.fx || []) if (ehExtraEsc(f)) M.executar(e, f, { voce: j, este: o.id, alvos: [], ilegal: {}, lki: { alvos: [] } }, ask);   // Peat Bog: sem marcador, sacrifica
     M.log(e, J.nome, 'mana de', o.n, M.fmtMana(pac), res ? '(só para ' + M.fmtFiltroSo(res.f) + ')' : '', sac.length ? '(sacrifica ' + sac.join(', ') + ')' : c.tirarMarcador ? `(tira ${tir || (c.tirarMarcador.qtd ?? 1)} ${c.tirarMarcador.tipo})` : c.exilarEste ? '(exila da mão)' : '');

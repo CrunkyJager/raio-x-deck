@@ -18,7 +18,11 @@ M.manaEscSuportada = (a: Ativada) => {
 export const ehExtraEsc = (f: Efeito) => f.op === 'sacrificar' && f.em === 'este';
 // a da mão (Simian Spirit Guide: exilar da mão) fica aqui: o plano só olha o campo
 // descartar N (fixo) é escolha de quem paga (Skirge Familiar: "Discard a card: Add {B}"): aqui, nunca no plano automático
-const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo && (!M.custoManaOk(a.custo) || a.zona === 'mao') && M.custoSuportado(a.custo)
+// "{T}: A player of your choice adds {C}" (Victory Chimes, quem 'umJogador'): pelo plano a mana vai para quem ativa (escolha legal);
+// aqui sai a opção de dá-la a outro jogador (op.jog, 106.4: vai à reserva dele)
+export const paraEscolhido = (a: Ativada) => (a.fx || []).some((f: Efeito) => f.op === 'mana' && f.quem === 'umJogador');
+const manaEscSup0 = (a: Ativada) => !!(a && a.deMana && a.custo
+  && (!M.custoManaOk(a.custo) || a.zona === 'mao' || paraEscolhido(a)) && M.custoSuportado(a.custo)
   && (a.custo.descartar === undefined || Number.isInteger(a.custo.descartar))
   && !a.custo.devolver && !a.custo.descartarMao && (a.fx || []).some((f: Efeito) => f.op === 'mana')
   && (a.fx || []).every((f: Efeito) => f.op === 'mana' ? !f.so || M.filtroSo({}, f.so) : ehExtraEsc(f) && M.fxSuportado([f])));
@@ -82,14 +86,19 @@ M.manaEscOps = (e: Estado, j: number) => {
   const ve = (id: number) => {
     const o = e.objs[id];
     M.atvDe(e, o).forEach((a, k) => {
-      if (M.podeManaEsc(e, j, o, k)) pacotesEsc(e, o, a, tirMin(a)).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i }));
+      if (!M.podeManaEsc(e, j, o, k)) return;
+      const fora = (J: any, q: number) => J.saiu || (q === j && M.custoManaOk(a.custo));   // a de si mesmo já está no plano
+      const jogs = !paraEscolhido(a) ? [undefined] : e.jogs.map((J, q) => fora(J, q) ? -1 : q).filter(q => q >= 0);
+      const mais = (jog?: number) => jog !== undefined && jog !== j ? { jog } : {};
+      for (const jog of jogs) pacotesEsc(e, o, a, tirMin(a)).forEach((_, i) => ops.push({ a: 'manaEsc', id, k, escolha: i, ...mais(jog) }));
     });
   };
   for (const id of e.campo) if (e.objs[id].ctrl === j) ve(id);
   for (const id of e.jogs[j].zonas.mao) ve(id);
   return ops;
 };
-M.manaEsc = (e: Estado, j: number, id: number, k: number, escolha = 0) => M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha });
+M.manaEsc = (e: Estado, j: number, id: number, k: number, escolha = 0, jog?: number) =>
+  M.iniciarProc(e, { tp: 'manaEsc', j, id, k, escolha, ...(jog !== undefined ? { jog } : {}) });
 // a mana de uma habilidade com aoGastar fica marcada também quando sai pelo manaEsc (custo escolhido: "exile seven cards from your
 // graveyard", Sunken Palace); o plano automático marca no M.extraMana (mana-plano.ts)
 M.marcaAoGastar = (e: Estado, j: number, o: Obj, a: Ativada, pac: Record<string, number>) => {
