@@ -202,3 +202,4 @@ Formato: `DD/MM HH:MM · quem · o quê`. Coordenador = FARSEER (Opus Raio-X). A
 - 29/12 16h40 v0.366.0: wraith29-7 (Nulldrifter, Gobakhan, Blue Mage's Cane, Temporal Anchor, Emrakul), wraith29-8 (artesanato, Godsend), wraith29-9 (Beacon/Firemind Vessel, Ral, Aegis of the Legion, Federation Resupply), lote 134, Kaito/emblema; 4706/5427 testadas; mesa 719/719.
 - 29/12 18h30 v0.367.0: wraith29-10 (Dina's, Junker, Assimilation Aegis, Forger's Foundry), wraith29-11 (dia/noite, Karn Liberated, Horizon Stone, Locus), lotes 135/136/137; 4783/5427 testadas; mesa 719/719.
 - 30/12 10h15 v0.368.0: wraith30-1 (Fist of Suns), wraith30-2 (Trenzalore, Time Lord), lotes 138/139, reprovas 66-70 (Leyline reaberta); 4833/5427 testadas; mesa 719/719.
+- 30/12 11h v0.369.0: wraith30-3 (Fiendlash, 608.2h), wraith30-4 (Leyline, custo alternativo em qualquer zona), wraith30-5 (Duplicant, River of Tears), lotes 140/141, reprovas 71-76 (Demon reaberta); 4881/5427 testadas; mesa 719/719.

@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.369.0 — 30/12/2026 · Última informação presa à fonte, Duplicant ganha os tipos, River of Tears, 6 rodadas de prova de novo
+- Última informação da presa à fonte (CR 608.2h): Fiendlash, Pain for All, Blazing Sunsteel.
+- Custo alternativo de permanente vale em qualquer zona: Leyline of Mutation, Rooftop Storm, Demon of Fate's Design.
+- Ganhar os tipos de criatura de outro objeto (camada 4): Duplicant. Mana "em vez disso" com condição do turno: River of Tears.
+- Lotes 140 e 141 provados em jogo (The Wandering Emperor: a reprovada estava errada, lealdade 3 pelo Scryfall).
+- Prova de novo pelo EXARCH (reprovas 71 a 76): consertadas PROVADAS; Demon of Fate's Design reaberta.
+- Cartas provadas em jogo: 4881/5427 (89,9%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.368.0 — 30/12/2026 · Custo alternativo de permanente é escolha, subtipo Time Lord, 4 rodadas de prova de novo
 - Custo alternativo dado por permanente (CR 118.9, 601.2b) é escolha do jogador, não só quando sai mais barato: Fist of Suns.
 - Subtipo composto (Time Lord, CR 205.3m) fica inteiro na linha de tipo: Trenzalore Clocktower.
