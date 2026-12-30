@@ -10956,6 +10956,11 @@ caso('118.9', 'As Foretold / One with the Multiverse: o custo {0} vale fora da m
   af.marc = { time: 1 }; igual(M.altDe(e, 0, gb), undefined, 'vm 2 > 1 marcador: One with the Multiverse não vale no cemitério');
   M.mover(e, gb.id, 'grimorio'); const alt2 = M.altDe(e, 0, gb); ok(!!alt2 && M.vmDe(alt2) === 0, 'do grimório: One with the Multiverse');
 });
+caso('118.9', 'alternativo de permanente é escolha (601.2b): Fist of Suns oferece {W}{U}{B}{R}{G} mesmo sem ser mais barato (Serra Angel 5 = 5) e quando o normal não fecha', () => {
+  const e = cena({ campo: [[0, 'Fist of Suns'], [0, 'Plains'], [0, 'Island'], [0, 'Swamp'], [0, 'Mountain'], [0, 'Forest']], mao: [[0, 'Serra Angel']] }); e.pend = [];
+  const sa = naMao(e, 0, 'Serra Angel'); igual(M.altDe(e, 0, sa), undefined, 'sozinho o motor não troca (não é mais barato)');
+  ok(M.altCaroConj(e, 0, sa), 'mas é opção'); ok(!M.podeConjurar(e, 0, sa), 'o normal não fecha'); ok(M.podeConjurar(e, 0, sa, undefined, { altCaro: true }), 'o alternativo fecha');
+});
 caso('115.1', 'Dawn Charm: o 3º modo só mira mágica que mira VOCÊ (mira voce em alvo de filtro na pilha)', () => {
   const a = M.carta('Dawn Charm').alvos[1];
   const e = cena({ jogs: 3, mao: [[1, 'Lightning Bolt'], [1, 'Shock']] }); e.pend = [];

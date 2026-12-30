@@ -40,9 +40,9 @@ const rondarDado = (e: Estado, j: number, o: Obj) => {
     for (const s of M.dadoDe(e, F).est || []) if (s.modo === 'darRondar' && s.custo && s.afeta && typeof s.afeta === 'object' && M.bate(e, o, { ...s.afeta, zona: o.zona }, { voce: j, este: F.id })) return { k: 'rondar', custo: s.custo }; }
   return null;
 };
-const altDe = (e: Estado, j: number, o: Obj, semVida = false, normal = false) => altInfo(e, j, o, semVida, normal)?.custo;
-const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) => {
-  if (normal) return undefined;                                     // 118.9: escolheu o custo normal
+const altDe = (e: Estado, j: number, o: Obj, semVida = false, normal = false, caro = false) => altInfo(e, j, o, semVida, normal, caro)?.custo;
+const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false, caro = false) => {
+  if (normal || caro) return normal ? undefined : M.altCaroDe(altDados(e, j, o, semVida));   // 118.9: escolheu o normal / o de permanente (alt-caro.ts)
   let melhor: any = null, info: any = null;
   for (const s of M.dadoDe(e, o).est || []) {
     if (s.afeta !== 'este' || !estAltManaOk(s) || !(s.gratis || s.pagar.mana)) continue;
@@ -65,7 +65,7 @@ const altInfo = (e: Estado, j: number, o: Obj, semVida = false, normal = false) 
 };
 M.altDe = (e: Estado, j: number, o: Obj) => altDe(e, j, o);
 // o custo alternativo que o custoBase usa (o mesmo encadeamento): para pagar a vida e marcar o limite na conjuração
-export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)!) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).custo || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal);
+export const altUsado = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? (p => ({ custo: {}, vida: M.dadoDe(e, o).vm || 0, F: e.objs[p.ctx.este], s: p.s }))(permVida(e, j, o)!) : opts.loucura || opts.milagre || (porFlash(e, j, o) && !opts.gratis) || (porFuga(e, j, o) && !opts.gratis) || (porPrevisao(e, j, o) && !opts.gratis) || porTrama(e, j, o) || opts.gratis || (M.permJogar(e, j, o) || {}).custo || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? undefined : altInfo(e, j, o, !!opts.semVida, !!opts.normal, !!opts.altCaro);
 // "you may spend mana as though it were mana of any color to cast that spell" (Grenzo, Havoc Raiser; 609.4b): a permissão
 // do op jogar com qualquerCor faz cada símbolo colorido/híbrido virar genérico ({C} e phyrexiano ficam)
 export const custoBase = (e: Estado, j: number, o: Obj, opts: any): Custo => { const c = custoBase0(e, j, o, opts), m = (M.permJogar(e, j, o) || {}).custoMais;
@@ -76,7 +76,7 @@ const custoBase0 = (e: Estado, j: number, o: Obj, opts: any) => { const c0 = cus
   if (!opts.qualquerCor && !(p ? p.qualquerCor : permDe(e, j, o)?.s.qualquerCor)) return c0;   // Tinybones
   const c = c0 || M.dadoDe(e, o).custo; if (!c || !c.p || !c.p.length) return c0;   // sem alternativo: o custo de mana da carta
   const fica = c.p.filter((x: string) => !/^[WUBRG](\/[WUBRG])?$/.test(x)); return { ...c, g: (c.g || 0) + c.p.length - fica.length, p: fica }; };
-const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : !opts.gratis && porPerturbar(e, j, o, o.face) ? perturbarDe(M.carta(o.n))!.custo : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal);
+const custoBase1 = (e: Estado, j: number, o: Obj, opts: any) => !opts.gratis && permVida(e, j, o) ? {} : !opts.gratis && porPerturbar(e, j, o, o.face) ? perturbarDe(M.carta(o.n))!.custo : opts.loucura ? custoLoucura(e, o) : opts.milagre ? M.milagreDe(e, o) : porFlash(e, j, o) && !opts.gratis ? flashDe(e, o) : porFuga(e, j, o) && !opts.gratis ? (fugaDe(e, j, o) as any).mana : porPrevisao(e, j, o) && !opts.gratis ? M.previsaoDe(e, o) : porTrama(e, j, o) ? {} : opts.gratis || (M.permJogar(e, j, o) || permDe(e, j, o)?.s || {}).gratis ? {} : altDe(e, j, o, !!opts.semVida, !!opts.normal, !!opts.altCaro);
 // a permissão (est podeJogar) que deixa jogar o daqui; limite 1 = "once during each of your turns" (Kess): a fonte guarda o turno do uso
 export const permDe = (e: Estado, j: number, o: Obj, terreno = false) => o.zona === 'cemiterio' || (o.zona === 'grimorio' && o.dono === j) || (o.zona === 'exilio' && !o.ficha) ? permissoes(e, j).find(({ s, ctx }: { s: Estatica; ctx: Ctx }) => {   // do exílio e do cemitério: de qualquer dono, o filtro afeta.dono decide (Valgavoth; "from any graveyard", Urabrask)
   if (s.de !== o.zona || (terreno && s.soConjurar)) return false;   // soConjurar: "you may cast" não joga terreno (305.9)
