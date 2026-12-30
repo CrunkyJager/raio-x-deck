@@ -5,7 +5,7 @@ import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Pergun
   type Contagem, type Cond, type Ficha, type EfTemp, type AlvoEscolhido, type Ref, type Estatica, type Ativada, type Gatilho, type Filtro, type ZonaJog,
   type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo'; import { achaNovo } from './objeto-novo';
 
-const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte', 'juntaForcas']);
+const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte', 'juntaForcas', 'xPaga']);
 const QUEM_OK = new Set(['controladorDoFerido', 'encantado', 'escolhido', 'outroEscolhido', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
 // oponente/umJogador: "an opponent" / "choose a player" sem alvo — quem controla escolhe ao resolver (askAtual)
 let askAtual: any = null;
@@ -68,8 +68,8 @@ const fxSup0 = (fx: Efeito[], { topo = true }: any = {}) => (fx || []).every((f:
   if (!(f.op === 'jogar' && f.em === 'cifrada' && f.cifra) && !emOk(f.em) || !seOk(f.se)) return false;   // 'cifrada': só o jogar do cifrar (702.99a, pilha.ts)
   if (!(h.qtd ? h.qtd(f.qtd) : qtdOk(f.qtd))) return false;
   if ((f.f && !M.filtroOk(f.f)) || (f.aMenosQue !== undefined && !amqOk(f.aMenosQue))) return false;
-  if (f.pagando !== undefined && f.xAte !== undefined) { if (!((f.pagando.energia === 'X' || (f.pagando.mana && f.pagando.mana.x === 1 && Object.keys(f.pagando.mana).every(k => k === 'x' || (k === 'xCor' && /^[WUBRG]$/.test(f.pagando.mana.xCor))))) && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte))) return false; }   // pagar {X} escolhido até xAte
-  else if (f.pagando !== undefined && !amqOk({ quem: 'voce', custo: f.pagando })) return false;   // "você pode pagar…; se pagar"
+  if (f.pagando !== undefined && f.xAte !== undefined) { if (!((f.pagando.energia === 'X' || (f.pagando.mana && f.pagando.mana.x === 1 && Object.keys(f.pagando.mana).every(k => k === 'x' || (k === 'xCor' && /^[WUBRG]$/.test(f.pagando.mana.xCor))))) && Object.keys(f.pagando).length === 1 && qtdOk(f.xAte) && f.xPaga === undefined)) return false; }   // pagar {X} escolhido até xAte
+  else if (f.pagando !== undefined && !amqOk({ quem: 'voce', custo: f.pagando, ...xPagaQtd(f) })) return false;   // "você pode pagar…; se pagar"
   return h.ok ? h.ok(f) : true;
 });
 
@@ -361,7 +361,7 @@ export const naoPerdeGanho = (f: Efeito) => f.dura === 'sempre' && Array.isArray
 export const EST_REGRA = ['naoPodeSerBloqueada', 'naoPodeBloquear', 'deveAtacar', 'incitado', 'deveSerBloqueada'];   // deveSerBloqueada: combate-atrai.ts
 export const REGRA_MOD = [...EST_REGRA, 'naoPodeAtacar'];   // estáticas de regra que o modificar entrega ao e.efTemp (lidas por M.tempNoObj em combate.ts)
 // "a menos que [quem] pague" (118.12) e o pagando: fx/amenosque.ts
-import { pagouParaImpedir, desviradas, pagarXAte, pagandoComo, custoAmqOk } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
+import { pagouParaImpedir, desviradas, pagarXAte, pagandoComo, custoAmqOk, xPagaQtd } from './fx/amenosque';   export { pagouParaImpedir, desviradas };
 
 // ---------- executar um efeito ----------
 // e.nAcao: número da ação (eventos ao mesmo tempo, 603.2c/603.3: "uma ou mais" dispara uma vez por ação). Cada efeito de
