@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova72.test.ts — EXARCH nuvem 30/12: ângulos que faltavam nas provas das cartas consertadas.
 // O esperado vem do texto Oracle, nunca do que o motor devolve.
-import { prova, reprovada, cena, M, ok, igual, respE, naZona, noCampo, resolveTudo, objN, terrenos, mais1, podeConjurar, conj, andaAte } from './ajuda';
+import { prova, reprovada, cena, M, ok, igual, respE, naZona, noCampo, resolveTudo, objN, terrenos, mais1, podeConjurar, podeConjurarAgora, conj, andaAte } from './ajuda';
 
 // ── Talion: 3 jogadores; poder/resistência (não só VM); só uma perda por mágica ──
 const TA = 'Talion, the Kindly Lord';
@@ -63,10 +63,11 @@ prova('River of Tears', 'sem terreno jogado (o terreno já estava no campo): dá
   ok(podeConjurar(cena({ campo: [[0, 'River of Tears'], [0, 'Swamp']], mao: [[0, 'Opt']] }), 'Opt'), '{U}');
   ok(!podeConjurar(cena({ campo: [[0, 'River of Tears']], mao: [[0, 'Vampiric Tutor']] }), 'Vampiric Tutor'), 'sem {B}');
 });
-reprovada('River of Tears', 'jogou o terreno: o Rio dá {B} em vez de {U} (não os dois): com o Rio e o Wastes não se conjura Opt {U}', 'o motor conjura Opt {U} com o Rio depois de jogar terreno (a conta de mana ainda deixa o {U} sair; o {B} "em vez" não é exclusivo)', () => {
+// 30/12 (WRAITHSEER): o motor já dava só {B}; o caso avançava (sem jogada a prioridade passa sozinha) e lia a Opt no turno seguinte
+prova('River of Tears', 'jogou o terreno: o Rio dá {B} em vez de {U} (não os dois): com o Rio e o Wastes não se conjura Opt {U}', () => {
   const e = cena({ campo: [[0, 'River of Tears']], mao: [[0, 'Wastes'], [0, 'Opt']] }); M.avancar(e);
-  M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Wastes'), () => true); if (!e.perg) M.avancar(e);
-  ok(!podeConjurar(e, 'Opt'), 'sem {U}');
+  M.responder(e, e.perg!.ops.findIndex((o: any) => o.a === 'terreno' && e.objs[o.id].n === 'Wastes'), () => true);
+  ok(!podeConjurarAgora(e, 'Opt'), 'sem {U}');
 });
 
 // ── Semester's End: zero alvos ("any number"); criatura que já tinha marcador volta só com o novo ──
