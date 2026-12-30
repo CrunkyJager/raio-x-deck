@@ -91,17 +91,9 @@ Object.assign(H, {
       if (f.transformada) ids = ids.filter(id => { const c = e.objs[id].ficha ? null : M.carta(e.objs[id].n); return f.para === 'campo' && c && c.forma === 'duplaFace' && c.faces; });
       ctx.resultado = ids.length;                                   // "then draw that many" (Valakut Awakening)
       if (f.talvez || ctx.pagou === undefined) ctx.pagou = ids.length > 0;   // "se fizer": pôr ao menos uma (sem 'pode' também: Riders of the Mark)
-      // CR 303.4f: Aura posta no campo sem ser conjurada: quem a controla escolhe a que objeto prende (não mira); só o que o
-      // encantar dela permite e bate em anexarA (Storm Herald: "attached to creatures you control"); sem nenhum, fica onde está (303.4g)
+      // CR 303.4f/303.4g: Aura posta no campo sem ser conjurada escolhe a hospedeira (fx/aura-posta.ts); sem nenhuma, fica onde está
       const host = new Map<number, any>();
-      if (f.para === 'campo') ids = ids.filter(id => {   // sem anexarA: toda Aura (303.4f vale para qualquer "put onto the battlefield")
-        const o = e.objs[id], d = M.dadoDe(e, o), k = (d.kw || []).find((x: PalavraChave) => x.k === 'encantar'), eq = !!f.anexarA && (d.sub || []).includes('Equipment'); if (!f.anexarA && !(d.sub || []).includes('Aura')) return true; if (!eq && (!(d.sub || []).includes('Aura') || !k || !k.f)) return false;
-        const j = f.sobControle === 'voce' ? ctx.voce : o.dono;   // Equipamento: só em criatura (301.5c; Mantle of the Ancients, anexarA {equipada})
-        const cs = M.objetosQue(e, { zona: 'campo', ...(f.anexarA || {}) }, { ...ctx, voce: j }).filter(t => eq ? M.temTipo(e, t, 'Creature') && !M.protegeDe(e, t, d) : M.bate(e, t, { ...k.f, zona: 'campo' }, { voce: j, este: id }));
-        if (!cs.length) return false;
-        const t = cs.length === 1 || !ask ? cs[0] : e.objs[ask(j, 'um', cs.map(c => ({ a: 'um', id: c.id })), { op: 'anexar', aura: o.n }).id];
-        host.set(id, t); return true;
-      });
+      if (f.para === 'campo') ids = ids.filter(id => { const t = M.hospedeiraPosta(e, id, f, ctx, ask); if (t && t !== true) host.set(id, t); return !!t; });
       const ent = f.para === 'campo' ? ids.map(id => ({ ...M.decidirEntrada(e, id, f.sobControle === 'voce' ? ctx.voce : e.objs[id].dono, { virada: soAs(f.virada, id), ...(f.transformada ? { face: 0 } : {}) }, ask), ...M.marcEntrando(e, f.entraMarc, id, ctx) })) : [];
       // CR 508.4: entra atacando (sem declarar: não dispara "ataca"); quem controla escolhe quem ela ataca, entre os que poderia atacar
       const atk = f.atacando && e.turno.combate ? ent.map(p => soAs(f.atacando, p.id) ? M.escolherAtacado(e, p.ctrl, ask) : undefined) : [];
@@ -229,7 +221,7 @@ Object.assign(H, {
     },
   },
   cavar: {   // olhar/revelar do topo (CR 701.16), pegar o que bate (pega {ate:'qualquer'} = "any number of"), o resto vai para outra zona
-    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide', 'restoMarc', 'deixaFundo', 'restoOu'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
+    campos: ['olha', 'pega', 'f', 'para', 'resto', 'revelar', 'virada', 'atacando', 'fundo', 'destinos', 'ateAchar', 'sobControle', 'aleatorio', 'comEste', 'umDeCada', 'faceBaixo', 'senao', 'entraMarc', 'contaResto', 'pegaAoAcaso', 'decide', 'restoMarc', 'deixaFundo', 'restoOu', 'anexarA'],   // entraMarc: Throne of the Dead Three (masmorra), Turntimber Symbiosis
     talvezDentro: true,                                             // "you may put…": o resto vai para a zona dele mesmo se não pegar nada
     ok: f => {
       const Z = ['mao', 'campo', 'cemiterio', 'exilio'];
@@ -275,10 +267,12 @@ Object.assign(H, {
         }
         const pegou = new Set(plano.filter(p => p.j === j).map(p => p.id)); resto.push(...vistos.filter(id => !pegou.has(id)));
       }
+      const hostC = new Map<number, Obj>(); for (let k = plano.length - 1; k >= 0; k--) { const p = plano[k]; if (p.para !== 'campo') continue;
+        const t = M.hospedeiraPosta(e, p.id, f, ctx, ask); if (t && t !== true) hostC.set(p.id, t); if (!t) { resto.push(p.id); plano.splice(k, 1); } }   // 303.4f/g (fx/aura-posta.ts): sem hospedeira vai com o resto
       const ordR = M.ordemResto(f, ctx, ask, resto), ent = plano.map(p => p.para === 'campo' ? { ...M.decidirEntrada(e, p.id, f.sobControle === 'voce' ? ctx.voce : p.j, { virada: p.virada }, ask), ...M.marcEntrando(e, f.entraMarc, p.id, ctx) } : null);   // entraMarc: "onto the battlefield with N counters" (614.1c)
       const atk = f.atacando && e.turno.combate ? ent.map(p => p && M.escolherAtacado(e, p.ctrl, ask)) : [];   // 508.4: entra atacando (Winota)
       plano.forEach((p, k) => { if (p.para === 'grimorio') return; if (!ent[k]) return M.mover(e, p.id, p.para);
-        const o = M.aplicarEntrada(e, ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });
+        const h = hostC.get(p.id), o = M.aplicarEntrada(e, h && h.zona === 'campo' ? { ...ent[k], conc: { o: h.id, ts: h.ts } } : ent[k]); if (atk[k] && o) M.porAtacando(e, o, atk[k]); });
       ctx.movidos = movidos(e, plano.map(p => p.id)); pegos = plano.length;
       if (f.faceBaixo && f.para === 'exilio') for (const p of plano) { const X = e.objs[p.id]; if (X.zona === 'exilio') { X.faceBaixo = true; X.olham = [f.decide === 'controlador' ? ctrlEv(e, ctx) ?? ctx.voce : ctx.voce]; } }   // 406.3: olhou e exilou virada: só quem olhou continua vendo
       if (f.comEste && f.para === 'exilio') { const F = e.objs[ctx.este]; if (F) for (const p of plano) if (e.objs[p.id].zona === 'exilio') e.objs[p.id].exPor = { id: F.id, ts: (ctx.lki && ctx.lki.este && ctx.lki.este.ts) ?? F.ts, t: e.turno.n }; }   // "exile those cards" ... "a card exiled with Lobelia" (607.2a)
