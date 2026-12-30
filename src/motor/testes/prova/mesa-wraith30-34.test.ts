@@ -35,3 +35,28 @@ prova('Garna, Bloodfist of Keld', 'Whenever another creature you control dies, d
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); const v1 = vida(e, 1), m0 = mao(e); bloqueiaCom(e, HG);
   ok(naZona(e, 0, 'cemiterio').includes(GB), 'o Urso morreu'); igual([mao(e), vida(e, 1)], [m0 + 1, v1]);
 });
+
+// ── família: restrição de alvo que depende do custo escolhido (601.2b antes de 601.2c: a opção de conjurar já vê o custo) ──
+const WA = 'Wash Away', MD = 'Storm Crow';
+const oponenteConjura = (e: any, nome: string, ilhas = 2) => {
+  e.por(1, nome, { zona: 'mao' }); for (let i = 0; i < ilhas; i++) e.por(1, 'Island'); e.turno.ativo = 1; M.avancar(e);
+  for (let g = 0; !e.pilha.length && e.perg && g < 20; g++) {
+    const k = e.perg.j === 1 ? e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === nome) : -1;
+    M.responder(e, k >= 0 ? k : e.perg.ops.findIndex((o: any) => o.a === 'passar'), (x: any) => x.pilha.length > 0);
+  }
+  ok(e.pilha.length, 'oponente conjurou ' + nome);
+  if (!e.perg) M.avancar(e, (x: any) => !!x.perg);
+  for (let g = 0; e.perg && e.perg.j !== 0 && e.pilha.length && e.perg.tipo === 'acao' && g < 10; g++) respE(e, (o: any) => o.a === 'passar');
+};
+const opsWA = (e: any) => { if (!e.perg) M.avancar(e); return e.perg.ops.filter((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WA); };
+prova('Regra: alvo conforme o custo escolhido', 'a opção de conjurar pelo alternativo confere os alvos com esse custo (só ele é oferecido quando só ele tem alvo)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, WA]] }); oponenteConjura(e, MD);
+  igual(opsWA(e).length, 1, 'oferecida (o normal não tem alvo; o alternativo tem)');
+  const u = cena({ campo: terrenos(1, 0, 'Island'), mao: [[0, WA]] }); oponenteConjura(u, MD);
+  igual(opsWA(u).length, 0, 'controle: só o {U} pagável, sem alvo legal por ele');
+});
+prova('Wash Away', 'Cleave {1}{U}{U}: sem os colchetes, Counter target spell (anula o Storm Crow conjurado da mão)', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Island'), mao: [[0, WA]] }); oponenteConjura(e, MD);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === WA && !o.normal); resolveTudo(e);
+  ok(!noCampo(e, 1).includes(MD), 'não entrou'); ok(naZona(e, 1, 'cemiterio').includes(MD), 'anulado');
+});

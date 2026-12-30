@@ -285,7 +285,7 @@ function podeConjurarFace(e: Estado, j: number, o: Obj, face: number | undefined
 }
 // a combinação de opções fecha? alvos ativos com escolha legal (CR 601.2c) e custo pagável
 export function opcOk(e: Estado, j: number, d: Dado, usados: Iterable<number>, custo0: Custo, opc: any, o: Obj) {
-  const ctx = { voce: j, este: o.id };
+  const ctx = { voce: j, este: o.id, opc };   // opc: a restrição de alvo que depende do custo escolhido (Wash Away: seNao conjuradaCom alternativo)
   for (const i of usados) {
     const a = d.alvos[i];
     if (!alvoAtivo(a, opc)) continue;
