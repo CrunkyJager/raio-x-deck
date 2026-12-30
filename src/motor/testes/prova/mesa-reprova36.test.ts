@@ -82,6 +82,6 @@ prova('Guidelight Pathmaker', 'fronteira: VM 2 (Mind Stone) vai ao campo; VM 3 (
 });
 
 // ---------- Gideon Jura +2 / Rowan +2 / Invasion of New Phyrexia −3 (esta consertada no wraith30-8): continuam reprovadas ----------
-reprovada('Gideon Jura', '+2: oponentes alvo devem atacar Gideon se puderem, durante o próximo turno dele', 'falta o requisito de ataque + prazo "próximo turno do oponente alvo" (já anotado pelo conserto)', () => {});
-reprovada('Rowan Kenrith', '+2: no próximo turno do jogador alvo, cada criatura dele ataca se puder', 'falta o prazo "durante o próximo turno do jogador alvo" (o conserto declarou que não fez)', () => {});
+// Gideon Jura +2: caso antigo virado (WRAITHSEER nuvem 30/12; consertado no wraith23-5): prova em mesa-wraith30-29.test.ts
+// Rowan Kenrith +2: caso antigo virado (WRAITHSEER nuvem 30/12; consertado no wraith23-5): prova em mesa-wraith30-29.test.ts
 // Invasion of New Phyrexia (Teferi −3): consertada no wraith30-8 (reflexo com x "tapped this way"); prova em mesa-wraith30-8.test.ts

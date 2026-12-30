@@ -1078,8 +1078,7 @@ prova('Flesh Duplicate', 'copiando criatura minha também ganha desaparecer 3 (a
 });
 
 // ---------- Food Chain: ficha de VM 0 dá 1; a mana só serve para criatura ----------
-reprovada('Food Chain', 'exilando criatura de VM 0 (Memnite) dá 1 mana de uma cor, só para criatura (X = 1 + VM)',   // refeita em mesa-wraith23-1 (com criatura na mão; sem ela o passo acaba e a reserva esvazia, 500.4)
-  'exilar Memnite (VM 0) deixa a reserva restrita vazia em vez de 1 mana; M.qtd com exi [{vm:0}] dá 1, então o erro está no caminho do pagamento (pilha/manaesc.ts, LKI do exilado)', () => {});
+// Food Chain VM 0: caso antigo virado (WRAITHSEER nuvem 30/12; era leitura da reserva depois do passe, wraith23-1): prova em mesa-wraith23-1 e mesa-wraith30-29
 prova('Food Chain', 'com mana restrita a criatura, Rampant Growth ({1}{G}, feitiço) não pode ser conjurado, Grizzly Bears sim', () => {
   const e = cena({ campo: [[0, 'Food Chain'], [0, 'Hill Giant']], mao: [[0, 'Rampant Growth'], [0, 'Grizzly Bears']] }); M.avancar(e);
   respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === 'Food Chain' && o.escolha === 4);
@@ -1280,8 +1279,7 @@ prova('Jace, Reality Sculptor', '−3: no meu próximo turno o efeito acaba (ata
   igual(M.poder(e, objN(e, 1, 'Hill Giant')), 3);
 });
 
-reprovada('Invasion of Regatha', 'com 3 jogadores o agente básico escolhe o oponente que protege o Siege sem quebrar',
-  'M.oponenteFraco (estado/lembrancas.ts:61) lê op.v, mas a pergunta "protetor" traz ops {a:jogador, jog}: e.jogs[undefined].vida estoura; vale para todo Siege (Alara, Ravnica, Vryn, Regatha) em mesa de 3+', () => {});
+// Invasion of Regatha com 3 jogadores: caso antigo virado (WRAITHSEER nuvem 30/12; M.oponenteFraco já lê op.jog): prova em mesa-wraith30-29
 
 prova('Overloaded Mage-Ring', 'sem mágica minha na pilha não há alvo legal: a habilidade não é oferecida', () => {
   const e = cena({ campo: [[0, 'Invasion of Vryn', { obj: { face: 0 } }], ...terrenos(2, 0, 'Mountain')] }); M.avancar(e);

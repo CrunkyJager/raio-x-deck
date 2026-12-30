@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-wraith30-29.test.ts — WRAITHSEER nuvem 30/12: reprovadas antigas viradas ou consertadas.
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, cena, M, ok, igual, ativa, resolveTudo, noCampo, objN, terrenos, conj, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { prova, cena, M, ok, igual, ativa, resolveTudo, noCampo, objN, terrenos, conj, ate, atacaCom, fecha, andaAte, respE, alvoJog } from './ajuda';
 
 const alvoN = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : -1;
 
@@ -58,4 +58,48 @@ prova('Silent Hallcreeper', 'modo 3 com duas criaturas minhas: pede o alvo, só 
     : p.tipo === 'alvo' ? (vistos.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)), p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant')) : -1);
   igual(vistos.slice().sort(), ['Grizzly Bears', 'Hill Giant'], 'alvos: só as outras minhas');
   const d = M.dadoDe(e, h); igual([d.n, M.poder(e, h), M.resistencia(e, h)], ['Hill Giant', 3, 3]);
+});
+
+// ---------- casos antigos de corpo vazio (reprovada sem cena): consertados em rodadas anteriores, aqui com cena de verdade ----------
+// Gideon Jura: "+2: During target opponent's next turn, creatures that player controls attack Gideon Jura if able."
+// Rowan Kenrith: "+2: During target player's next turn, each creature that player controls attacks if able."
+const comPw = (pw: string) => {
+  const e = cena({ campo: [[0, pw], [1, URSO]], mao: [[0, 'Forest']] }); objN(e, 0, pw).marc.loyalty = 6; M.avancar(e);
+  ativa(e, pw, 0); alvoJog(e, 1); resolveTudo(e);
+  objN(e, 1, URSO).doente = false; return e;
+};
+const ataqueDo1 = (e: any) => {
+  for (let g = 0; g < 400 && !e.fim; g++) {
+    const C = e.turno.combate; if (e.turno.ativo === 1 && C && C.atk && C.atk.length) return { ops: [], atk: C.atk };
+    if (!e.perg) { M.avancar(e); continue; }
+    if (e.perg.tipo === 'atacar' && e.perg.j === 1) return e.perg;
+    if (e.perg.tipo === 'atacar') { const k = e.perg.ops.findIndex((o: any) => o.a === 'pronto'); M.responder(e, k >= 0 ? k : 0); continue; }
+    if (e.turno.n > 4) return null; M.responder(e, 0);
+  }
+  return null;
+};
+const turnoDo1 = (e: any) => { for (let g = 0; g < 400 && !e.fim && !(e.turno.ativo === 0 && e.turno.n > 2); g++) {
+  if (!e.perg) { M.avancar(e); continue; } const k = e.perg.ops.findIndex((o: any) => o.a === 'pronto'); M.responder(e, k >= 0 ? k : 0); } };
+prova('Gideon Jura', '+2: no próximo turno do oponente alvo, o Urso dele ataca o Gideon (8 → 6) e não o jogador; o efeito acaba depois', () => {
+  const e = comPw('Gideon Jura'); igual(objN(e, 0, 'Gideon Jura').marc.loyalty, 8, '6 + 2'); const v0 = e.jogs[0].vida; turnoDo1(e);
+  igual([objN(e, 0, 'Gideon Jura').marc.loyalty, e.jogs[0].vida], [6, v0]);
+  ok(!(e.efTemp || []).some((t: any) => t.est.some((s: any) => s.modo === 'deveAtacarFonte')), 'acabou no fim do turno dele');
+});
+prova('Rowan Kenrith', '+2: no próximo turno do jogador alvo, o Urso dele tem de atacar (não pode passar)', () => {
+  const p: any = ataqueDo1(comPw('Rowan Kenrith')); ok(p, 'chegou no ataque do oponente');
+  ok(p.atk ? p.atk.length > 0 : !p.ops.some((o: any) => o.a === 'pronto'), 'tem de atacar');
+});
+// Food Chain: "Exile a creature you control: Add X mana of any one color, where X is 1 plus the exiled creature's mana value.
+// Spend this mana only to cast creature spells."
+prova('Food Chain', 'exilando o Hill Giant (VM 4) dá 5 manas de uma cor, só para criatura', () => {
+  const e = cena({ campo: [[0, 'Food Chain'], [0, 'Hill Giant']], mao: [[0, URSO]] }); M.avancar(e);
+  respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === 'Food Chain' && o.escolha === 4);
+  const r = (e.jogs[0].restrita || []).map((x: any) => Object.values(x.m).reduce((s: number, v: any) => s + v, 0));
+  igual(r, [5]); ok(e.jogs[0].zonas.exilio.some((id: number) => e.objs[id].n === 'Hill Giant'), 'Gigante exilado');
+});
+// Invasion of Regatha (Siege): com 3 jogadores, quem a conjura escolhe um oponente para protegê-la (310.11a)
+prova('Invasion of Regatha', 'com 3 jogadores o agente escolhe um OPONENTE como protetor e o jogo segue sem erro', () => {
+  const e = cena({ jogs: 3, mao: [[0, 'Invasion of Regatha']], campo: terrenos(5, 0) }); M.avancar(e);
+  conj(e, 'Invasion of Regatha'); resolveTudo(e);
+  const b = objN(e, 0, 'Invasion of Regatha'); ok(b, 'a batalha está no campo'); ok([1, 2].includes(b.protetor), 'protetor oponente: ' + b.protetor);
 });
