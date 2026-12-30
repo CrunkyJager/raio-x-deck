@@ -13,11 +13,11 @@ export function altsAd(e: Estado, j: number, o: Obj, c: Custo) {
   if (vidaX(c)) return M.vidaFixa(e, j) ? [{ ...c, vida: 0 }] : [c];   // 119.8: vida fixa só paga X = 0
   return opcoesAd(c).filter((a: Custo) => M.custoSuportado(a) && custoFisicoOk(e, j, null, a, { daMao: o.id }));
 }
-export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, custo?: Custo, x = 0) {
+export function escolherAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, custo?: Custo, x = 0, sacX?: number) {
   let alts = altsAd(e, j, o, c);
   if (custo && alts.length > 1) { const pag = alts.filter((a: Custo) => !a.mana || !!plano(e, j, M.somaCusto(custo, a.mana), x, null, o)); if (pag.length) alts = pag; }   // a do "ou pague {1}" que não fecha sai
   const r = alts.length <= 1 ? alts[0] || c : ask(j, 'custoOu', alts.map((v: Custo) => ({ a: 'custoOu', v })), { id: o.id }).v;
-  return M.sacrificarXAd(e, j, o, r, ask);   // "you may sacrifice one or more creatures" (Plumb the Forbidden): sacrificarX.ts
+  return M.sacrificarXAd(e, j, o, r, ask, sacX);   // "you may sacrifice one or more creatures" (Plumb the Forbidden): sacrificarX.ts
 }
 // porPoder: o efeito conta o poder das viradas (estação): a de mais poder · serve: M.soServe (equipe.ts)
 export function escolherCustoFisico(e: Estado, j: number, c: Custo, fonte: Id, daMao: Id, ask: Responder, porPoder = false,

@@ -110,7 +110,10 @@ export type OpcConj = Aberto;                 // uma opção de conjurar (pilha/
 export type Parar = (e: Estado) => boolean;
 export interface Motor {
   // pilha/sacrificarX.ts
-  sacrificarXAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder): Custo;
+  sacrificarXAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, fixo?: number): Custo;
+  ehSacXAd(c: any): boolean;
+  sacXAntesDosAlvos(e: Estado, j: number, o: Obj, d: any, c: Custo, ask: Responder, usados?: number[]): number | undefined;
+  anunciarSacXAd(e: Estado, j: number, o: Obj, c: Custo, ask: Responder, teto: (mx: number) => number): number;
   custoComX(c: Custo, x: number): Custo;   // "Sacrifice X" / "Discard X cards" com o X anunciado (pilha/xAlvo.ts)
   sacDoCtx(e: Estado, ctx: Ctx, de?: string): any[];
   xSacrificio(e: Estado, j: number, ops: { v: number }[], id: number): number;

@@ -7,10 +7,20 @@
 import { M, type Ctx, type Custo, type Estado, type Obj, type Responder } from '../nucleo';
 import { candSac } from './custos';
 
-M.sacrificarXAd = (e: Estado, j: number, o: Obj, c: Custo, ask: Responder): Custo => {
-  if (!c || !c.sacrificar || c.sacrificar === 'este' || c.sacrificar.qtd !== 'X') return c;
-  const mn = c.sacrificar.xMin || 0, mx = Math.min(c.sacrificar.xMax ?? Infinity, candSac(e, j, c, null).length);   // xMax: casualty (702.153a: uma)
-  const n = mx <= mn ? mn : ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id, sacX: true }).v;
+/** o custo adicional é "sacrifique X" (o X vem dele, não da mana) */
+M.ehSacXAd = (c: any) => !!c && !c.ou && !!c.sacrificar && c.sacrificar !== 'este' && c.sacrificar.qtd === 'X';
+/** CR 601.2b antes de 601.2c: o X do "sacrifique X" é anunciado ANTES dos alvos, que podem depender dele ("destroy X target
+ * nonland permanents", Immoral Bargain: alvos min 'X'). teto: as sacrificáveis e os alvos possíveis (tetoXAlvos) */
+M.anunciarSacXAd = (e: Estado, j: number, o: Obj, c: Custo, ask: Responder, teto: (mx: number) => number): number => {
+  const mn = c.sacrificar.xMin || 0, mx = teto(Math.min(c.sacrificar.xMax ?? Infinity, candSac(e, j, c, null).length));
+  return mx <= mn ? mn : ask(j, 'x', Array.from({ length: mx - mn + 1 }, (_, v) => ({ a: 'x', v: v + mn })).reverse(), { id: o.id, sacX: true }).v;
+};
+/** o X do "sacrifique X" anunciado antes dos alvos quando eles dependem dele (Immoral Bargain); senão undefined (casualty, Plumb) */
+M.sacXAntesDosAlvos = (e: Estado, j: number, o: Obj, d: any, c: Custo, ask: Responder, usados?: number[]): number | undefined =>
+  M.ehSacXAd(c) && M.alvoDependeDeX(d) ? M.anunciarSacXAd(e, j, o, c, ask, (mx: number) => M.tetoXAlvos(e, d, { voce: j, este: o.id }, mx, usados)) : undefined;
+M.sacrificarXAd = (e: Estado, j: number, o: Obj, c: Custo, ask: Responder, fixo?: number): Custo => {   // fixo: o X já anunciado (anunciarSacXAd)
+  if (!M.ehSacXAd(c)) return c;
+  const n = fixo ?? M.anunciarSacXAd(e, j, o, c, ask, (mx: number) => mx);   // xMax: casualty (702.153a: uma)
   if (n > 0) return { ...c, sacrificar: { ...c.sacrificar, qtd: n } };
   const { sacrificar: _, ...resto } = c; return resto;
 };
