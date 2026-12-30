@@ -138,8 +138,8 @@ prova('Karoo', 'sem Plains (só Mountain), ou só com Plains virado, o Karoo é 
   const f = cena({ campo: [[0, PL, { virada: true }]], mao: [[0, KA], A] }); jogaTerreno(f, KA); ok(!noCampo(f, 0).includes(KA), 'sacrificado: o Plains está virado'); ok(noCampo(f, 0).includes(PL), 'Plains virado continua'); ok(!naMaoN(f).includes(PL));
   const g = cena({ mao: [[0, KA], A] }); jogaTerreno(g, KA); ok(!noCampo(g, 0).includes(KA), 'sacrificado: terreno nenhum');
 });
-reprovada('Karoo', 'recusando devolver o Plains, o Karoo é sacrificado e o Plains fica', 'o motor devolve o Plains sozinho, sem perguntar: o jogador não pode escolher sacrificar o Karoo', () => {
-  const e = cena({ campo: [[0, PL]], mao: [[0, KA], A] }); jogaTerreno(e, KA);   // não há pergunta para recusar: o motor já devolveu o Plains
+prova('Karoo', 'recusando devolver o Plains, o Karoo é sacrificado e o Plains fica', () => {
+  const e = cena({ campo: [[0, PL]], mao: [[0, KA], A] }); e.turno.feito = false; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === KA); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1);   // "unless": quem paga escolhe (118.12)
   ok(!noCampo(e, 0).includes(KA), 'Karoo sacrificado'); ok(noCampo(e, 0).includes(PL), 'Plains fica');
 });
 prova('Karoo', '{T}: adiciona {C}{W} de uma vez: sozinho paga um feitiço de {1}{W} (Glimmer Lens); com Wastes paga {1}{W}{W}? não (só um {W})', () => {
@@ -279,7 +279,7 @@ prova('Sorin, Vengeful Bloodlord', '+2: 1 de dano ao jogador alvo (oponente 39) 
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(1)); igual(lo(e, SO), 6, 'lealdade 6'); igual(vida(e, 1), 39);
   const f = cena({ campo: [pw(SO, 4), [1, 'Archangel Elspeth', { obj: { marc: { loyalty: 4 } } }]], mao: [A] }); usaPW(f, SO, 0, alvoN(f, 'Archangel Elspeth')); igual((objN(f, 1, 'Archangel Elspeth').marc as any).loyalty, 3, 'planeswalker alvo perde 1'); igual(vida(f, 1), 40, 'jogador intacto');
 });
-reprovada('Sorin, Vengeful Bloodlord', 'o dano do +2 (fonte planeswalker com vínculo no meu turno) me cura 1', 'o dano da habilidade do Sorin não dá vida: sem ganho de vida (vida 40, esperado 41)', () => {
+prova('Sorin, Vengeful Bloodlord', 'o dano do +2 (fonte planeswalker com vínculo no meu turno) me cura 1', () => {
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(1)); igual(vida(e, 1), 39); igual(vida(e, 0), 41, 'vínculo: ganhei 1');
 });
 prova('Sorin, Vengeful Bloodlord', '−X: com X = 2 devolve o Urso (VM 2) do cemitério ao campo como Vampiro (continua Urso) e lealdade 4 → 2', () => {

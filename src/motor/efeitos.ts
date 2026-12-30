@@ -315,11 +315,11 @@ export function qtdDe(e: Estado, q0: Quantidade, ctx: Ctx) {
 }
 M.qtdDe = qtdDe; M.jogsAlvo = jogsAlvo;
 M.objsDe = (e: Estado, f: Efeito, ctx: Ctx) => objsDe(e, f, { lki: {}, alvos: [], ilegal: {}, ...ctx });
-export const fonteDado = (e: Estado, ctx: Ctx) => {
-  const it = e.objs[ctx.item];
-  if (it && !it.hab) return M.dadoDe(e, it);
-  if (it && it.hab && it.hab.ficha) return it.hab.ficha;
-  return ctx.lki.este ? M.dadoFace(M.carta(ctx.lki.este.n), ctx.lki.este.face) : {};
+export const fonteDado = (e: Estado, ctx: Ctx) => {   // da habilidade: a permanente no campo com as camadas (vínculo dado ao Sorin, 702.15b)
+  const it = e.objs[ctx.item], o = e.objs[ctx.este], l = ctx.lki.este;
+  if (it && !it.hab) return M.dadoDe(e, it); if (it && it.hab && it.hab.ficha) return it.hab.ficha;
+  if (o && o.zona === 'campo' && (!l || l.ts === o.ts)) return { ...M.dadoDe(e, o), kw: M.kwDe(e, o) };
+  return l ? M.dadoFace(M.carta(l.n), l.face) : {};
 };
 
 // fonte do dano que não é esta carta (CR 120.3, 609.7): {alvo:N} = o objeto alvo (Chandra's Ignition); 'doEvento' = o

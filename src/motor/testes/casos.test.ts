@@ -12721,7 +12721,7 @@ caso('603.6a', "lote 86: Karoo — sem Planície desvirada para devolver, é sac
     const e = cena({ campo: [[0, 'Karoo'], [0, 'Plains']] }); e.pend = [];
     const k = objN(e, 0, 'Karoo'), pl = objN(e, 0, 'Plains'); pl.virada = !desvirada;
     const g = M.carta('Karoo').gat[0]; ok(M.gatOk(g), 'aceito');
-    for (const f of g.fx) M.executar(e, f, ctxFonte(0, k.id), comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
+    const cx = ctxFonte(0, k.id); for (const f of g.fx) M.executar(e, f, cx, comEtapa((j: number, t: string, ops: Opcao[]) => ops[0]));
     igual([e.campo.includes(k.id), e.campo.includes(pl.id)], [fica, !desvirada], desvirada ? 'devolve a Planície e fica' : 'Planície virada: sacrifica o Karoo');
   }
 });
