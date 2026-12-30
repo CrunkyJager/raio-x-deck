@@ -14,6 +14,7 @@ const A: any = [0, 'Ornithopter'];
 const cemit = (e: any, j = 0) => naZona(e, j, 'cemiterio');
 const exilio = (e: any, j = 0) => naZona(e, j, 'exilio');
 const naMaoN = (e: any, j = 0) => naZona(e, j, 'mao');
+const semAtaque = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
 const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
 const joga = (e: any, n: string, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); conj(e, n); resolveTudo(e, f); };
 const jogaTerreno = (e: any, n: string) => { e.turno.feito = false; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e); return objN(e, 0, n); };
@@ -378,16 +379,17 @@ const nenhum = (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a 
 prova('Experimental Synthesizer', 'custa {R}; ao entrar exilia o topo do grimório (Urso), é oferecido jogá-lo (de graça não: paga {1}{G}) e entra no campo', () => {
   const e = cena({ campo: [[0, MT], [0, FO], [0, FO]], mao: [[0, ES], A] }); grimTopo(e, GB); const g0 = grim(e); const reg: any[] = [];
   joga(e, ES, (p: any) => { if (p.tipo === 'jogar') reg.push(p.ops.map((o: any) => o.a)); return jogar(p); }); ok(tem(e, objN(e, 0, ES), 'Artifact')); igual(cor(e, objN(e, 0, ES)), 'R'); igual(grim(e), g0 - 1, 'um do topo saiu');
-  igual(reg.length, 1, 'perguntou se quero jogar'); ok(noCampo(e, 0).includes(GB), 'Urso conjurado do exílio'); ok(!exilio(e).includes(GB)); ok(!naMaoN(e).includes(GB));
+  // "Until end of turn, you may play that card": permissão do turno (wraith30-11), não pergunta na resolução
+  ok(exilio(e).includes(GB), 'Urso exilado'); ok(pode(e, GB), 'Urso exilado conjurável'); joga(e, GB); ok(noCampo(e, 0).includes(GB), 'Urso conjurado do exílio'); ok(!exilio(e).includes(GB)); ok(!naMaoN(e).includes(GB));
   ok(!podeConjurar(cena({ campo: T(2, WA), mao: [[0, ES], A] }), ES), 'sem {R}');
 });
 prova('Experimental Synthesizer', 'recusar ("nenhum") deixa o Urso exilado e fora do campo', () => {
   const e = cena({ campo: [[0, MT], [0, FO], [0, FO]], mao: [[0, ES], A] }); grimTopo(e, GB); joga(e, ES, nenhum); ok(exilio(e).includes(GB), 'continua no exílio'); ok(!noCampo(e, 0).includes(GB));
 });
-reprovada('Experimental Synthesizer', 'se a carta exilada for terreno (Forest), posso jogá-la como minha jogada de terreno do turno', 'a carta exilada que é terreno não aparece como jogada: ao resolver o gatilho nenhuma pergunta é feita e depois só há "passar" e a Ornithopter entre as opções (nenhum "terreno")', () => {
+prova('Experimental Synthesizer', 'se a carta exilada for terreno (Forest), posso jogá-la como minha jogada de terreno do turno', () => {
   const f = cena({ campo: [[0, MT]], mao: [[0, ES], A] }); grimTopo(f, FO); joga(f, ES, jogar); ok(pode(f, FO) || noCampo(f, 0).includes(FO), 'Forest deveria ser jogável do exílio'); if (!noCampo(f, 0).includes(FO)) jogaTerreno(f, FO); ok(noCampo(f, 0).includes(FO));
 });
-reprovada('Experimental Synthesizer', 'a permissão dura até o fim do turno: sem pagar na hora (Urso custa {1}{G}, só sobra 1 mana), depois de jogar um Forest da mão o Urso exilado ainda pode ser conjurado', 'o motor só oferece jogar a carta exilada no instante em que a habilidade resolve (pergunta jogar/nenhum); se não dá para pagar ali ou se recuso, a permissão some e o Urso não aparece mais entre as jogadas do turno', () => {
+prova('Experimental Synthesizer', 'a permissão dura até o fim do turno: sem pagar na hora (Urso custa {1}{G}, só sobra 1 mana), depois de jogar um Forest da mão o Urso exilado ainda pode ser conjurado', () => {
   const e = cena({ campo: [[0, MT], [0, FO]], mao: [[0, ES], [0, FO], A] }); grimTopo(e, GB); joga(e, ES, nenhum); ok(exilio(e).includes(GB));
   jogaTerreno(e, FO); ok(pode(e, GB), 'Urso exilado deveria poder ser conjurado até o fim do turno'); joga(e, GB); ok(noCampo(e, 0).includes(GB));
 });
@@ -507,7 +509,7 @@ prova('Gruesome Slaughter', 'a habilidade pede {T}: Wurmcoil já virada não pod
 prova('Gruesome Slaughter', 'Wurmcoil tem toque mortífero e vínculo com a vida: o dano da habilidade mata até a Serra Angel 4/4 e me dá 6 de vida (40 → 46)', () => {
   const e = cena({ campo: [[0, WE], [1, SA], ...T(6, WA)], mao: [[0, GS], A] }); joga(e, GS); virar(e, WE, 0, alvoN(e, SA, 1)); ok(cemit(e, 1).includes(SA), 'Serra morreu'); igual(vida(e, 0), 46, 'vínculo com a vida');
 });
-reprovada('Gruesome Slaughter', 'Gold Myr (incolor, com habilidade própria de mana) também ganha "{T}: dano igual ao poder"', 'a criatura incolor que já tem habilidade de mana (Gold Myr) não recebe a habilidade dada: depois da mágica só aparece a opção de mana, nenhum "ativar"', () => {
+prova('Gruesome Slaughter', 'Gold Myr (incolor, com habilidade própria de mana) também ganha "{T}: dano igual ao poder"', () => {
   const e = cena({ campo: [[0, GM], [1, GB], ...T(6, WA)], mao: [[0, GS], A] }); joga(e, GS); ok(temAtiv(e, GM), 'Gold Myr deveria ter a habilidade'); virar(e, GM, 0, alvoN(e, GB, 1)); igual(vida(e, 1), 40);
 });
 
@@ -546,9 +548,9 @@ prova('Junk Jet', 'sem criatura equipada, dobrar não faz nada além de custar: 
   virar(e, JJ, 0, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.n === 'Junk')); igual(junks(e).length, 0, 'Junk sacrificada'); igual(pt(e, objN(e, 0, GB)), [2, 2]); ok(noCampo(e, 0).includes(JJ));
 });
 // a ficha Junk ({T}, sacrifique: exile o topo e posso jogar neste turno; só como feitiço) é a habilidade que o texto da carta descreve
-reprovada('Junk Jet', 'a ficha Junk criada: {T}, sacrifique: exila o topo do grimório e posso jogar a carta neste turno (Urso do topo, pago com {1}{G})', 'a ficha Junk existe mas a habilidade dela não é oferecida (o motor só cria a ficha; efeitos.ts diz que o op da Junk não existe)', () => {
+prova('Junk Jet', 'a ficha Junk criada: {T}, sacrifique: exila o topo do grimório e posso jogar a carta neste turno (Urso do topo, pago com {1}{G})', () => {
   const e = cena({ campo: [[0, MT], [0, FO], [0, FO], [0, FO]], mao: [[0, JJ], A] }); grimTopo(e, GB); joga(e, JJ); const j = junks(e)[0]; ok(j, 'ficha');
-  e.perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Junk'), 'a ficha Junk oferece a habilidade'); ativa(e, 'Junk', 0); resolveTudo(e, jogar); ok(noCampo(e, 0).includes(GB), 'Urso jogado do topo'); ok(junks(e).length === 0, 'ficha sacrificada');
+  e.perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Junk'), 'a ficha Junk oferece a habilidade'); ativa(e, 'Junk', 0); resolveTudo(e, jogar); ok(exilio(e).includes(GB), 'Urso exilado'); joga(e, GB); ok(noCampo(e, 0).includes(GB), 'Urso jogado do topo'); ok(junks(e).length === 0, 'ficha sacrificada');
 });
 
 // ───────── Zof Consumption // Zof Bloodbog (cartão de duas faces): feitiço {4}{B}{B}: cada oponente perde 4 de vida e eu ganho 4; ou terreno que entra virado e dá {B}.
@@ -695,9 +697,9 @@ prova("Hawkeye's Bow", 'já virada (não "fica" virada outra vez): a equipada qu
 prova("Hawkeye's Bow", 'com três jogadores o dano vai a CADA oponente (1 em cada)', () => {
   const e = cena({ jogs: 3, campo: [[0, HB], [0, GB], [0, WA]], mao: [A] }); virar(e, HB, 0, alvoN(e, GB, 0)); e.jogs[0].zonas.mao.length = 0; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 2), 39, 'o jogador 2 levou 1 do gatilho'); igual(vida(e, 1), 36, 'o atacado: 1 + 3');
 });
-reprovada("Hawkeye's Bow", 'alcance: o Hill Giant 4/3 (3+1) equipado bloqueia a Serra Angel do oponente que ataca voando', 'o alcance dado pelo Equipamento aparece em temKw mas a regra de bloqueio não o usa: Hill Giant equipado não é oferecido como bloqueador da Serra Angel voadora (Giant Spider, com alcance impresso, é)', () => {
+prova("Hawkeye's Bow", 'alcance: o Hill Giant 4/3 (3+1) equipado bloqueia a Serra Angel do oponente que ataca voando', () => {   // o Gigante não ataca no meu turno (atacando, ficaria virado e não bloquearia)
   const e = cena({ campo: [[0, HB], [0, HG], [1, SA], [0, WA]], mao: [A] }); virar(e, HB, 0, alvoN(e, HG, 0)); ok(kw(e, objN(e, 0, HG), 'alcance'));
-  e.jogs[0].zonas.mao.length = 0; andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === SA && o.jog === 0); fecha(e, 'atacar');
+  e.jogs[0].zonas.mao.length = 0; andaAte(e, 'manutencao', semAtaque); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); ok(!objN(e, 0, HG).virada, 'Gigante desvirado'); ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === SA && o.jog === 0); fecha(e, 'atacar');
   let bloqueou = false; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { const k = p.ops.findIndex((o: any) => o.a !== 'pronto' && o.a !== 'passar'); bloqueou = k >= 0; return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; }); ok(bloqueou, 'o Gigante com alcance foi oferecido como bloqueador'); igual(vida(e, 0), 40, 'sem dano em mim');
 });
 

@@ -1630,7 +1630,7 @@ caso('111.10c', 'Blood ({1},{T}, descarte, sacrifique: compra); o agente só usa
   igual(naZona(e, 0, 'cemiterio'), ['Forest'], 'descartou o terreno');
   igual(e.jogs[0].zonas.mao.length, 3, '3 − 1 + 1');
 });
-caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa, Junk ainda não; nome fora da tabela fica só com o nome', () => {
+caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa, Junk também (exila o topo e joga no turno); nome fora da tabela fica só com o nome', () => {
   const p = cena({ mao: [[0, 'Sol Ring']] }); ficha(p, 0, 'Powerstone');
   ok(M.opcoesPrioridade(p, 0).some(o => o.a === 'conjurar' && p.objs[o.id].n === 'Sol Ring'), 'Sol Ring sim');
   const q = cena({ mao: [[0, 'Grizzly Bears']], campo: [[0, 'Forest']] }); ficha(q, 0, 'Powerstone');
@@ -1638,7 +1638,7 @@ caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa, Junk a
   const r = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Wastes']] }); const mp = ficha(r, 0, 'Map'); ficha(r, 0, 'Junk');
   igual(M.dadoDe(r, mp).sub, ['Map']);
   const at = M.opcoesPrioridade(r, 0).filter(o => o.a === 'ativar').map(o => r.objs[o.id].n);
-  ok(at.includes('Map') && !at.includes('Junk'), 'Map explora (701.44); Junk (jogar do exílio) ainda não: ' + at);
+  ok(at.includes('Map') && at.includes('Junk'), 'Map explora (701.44); Junk (jogar do exílio neste turno) também: ' + at);
   const x = ficha(r, 0, 'Wicked Role');
   igual(x.n, 'Wicked Role');
   igual(M.fichaDe({ nome: 'Treasure', virada: 1 }).sub, ['Treasure']);
@@ -4721,7 +4721,7 @@ caso('707.5', "entra como cópia: Phyrexian Metamorph copia Grizzly Bears e é a
   for (const c of ['Phyrexian Metamorph', 'Sculpting Steel']) ok(M.carta(c).subst.every((x: Subst) => M.substOk(x)), c);
 });
 
-caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa (explorar); Junk existe mas não ativa; nome fora da tabela fica só com o nome', () => {
+caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa (explorar); Junk também ativa; nome fora da tabela fica só com o nome', () => {
   const p = cena({ mao: [[0, 'Sol Ring']] }); ficha(p, 0, 'Powerstone');
   ok(M.opcoesPrioridade(p, 0).some(o => o.a === 'conjurar' && p.objs[o.id].n === 'Sol Ring'), 'Sol Ring sim');
   const q = cena({ mao: [[0, 'Grizzly Bears']], campo: [[0, 'Forest']] }); ficha(q, 0, 'Powerstone');
@@ -4729,7 +4729,7 @@ caso('111.10d', 'Powerstone: {C} só para mágica de artefato; Map ativa (explor
   const r = cena({ campo: [[0, 'Grizzly Bears'], [0, 'Wastes']] }); const mp = ficha(r, 0, 'Map'); ficha(r, 0, 'Junk');
   igual(M.dadoDe(r, mp).sub, ['Map']);
   ok(M.opcoesPrioridade(r, 0).some(o => o.a === 'ativar' && o.id === mp.id), 'Map ativa (explorar, 701.44)');
-  ok(!M.opcoesPrioridade(r, 0).some(o => o.a === 'ativar' && o.id !== mp.id), 'Junk (jogar do exílio) ainda não');
+  ok(M.opcoesPrioridade(r, 0).some(o => o.a === 'ativar' && r.objs[o.id]?.n === 'Junk'), 'Junk (jogar do exílio neste turno) ativa');
   const x = ficha(r, 0, 'Wicked Role');
   igual(x.n, 'Wicked Role');
   igual(M.fichaDe({ nome: 'Treasure', virada: 1 }).sub, ['Treasure']);

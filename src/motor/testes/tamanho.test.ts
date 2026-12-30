@@ -13,7 +13,7 @@ const BASE: Record<string, [number, number]> = {
   'agentes.ts': [496, 42],   // 21/12: +1 (Karn Scion of Urza: busca para o oponente escolher)
   'combate.ts': [436, 22],   // 29/12 (WRAITHSEER): +1 escolherBloqueios (a peça em fx/escolher-bloqueios.ts) ·   // 16/12: protKwBate foi para estado/leituras.ts
   'contagem.ts': [226, 44],   // 23/12 (WRAITHSEER 17): +1 longa (marcadores de todo tipo sobre filtro); 23/12 (WRAITHSEER): +1 (masmorrasCompletas: Ellywick); 21/12: +1 (grimório menor da mesa: Shelldock Isle); 21/12 (WRAITHSEER r21): +1 (cada anexos: Bruenor); 21/12: +1 (tiposMarcador: Blitzball Stadium); 21/12: +1 (energiaPaga no turno)
-  'efeitos.ts': [506, 68],   // 21/12 (WRAITHSEER): pagar X até N foi para fx/amenosque.ts; 21/12: +1 (pagar X de energia); 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
+  'efeitos.ts': [489, 65],   // 30/12 (WRAITHSEER): a tabela M.FICHAS foi para fichas.ts; 21/12 (WRAITHSEER): pagar X até N foi para fx/amenosque.ts; 21/12: +1 (pagar X de energia); 11/12: aMenosQue/pagando foram para fx/amenosque.ts; 14/12: +1 (teto de fichas por efeito)
   'fx/conjurar.ts': [294, 31],   // 29/12 (WRAITHSEER): descobrir foi para fx/descobrir.ts ·   // 23/12: +1 longa (cópia a mais do Twinning Staff, junta r21-32)
   'fx/jogo.ts': [179, 14],   // 11/12: lutar foi para fx/lutar.ts
   'fx/marcadores.ts': [108, 7],   // 17/12: proliferar foi para fx/proliferar.ts

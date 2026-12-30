@@ -9,6 +9,7 @@ import './qtd-diferenca';   // soma e menos da quantidade ("equal to the differe
 import './contagem-vm';
 import './historia';   // storied: história duradoura (Óin)   // junta 'repetidas' (Vault 21)
 import './mana';
+import './fichas';   // fichas predefinidas (CR 111.10: Treasure, Clue, Junk…)
 import './mana-plano';
 import './mana-reducao';
 import './mana-vida';   // vidaPorCor: K'rrik, Defiler of Vigor
