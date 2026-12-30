@@ -24,5 +24,5 @@ M.FICHAS.Incubator = {
 M.viraFicha = (e: Estado, o: Obj) => {
   const { verso, ...frente } = o.ficha, antes = o.n;
   o.ficha = { ...verso, verso: frente }; o.n = verso.n; o.transf = (o.transf || 0) + 1; e.vCamada = (e.vCamada || 0) + 1;
-  M.log(e, antes, 'transforma em', o.n); M.evento(e, { ev: 'transforma', id: o.id });
+  M.log(e, antes, 'transforma em', o.n); M.evento(e, { ev: 'transforma', id: o.id, ts: o.ts });
 };

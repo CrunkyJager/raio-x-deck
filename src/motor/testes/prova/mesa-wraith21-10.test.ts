@@ -109,6 +109,5 @@ prova('Witness Protection', 'a criatura encantada se chama Legitimate Businesspe
   W.anexo = { id: c.id, ts: c.ts }; e.vCamada = (e.vCamada || 0) + 1;
   igual(M.dadoDe(e, c).n, 'Legitimate Businessperson'); ok(!M.bate(e, c, { nome: 'Grizzly Bears' }, { voce: 0 }), 'sem o nome antigo');
 });
-reprovada('Havengul Laboratory', 'ao transformar em Havengul Mystery, volta criatura alvo do cemitério; quando ela sai do campo, transforma de volta',
-  'não existe gatilho "transforma em [face]" (gatilhos.ts) nem o vínculo "a criatura posta no campo por esta" para o sai; mesma causa da Hostile Hostel e Zenos', () => {});
+// Havengul Laboratory: caso antigo de corpo vazio virado (WRAITHSEER nuvem 30/12): provas com cena em mesa-wraith30-36.test.ts (gatilho "transforma" + postaPorEste)
 // Jace, Reality Sculptor: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)

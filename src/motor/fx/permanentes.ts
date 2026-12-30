@@ -210,7 +210,7 @@ Object.assign(H, {
         if ((dn.tipos || []).some((t: string) => t === 'Instant' || t === 'Sorcery')) continue;
         o.face = nova; o.transf = (o.transf || 0) + 1; e.vCamada = (e.vCamada || 0) + 1;
         M.log(e, o.n, 'transforma em', dn.n);
-        M.evento(e, { ev: 'transforma', id: o.id });
+        M.evento(e, { ev: 'transforma', id: o.id, ts: o.ts });
       }
     },
   },

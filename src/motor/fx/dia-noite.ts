@@ -12,7 +12,7 @@ const virarFace = (e: Estado, o: Obj, silenciosa: boolean) => {
   const c = M.carta(o.n); if (!c || c.forma !== 'duplaFace' || !c.faces) return false;
   const nova = o.face == null ? 0 : null; o.face = nova; e.vCamada = (e.vCamada || 0) + 1;
   if (silenciosa) return true;
-  o.transf = (o.transf || 0) + 1; M.log(e, M.carta(o.n).n, 'transforma em', M.dadoFace(c, nova).n); M.evento(e, { ev: 'transforma', id: o.id });
+  o.transf = (o.transf || 0) + 1; M.log(e, M.carta(o.n).n, 'transforma em', M.dadoFace(c, nova).n); M.evento(e, { ev: 'transforma', id: o.id, ts: o.ts });
   return true;
 };
 // 726.2: vira dia/noite; 702.145c/f: ao virar noite cada diurna transforma, ao virar dia cada noturna transforma
