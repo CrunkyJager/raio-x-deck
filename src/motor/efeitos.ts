@@ -319,7 +319,7 @@ export const fonteDado = (e: Estado, ctx: Ctx) => {   // da habilidade: a perman
   const it = e.objs[ctx.item], o = e.objs[ctx.este], l = ctx.lki.este;
   if (it && !it.hab) return M.dadoDe(e, it); if (it && it.hab && it.hab.ficha) return it.hab.ficha;
   if (o && o.zona === 'campo' && (!l || l.ts === o.ts)) return { ...M.dadoDe(e, o), kw: M.kwDe(e, o) };
-  return l ? M.dadoFace(M.carta(l.n), l.face) : {};
+  return l ? { ...M.dadoFace(M.carta(l.n), l.face), ...M.kwUltima(e, l) } : {};   // fora do campo: kw da última informação (113.7a)
 };
 
 // fonte do dano que não é esta carta (CR 120.3, 609.7): {alvo:N} = o objeto alvo (Chandra's Ignition); 'doEvento' = o

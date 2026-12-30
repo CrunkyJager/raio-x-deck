@@ -350,8 +350,8 @@ function reducoes(e: Estado, j: number, o: Obj, deHabil: boolean, hab?: Ativada)
   for (const J of e.jogs) for (const id of J.zonas.comando || []) {   // eminência (Ur-Dragon): "as long as … in the command zone or on the battlefield"
     const C = e.objs[id]; if (C && C.id !== o.id && (M.dadoDe(e, C).est || []).some((s: Estatica) => s.modo === 'reduzCusto' && s.se && (s.se.esteEm || []).includes('comando'))) fontes.push(C);
   }
-  if (!deHabil) for (const k of M.dadoDe(e, o).kw || []) if (k.k === 'afinidade' && k.tipo)   // CR 702.41: {1} a menos por [tipo] seu (ou subtipo: Food)
-    r.g += M.objetosQue(e, { ou: [{ tipo: [k.tipo] }, { sub: [k.tipo] }], ctrl: 'voce', zona: 'campo' }, { voce: j, este: o.id }).length;
+  if (!deHabil) for (const k of M.dadoDe(e, o).kw || []) if (k.k === 'afinidade' && k.f)   // CR 702.41: {1} a menos por permanente seu que bate em f
+    r.g += M.objetosQue(e, { ...k.f, ctrl: 'voce', zona: 'campo' }, { voce: j, este: o.id }).length;
   for (const F of fontes) for (const s of M.dadoDe(e, F).est || []) {
     if (s.modo !== 'reduzCusto' || s.seAlvo || s.acao || !!s.deHabil !== deHabil || !M.estReduzOk(s) || !M.ehHabDe(s, hab)) continue;
     const ctx = { voce: F.ctrl, este: F.id };

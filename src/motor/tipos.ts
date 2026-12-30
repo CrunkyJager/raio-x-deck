@@ -183,6 +183,7 @@ export interface Motor {
   restritaPara(e: Estado, j: number, para: Obj | null): ManaRestrita[];
   estSeu(e: Estado, j: number, modo: string): boolean;
   escolherPorJogador(e: Estado, ask: Perguntar, f: Efeito, ctx: Ctx): number[];   // fx/porjogador.ts
+  donoImplicito(filt: any, z: string): string | undefined;   // fx/porjogador.ts: no campo com ctrl não põe dono (110.2)
   escolherAtacado(e: Estado, j: number, ask: Perguntar, soDe?: number): Atacado | null;
   custoComImposto(e: Estado, o: Obj, base?: any): any;
   custoAtv(e: Estado, o: Obj, a: any): any;

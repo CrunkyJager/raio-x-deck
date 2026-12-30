@@ -78,7 +78,7 @@ Object.assign(H, {
       else if (f.porJogador) ids = M.escolherPorJogador(e, ask, f, ctx); else {       // "ponha N cartas da sua mão…" (Brainstorm)
         const j = jogsDe(e, f, ctx)[0]; if (j === undefined) return;
         const z = f.de || f.f.zona || 'mao';
-        const cand = M.objetosQue(e, { ...f.f, zona: z, dono: f.f.dono || 'voce' }, { ...ctx, voce: j }).map(o => o.id);
+        const cand = M.objetosQue(e, { ...f.f, zona: z, dono: M.donoImplicito(f.f, z) }, { ...ctx, voce: j }).map(o => o.id);
         const nq = Math.min(qtdDe(e, f.qtd, ctx), cand.length);
         if (f.doFundo && z === 'grimorio') ids = e.jogs[j].zonas.grimorio.filter(id => cand.includes(id)).slice(0, nq);   // do fundo, sem escolha
         else if (f.aleatorio) { const c = [...cand]; ids = []; for (let i = 0; i < nq; i++) ids.push(c.splice(Math.floor(M.aleat(e) * c.length), 1)[0]); }   // "at random" (Tomb Tyrant): ninguém escolhe

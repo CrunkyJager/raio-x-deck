@@ -48,7 +48,7 @@ prova(SM, '"nenhum jogador": eu também não respondo à minha Divination com o 
 // ───────── Karoo — "sacrifice it unless you return an untapped Plains you control to its owner's hand."
 const KA = 'Karoo';
 const jogaTerreno = (e: any, n: string, f = (_p: any) => -1) => { e.turno.feito = false; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e, f); };
-reprovada(KA, '"to its owner\'s hand": o Plains do oponente sob meu controle volta à mão DELE e o Karoo fica', 'o mover por filtro (fx/zonas.ts) põe dono "voce" implícito: Plains que controlo mas é do oponente não é candidato e o Karoo é sacrificado mesmo dizendo sim', () => {
+prova(KA, '"to its owner\'s hand": o Plains do oponente sob meu controle volta à mão DELE e o Karoo fica', () => {
   const e = cena({ campo: [[0, PL, { obj: { dono: 1 } }]], mao: [[0, KA], A] }); jogaTerreno(e, KA, sim);
   ok(noCampo(e, 0).includes(KA), 'Karoo ficou'); ok(naMaoN(e, 1).includes(PL), 'na mão do dono'); ok(!naMaoN(e).includes(PL), 'não na minha');
 });
@@ -66,7 +66,7 @@ const SO = 'Sorin, Vengeful Bloodlord';
 prova(SO, '3 jogadores: +2 no J2 (39) me cura 1; o J1 fica com 40', () => {
   const e = cena({ jogs: 3, campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(2)); igual(e.jogs[2].vida, 39); igual(e.jogs[1].vida, 40); igual(e.jogs[0].vida, 41, 'vínculo');
 });
-reprovada(SO, 'o Sorin sai do campo com o +2 na pilha: a fonte usa a última informação (tinha vínculo no meu turno, 113.7a): 1 de dano e eu ganho 1', 'fonteDado só lê as camadas com a permanente no campo; fora dele cai nas palavras-chave impressas e o vínculo concedido some (vida 40, esperado 41)', () => {
+prova(SO, 'o Sorin sai do campo com o +2 na pilha: a fonte usa a última informação (tinha vínculo no meu turno, 113.7a): 1 de dano e eu ganho 1', () => {
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); e.perg = null; M.avancar(e); ativa(e, SO, 0);
   M.responder(e, alvoJ(1)(e.perg), (x: any) => x.pilha.length > 0);
   ok(e.pilha.length, 'habilidade na pilha'); M.mover(e, objN(e, 0, SO).id, 'cemiterio'); e.perg = null; M.avancar(e); resolveTudo(e);
