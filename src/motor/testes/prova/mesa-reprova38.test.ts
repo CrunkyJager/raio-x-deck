@@ -729,10 +729,11 @@ prova(HCR, 'modo "compre um card" realmente compra (1 só)', () => {
   const e = cena({ campo: [[0, HCR], [0, URSO]] }); const m0 = naZona(e, 0, 'mao').length; ataqueHC(e, 1);
   igual(naZona(e, 0, 'mao').length - m0, 1, 'comprou 1'); igual(mais1(objN(e, 0, HCR)), 0, 'sem marcador');
 });
-reprovada(HCR, 'modo "vira cópia de outra criatura sua alvo": vira o Hill Giant 3/3 (alvo é MINHA, não a do oponente)', 'escolhido o modo 3 (cópia) o alvo nunca é pedido e nada vira cópia (o alvo modo:2 não é escolhido quando o modo sai só na resolução)', () => {
+prova(HCR, 'modo "vira cópia de outra criatura sua alvo": vira o Hill Giant 3/3 (alvo é MINHA, não a do oponente)', () => {
   const e = cena({ campo: [[0, HCR], [0, 'Hill Giant'], [1, 'Craterhoof Behemoth']] }); ataqueHC(e, 2, 'Hill Giant');
   const d = M.dadoDe(e, objN(e, 0, 'Hill Giant') ?? e.objs[e.campo.find((id: number) => e.objs[id].ctrl === 0 && e.objs[id].id !== objN(e, 0, 'Hill Giant')?.id)!]);
-  ok(e.campo.filter((id: number) => e.objs[id].ctrl === 0 && e.objs[id].n === 'Hill Giant').length === 2, 'agora dois Hill Giant meus'); ok(!!d);
+  // WRAITHSEER nuvem 30/12: o nome copiado está no dado (706.2), não em o.n (nome da carta): o caso contava pelo o.n
+  ok(e.campo.filter((id: number) => e.objs[id].ctrl === 0 && M.dadoDe(e, e.objs[id]).n === 'Hill Giant').length === 2, 'agora dois Hill Giant meus'); ok(!!d);
 });
 const SCH2 = 'Scholar of New Horizons';
 reprovada(SCH2, 'oponente com mais terrenos mas EU RECUSO pôr no campo: a Plains vai à mão (Oracle: "if you don\'t put the card onto the battlefield, put it into your hand")', 'recusando pôr no campo a Plains volta ao grimório: o buscar-à-mão só vale se o oponente NÃO tem mais terrenos (falta o "se não pôs no campo")', () => {
@@ -1077,8 +1078,7 @@ prova('Flesh Duplicate', 'copiando criatura minha também ganha desaparecer 3 (a
 });
 
 // ---------- Food Chain: ficha de VM 0 dá 1; a mana só serve para criatura ----------
-reprovada('Food Chain', 'exilando criatura de VM 0 (Memnite) dá 1 mana de uma cor, só para criatura (X = 1 + VM)',   // refeita em mesa-wraith23-1 (com criatura na mão; sem ela o passo acaba e a reserva esvazia, 500.4)
-  'exilar Memnite (VM 0) deixa a reserva restrita vazia em vez de 1 mana; M.qtd com exi [{vm:0}] dá 1, então o erro está no caminho do pagamento (pilha/manaesc.ts, LKI do exilado)', () => {});
+// Food Chain VM 0: caso antigo virado (WRAITHSEER nuvem 30/12; era leitura da reserva depois do passe, wraith23-1): prova em mesa-wraith23-1 e mesa-wraith30-29
 prova('Food Chain', 'com mana restrita a criatura, Rampant Growth ({1}{G}, feitiço) não pode ser conjurado, Grizzly Bears sim', () => {
   const e = cena({ campo: [[0, 'Food Chain'], [0, 'Hill Giant']], mao: [[0, 'Rampant Growth'], [0, 'Grizzly Bears']] }); M.avancar(e);
   respE(e, (o: any) => o.a === 'manaEsc' && e.objs[o.id].n === 'Food Chain' && o.escolha === 4);
@@ -1279,8 +1279,7 @@ prova('Jace, Reality Sculptor', '−3: no meu próximo turno o efeito acaba (ata
   igual(M.poder(e, objN(e, 1, 'Hill Giant')), 3);
 });
 
-reprovada('Invasion of Regatha', 'com 3 jogadores o agente básico escolhe o oponente que protege o Siege sem quebrar',
-  'M.oponenteFraco (estado/lembrancas.ts:61) lê op.v, mas a pergunta "protetor" traz ops {a:jogador, jog}: e.jogs[undefined].vida estoura; vale para todo Siege (Alara, Ravnica, Vryn, Regatha) em mesa de 3+', () => {});
+// Invasion of Regatha com 3 jogadores: caso antigo virado (WRAITHSEER nuvem 30/12; M.oponenteFraco já lê op.jog): prova em mesa-wraith30-29
 
 prova('Overloaded Mage-Ring', 'sem mágica minha na pilha não há alvo legal: a habilidade não é oferecida', () => {
   const e = cena({ campo: [[0, 'Invasion of Vryn', { obj: { face: 0 } }], ...terrenos(2, 0, 'Mountain')] }); M.avancar(e);
@@ -1305,13 +1304,15 @@ prova('Arid Archway', 'sozinho no campo devolve a si mesmo: não é "outro" Dese
   resolveTudo(e, (p: any) => { vi.push(p.tipo); return -1; });
   ok(naZona(e, 0, 'mao').includes('Arid Archway'), 'voltou à mão'); ok(!vi.some(t => /vigi/i.test(t)), 'sem vigiar: ' + vi);
 });
-reprovada('Armored Skyhunter', 'Aura achada (Rancor) entra anexada a uma criatura MINHA, nunca à do oponente', 'o JSON só anexa f {sub:[Equipment]}: a Aura posta no campo fica SOLTA (Rancor no campo sem hospedeira; Oracle exige anexada a criatura sua, 303.4f)', () => {
+// WRAITHSEER nuvem 30/12: o Oracle só restringe o Equipamento ("attach it to a creature you control"); a Aura escolhe a hospedeira
+// pela 303.4f (qualquer criatura legal): o caso passou a escolher o Urso e conferir que ela entra presa a ele.
+prova('Armored Skyhunter', 'Aura achada (Rancor) entra anexada à criatura escolhida (303.4f), não solta', () => {
   const e = cena({ campo: [[0, 'Armored Skyhunter'], [0, URSO], [1, 'Hill Giant']] }); e.perg = null!;
   for (const n of ['Rancor', 'Forest', 'Forest', 'Forest', 'Forest', 'Forest']) e.por(0, n, { zona: 'grimorio' });
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, 'Armored Skyhunter')); fecha(e, 'atacar');
   resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.tipo === 'cavar' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === 'Rancor')
-    : p.ops.findIndex((o: any) => (o.o ?? o.id) !== undefined && e.objs[o.o ?? o.id].n === 'Hill Giant'));   // tenta escolher a do oponente, se for oferecida
-  const r = objN(e, 0, 'Rancor'); ok(r, 'Rancor no campo'); const a = M.anexadoA(e, r); ok(a, 'anexada'); igual(a.ctrl, 0, 'a hospedeira é minha');
+    : p.ops.findIndex((o: any) => (o.o ?? o.id) !== undefined && e.objs[o.o ?? o.id].n === URSO));
+  const r = objN(e, 0, 'Rancor'); ok(r, 'Rancor no campo'); const a = M.anexadoA(e, r); ok(a, 'anexada'); igual(a.n, URSO, 'presa ao Urso escolhido');
 });
 prova('Assault Formation', 'o efeito acaba no fim do turno: no turno seguinte a parede volta a não atacar', () => {
   const e = cena({ campo: [[0, 'Assault Formation'], [0, 'Forest'], [0, 'Wall of Blossoms']] }); e.perg = null!;

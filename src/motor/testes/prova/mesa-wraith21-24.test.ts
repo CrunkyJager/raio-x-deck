@@ -94,5 +94,4 @@ prova(GX, 'controle: se não pago, não compro nem perco vida', () => {
 // ───────── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md)
 reprovada('Flesh Duplicate', 'entra como cópia com desaparecer 3 se a original não tem desaparecer',
   'a exceção da cópia não tem kw condicional ("if that creature doesn\'t have vanishing") e não foi conferido se a entrada como cópia põe os marcadores de tempo (702.63a)', () => {});
-reprovada('Food Chain', 'exilar criatura: X = 1 + VM da exilada, de uma cor, só para criaturas',
-  'o caminho da habilidade de mana (mana.ts pagarCustoAtv) não paga exilarDe nem guarda a exilada para a contagem; precisa de peça de custo físico na habilidade de mana', () => {});
+// Food Chain: caso antigo virado (WRAITHSEER nuvem 30/12; consertado no wraith21-39/23-1): prova em mesa-wraith23-1 e mesa-wraith30-29

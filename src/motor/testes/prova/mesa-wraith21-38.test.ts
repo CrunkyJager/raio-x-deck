@@ -108,5 +108,5 @@ prova(EK, 'do topo: criatura vai ao campo; terreno no topo fica lá', () => {
 
 // ── reprovadas nesta rodada (sem tempo seguro na máquina de 60 min; motivo em provas-falhas.md) ──
 reprovada('Doc Aurlock, Grizzled Genius', 'tramar da mão custa {2} a menos', 'falta redução no custo de tramar (M.tramaDe paga o custo cheio; a reduzCusto só vê mágica na pilha)', () => {});
-reprovada('Dragonfire Blade', 'equipar custa {1} a menos por cor da criatura alvo', 'falta redução de custo de ativação que lê o alvo escolhido (601.2f depois de 601.2c)', () => {});
+// Dragonfire Blade: caso antigo virado (WRAITHSEER nuvem 30/12; consertado no wraith21-42): prova em mesa-reprova37/38 e mesa-wraith30-29
 reprovada("Dragonhawk, Fate's Tempest", 'na sua próxima etapa final, 2 de dano a cada oponente por carta que ainda estiver no exílio', 'falta gatilho atrasado que guarda as cartas exiladas pelo cavar (mem.lembradas do atrasado só pega fichas/alvos)', () => {});
