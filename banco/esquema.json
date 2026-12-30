@@ -1230,6 +1230,11 @@
           "type": "boolean",
           "description": "um alvo para cada oponente (até 1 de cada)"
         },
+        "escolheCtrlDe": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "\"and that opponent chooses target creature\": quem escolhe este alvo é o controlador do escolhido no alvo N (o dono, se for carta fora do campo); sem alvo N, o controlador da fonte (Mogg Assassin)"
+        },
         "escolheOponente": {
           "type": "boolean",
           "description": "\"any target of an opponent's choice\": quem escolhe o alvo é um oponente, não o controlador (Karplusan Minotaur)"

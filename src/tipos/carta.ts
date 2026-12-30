@@ -747,6 +747,10 @@ export interface RxAlvo {
    */
   porOponente?: boolean;
   /**
+   * "and that opponent chooses target creature": quem escolhe este alvo é o controlador do escolhido no alvo N (o dono, se for carta fora do campo); sem alvo N, o controlador da fonte (Mogg Assassin)
+   */
+  escolheCtrlDe?: number;
+  /**
    * "any target of an opponent's choice": quem escolhe o alvo é um oponente, não o controlador (Karplusan Minotaur)
    */
   escolheOponente?: boolean;

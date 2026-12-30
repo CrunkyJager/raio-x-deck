@@ -55,7 +55,7 @@ export function escolherAlvos(e: Estado, j: number, d: Dado, fx: Efeito[], ctx: 
       if (lista.length >= min && cabe) ops = ops.filter(x => cabe(total + 1, [...esc.flat().filter(Boolean), ...lista, x]));   // não dá para pagar
       if (lista.length >= min) ops.unshift({ a: 'pronto' });
       if (!ops.length || (ops.length === 1 && ops[0].a === 'pronto' && max === Infinity)) break;
-      const r = ask(a.escolheOponente ? (M.vivos(e) as number[]).find(x => x > j) ?? (M.vivos(e) as number[]).find(x => x !== j) ?? j : j, 'alvo', ops, { i, de: ctx.este, ...(paraSi(fx, d.alvos, i) ? { paraSi: true } : {}), ...danoNoAlvo(e, fx, i, ctx), ...(M.dobraAlvo(fx, i) ? { dobra: true } : {}), ...(trazDeVolta(fx, d.alvos, i) ? { traz: trazDeVolta(fx, d.alvos, i) } : {}) });   // escolheOponente: "of an opponent's choice" (Karplusan Minotaur), o próximo oponente vivo escolhe
+      const r = ask(a.escolheCtrlDe !== undefined ? ((esc[a.escolheCtrlDe] || [])[0] ? jogDoAlvo(e, esc[a.escolheCtrlDe][0]) : j) : a.escolheOponente ? (M.vivos(e) as number[]).find(x => x > j) ?? (M.vivos(e) as number[]).find(x => x !== j) ?? j : j, 'alvo', ops, { i, de: ctx.este, ...(paraSi(fx, d.alvos, i) ? { paraSi: true } : {}), ...danoNoAlvo(e, fx, i, ctx), ...(M.dobraAlvo(fx, i) ? { dobra: true } : {}), ...(trazDeVolta(fx, d.alvos, i) ? { traz: trazDeVolta(fx, d.alvos, i) } : {}) });   // escolheOponente: "of an opponent's choice" (Karplusan Minotaur), o próximo oponente vivo escolhe
       if (r.a === 'pronto') break;
       lista.push(r.jog !== undefined ? { jog: r.jog } : { o: r.o, ts: r.ts }); total++;
     }

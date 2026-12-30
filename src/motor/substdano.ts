@@ -48,8 +48,9 @@ function porBate(e: Estado, F: FonteSubst, por: Filtro, fonte: Obj) {
 // depois da prevenção (615.5): efeitos sem escolha e sem dano novo (Vigor, Bloatfly Swarm: marcador; The Mindskinner: moer)
 // reflexo: "when damage is prevented this way, [fonte] deals that much damage to any other target" (Phyrexian Vindicator, 603.2):
 // o gatilho vai à pilha com alvo próprio e leva o dano prevenido em {conta:{de:'resultado'}} (memReflexo)
-const DEPOIS_OK = new Set(['marcador', 'moer', 'perderVida', 'ganharVida', 'comprar', 'ficha', 'reflexo']);
-M.depoisOk = (fxs: any[]) => fxs.every((f: any) => f && DEPOIS_OK.has(f.op)) && M.fxSuportado(fxs);
+const DEPOIS_OK = new Set(['marcador', 'moer', 'perderVida', 'ganharVida', 'comprar', 'ficha', 'reflexo', 'dano']);   // dano sem alvo: Comeuppance
+const semAlvo = (f: any) => !(f.op === 'dano' && f.em?.alvo !== undefined);   // dano com alvo: só pelo reflexo (pilha)
+M.depoisOk = (fxs: any[]) => fxs.every((f: any) => f && DEPOIS_OK.has(f.op) && semAlvo(f)) && M.fxSuportado(fxs);
 M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
   if (!(q > 0)) return 0;
   // "prevent all combat damage that would be dealt to and dealt by that creature this turn" (Maze of Ith, 615): semDanoCombate recebido
@@ -86,7 +87,9 @@ M.substDano = (e, q, { fonte, combate = false, jog, o }: any) => {
     for (const { F, s } of lista) {
       if (!s.muda.prevenir || !s.depois) continue;
       const ctx: any = { voce: F.ctrl, este: F.id, resultado: q, alvos: [], ilegal: {}, lki: {},
-        movidos: o ? [{ id: o.id, ts: o.ts }] : [] };   // em 'anterior': "that creature" (Vigor)
+        movidos: o ? [{ id: o.id, ts: o.ts }] : [],   // em 'anterior': "that creature" (Vigor)
+        // o evento do dano prevenido: em 'doEvento' = a fonte, quem 'controladorDoEvento' = quem a controla ("that source's controller", Comeuppance)
+        ev: { ev: 'dano', fonte: fonte ? fonte.id : -1, ts: fonte?.ts, fctrl: fonte?.ctrl, jog, o: o?.id, q, combate } };
       for (const f of s.depois) M.executar(e, f, ctx, (_j, _t, ops) => ops[0]);
     }
     return 0;
