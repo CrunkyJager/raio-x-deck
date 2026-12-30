@@ -81,13 +81,13 @@ Object.assign(H, {
       if (f.f) {
         const cand = M.objetosQue(e, { ...f.f, zona: f.f.zona || 'campo' }, ctx).map(o => o.id);
         const [id] = escolherN(ask || ((_j, _t, ops) => ops[0]), ctx.voce, 'escolherCarta', cand, Math.min(1, cand.length), { ctx: { op: 'marcador' } });
-        if (id !== undefined) { if (f.tirar) e.objs[id].marc[f.tipoMarc] = Math.max(0, (e.objs[id].marc[f.tipoMarc] || 0) - q); else M.porMarcadores(e, e.objs[id], f.tipoMarc, q); }   // porta-ok: tirar marcador
+        if (f.talvez && !f.pagando) ctx.pagou = id !== undefined; if (id !== undefined) { if (f.tirar) e.objs[id].marc[f.tipoMarc] = Math.max(0, (e.objs[id].marc[f.tipoMarc] || 0) - q); else M.porMarcadores(e, e.objs[id], f.tipoMarc, q); }   // porta-ok: tirar marcador
         return;
       }
       if (f.aoEntrar) { for (const o of objsDe(e, { em: f.em, de: 'pilha' }, ctx)) if (o.zona === 'pilha' && o.pil) { const m = o.pil.marcEntra || (o.pil.marcEntra = {}); m[f.tipoMarc] = (m[f.tipoMarc] || 0) + q; } return; }   if (f.em === undefined && f.quem !== undefined) { for (const j of jogsDe(e, f, ctx)) if (f.tipoMarc === 'todos') { const J = e.jogs[j]; for (const [t, n] of [['poison', J.veneno], ...Object.entries(J.marc || {})] as any) M.marcadorJogador(e, j, t, n, true); } else M.marcadorJogador(e, j, f.tipoMarc, q, !!f.tirar); return; }   // "it enters with N additional counters" (Opal Palace): a mágica leva para a entrada (614.1c)   // no jogador (122.1: poison, rad, experience; 'todos': "loses all counters", Final Act)
-      let tirou = 0;
-      for (const o of objsDe(e, f, ctx)) { const pd = M.parteDividida(ctx, f, o), q1 = pd === null ? q : pd; if (f.tipoMarc === 'todos') { for (const k in o.marc) { tirou += o.marc[k] || 0; o.marc[k] = 0; } continue; } if (f.tipoMarc === 'quaisquer') { tirou += M.tirarQuaisquer(e, o, q1, ctx, ask); continue; } const t = M.tipoMarcDe(e, f, o, ctx, ask); if (!t) continue; if (!f.tirar) { M.porMarcadores(e, o, t, q1); continue; } const antes = o.marc[t] || 0; o.marc[t] = Math.max(0, antes - q1); tirou += antes - o.marc[t]; M.tirouMarcadores(e, o, t, antes - o.marc[t]); }   // porta-ok: tirar marcador; pôr vai pela porta
-      if (f.tirar) ctx.resultado = tirou;                            // "for each counter removed this way" (Bloatfly Swarm)
+      let tirou = 0, posto = 0;
+      for (const o of objsDe(e, f, ctx)) { const pd = M.parteDividida(ctx, f, o), q1 = pd === null ? q : pd; if (f.tipoMarc === 'todos') { for (const k in o.marc) { tirou += o.marc[k] || 0; o.marc[k] = 0; } continue; } if (f.tipoMarc === 'quaisquer') { tirou += M.tirarQuaisquer(e, o, q1, ctx, ask); continue; } const t = M.tipoMarcDe(e, f, o, ctx, ask); if (!t) continue; if (!f.tirar) { posto += M.porMarcadores(e, o, t, q1); continue; } const antes = o.marc[t] || 0; o.marc[t] = Math.max(0, antes - q1); tirou += antes - o.marc[t]; M.tirouMarcadores(e, o, t, antes - o.marc[t]); }   // porta-ok: tirar marcador; pôr vai pela porta
+      if (f.tirar) ctx.resultado = tirou; if (f.talvez && !f.pagando) ctx.pagou = (f.tirar ? tirou : posto) > 0;   // Bloatfly; "if you do": o feito
     },
   },
   // radiação (CR 729.1): gatilho inerente (masmorras.ts). Moe tantas quantos rad tem; por carta não terreno moída perde 1 de

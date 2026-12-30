@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova95.test.ts — EXARCH nuvem 30/12: provas de novo das consertadas (Xantcha, The Master, Biomancer's Familiar,
 // Orzhov Advokist, Grand Master of Flowers, Raven Clan War-Axe). Esperado: Oracle; ângulos que faltavam nos casos do conserto.
-import { prova, reprovada, cena, M, ok, igual, objN, resolveTudo, ativa, alvoObj, mais1, conj, andaAte, naZona, noCampo, terrenos } from './ajuda';
+import { prova, cena, M, ok, igual, objN, resolveTudo, ativa, alvoObj, mais1, conj, andaAte, naZona, noCampo, terrenos } from './ajuda';
 const GB = 'Grizzly Bears', HG = 'Hill Giant';
 const pronto = (p: any) => p.ops.findIndex((o: any) => o.a === 'pronto');
 
@@ -79,7 +79,7 @@ const advokist = (campo: any[], sim: number[]) => {
   return e;
 };
 const restricoes = (e: any) => (e.efTemp || []).filter((x: any) => x.est.some((s: any) => s.modo === 'naoPodeAtacar'));
-reprovada(OA, 'Oracle "If a player does": jogador SEM criatura não tem onde pôr os marcadores — nenhuma restrição para ele', 'o "sim" do jogador sem criatura vale como "fez": ele fica restrito sem ter posto marcador (se.pagou vem da resposta, não do marcador posto)', () => {
+prova(OA, 'Oracle "If a player does": jogador SEM criatura não tem onde pôr os marcadores — nenhuma restrição para ele', () => {
   const e = advokist([[1, GB]], [1, 2]);   // o jogador 2 diz sim mas não controla criatura
   igual(mais1(objN(e, 1, GB)), 2, 'o jogador 1 pôs'); const alvos = restricoes(e).map((x: any) => x.est[0].afeta.ctrl);
   ok(alvos.includes('jog1'), 'jogador 1 restrito'); ok(!alvos.includes('jog2'), 'jogador 2 (sem criatura) livre');
