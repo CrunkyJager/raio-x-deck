@@ -144,7 +144,7 @@ function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os cria
     const S = !t.emb && t.este && e.objs[t.este.id], id = S && S.ts === t.este!.ts ? S.id : -1;   // 603.7d: a fonte é quem criou o efeito
     const F = { id, ctrl: t.ctrl, ts: t.ts, movidos: t.ids || undefined };
     for (const g of t.gat) {
-      if (M.tempGasto(e, t, g) || !bateEv(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue; M.tempUsar(e, t, g);   // gat-temp-uso.ts
+      if (M.tempGasto(e, t, g) || !bateEv(e, g, ev, F) || !M.contaNoTurnoOk(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue; M.tempUsar(e, t, g);   // gat-temp-uso.ts
       if (g.ev === 'danoUmaVez' && juntarDano(e, g, ev, p => p.g === g && p.ts === t.ts)) continue;   // Jace, Cunning Castaway +1
       e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined }, mem: g._mem });
     }
@@ -307,10 +307,7 @@ M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[
       }
       if (g.recebe && !g.porFonte && ev.combate && e.pend.some(p => p.fonte === F.id && p.ts === F.ts && p.k === k && p.ev.combate && p.ev.o === ev.o)) continue;   // várias fontes ao mesmo tempo: o enrage dispara uma vez (510.2)
       if (g.ev === 'danoUmaVez' && juntarDano(e, g, ev, p => p.fonte === F.id && p.ts === F.ts && p.k === k)) continue;
-      // "their first noncreature spell each turn" (CR 603.2): a mágica do evento é a 1ª do turno daquele jogador que bate o quem
-      if (g.primeiraNoTurno) { const H = e.jogs[ev.j] && e.jogs[ev.j].conjH, l = H && H.t === e.turno.n ? H.l : []; const k0 = l.findIndex((x: Obj) => !g.quem || bate(e, x, g.quem, { voce: F.ctrl, este: F.id })); if (k0 < 0 || l[k0].id !== ev.id) continue; }
-      if (g.naoPrimeira && (ev.ev === 'conjura' ? M.primeiraConj(e, ev) : ev.primeiraEtapa)) continue;   // Xyris (compra); Shaken Faith
-      if (g.nCompra !== undefined && ev.nT !== g.nCompra) continue;                        // "draw your second card each turn": a N-ésima do jogador do evento, só ao disparar
+      if (!M.contaNoTurnoOk(e, g, ev, F)) continue;   // "first spell / second card each turn" (gat-temp-uso.ts; vale também no emblema)
       if (g.limite) { const T = e.turno, ch = F.id + ':' + F.ts + ':' + k; T.lim = T.lim || {}; if (T.lim[ch]) continue; if (g.limite !== 'seFez') T.lim[ch] = true; }   // "só uma vez a cada turno"; seFez (Carpet of Flowers): "if you haven't ... this turn" só marca quando o talvez diz sim (pilha.ts)
 
       // CR 104.4b: laço que ninguém pode parar = empate (ver LACO/TETO); a partida acaba em vez de travar.

@@ -134,7 +134,7 @@ prova('Jace, Unraveler of Secrets', '−8: lealdade 8 usa e vai a 0 (cemitério)
   const e = cena({ campo: [pw(JU, 8)], mao: [A] }); usaPW(e, JU, 1); ok(!noCampo(e, 0).includes(JU), 'o Jace foi embora com 0');
   igual(duasBolts(e)[0], 40, 'com o emblema: a primeira Bolt do oponente é anulada');
 });
-reprovada('Jace, Unraveler of Secrets', 'emblema: só a primeira mágica de cada turno do oponente é anulada; a segunda no mesmo turno resolve', 'o emblema anula também a segunda mágica do oponente no mesmo turno (controle sem emblema: 37 e 34; com emblema: 40 e 40)', () => {
+prova('Jace, Unraveler of Secrets', 'emblema: só a primeira mágica de cada turno do oponente é anulada; a segunda no mesmo turno resolve', () => {
   /** o oponente conjura duas Lightning Bolt em mim no mesmo turno dele; devolve a minha vida depois de cada uma */
   const duasBolts = (e: any) => {
     e.por(1, BO, { zona: 'mao' }); e.por(1, BO, { zona: 'mao' }); for (let i = 0; i < 4; i++) e.por(1, 'Mountain');
@@ -654,7 +654,7 @@ prova('Changing Loyalty', 'replicar {2} pago uma vez: entram duas Auras (a carta
   const auras = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === CL); igual(auras.length, 2, 'duas Auras'); ok(auras.some((a: any) => a.ficha) && auras.some((a: any) => !a.ficha), 'uma carta e uma ficha');
   joga(e, BO, alvoN(e, HG, 1)); igual(e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === HG).length, 1, 'um Gigante só'); igual(objN(e, 0, HG).ctrl, 0);
 });
-reprovada('Changing Loyalty', 'replicar {2}: posso escolher NOVO alvo para a cópia (as duas Auras encantam criaturas diferentes: Gigante e Urso do oponente)', 'a cópia do replicar não oferece escolher novo alvo: só há um prompt de encantar e as duas Auras ficam na mesma criatura', () => {
+prova('Changing Loyalty', 'replicar {2}: posso escolher NOVO alvo para a cópia (as duas Auras encantam criaturas diferentes: Gigante e Urso do oponente)', () => {
   const e = cena({ campo: [...T(4, SW), [0, MT], [1, HG], [1, GB]], mao: [[0, CL], [0, BO], [0, BO], A] }); let enc = 0;
   joga(e, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => o.v?.replicar === 1) : p.tipo === 'encantar' ? (enc++ === 0 ? p.ops.findIndex((o: any) => e.objs[o.o].n === HG) : p.ops.findIndex((o: any) => e.objs[o.o].n === GB)) : -1);
   const auras = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === CL); igual(auras.length, 2, 'duas Auras (original e cópia)'); ok(auras.every((a: any) => a.anexo), 'ambas anexadas'); ok(new Set(auras.map((a: any) => a.anexo.id)).size === 2, 'criaturas diferentes');

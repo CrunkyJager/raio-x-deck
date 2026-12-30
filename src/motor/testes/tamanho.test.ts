@@ -25,7 +25,7 @@ const BASE: Record<string, [number, number]> = {
   'estado/habilidades.ts': [275, 13],
   'estado/jogo.ts': [197, 13],   // 21/12: +1 (equipar menos o poder: Belt of Giant Strength)
   'estado/zonas.ts': [268, 27],
-  'gatilhos.ts': [520, 72],   // 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
+  'gatilhos.ts': [517, 71],   // 30/12 (WRAITHSEER): primeiraNoTurno/naoPrimeira/nCompra foram para gat-temp-uso.ts (M.contaNoTurnoOk) · 10/12: resguardo/proeza/suspender foram para gatilhos-kw.ts
   'mana.ts': [393, 21],   // 28/12: +5 (Eluge: reduzCusto com custo×qtd e ouUm "{U} (or {1})") · 10/12: o plano de mana (filtros, dor) foi para mana-plano.ts
   'masmorras.ts': [327, 24],   // 21/12: +1 (energia perdida conta como paga)
   'pilha.ts': [379, 64],   // 28/12: +2 (Goblin Welder: doJogadorDe/juntoDe; a lógica foi para pilha/entre-alvos.ts) · 23/12: Aventura/presságio foram para pilha/conjurar.ts (destinoDaFace) · 10/12: cifrar e cópia de mágica foram para pilha/copia.ts
