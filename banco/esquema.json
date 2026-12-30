@@ -4166,6 +4166,7 @@
             "naoPodeBloquear",
             "naoPodeSerBloqueada",
             "naoPodeSerSacrificada",
+            "gatilhoNaoTiraFicha",
             "conjurarComLampejo",
             "desviraNoTurnoDeOutro",
             "comoSemAntimagia",
@@ -4620,11 +4621,11 @@
         "muda": {
           "type": "object",
           "properties": {
-            "virada": {
             "ctrl": {
               "enum": ["oponenteEscolhido"],
               "description": "ev entra, quem este: \"enters under the control of an opponent of your choice\" (614.12/110.2a) — quem a poria escolhe o oponente e ela já entra sob o controle dele (entrada.ts M.ctrlNaEntrada; Xantcha, Sleeper Agent)"
             },
+            "virada": {
               "type": "boolean"
             },
             "mult": {

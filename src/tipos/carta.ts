@@ -462,9 +462,14 @@ export interface RxFiltro {
    */
   kw?: string[];
   /**
-   * true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)
+   * {f}: não tem o nome de nenhum objeto que bate em f ("with a different name than each Aura you control": Light-Paws); true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)
    */
-  nomeUnico?: boolean | 'criaturaOuCemiterio';
+  nomeUnico?:
+    | boolean
+    | 'criaturaOuCemiterio'
+    | {
+        f: RxFiltro;
+      };
   /**
    * true = poder MAIOR que o de cada outra criatura no campo (estritamente; Selvala, Heart of the Wilds); 'empate' = maior ou empatada no campo todo (Summon: Fenrir); 'doCtrl' = maior ou empatada entre as criaturas do mesmo controlador ('greatest power among creatures that player controls': Crackling Doom)
    */
@@ -1158,13 +1163,13 @@ export interface RxFx {
     | 'amassar'
     | 'fortalecer'
     | 'incubar'
+    | 'adaptar'
+    | 'proximaAdaptacaoLivre'
     | 'popular'
     | 'incitar'
     | 'prevenirDeFonte'
     | 'prevenirProximo'
     | 'suspeitar'
-    | 'adaptar'
-    | 'proximaAdaptacaoLivre'
     | 'escolherObjeto'
     | 'escolherJogador'
     | 'fundir'
@@ -1191,6 +1196,7 @@ export interface RxFx {
     | 'virarParaCima'
     | 'pilhasTopo'
     | 'votar'
+    | 'escolherOpcao'
     | 'terminarTurno'
     | 'rolarDado'
     | 'apostaDano'
@@ -1555,6 +1561,20 @@ export interface RxFx {
    */
   copia?: boolean;
   /**
+   * op escolherOpcao: as listas de efeitos; quem (padrão você; 'cadaAtual' dentro de repetirCada) escolhe UMA na resolução e ela acontece (Ensnared by the Mara)
+   *
+   * @minItems 2
+   */
+  opcoes?: [RxFxs, RxFxs, ...RxFxs[]];
+  /**
+   * op escolherOpcao: é uma escolha vilanesca ("faces a villainous choice", CR 701.56a): só muda o log e o que o agente pesa
+   */
+  vilanesca?: boolean;
+  /**
+   * op jogar com copia: quantas cópias de cada carta ("copy that card three times. You may cast the copies", Mnemonic Deluge: 3); cada uma é conjurada (ou não) por vez
+   */
+  copias?: number;
+  /**
    * op jogar: true = só conjurar (mágica); sem o campo = jogar (terreno também)
    */
   soConjurar?: boolean;
@@ -1774,7 +1794,7 @@ export interface RxFx {
    */
   juntaForcas?: true;
   /**
-   * com op escolher o numero: o menor número possível (padrão 0; o maior vem de xAte, padrão 10). "As this enters, choose a number between 1 and 10" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)
+   * com op escolher o numero: o menor número possível (padrão 0; vale também com xAte: Yusri "between 1 and 5" = xDe 1, xAte 5; o maior vem de xAte, padrão 10). "As this enters, choose a number between 1 and 10" (subst entra emVez, guardado na permanente e lido por {conta:{de:'escolhido'}} nas habilidades dela: Talion)
    */
   xDe?: RxQtd;
   /**
@@ -2395,6 +2415,7 @@ export interface RxKw {
     | 'furtividade'
     | 'faseamento'
     | 'decaida'
+    | 'aniquilador'
     | 'infectar'
     | 'definhar'
     | 'toxico'
@@ -2502,6 +2523,10 @@ export interface RxAtv {
    */
   limite?: 'umaPorTurno' | 'umaPorTurnoPorJogador' | 'vangloriar' | 'umaSo';
   /**
+   * habilidade ativada: "Any player may activate this ability" (602.2): qualquer jogador com prioridade ativa e paga; quem ativa é o controlador da habilidade ('voce' no efeito); o controlador da permanente é quem:'controlador' com em:'este' (Xantcha, Sleeper Agent; pilha/prioridade.ts)
+   */
+  qualquerJogador?: true;
+  /**
    * habilidade ativada: "This ability can't be copied" — nenhuma cópia dela é criada (Gogo, Master of Mimicry; pilha/copia.ts)
    */
   naoCopiavel?: true;
@@ -2522,10 +2547,6 @@ export interface RxAtv {
    */
   xMin?: number;
   /**
-  /**
-   * habilidade ativada: "Any player may activate this ability" (602.2): qualquer jogador com prioridade ativa e paga; quem ativa é o controlador da habilidade ('voce' no efeito); o controlador da permanente é quem:'controlador' com em:'este' (Xantcha, Sleeper Agent; pilha/prioridade.ts)
-   */
-  qualquerJogador?: true;
    * "This ability costs {1} less to activate for each …": tira N do genérico desta habilidade (CR 601.2f/602.2b; Voldaren Estate, Otawara)
    */
   reduz?: RxQtd;
@@ -2800,6 +2821,10 @@ export interface RxGat {
    */
   comX?: true;
   /**
+   * ativa: só a ativada desta palavra-chave ("Whenever you activate a ninjutsu ability": Satoru Umezawa; com limite umaPorTurno: "triggers only once each turn")
+   */
+  kwAtv?: 'ninjutsu' | 'ciclar' | 'equipar' | 'tripular' | 'eternizar';
+  /**
    * ativa: só habilidade de lealdade (606; Rowan's Talent: "whenever you activate a loyalty ability of enchanted planeswalker")
    */
   deLealdade?: true;
@@ -2857,6 +2882,7 @@ export interface RxEst {
     | 'naoPodeBloquear'
     | 'naoPodeSerBloqueada'
     | 'naoPodeSerSacrificada'
+    | 'gatilhoNaoTiraFicha'
     | 'conjurarComLampejo'
     | 'desviraNoTurnoDeOutro'
     | 'comoSemAntimagia'
@@ -3199,6 +3225,10 @@ export interface RxSubst {
     | 'moeda';
   quem?: RxFiltro;
   muda?: {
+    /**
+     * ev entra, quem este: "enters under the control of an opponent of your choice" (614.12/110.2a) — quem a poria escolhe o oponente e ela já entra sob o controle dele (entrada.ts M.ctrlNaEntrada; Xantcha, Sleeper Agent)
+     */
+    ctrl?: 'oponenteEscolhido';
     virada?: boolean;
     mult?: number;
     /**
@@ -3225,10 +3255,6 @@ export interface RxSubst {
      * o evento não acontece (não pode ser anulada)
      */
     impedir?: boolean;
-    /**
-     * ev entra, quem este: "enters under the control of an opponent of your choice" (614.12/110.2a) — quem a poria escolhe o oponente e ela já entra sob o controle dele (entrada.ts M.ctrlNaEntrada; Xantcha, Sleeper Agent)
-     */
-    ctrl?: 'oponenteEscolhido';
     /**
      * cria também esta ficha (Peregrin Took)
      */

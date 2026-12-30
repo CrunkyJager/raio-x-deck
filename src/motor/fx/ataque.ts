@@ -18,7 +18,8 @@ M.naoAtacaEst = (e: Estado, id: number): number[] => {
   return r;
 };
 // "can't be sacrificed" (Alexios, CR 701.21): fora das escolhas de sacrifício (efeito e custo) e o sacrifício dito não acontece
-M.naoSacrificavel = (e: Estado, o: Obj) => (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'naoPodeSerSacrificada' && s.afeta === 'este');
+M.naoSacrificavel = (e: Estado, o: Obj) => (M.dadoDe(e, o).est || []).some((s: Estatica) => s.modo === 'naoPodeSerSacrificada' && s.afeta === 'este')
+  || M.gatilhoPoupaFicha(e, o);   // The Master, Multiplied: fx/origem-gatilho.ts
 /** 508.1d/508.1h (Baird, Propaganda): dá para declarar id → t pagando também o imposto das já declaradas em decl? Quem não fecha nem é
  *  oferecida. soma: a escolhida entra na conta (atacar com todas até onde a mana dá). */
 M.pagaAtaque = (e: Estado, a: number, decl: Record<string, any>) => {

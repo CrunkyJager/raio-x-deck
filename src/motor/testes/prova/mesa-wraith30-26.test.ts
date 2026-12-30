@@ -53,3 +53,28 @@ prova(XA, 'Oracle: qualquer jogador ativa {3} — o dono (não controlador) paga
   e.perg = null!; M.avancar(e); ativa(e, XA); resolveTudo(e);
   igual(e.jogs[1].vida, v1 - 2, 'o controlador perdeu 2'); igual(e.jogs[0].vida, v0, 'eu não perco'); igual(e.jogs[0].zonas.mao.length, m0 + 1, 'eu comprei');
 });
+
+// Família origem do efeito (desencadeada × ativada × mágica) na resolução: M.resolvendoGatilhoDe olha o item que resolve (hab.gat, inclusive
+// o atrasado) e o est gatilhoNaoTiraFicha poupa as fichas de criatura de quem controla os dois (fx/origem-gatilho.ts) — The Master, Multiplied.
+// ───────── The Master, Multiplied: "Myriad. The 'legend rule' doesn't apply to creature tokens you control. Triggered abilities you control
+//   can't cause you to sacrifice or exile creature tokens you control."
+const TM = 'The Master, Multiplied';
+const miriade = (campo: any[]) => {
+  const e = cena({ jogs: 3, campo: [[0, TM], ...campo] }); const o = objN(e, 0, TM); o.doente = false; o.entrouT = -1;
+  ate(e, 'atacar'); atacaCom(e, o); fecha(e, 'atacar');
+  resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((x: any) => x.a === 'sim') : -1);
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((x: any) => x.a === 'pronto') : p.tipo === 'talvez' ? p.ops.findIndex((x: any) => x.a === 'sim') : -1);
+  return e;
+};
+const fichasDe = (e: any, j: number, n: string) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === j && e.objs[i].n === n).length;
+prova(TM, 'regra: o gatilho atrasado da miríade (desencadeado, meu) não exila as fichas de criatura — elas ficam depois do combate', () => {
+  const e = miriade([]); igual(fichasDe(e, 0, TM), 1, 'a cópia do jogador 2 ficou'); igual(e.turno.passo, 'principal2');
+});
+prova(TM, 'regra: fora de habilidade desencadeada (exilar direto, como mágica ou ativada) a ficha é exilada mesmo com o Master', () => {
+  const e = miriade([]); const ficha = e.objs[e.campo.find((i: number) => e.objs[i].ficha)!];
+  M.executar(e, { op: 'exilar', em: 'este' } as any, { voce: 0, este: ficha.id, alvos: [], lki: {} } as any, null);
+  igual(ficha.zona, 'exilio', 'fora de habilidade desencadeada, exilar a ficha funciona');
+});
+prova(TM, 'Oracle: a regra da lenda não vale para as fichas — o original e a cópia ficam juntos', () => {
+  const e = miriade([]); igual(e.campo.filter((i: number) => e.objs[i].n === TM && e.objs[i].ctrl === 0).length, 2);
+});

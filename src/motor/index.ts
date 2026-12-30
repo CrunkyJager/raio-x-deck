@@ -55,6 +55,7 @@ import './ia/terreno-basico';
 import './ia/dragar';
 import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
+import './fx/origem-gatilho';   // desencadeada × ativada na resolução (The Master, Multiplied)
 import './fx/adaptar';   // 701.46: adaptar N e a próxima adaptação como se sem marcadores
 import './fx/dia-noite';   // 726/702.145: dia e noite, diurno/noturno
 import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)
