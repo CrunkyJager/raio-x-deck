@@ -28,7 +28,7 @@ prova(PT, 'modo "deals 4 damage to each other opponent": o ferido não leva, os 
 });
 prova(PT, 'modo "exile the top card of your library. You may play it this turn": o Bolt do topo vai ao exílio e é conjurado no mesmo turno', () => {
   const e = cena({ campo: [[0, PT], [0, 'Mountain']] }); const topo = e.por(0, LB, { zona: 'grimorio' }); const gr = e.jogs[0].zonas.grimorio; gr.splice(gr.indexOf(topo.id), 1); gr.push(topo.id);
-  ataco(e, PT, modo(2));
+  ataco(e, PT, modo(2)); ok(naZona(e, 0, 'exilio').includes(LB), 'exilado: a permissão dura até o fim do turno'); e.perg = null; conjura(e, LB, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
   ok(naZona(e, 0, 'cemiterio').includes(LB) && !naZona(e, 0, 'mao').includes(LB), 'o Bolt saiu do exílio conjurado (não veio para a mão)'); igual(vida(e, 1), 33, '4 do combate + 3 do Bolt jogado do exílio');
 });
 import { escolherModos } from '../../pilha/modos';
