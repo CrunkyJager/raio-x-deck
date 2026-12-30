@@ -35,7 +35,7 @@ const IK = 'Invasion of Kamigawa';
 prova(IK, 'Rooftop Saboteurs: dano de combate de outra criatura sua ao jogador não compra', () => {
   const e = cena({ campo: [[0, IK], [0, URSO]] }); for (let k = 0; k < 3; k++) e.por(0, 'Island', { zona: 'grimorio' });
   const s = objN(e, 0, IK); (s as any).face = 0; const u = objN(e, 0, URSO);
-  M.evento(e, { ev: 'dano', fonte: u.id, fctrl: 0, combate: true, q: 2, jog: 1 }); e.perg = null; M.avancar(e); resolveTudo(e, sim);
+  M.evento(e, { ev: 'dano', fonte: u.id, fctrl: 0, combate: true, q: 2, jog: 1 }); (e as any).perg = null; M.avancar(e); resolveTudo(e, sim);
   igual(naZona(e, 0, 'mao').length, 0);
 });
 
