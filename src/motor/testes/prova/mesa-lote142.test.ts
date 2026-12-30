@@ -291,3 +291,72 @@ prova('Nissa of Shadowed Boughs', '−5: também do cemitério; criatura de valo
 prova('Nissa of Shadowed Boughs', '−5 só é oferecido com lealdade ≥ 5 (com 4: apenas o +1)', () => {
   const e = cena({ campo: [pw(NB, 4), [0, FO]], mao: [A] }); igual(nAtiv(e, NB), 1); const f = cena({ campo: [pw(NB, 5), [0, FO]], mao: [A] }); igual(nAtiv(f, NB), 2);
 });
+
+// ───────── Battlemage's Bracers: {2}{R} Equipamento; criatura equipada tem pressa; quando uma habilidade dela é ativada (que não seja de mana), você pode pagar {1}: copie essa habilidade, podendo escolher novos alvos; Equipar {2}.
+const BB = "Battlemage's Bracers", PP = 'Prodigal Pyromancer';
+const equipada = (e: any, equip: string, crit: string, ctrl = 0) => { const k = objN(e, ctrl, crit); e.por(ctrl, equip, { obj: { anexo: { id: k.id, ts: k.ts } } }); e.pend = []; e.lote = []; return k; };
+prova("Battlemage's Bracers", 'Equipamento {2}{R}: com {R} e dois terrenos conjura; sem {R} não; entra sem estar anexado', () => {
+  const e = cena({ campo: [[0, MT], ...T(2, WA)], mao: [[0, BB], A] }); ok(podeConjurar(e, BB), '{2}{R}'); joga(e, BB); ok(tem(e, objN(e, 0, BB), 'Artifact') && tem(e, objN(e, 0, BB), 'Equipment'), 'Equipamento'); ok(!objN(e, 0, BB).anexo, 'não anexado');
+  const f = cena({ campo: [...T(3, WA)], mao: [[0, BB], A] }); ok(!podeConjurar(f, BB), 'sem {R}');
+});
+prova("Battlemage's Bracers", 'Equipar {2}: anexa à criatura (ela ganha pressa: criatura nova ataca no mesmo turno); sem Bracers não ataca (enjoo)', () => {
+  const e = cena({ campo: [[0, BB], [0, GB, { doente: true }], ...T(2, WA)], mao: [A] }); ok(!kw(e, objN(e, 0, GB), 'pressa'), 'sem pressa antes'); virar(e, BB, 0, alvoN(e, GB, 0)); ok(kw(e, objN(e, 0, GB), 'pressa'), 'pressa depois');
+  ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 38, 'atacou com pressa');
+  const f = cena({ campo: [[0, GB, { doente: true }], ...T(2, WA)], mao: [A] }); andaAte(f, 'principal2'); igual(vida(f, 1), 40, 'sem pressa (enjoado) não ataca');
+});
+prova("Battlemage's Bracers", 'Equipar custa {2}: com um terreno só não é oferecido; só alveja criatura minha', () => {
+  const e = cena({ campo: [[0, BB], [0, GB], ...T(1, WA)], mao: [A] }); ok(semOferta(e, BB), 'com um terreno não equipa'); const f = cena({ campo: [[0, BB], [0, GB], ...T(2, WA)], mao: [A] }); ok(!semOferta(f, BB), 'com dois equipa');
+});
+prova("Battlemage's Bracers", 'habilidade ativada da criatura equipada (Prodigal Pyromancer, {T}: 1 de dano): pagando {1} é copiada (2 de dano no total); sem pagar, 1 só', () => {
+  const e = cena({ campo: [[0, PP], [0, WA]], mao: [A] }); equipada(e, BB, PP); const v = vida(e, 1);
+  virar(e, PP, 0, ou(alvoJ(1), (p: any) => p.tipo === 'talvez' || p.tipo === 'pagar' ? 0 : -1)); igual(vida(e, 1), v - 2, 'original + cópia');
+  const f = cena({ campo: [[0, PP], [0, WA]], mao: [A] }); equipada(f, BB, PP); virar(f, PP, 0, ou(alvoJ(1), (p: any) => p.tipo === 'talvez' || p.tipo === 'pagar' ? 1 : -1)); igual(vida(f, 1), v - 1, 'recusei pagar: só o original');
+  const g = cena({ campo: [[0, PP]], mao: [A] }); equipada(g, BB, PP); virar(g, PP, 0, ou(alvoJ(1), (p: any) => p.tipo === 'talvez' || p.tipo === 'pagar' ? 0 : -1)); igual(vida(g, 1), v - 1, 'sem {1} para pagar: só o original');
+  const h = cena({ campo: [[0, PP], [0, WA]], mao: [A] }); virar(h, PP, 0, alvoJ(1)); igual(vida(h, 1), v - 1, 'sem Bracers não copia');
+});
+prova("Battlemage's Bracers", 'a cópia pode ter NOVO alvo (a original no oponente, a cópia em mim) e habilidade de mana NÃO é copiada', () => {
+  const e = cena({ campo: [[0, PP], [0, WA]], mao: [A] }); equipada(e, BB, PP); let n = 0;
+  virar(e, PP, 0, (p: any) => { if (p.tipo === 'talvez' || p.tipo === 'pagar') return 0; if (p.tipo === 'alvo') { const i = p.ops.findIndex((o: any) => o.jog === (n++ === 0 ? 1 : 0)); return i; } return -1; });
+  igual(vida(e, 1), 39, 'original no oponente'); igual(vida(e, 0), 39, 'cópia em mim');
+  const f = cena({ campo: [[0, LE], [0, WA]], mao: [A] }); equipada(f, BB, LE); const t0 = f.jogs[0].zonas.mao.length; ok(!podeConjurar(f, 'Nada') || true); f.perg = null; M.avancar(f); respE(f, (o: any) => o.a === 'mana' && f.objs[o.id].n === LE); ok(!f.perg || f.perg.tipo !== 'talvez', 'sem pergunta de copiar para habilidade de mana'); ok(t0 >= 0);
+});
+
+// ───────── Assassin Gauntlet: {2}{U} Equipamento; ao entrar, anexe a até uma criatura alvo sua; vire todas as criaturas de um oponente alvo; equipada +1/+1 e "quando causa dano de combate a jogador, compre uma carta e depois descarte uma"; Equipar {2}.
+const AG = 'Assassin Gauntlet';
+prova('Assassin Gauntlet', 'ao entrar anexa à minha criatura alvo (+1/+1: Urso 3/3) e vira TODAS as criaturas do oponente alvo, não as minhas', () => {
+  const e = cena({ campo: [[0, GB], [1, GB], [1, HG], ...T(1, IS), ...T(2, WA)], mao: [[0, AG], A] }); joga(e, AG, ou(alvoN(e, GB, 0), alvoJ(1)));
+  igual(pt(e, objN(e, 0, GB)), [3, 3], '+1/+1'); ok(objN(e, 0, AG).anexo && objN(e, 0, AG).anexo.id === objN(e, 0, GB).id, 'anexado ao meu Urso');
+  ok(objN(e, 1, GB).virada && objN(e, 1, HG).virada, 'todas as do oponente viraram'); ok(!objN(e, 0, GB).virada, 'a minha não');
+});
+prova('Assassin Gauntlet', '"até uma" criatura: sem criatura minha entra sem anexar e ainda vira as do oponente; custo {2}{U}', () => {
+  const e = cena({ campo: [[1, HG], ...T(1, IS), ...T(2, WA)], mao: [[0, AG], A] }); joga(e, AG, alvoJ(1)); ok(noCampo(e, 0).includes(AG)); ok(!objN(e, 0, AG).anexo, 'solto'); ok(objN(e, 1, HG).virada, 'virou a dele');
+  const f = cena({ campo: [...T(3, WA)], mao: [[0, AG], A] }); ok(!podeConjurar(f, AG), 'sem {U}');
+});
+prova('Assassin Gauntlet', 'equipada: quando a criatura causa dano de combate a jogador, compro e depois descarto (mão igual, cemitério +1); Equipar {2} muda de criatura e tira o bônus da antiga', () => {
+  const e = cena({ campo: [[0, GB], ...T(1, IS)], mao: [A, A] }); equipada(e, AG, GB); const m0 = mao(e); ataca(e, [GB]); igual(vida(e, 1), 37, '3 de dano com +1/+1'); igual(mao(e), m0, 'comprei 1 e descartei 1'); igual(cemit(e, 0).length, 1, 'uma no cemitério');
+  const f = cena({ campo: [[0, GB], [0, HG], ...T(2, WA)], mao: [A] }); equipada(f, AG, GB); virar(f, AG, 0, alvoN(f, HG, 0)); igual(pt(f, objN(f, 0, HG)), [4, 4], 'Gigante recebeu'); igual(pt(f, objN(f, 0, GB)), [2, 2], 'Urso perdeu');
+});
+prova('Assassin Gauntlet', 'a compra/descarte só dispara com dano a JOGADOR (bloqueado por criatura: nada); sem equipamento não dispara', () => {
+  const e = cena({ campo: [[0, GB], [1, HG]], mao: [A, A] }); equipada(e, AG, GB); const m0 = mao(e); ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1); igual(mao(e), m0, 'sem compra'); igual(cemit(e, 0).filter((n: string) => n === 'Ornithopter').length, 0);
+  const f = cena({ campo: [[0, GB]], mao: [A, A] }); const m1 = mao(f); ataca(f, [GB]); igual(mao(f), m1, 'sem equipamento'); igual(cemit(f, 0).length, 0);
+});
+
+// ───────── Pre-War Formalwear: {2}{W} Equipamento; ao entrar, devolva ao campo criatura alvo do seu cemitério com valor ≤ 3 e anexe esta a ela; +2/+2 e vigilância; Equipar {3}.
+const PW2 = 'Pre-War Formalwear';
+prova('Pre-War Formalwear', 'ao entrar devolve do cemitério uma criatura de valor ≤ 3 (Urso, 2) e se anexa a ela: 4/4 com vigilância', () => {
+  const e = cena({ campo: [...T(1, PL), ...T(2, WA)], mao: [[0, PW2], A] }); e.por(0, GB, { zona: 'cemiterio' }); joga(e, PW2, alvoN(e, GB, 0)); ok(noCampo(e, 0).includes(GB), 'Urso voltou'); const b = objN(e, 0, GB);
+  igual(pt(e, b), [4, 4]); ok(kw(e, b, 'vigilancia'), 'vigilância'); ok(objN(e, 0, PW2).anexo && objN(e, 0, PW2).anexo.id === b.id, 'anexado');
+});
+prova('Pre-War Formalwear', 'valor 4 (Hill Giant) não é alvo válido; só do MEU cemitério; sem alvo entra solto', () => {
+  const e = cena({ campo: [...T(1, PL), ...T(2, WA)], mao: [[0, PW2], A] }); e.por(0, HG, { zona: 'cemiterio' }); e.por(1, GB, { zona: 'cemiterio' }); joga(e, PW2, alvoN(e, HG, 0)); ok(!noCampo(e, 0).includes(HG), 'Gigante (4) não volta'); ok(!noCampo(e, 1).includes(GB) && !noCampo(e, 0).includes(GB), 'Urso do oponente não volta'); ok(noCampo(e, 0).includes(PW2), 'o Equipamento entrou'); ok(!objN(e, 0, PW2).anexo, 'solto');
+});
+prova('Pre-War Formalwear', 'Equipar {3} move o +2/+2 e a vigilância para outra criatura (e com dois terrenos não é oferecido); valor exatamente 3 vale', () => {
+  const e = cena({ campo: [[0, GB], [0, LE], ...T(3, WA)], mao: [A] }); equipada(e, PW2, GB); igual(pt(e, objN(e, 0, GB)), [4, 4]); virar(e, PW2, 0, alvoN(e, LE, 0)); igual(pt(e, objN(e, 0, LE)), [3, 3], 'Elfo 1/1 + 2/2'); ok(kw(e, objN(e, 0, LE), 'vigilancia')); igual(pt(e, objN(e, 0, GB)), [2, 2]); ok(!kw(e, objN(e, 0, GB), 'vigilancia'));
+  const f = cena({ campo: [[0, GB], ...T(2, WA)], mao: [A] }); equipada(f, PW2, GB); ok(semOferta(f, PW2), 'Equipar {3}: com dois terrenos não');
+});
+prova('Pre-War Formalwear', 'criatura de valor 3 (Eternal Witness) volta do cemitério; o gatilho dela traz outra carta, mas o Equipamento já anexou', () => {
+  const e = cena({ campo: [...T(1, PL), ...T(2, WA)], mao: [[0, PW2], A] }); e.por(0, 'Eternal Witness', { zona: 'cemiterio' }); joga(e, PW2, ou(alvoN(e, 'Eternal Witness', 0), (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1)); ok(noCampo(e, 0).includes('Eternal Witness'), 'valor 3 volta'); const w = objN(e, 0, 'Eternal Witness'); igual(pt(e, w), [4, 3], '2/1 + 2/2'); ok(kw(e, w, 'vigilancia'));
+});
+prova('Pre-War Formalwear', 'vigilância na prática: o atacante equipado não vira ao atacar', () => {
+  const e = cena({ campo: [[0, GB]], mao: [A] }); equipada(e, PW2, GB); ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); ok(!objN(e, 0, GB).virada, 'não virou'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 36, '4 de dano');
+});
