@@ -321,15 +321,15 @@ prova('Archangel Elspeth', '−6 não é oferecida com lealdade 5; só uma habil
   usaPW(e, AE, 0); e.perg = null; M.avancar(e); ok(!e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === AE), 'uma por turno');
 });
 
-// ───────── The Wandering Emperor: {2}{W}{W} planeswalker lendário, lealdade 4, Lampejo. No turno em que entrou, ativa as habilidades de lealdade a qualquer hora que possa conjurar instantâneo. +1: marcador +1/+1 em até uma criatura alvo, que ganha ataque primeiro até o fim do turno. −1: ficha Samurai 2/2 branca com vigilância. −2: exila criatura virada alvo; você ganha 2 de vida.
+// ───────── The Wandering Emperor: {2}{W}{W} planeswalker lendário, lealdade 3, Lampejo. No turno em que entrou, ativa as habilidades de lealdade a qualquer hora que possa conjurar instantâneo. +1: marcador +1/+1 em até uma criatura alvo, que ganha ataque primeiro até o fim do turno. −1: ficha Samurai 2/2 branca com vigilância. −2: exila criatura virada alvo; você ganha 2 de vida.
 const WE = 'The Wandering Emperor';
 const turnoDeleComPrio = (cfg: any) => { const e = cena(cfg); return e; };
 prova('The Wandering Emperor', 'tem Lampejo: conjurada no turno do oponente (com a mágica dele na pilha) entra em campo', () => {
   const e = cena({ campo: [[0, PL], [0, PL], [0, WA], [0, WA], [0, MT]], mao: [[0, WE], A] }); oponenteConjura(e, BO, 1, MT, alvoJ(1)); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WE), 'oferecida em resposta');
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === WE); resolveTudo(e); ok(noCampo(e, 0).includes(WE), 'em campo'); ok(kw(e, objN(e, 0, WE), 'lampejo'), 'tem Lampejo');
 });
-reprovada('The Wandering Emperor', 'entra com lealdade 4 (Oracle: Loyalty 4)', 'o banco/cartas/the-wandering-emperor.json tem leal 3: ela entra com lealdade 3 em vez de 4', () => {
-  const e = cena({ campo: [[0, PL], [0, PL], [0, WA], [0, WA]], mao: [[0, WE], A] }); joga(e, WE); igual(lo(e, WE), 4, 'lealdade 4');
+prova('The Wandering Emperor', 'entra com lealdade 3 (Scryfall: Loyalty 3; os outros casos põem 4 na mão para testar as ativadas)', () => {
+  const e = cena({ campo: [[0, PL], [0, PL], [0, WA], [0, WA]], mao: [[0, WE], A] }); joga(e, WE); igual(lo(e, WE), 3, 'lealdade 3');
 });
 prova('The Wandering Emperor', 'no turno em que entrou, ativa no turno do oponente (instantâneo): −2 exila a criatura virada dele que atacou; no turno seguinte dele já não', () => {
   const e = cena({ campo: [[0, PL], [0, PL], [0, WA], [0, WA], [1, SA, { virada: true }]], mao: [[0, WE], A] }); e.turno.ativo = 1; e.perg = null; M.avancar(e);
