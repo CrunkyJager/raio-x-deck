@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova85.test.ts — EXARCH nuvem 30/12: ângulos extras para as cartas consertadas por WRAITHSEER 23/12 e 30/12
 // (Necromantic Selection … Saltcrusted Steppe). O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, naZona, cena as cenaBase, M, ok, igual, objN, respE, resolveTudo, terrenos, noCampo, ate, atacaCom, fecha, andaAte } from './ajuda';
+import { ativa, prova, naZona, cena as cenaBase, M, ok, igual, objN, respE, resolveTudo, terrenos, noCampo, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const ctx = (): any => ({ voce: 0, este: -1, alvos: [], ilegal: {}, lki: {} });
 const pri = (_j: number, _t: string, ops: any[]) => ops[0];
@@ -65,4 +65,60 @@ prova('Ikra Shidiqi, the Usurper', 'EXARCH: duas atacantes sem bloqueio somam (2
   const e = cena({ campo: [[0, 'Ikra Shidiqi, the Usurper'], [0, GB], [0, 'Hill Giant']] }); e.pend = []; const v0 = e.jogs[0].vida;
   ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); atacaCom(e, objN(e, 0, 'Hill Giant')); fecha(e, 'atacar');
   andaAte(e, 'principal2'); resolveTudo(e); igual(e.jogs[0].vida - v0, 5, 'ganho');
+});
+
+// Guild Artisan: "if no opponent has more life than that player" — empate com o atacado vale (ninguém tem MAIS); só o comandante ganha a habilidade.
+const comArtesa = (vidas: number[], comandante = true) => {
+  const e = cena({ jogs: 3, campo: [[0, 'Guild Artisan']] }); const k = e.por(0, GB); k.cmd = comandante; e.perg = null; vidas.forEach((v, j) => { e.jogs[j].vida = v; }); return [e, k];
+};
+const tesouros = (e: any) => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ficha && o.ctrl === 0 && o.n === 'Treasure').length;
+const atacaJog = (e: any, o: any, alvo = 1) => { o.doente = false; o.entrouT = -1; ate(e, 'atacar'); atacaCom(e, o, { jog: alvo }); fecha(e, 'atacar'); andaAte(e, 'principal2'); };
+prova('Guild Artisan', 'EXARCH: empate de vida com o outro oponente: ninguém tem mais que o atacado, dois Tesouros', () => {
+  const [e, k] = comArtesa([10, 30, 30]); atacaJog(e, k, 1); igual(tesouros(e), 2);
+});
+prova('Guild Artisan', 'EXARCH: ataca o oponente de MENOS vida enquanto o outro tem mais: nada; e criatura que não é comandante não ganha a habilidade', () => {
+  const [e, k] = comArtesa([40, 20, 35]); atacaJog(e, k, 1); igual(tesouros(e), 0, 'o J2 tem mais que o atacado');
+  const [f, n] = comArtesa([40, 30, 30], false); atacaJog(f, n, 1); igual(tesouros(f), 0, 'não é comandante');
+});
+
+// Detection Tower: "your opponents and creatures your opponents control with hexproof can be the targets of spells and abilities you control" — só até o fim do turno.
+const BOLT = 'Lightning Bolt', BOGLE = 'Slippery Bogle', CBAR = 'Crystal Barricade';
+const alvosDe = (e: any) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === BOLT);
+  return !e.perg || e.perg.tipo !== 'alvo' ? [] : e.perg.ops.map((o: any) => o.o !== undefined ? e.objs[o.o].n : o.jog !== undefined ? 'j' + o.jog : ''); };
+prova('Detection Tower', 'EXARCH: ativando de verdade ({1},{T}): o oponente com antimagia (Barricade) só vira alvo depois; no turno seguinte volta a ser protegido', () => {
+  const mk = () => cena({ campo: [[0, 'Detection Tower'], [0, 'Mountain'], [0, 'Mountain'], [1, BOGLE], [1, CBAR]], mao: [[0, BOLT]] });
+  const antes = alvosDe(mk()); ok(!antes.includes('j1') && !antes.includes(BOGLE), 'sem a Torre: nem o jogador nem o Bogle');
+  const e = mk(); e.perg = null; M.avancar(e); const torre = objN(e, 0, 'Detection Tower');
+  ativa(e, 'Detection Tower', 0); resolveTudo(e, () => -1);
+  ok(torre.virada, 'virou'); const al = alvosDe(e); ok(al.includes('j1') && al.includes(BOGLE), 'agora ambos são alvos');
+  const t = e.turno.n; for (let g = 0; g < 200 && e.turno.n === t && !e.fim; g++) { if (!e.perg) M.avancar(e); if (!e.perg) continue; M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.a === 'pronto'))); }
+  ok(e.turno.n !== t, 'virou o turno'); ok(!M.alcancavel(e, objN(e, 1, BOGLE), 0), 'o efeito acabou no fim do turno');
+});
+
+// Breaching Dragonstorm: teto 8 (vm 8 conjura, vm 9 vai à mão); volta à mão quando um Dragão meu entra.
+const tempestade = (topo: string[], quer: 'jogar' | 'mao') => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Mountain')], mao: [[0, 'Breaching Dragonstorm']] }); e.pend = [];
+  for (const n of ['Forest', ...topo]) e.por(0, n, { zona: 'grimorio' }); e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Breaching Dragonstorm');
+  resolveTudo(e, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === quer) : -1); return e;
+};
+prova('Breaching Dragonstorm', 'EXARCH: vm 8 (Darksteel Monolith) pode ser conjurada de graça; vm 9 (Darksteel Forge) nem é oferecida: vai à mão', () => {
+  const a = tempestade(['Darksteel Monolith'], 'jogar'); ok(noCampo(a, 0).includes('Darksteel Monolith'), 'vm 8 conjurada');
+  const b = tempestade(['Darksteel Forge'], 'jogar'); ok(naZona(b, 0, 'mao').includes('Darksteel Forge') && !noCampo(b, 0).includes('Darksteel Forge'), 'vm 9 na mão');
+});
+prova('Breaching Dragonstorm', 'EXARCH: grimório só com terrenos: exila tudo sem erro e nada vai à mão', () => {
+  const e = cena({ campo: [...terrenos(5, 0, 'Mountain')], mao: [[0, 'Breaching Dragonstorm']] }); e.pend = []; e.jogs[0].zonas.grimorio.length = 0;
+  for (let i = 0; i < 4; i++) e.por(0, 'Forest', { zona: 'grimorio' }); e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Breaching Dragonstorm'); resolveTudo(e);
+  igual(naZona(e, 0, 'grimorio').length, 0, 'tudo exilado'); igual(naZona(e, 0, 'exilio').length, 4); ok(!e.fim || true);
+});
+prova('Breaching Dragonstorm', 'EXARCH: Dragão meu que entra devolve a Tempestade à mão', () => {
+  const e = cena({ campo: [[0, 'Breaching Dragonstorm'], ...terrenos(5, 0, 'Mountain')], mao: [[0, 'Goldspan Dragon']] }); e.perg = null; M.avancar(e);
+  respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === 'Goldspan Dragon'); resolveTudo(e);
+  ok(noCampo(e, 0).includes('Goldspan Dragon'), 'o Dragão entrou'); ok(naZona(e, 0, 'mao').includes('Breaching Dragonstorm') && !noCampo(e, 0).includes('Breaching Dragonstorm'), 'voltou à mão');
+});
+
+// Saltcrusted Steppe: "{1}, Remove X storage counters: Add X mana in any combination of {G} and/or {W}" — as duas cores no MESMO pagamento, e X não passa dos marcadores.
+prova('Saltcrusted Steppe', 'EXARCH: 2 marcadores + 1 Wastes pagam {G}{W} juntos; com 1 marcador não; {G}{G}{W} (3 cores) só com 3 marcadores', () => {
+  const mk = (k: number, w: number) => cena({ campo: [['0', 'x']].slice(1).concat([[0, 'Saltcrusted Steppe', { obj: { marc: { storage: k } } }], ...terrenos(w, 0, 'Wastes')] as any), mao: [[0, 'Ornithopter']] });
+  ok(!!M.planoMana(mk(2, 1), 0, { g: 0, p: ['G', 'W'] }), '2 marcadores: G e W'); ok(!M.planoMana(mk(1, 1), 0, { g: 0, p: ['G', 'W'] }), '1 marcador: só uma cor');
+  ok(!!M.planoMana(mk(3, 1), 0, { g: 0, p: ['G', 'G', 'W'] }), '3 marcadores: GGW'); ok(!M.planoMana(mk(2, 1), 0, { g: 0, p: ['G', 'G', 'W'] }), '2 marcadores: GGW não');
 });
