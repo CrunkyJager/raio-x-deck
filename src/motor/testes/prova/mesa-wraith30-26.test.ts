@@ -78,3 +78,18 @@ prova(TM, 'regra: fora de habilidade desencadeada (exilar direto, como mágica o
 prova(TM, 'Oracle: a regra da lenda não vale para as fichas — o original e a cópia ficam juntos', () => {
   const e = miriade([]); igual(e.campo.filter((i: number) => e.objs[i].n === TM && e.objs[i].ctrl === 0).length, 2);
 });
+
+// ───────── Orzhov Advokist (já consertada no wraith30-23: efeitoTemporario com ctrl 'cadaAtual' preso no jogador da vez, fx/temporario.ts):
+//   "creatures that player controls can't attack you or planeswalkers you control until your next turn" — aqui o pedaço dos planeswalkers.
+const OA = 'Orzhov Advokist';
+prova(OA, 'Oracle: quem pôs os marcadores não ataca nem os meus planeswalkers; quem recusou ataca o planeswalker', () => {
+  const e = cena({ jogs: 3, campo: [[0, OA], [0, JB], [1, GB], [2, 'Hill Giant']], mao: [[0, 'Ornithopter']] });
+  const talvez = (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === (p.j === 1 ? 'sim' : 'nao')) : -1;
+  ateTurno(e, 2, 'principal1'); for (let g = 0; g < 12 && !(e.turno.ativo === 0 && e.turno.passo === 'principal1'); g++) andaAte(e, e.turno.passo === 'principal1' ? 'final' : 'principal1', (p: any) => { const k = talvez(p); return k >= 0 ? k : p.tipo === 'atacar' || p.tipo === 'bloquear' ? pronto(p) : -1; });
+  const jace = objN(e, 0, JB).id; const urso = objN(e, 1, GB), giga = objN(e, 2, 'Hill Giant');
+  igual(urso.marc['+1/+1'], 2, 'o Urso ganhou os marcadores');
+  ateTurno(e, 1, 'principal1'); e.jogs[1].zonas.mao.length = 0; ate(e, 'atacar');
+  ok(!e.perg.ops.some((o: any) => o.a === 'atacar' && o.id === urso.id && (o.jog === 0 || o.o === jace)), 'o Urso não ataca a mim nem o Jace');
+  fecha(e, 'atacar'); ateTurno(e, 2, 'principal1'); e.jogs[2].zonas.mao.length = 0; ate(e, 'atacar');
+  ok(e.perg.ops.some((o: any) => o.a === 'atacar' && o.id === giga.id && o.o === jace), 'o Gigante (recusou) pode atacar o Jace');
+});
