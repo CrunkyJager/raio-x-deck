@@ -231,8 +231,7 @@ prova('Foot Chopper', 'equipar {2}: a criatura equipada ganha voar (o Gigante), 
   const f = cena({ campo: [[0, FC], [0, GB], [0, SA], [1, HG], ...T(2, WA)], mao: [A] }); const l = alvosDe(f, FC); ok(l.includes(GB + '/0') && !l.includes(HG + '/1'), 'só criatura minha: ' + l);
   const g = cena({ campo: [[0, FC], [0, GB], ...T(2, WA)], mao: [A] }); vezDele(g); ok(!temAtiv(g, FC), 'só como feitiço');
 });
-reprovada('Foot Chopper', 'dano de combate ao jogador: posso sacrificar a equipada e compro cartas iguais ao PODER (Gigante 3 → 3 cartas)',
-  "sacrifica a equipada mas não compra nada: o sacrificar com em não guarda ctx.sac e 'sacrificadas' conta 0 (fx/zonas.ts)", () => {
+prova('Foot Chopper', 'dano de combate ao jogador: posso sacrificar a equipada e compro cartas iguais ao PODER (Gigante 3 → 3 cartas)', () => {
   const e = cena({ campo: [[0, FC], [0, HG], ...T(2, WA)], mao: [A] }); equipa(e, FC, HG); const m0 = mao(e); atacaE(e, HG, ou(sim)); igual(vida(e, 1), 37, 'o dano é causado'); ok(cemit(e).includes(HG), 'sacrificado'); igual(mao(e), m0 + 3, 'três cartas'); ok(noCampo(e, 0).includes(FC), 'o Equipamento fica');
 });
 prova('Foot Chopper', '"pode": recuso o sacrifício e não compro nada; criatura que não bateu no jogador (bloqueada) não dispara', () => {
@@ -240,8 +239,7 @@ prova('Foot Chopper', '"pode": recuso o sacrifício e não compro nada; criatura
   const f = cena({ campo: [[0, FC], [0, GB], [1, SA], ...T(2, WA)], mao: [A] }); equipa(f, FC, GB); const n0 = mao(f); let visto = false; atacaE(f, GB, (p: any) => { if (p.tipo === 'talvez') visto = true; return p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1; });
   ok(!visto, 'sem pergunta de sacrifício'); igual(mao(f), n0); igual(vida(f, 1), 40, 'bloqueado: nada no jogador');
 });
-reprovada('Foot Chopper', 'a ficha Ninja 1/1 equipada: ao dar dano e sacrificar compro 1 carta (poder 1)',
-  "sacrifica a equipada mas não compra nada: o sacrificar com em não guarda ctx.sac e 'sacrificadas' conta 0 (fx/zonas.ts)", () => {
+prova('Foot Chopper', 'a ficha Ninja 1/1 equipada: ao dar dano e sacrificar compro 1 carta (poder 1)', () => {
   const e = cena({ campo: [[0, SW], [0, WA]], mao: [[0, FC], A] }); e.por(1, GB); joga(e, FC); const n = fichas(e)[0]; n.doente = false; const m0 = mao(e); ate(e, 'atacar'); atacaCom(e, n); fecha(e, 'atacar');
   andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : sim(p)); igual(vida(e, 1), 39); igual(fichas(e).length, 0, 'a ficha foi sacrificada'); igual(mao(e), m0 + 1, 'uma carta');
 });

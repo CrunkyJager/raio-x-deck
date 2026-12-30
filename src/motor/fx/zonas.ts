@@ -4,6 +4,8 @@ import { H, dadoOk, ateOk, ateContaOk, qtdOk, substsDe, substSe, substQuem, movi
 import { topoDe, restoOuOk } from '../estado/topo';
 const noTopo = (e: Estado, id: number, ask: any) => !ask || ask(e.objs[id].dono, 'talvez', [{ a: 'sim' }, { a: 'nao' }], { op: 'noTopo', id }).a === 'sim';
 const ctrlEv = (e: Estado, ctx: Ctx) => jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0];   // no dano: quem controla a fonte
+const lembrarSac = (e: Estado, ctx: Ctx, esc: number[]) => { if (esc.length) ctx.sacFx ??= { id: esc[0], ts: e.objs[esc[0]].ts };   // a 1ª (Braids)
+  if (esc.length) ctx.sac = esc.map(id => M.lkiDe(e, e.objs[id])); for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); };   // LKI
 Object.assign(H, {
   // "may draw up to N" (Arcane Denial): cada jogador escolhe quantas, de 0 a N; pergunta a todos antes de comprar
   comprar: {   // revelar: "draw a card and reveal it" (Pact Weapon): as compradas ficam lembradas para o efeito seguinte (lembradas vm)
@@ -161,7 +163,7 @@ Object.assign(H, {
       const esc: any[] = [];
       if (f.em !== undefined) {                                     // "sacrifique-o(s)": os objetos ditos, se ainda estão no campo sob o controle de quem resolve (701.21a)
         for (const o of objsDe(e, f, ctx)) if (o.zona === 'campo' && (f.doCtrl || o.ctrl === ctx.voce) && !M.naoSacrificavel(e, o)) esc.push(o.id);
-        ctx.resultado = esc.length; ctx.pagou ??= esc.length > 0; for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true }); return;   // Riveteers
+        ctx.resultado = esc.length; ctx.pagou ??= esc.length > 0; lembrarSac(e, ctx, esc); return;   // Riveteers; LKI: "draw equal to its power" (Foot Chopper)
       }
       const ficam: number[] = [];   // cj: "cadaAtual" fora do repetirCada = quem sacrifica agora (Single Combat)
       for (const j of jogsDe(e, f, ctx)) { const cj = ctx.cadaAtual === undefined ? { ...ctx, cadaAtual: j } : ctx;
@@ -183,9 +185,7 @@ Object.assign(H, {
       // "can't attack you … for as long as it has a vow counter": preso ao objeto (o mover zera o.voto), lido em combate.ts
       if (f.exceto && f.exceto.marcaFicam) for (const id of ficam) { const o = e.objs[id]; M.porMarcadores(e, o, f.exceto.marcaFicam, 1); if (f.exceto.votoContra) o.voto = { marc: f.exceto.marcaFicam, js: [...((o.voto && o.voto.js) || []), ctx.voce] }; }
       ctx.resultado = esc.length;                                   // "reveal … until X Zombies" (Empty the Laboratory)
-      if (f.talvez ? !esc.length : ctx.pagou === undefined) ctx.pagou = esc.length > 0;   // "if you do" (Victimize); talvez sem nada: não (Braids)
-      if (esc.length && !ctx.sacFx) ctx.sacFx = { id: esc[0], ts: e.objs[esc[0]].ts };   // a 1ª sacrificada do efeito (filtro tipoCartaEmComum, Braids)
-      if (esc.length) ctx.sac = esc.map(id => M.lkiDe(e, e.objs[id])); for (const id of esc) M.mover(e, id, 'cemiterio', { sac: true });   // LKI
+      if (f.talvez ? !esc.length : ctx.pagou === undefined) ctx.pagou = esc.length > 0; lembrarSac(e, ctx, esc);   // "if you do" (Victimize; talvez: Braids)
     },
   },
   embaralhar: { fx(e, f, ctx) { for (const j of jogsDe(e, f, ctx)) M.embaralhar(e, e.jogs[j].zonas.grimorio); } },
