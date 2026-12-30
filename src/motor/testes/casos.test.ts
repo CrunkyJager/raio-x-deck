@@ -10350,8 +10350,13 @@ caso('702.47b', "emendar: sem Arcana não emenda; sem mana para o custo de emend
   const d = M.carta("Kodama's Might"), o = { id: -1, zona: 'mao' } as any;
   igual(M.uniOpc(e, 0, { ...d, sub: [] }, o, [{}]).length, 1, 'mágica sem subtipo: nada a emendar');
 });
-caso('700.2h', 'Pick Your Poison: modos que somam EXATAMENTE 4; o de alvo repete escrito de novo (cada vez o seu alvo)', () => {
-  const e = cena({ campo: [[0, 'Grizzly Bears']] }); const d = M.carta('Pick Your Poison');
+// (WRAITHSEER nuvem 30/12) os dados vinham do json errado do Pick Your Poison (outra carta, reescrito pelo Oracle): a regra
+// de modos por pontos com soma exata fica aqui com uma carta montada no caso (nenhuma carta do banco usa exatoPontos hoje)
+caso('700.2h', 'modal por pontos: modos que somam EXATAMENTE 4; o de alvo repete escrito de novo (cada vez o seu alvo)', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears']] });
+  const d: any = { n: 'Modal de Pontos', vm: 5, tipos: ['Sorcery'], alvos: [0, 1, 2, 3].map(k => ({ f: { tipo: ['Creature'], zona: 'campo' }, modo: k })),
+    fx: [{ op: 'modal', escolhe: { min: 1, pontos: [1, 1, 1, 1, 2, 4], maxPontos: 4, exatoPontos: true, repete: [4] }, modos: [0, 1, 2, 3].map((k): any[] => [{ op: 'marcador', em: { alvo: k }, tipoMarc: '+1/+1', qtd: 1 }])
+    .concat([[{ op: 'ficha', quem: 'voce', qtd: 1, token: { pt: [1, 1], cores: 'B', tipos: ['Creature'], sub: ['Snake'] } }], [{ op: 'modificar', em: { todos: { tipo: ['Creature'], zona: 'campo' } }, p: -2, r: -2, dura: 'fimDoTurno' }]]) }] };
   const quer = [0, 4, 1], prontos: boolean[] = [];
   const ask = (j: number, t: string, ops: Opcao[]) => { prontos.push(ops.some(o => o.a === 'pronto')); const m = quer.shift(); return ops.find(o => o.m === m) || ops[0]; };
   const modos = M.escolherModos(e, 0, d, d.fx[0], ask);

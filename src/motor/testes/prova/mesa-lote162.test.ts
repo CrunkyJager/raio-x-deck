@@ -74,23 +74,23 @@ prova('Dockside Extortionist', 'cada Tesouro: {T}, sacrifique: 1 mana de qualque
 });
 
 // ───────── Pick Your Poison {G} Feitiço: escolha um — cada oponente sacrifica um artefato / um encantamento / uma criatura com voar, à escolha dele
-// O arquivo banco/cartas/pick-your-poison.json é de OUTRA carta ({3}{B}{G}, marcadores +1/+1, cobra, -2/-2): reprovada (planejamento/provas-falhas.md).
+// O arquivo foi reescrito pelo Oracle (WRAITHSEER nuvem 30/12: antes descrevia outra carta).
 const PY = 'Pick Your Poison';
 const escolheModo = (k: number) => (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === k) : -1;
-reprovada(PY, 'custa {G} (valor 1, só verde, feitiço): paga com uma Forest e não paga sem {G}', 'banco tem {3}{B}{G} (valor 5, preto e verde)', () => {
+prova(PY, 'custa {G} (valor 1, só verde, feitiço): paga com uma Forest e não paga sem {G}', () => {
   const c = M.carta(PY); igual(c.vm, 1, 'valor 1'); ok(c.tipos.includes('Sorcery'), 'feitiço'); igual(String(c.cores), 'G', 'verde');
   const e = cena({ campo: [[0, 'Forest']], mao: [[0, PY]] }); ok(podeConjurar(e, PY), '{G} paga');
   const f = cena({ campo: [[0, 'Wastes']], mao: [[0, PY]] }); ok(!podeConjurar(f, PY), 'sem {G} não');
 });
-reprovada(PY, 'modo artefato: o oponente sacrifica UM artefato (à escolha dele); o outro, o encantamento e a criatura ficam', 'banco não tem os modos de sacrifício (tem marcadores +1/+1, cobra e -2/-2)', () => {
+prova(PY, 'modo artefato: o oponente sacrifica UM artefato (à escolha dele); o outro, o encantamento e a criatura ficam', () => {
   const e = cena({ campo: [[0, 'Forest'], [1, 'Sol Ring'], [1, 'Mind Stone'], [1, 'Propaganda'], [1, HG]], mao: [[0, PY]] }); joga(e, PY, escolheModo(0));
   igual(noCampo(e, 1).filter((n: string) => n === 'Sol Ring' || n === 'Mind Stone').length, 1, 'um artefato sobrou'); ok(noCampo(e, 1).includes('Propaganda') && noCampo(e, 1).includes(HG), 'resto intacto'); ok(naZona(e, 0, 'cemiterio').includes(PY), 'feitiço no cemitério');
 });
-reprovada(PY, 'modo encantamento: o oponente sacrifica um encantamento; modo voar: sacrifica uma criatura com voar (Serra Angel) e o Hill Giant fica', 'banco não tem os modos de sacrifício', () => {
+prova(PY, 'modo encantamento: o oponente sacrifica um encantamento; modo voar: sacrifica uma criatura com voar (Serra Angel) e o Hill Giant fica', () => {
   const e = cena({ campo: [[0, 'Forest'], [1, 'Sol Ring'], [1, 'Propaganda']], mao: [[0, PY]] }); joga(e, PY, escolheModo(1)); ok(!noCampo(e, 1).includes('Propaganda') && noCampo(e, 1).includes('Sol Ring'), 'só o encantamento saiu');
   const f = cena({ campo: [[0, 'Forest'], [1, 'Serra Angel'], [1, HG]], mao: [[0, PY]] }); joga(f, PY, escolheModo(2)); ok(!noCampo(f, 1).includes('Serra Angel') && noCampo(f, 1).includes(HG), 'só a voadora saiu');
 });
-reprovada(PY, 'sem alvo válido nada é sacrificado (oponente sem artefato)', 'banco não tem os modos de sacrifício', () => {
+prova(PY, 'sem alvo válido nada é sacrificado (oponente sem artefato)', () => {
   const e = cena({ campo: [[0, 'Forest'], [1, HG]], mao: [[0, PY]] }); joga(e, PY, escolheModo(0)); ok(noCampo(e, 1).includes(HG), 'nada sai');
 });
 
