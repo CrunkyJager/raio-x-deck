@@ -26,6 +26,7 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `estado/dados.ts` | `M.dadoDe` (o que o objeto é agora) e as camadas, lote e índice do campo | 613 |
 | `estado/pt-base.ts` | P/R base de estática com filtro ou de equipada (ptDefinido), número fixo ou contagem lida na hora (Aettir and Priwen, Porcelain Gallery) | 613.4b |
 | `estado/zonas.ts` | novo jogo, objetos, mover de zona, fasear, proibições | 400, 702.26 |
+| `estado/ultima-info.ts` | última informação da criatura que saiu do campo (P/R, controlador, palavras-chave: `M.ultimaDe`) e a presa à fonte do gatilho (`M.presaRef`; conta `{de:'equipada'}`, fonte 'equipada': Fiendlash, Pain for All) | 608.2h, 113.7a |
 | `estado/completado.ts` | completado (lealdade a menos por {P} pago com vida, `M.lealEntra`), permanente que vira ficha predefinida com as habilidades dela (`M.atvFichaDe`, Vraska −2 → Tesouro) | 702.150, 111.10 |
 | `estado/jogo.ts` | descartar, vida, poder/resistência, anexos, estáticas | 120, 208, 301.5 |
 | `estado/leituras.ts` | leituras pequenas dos filtros e alvos; `M.perdaTempTs`: "perdem todas as habilidades até o fim do turno" vindo de efeito temporário (Final Showdown, Sudden Spoiling; conjunto preso na resolução) | 613.1f, 611.2c |

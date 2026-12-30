@@ -328,7 +328,7 @@ export const fonteDado = (e: Estado, ctx: Ctx) => {
 export function fonteOutra(e: Estado, fo: 'doEvento' | 'equipada' | 'cadaAtual' | { alvo: number }, ctx: Ctx) {
   let o: any = null, l: any = null;
   if (fo === 'doEvento') { const ev = ctx.ev; o = ev ? e.objs[ev.ev === 'dano' ? (ev.o ?? ev.fonte) : ev.id] : null; }   // dano em jogador: a fonte (Kediss)
-  else if (fo === 'equipada') { const F = e.objs[ctx.este], A = F && F.zona === 'campo' && F.anexo, X = A && e.objs[A.id]; o = X && X.ts === A.ts ? X : null; } else if (fo === 'cadaAtual') { const c = ctx.cadaObj, x = c && e.objs[c.id]; o = x && x.ts === c.ts ? x : null; }   // cadaAtual: o objeto da vez do repetirCada (Sarkhan the Masterless) · "enchanted creature deals damage" (Pain for All): a que a fonte está presa; a Aura fora do campo: sem fonte (PARCIAL, 608.2h pediria o LKI)
+  else if (fo === 'equipada') { const u = M.ultimaDe(e, M.presaRef(e, ctx)); if (u && !u.o) return { kw: u.kw, ctrl: u.ctrl }; o = u ? u.o : null; } else if (fo === 'cadaAtual') { const c = ctx.cadaObj, x = c && e.objs[c.id]; o = x && x.ts === c.ts ? x : null; }   // cadaAtual: o objeto da vez do repetirCada (Sarkhan the Masterless) · "enchanted creature deals damage" (Pain for All): a que a fonte estava presa ao disparar; morta, a última informação (608.2h, estado/ultima-info.ts)
   else {
     const a = (ctx.alvos[fo.alvo] || [])[0];
     if (!a || a.o === undefined || ctx.ilegal[fo.alvo + ':0']) return null;

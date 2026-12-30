@@ -29,7 +29,7 @@ import './estado/copia-anexo';   // cópia enquanto anexado, da exilada por este
 import './etapa-extra';   // etapa de manutenção extra (Paradox Haze)
 import './estado/sem-antimagia';   // "as though they didn't have hexproof", resguardo não dispara (Nowhere to Run)
 import './estado/completado';   // completado (702.150): lealdade a menos pela vida paga no {H}
-import './estado/lembrancas';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
+import './estado/lembrancas'; import './estado/ultima-info';   // foto do atacante, X na pilha, ordem do resto, objeto da vez
 import './efeitos';
 import './talvez';
 import './substdano'; import './fx/desviar-dano'; import './fx/caos';
