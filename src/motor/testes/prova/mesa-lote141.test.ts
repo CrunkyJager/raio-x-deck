@@ -138,8 +138,8 @@ prova('Karoo', 'sem Plains (só Mountain), ou só com Plains virado, o Karoo é 
   const f = cena({ campo: [[0, PL, { virada: true }]], mao: [[0, KA], A] }); jogaTerreno(f, KA); ok(!noCampo(f, 0).includes(KA), 'sacrificado: o Plains está virado'); ok(noCampo(f, 0).includes(PL), 'Plains virado continua'); ok(!naMaoN(f).includes(PL));
   const g = cena({ mao: [[0, KA], A] }); jogaTerreno(g, KA); ok(!noCampo(g, 0).includes(KA), 'sacrificado: terreno nenhum');
 });
-reprovada('Karoo', 'recusando devolver o Plains, o Karoo é sacrificado e o Plains fica', 'o motor devolve o Plains sozinho, sem perguntar: o jogador não pode escolher sacrificar o Karoo', () => {
-  const e = cena({ campo: [[0, PL]], mao: [[0, KA], A] }); jogaTerreno(e, KA);   // não há pergunta para recusar: o motor já devolveu o Plains
+prova('Karoo', 'recusando devolver o Plains, o Karoo é sacrificado e o Plains fica', () => {
+  const e = cena({ campo: [[0, PL]], mao: [[0, KA], A] }); e.turno.feito = false; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === KA); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1);   // "unless": quem paga escolhe (118.12)
   ok(!noCampo(e, 0).includes(KA), 'Karoo sacrificado'); ok(noCampo(e, 0).includes(PL), 'Plains fica');
 });
 prova('Karoo', '{T}: adiciona {C}{W} de uma vez: sozinho paga um feitiço de {1}{W} (Glimmer Lens); com Wastes paga {1}{W}{W}? não (só um {W})', () => {
