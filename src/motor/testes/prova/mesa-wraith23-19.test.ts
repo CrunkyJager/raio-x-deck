@@ -184,5 +184,4 @@ prova(AM, 'controle: conjurando, o Anjo vai ao campo de graça', () => {
 // ── reprovadas: sem base genérica segura nesta rodada ──
 reprovada('Slicer, Hired Muscle', 'na manutenção de cada oponente, pode dar o controle a ele até o fim do turno; desvira, incita e não pode ser sacrificado; senão converte',
   'três peças sem base: controle cedido pelo dono a outro jogador por escolha ("you may have that player gain control"), "can\'t be sacrificed" e converter como efeito (op); e "convert it at end of combat" pede gatilho atrasado de fim de combate que transforma', () => {});
-reprovada('Lux Artillery', 'Whenever you cast an artifact creature spell, it gains sunburst',
-  'sunburst (702.44) não existe como palavra-chave no motor; dar kw a mágica na pilha já existe (modificar em doEvento), falta a kw sunburst ler as cores gastas ao entrar', () => {});
+// Lux Artillery (sunburst): consertada pelo líder 30/12 → casos em mesa-lider3012.test.ts
