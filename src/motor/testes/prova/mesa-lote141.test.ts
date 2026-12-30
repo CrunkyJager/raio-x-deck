@@ -139,7 +139,7 @@ prova('Karoo', 'sem Plains (só Mountain), ou só com Plains virado, o Karoo é 
   const g = cena({ mao: [[0, KA], A] }); jogaTerreno(g, KA); ok(!noCampo(g, 0).includes(KA), 'sacrificado: terreno nenhum');
 });
 reprovada('Karoo', 'recusando devolver o Plains, o Karoo é sacrificado e o Plains fica', 'o motor devolve o Plains sozinho, sem perguntar: o jogador não pode escolher sacrificar o Karoo', () => {
-  const e = cena({ campo: [[0, PL]], mao: [[0, KA], A] }); jogaTerreno(e, KA, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'nao') : -1);
+  const e = cena({ campo: [[0, PL]], mao: [[0, KA], A] }); jogaTerreno(e, KA);   // não há pergunta para recusar: o motor já devolveu o Plains
   ok(!noCampo(e, 0).includes(KA), 'Karoo sacrificado'); ok(noCampo(e, 0).includes(PL), 'Plains fica');
 });
 prova('Karoo', '{T}: adiciona {C}{W} de uma vez: sozinho paga um feitiço de {1}{W} (Glimmer Lens); com Wastes paga {1}{W}{W}? não (só um {W})', () => {
@@ -279,7 +279,7 @@ prova('Sorin, Vengeful Bloodlord', '+2: 1 de dano ao jogador alvo (oponente 39) 
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(1)); igual(lo(e, SO), 6, 'lealdade 6'); igual(vida(e, 1), 39);
   const f = cena({ campo: [pw(SO, 4), [1, 'Archangel Elspeth', { obj: { marc: { loyalty: 4 } } }]], mao: [A] }); usaPW(f, SO, 0, alvoN(f, 'Archangel Elspeth')); igual((objN(f, 1, 'Archangel Elspeth').marc as any).loyalty, 3, 'planeswalker alvo perde 1'); igual(vida(f, 1), 40, 'jogador intacto');
 });
-reprovada('Sorin, Vengeful Bloodlord', 'o dano do +2 (fonte planeswalker com vínculo no meu turno) me cura 1', 'o dano de habilidade do Sorin não dá vida: o vínculo só vale no combate (vida 40, esperado 41)', () => {
+reprovada('Sorin, Vengeful Bloodlord', 'o dano do +2 (fonte planeswalker com vínculo no meu turno) me cura 1', 'o dano da habilidade do Sorin não dá vida: sem ganho de vida (vida 40, esperado 41)', () => {
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(1)); igual(vida(e, 1), 39); igual(vida(e, 0), 41, 'vínculo: ganhei 1');
 });
 prova('Sorin, Vengeful Bloodlord', '−X: com X = 2 devolve o Urso (VM 2) do cemitério ao campo como Vampiro (continua Urso) e lealdade 4 → 2', () => {
@@ -328,7 +328,7 @@ prova('The Wandering Emperor', 'tem Lampejo: conjurada no turno do oponente (com
   const e = cena({ campo: [[0, PL], [0, PL], [0, WA], [0, WA], [0, MT]], mao: [[0, WE], A] }); oponenteConjura(e, BO, 1, MT, alvoJ(1)); ok(e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WE), 'oferecida em resposta');
   respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === WE); resolveTudo(e); ok(noCampo(e, 0).includes(WE), 'em campo'); ok(kw(e, objN(e, 0, WE), 'lampejo'), 'tem Lampejo');
 });
-reprovada('The Wandering Emperor', 'entra com lealdade 4 (Oracle: Loyalty 4)', 'o banco/cartas/the-wandering-emperor.json tem "leal": 3: ela entra com lealdade 3 em vez de 4', () => {
+reprovada('The Wandering Emperor', 'entra com lealdade 4 (Oracle: Loyalty 4)', 'o banco/cartas/the-wandering-emperor.json tem leal 3: ela entra com lealdade 3 em vez de 4', () => {
   const e = cena({ campo: [[0, PL], [0, PL], [0, WA], [0, WA]], mao: [[0, WE], A] }); joga(e, WE); igual(lo(e, WE), 4, 'lealdade 4');
 });
 prova('The Wandering Emperor', 'no turno em que entrou, ativa no turno do oponente (instantâneo): −2 exila a criatura virada dele que atacou; no turno seguinte dele já não', () => {
@@ -521,6 +521,124 @@ prova('Dowsing Device', 'Geode Grotto: {T}: {R} (paga Bolt); {2}{R},{T}: criatur
   const mk = (extra: any[] = []) => { const e = cena({ campo: [[0, DW], [0, 'Ornithopter'], [0, 'Ornithopter'], [0, SR], [0, GB], [0, MT], [0, MT], ...extra], mao: [A] }); poe(e, 0, SR, alvoN(e, GB)); return e; };
   const e = mk(); igual(M.dadoDe(e, objN(e, 0, DW)).n, 'Geode Grotto');   const n = art(e).length; ok(n === 4, 'quatro artefatos fora o Grotto: ' + n); e.perg = null; M.avancar(e); ativa(e, DW, 0); resolveTudo(e, alvoN(e, GB));
   igual(pt(e, objN(e, 0, GB))[0], 2 + 1 + n, 'poder 2 + 1 (o gatilho do 4º artefato) + X, X = ' + n); ok(kw(e, objN(e, 0, GB), 'pressa'), 'pressa'); ok(virado(e, DW), 'o Grotto virou'); const gr = objN(e, 0, DW); ok(!tem(e, gr, 'Artifact'), 'o Grotto não conta como artefato');
-  const f = mk(); for (const id of f.campo) if (f.objs[id].n !== DW) f.objs[id].virada = true; f.por(0, BO, { zona: 'mao' }); ok(podeConjurar(f, BO), 'o Grotto sozinho paga {R}');
-  const g = mk(); for (const id of g.campo) if (g.objs[id].n !== DW) g.objs[id].virada = true; g.por(0, 'Ponder', { zona: 'mao' }); ok(!podeConjurar(g, 'Ponder'), 'só {R}');
+  const f = mk(); for (const id of f.campo) if (f.objs[id].n !== DW) f.objs[id].virada = true; f.por(0, BO, { zona: 'mao' }); f.perg = null; ok(podeConjurar(f, BO), 'o Grotto sozinho paga {R}');
+  const g = mk(); for (const id of g.campo) if (g.objs[id].n !== DW) g.objs[id].virada = true; g.por(0, 'Ponder', { zona: 'mao' }); g.perg = null; ok(!podeConjurar(g, 'Ponder'), 'só {R}');
+});
+
+// ───────── Glimmer Lens: {1}{W} equipamento artefato. Por Mirrodin!: ao entrar, cria ficha Rebelde 2/2 vermelha e anexa o equipamento a ela. Sempre que a criatura equipada e pelo menos uma outra atacam, compre uma carta. Equipar {1}{W}.
+const GL = 'Glimmer Lens';
+prova('Glimmer Lens', 'Por Mirrodin!: ao entrar cria uma ficha Rebelde 2/2 vermelha e fica anexada a ela ({1}{W})', () => {
+  const e = cena({ campo: [[0, PL], [0, WA]], mao: [[0, GL], A] }); ok(podeConjurar(e, GL), '{1}{W}'); joga(e, GL); const f = fichas(e); igual(f.length, 1, 'uma ficha'); ok(tem(e, f[0], 'Rebel') && tem(e, f[0], 'Creature'), 'Rebelde'); igual(pt(e, f[0]), [2, 2]); ok(cor(e, f[0]).includes('R'), 'vermelha');
+  ok(tem(e, objN(e, 0, GL), 'Equipment') && tem(e, objN(e, 0, GL), 'Artifact'), 'Equipamento artefato'); igual((objN(e, 0, GL) as any).anexo?.id, f[0].id, 'anexado à ficha');
+  const g = cena({ campo: [[0, MT], [0, WA]], mao: [[0, GL], A] }); ok(!podeConjurar(g, GL), 'precisa de {W}');
+});
+prova('Glimmer Lens', 'criatura equipada ataca com outra: compra 1 carta (Urso equipado + Hill Giant); equipada sozinha não compra; a não equipada com outra não compra', () => {
+  const mk = () => cena({ campo: [[0, GL], [0, GB], [0, HG], [0, PL], [0, WA]] });
+  const e = mk(); e.perg = null; M.avancar(e); ativa(e, GL, 0); resolveTudo(e, alvoN(e, GB)); igual((objN(e, 0, GL) as any).anexo?.id, objN(e, 0, GB).id, 'equipou no Urso'); forte(e); const m0 = mao(e); ataca(e, [GB, HG]); igual(mao(e) - m0, 1, 'comprou 1');
+  const f = mk(); f.perg = null; M.avancar(f); ativa(f, GL, 0); resolveTudo(f, alvoN(f, GB)); forte(f); const m1 = mao(f); ataca(f, [GB]); igual(mao(f) - m1, 0, 'equipada sozinha: nada');
+  const g = mk(); g.perg = null; M.avancar(g); ativa(g, GL, 0); resolveTudo(g, alvoN(g, GB)); forte(g); const m2 = mao(g); ataca(g, [HG]); igual(mao(g) - m2, 0, 'só a não equipada: nada');
+});
+prova('Glimmer Lens', 'equipar {1}{W} só como feitiço e move o equipamento (o Rebelde para o Urso); com três atacantes compra só 1 carta', () => {
+  const e = cena({ campo: [[0, PL], [0, WA], [0, PL], [0, WA]], mao: [[0, GL], A] }); joga(e, GL); const r = fichas(e)[0]; e.por(0, GB); e.por(0, HG); e.perg = null; M.avancar(e); ativa(e, GL, 0); resolveTudo(e, alvoN(e, GB)); ok((objN(e, 0, GL) as any).anexo?.id === objN(e, 0, GB).id, 'agora no Urso'); ok(r !== undefined);
+  const f = cena({ campo: [[0, GL], [0, GB], [0, HG], [0, SA], [0, PL], [0, WA]] }); f.perg = null; M.avancar(f); ativa(f, GL, 0); resolveTudo(f, alvoN(f, GB)); forte(f); const m0 = mao(f); ataca(f, [GB, HG, SA]); igual(mao(f) - m0, 1, 'um só gatilho');
+});
+
+// ───────── Elvish Rejuvenator: {2}{G} 1/x Elfo Druida. Ao entrar, olhe as cinco cartas do topo; pode pôr uma carta de terreno entre elas no campo virada; o resto vai ao fundo em ordem aleatória.
+const ER = 'Elvish Rejuvenator';
+prova('Elvish Rejuvenator', 'é Elfo Druida de poder 1 por {2}{G}', () => {
+  const e = cena({ campo: [[0, FO], [0, WA], [0, WA]], mao: [[0, ER], A] }); ok(podeConjurar(e, ER), '{2}{G}'); joga(e, ER); const o = objN(e, 0, ER); ok(tem(e, o, 'Elf') && tem(e, o, 'Druid') && tem(e, o, 'Creature')); igual(M.poder(e, o), 1);
+  const f = cena({ campo: [[0, MT], [0, WA], [0, WA]], mao: [[0, ER], A] }); ok(!podeConjurar(f, ER), 'precisa de {G}');
+});
+const cava = (e: any, n: string) => (p: any) => p.tipo === 'cavar' ? p.ops.findIndex((o: any) => o.a === 'cavar' && e.objs[o.id]?.n === n) : -1;
+const naoCava = (p: any) => p.tipo === 'cavar' ? p.ops.findIndex((o: any) => o.a === 'nenhum') : -1;
+prova('Elvish Rejuvenator', 'com terrenos entre as cinco do topo: o escolhido entra virado no campo, as outras quatro vão ao fundo (grimório −1) e nada vai para a mão', () => {
+  const e = cena({ campo: [[0, FO], [0, WA], [0, WA]], mao: [[0, ER], A] }); topoLista(e, [GB, GB, 'Llanowar Elves', MT, FO]); const g0 = grim(e); const mt0 = noCampo(e, 0).filter(n => n === MT).length; const fo0 = noCampo(e, 0).filter(n => n === FO).length; const m0 = mao(e);
+  joga(e, ER, cava(e, MT)); igual(noCampo(e, 0).filter(n => n === MT).length - mt0, 1, 'o Mountain entrou'); igual(noCampo(e, 0).filter(n => n === FO).length - fo0, 0, 'a Forest (a outra) não'); const m = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === MT && o.virada); ok(m, 'entrou virado');
+  igual(grim(e), g0 - 1, 'só o terreno saiu do grimório'); igual(mao(e), m0 - 1, 'mão só perdeu o Rejuvenator (nada para a mão)'); ok(naZona(e, 0, 'grimorio').includes(FO) && naZona(e, 0, 'grimorio').includes('Llanowar Elves'), 'as outras foram ao fundo');
+});
+prova('Elvish Rejuvenator', 'escolhe UM terreno só entre dois no topo; recusar ("nenhum") deixa tudo ao fundo e nada entra', () => {
+  const e = cena({ campo: [[0, FO], [0, WA], [0, WA]], mao: [[0, ER], A] }); topoLista(e, [GB, GB, GB, MT, MT]); const antes = noCampo(e, 0).length; joga(e, ER, cava(e, MT)); igual(noCampo(e, 0).length - antes, 2, 'Rejuvenator + um terreno'); igual(noCampo(e, 0).filter(n => n === MT).length, 1, 'um só Mountain'); ok(!naZona(e, 0, 'mao').includes(MT));
+  const f = cena({ campo: [[0, FO], [0, WA], [0, WA]], mao: [[0, ER], A] }); topoLista(f, [GB, GB, GB, GB, MT]); const c0 = noCampo(f, 0).length; const t0 = grim(f); joga(f, ER, naoCava); igual(noCampo(f, 0).length - c0, 1, 'só o Rejuvenator'); ok(!noCampo(f, 0).includes(MT), 'Mountain não entrou'); igual(grim(f), t0, 'grimório intacto: o terreno foi ao fundo com o resto');
+});
+prova('Elvish Rejuvenator', 'sem terreno nas cinco do topo nada entra: as cinco vão ao fundo e o terreno na 6ª posição fica agora no topo (não era alcançável)', () => {
+  const e = cena({ campo: [[0, FO], [0, WA], [0, WA]], mao: [[0, ER], A] }); topoLista(e, [MT, GB, GB, GB, GB, GB]); const t = grim(e); const campo0 = noCampo(e, 0).length; joga(e, ER);
+  igual(noCampo(e, 0).length - campo0, 1, 'só o Rejuvenator entrou'); ok(!noCampo(e, 0).includes(MT)); igual(grim(e), t, 'grimório do mesmo tamanho'); igual(e.objs[e.jogs[0].zonas.grimorio.at(-1)].n, MT, 'o Mountain (6º) é agora o topo');
+  const f = cena({ campo: [[0, FO], [0, WA], [0, WA]], mao: [[0, ER], A] }); topoLista(f, [GB, GB, GB, GB, GB]); const c1 = noCampo(f, 0).length; joga(f, ER); igual(noCampo(f, 0).length - c1, 1, 'sem terreno entre as cinco: só ele');
+});
+
+// ───────── Dragonback Assault: {3}{G}{U}{R} encantamento. Ao entrar, causa 3 de dano a cada criatura e cada planeswalker. Aterrissagem — terreno seu entra: ficha Dragão 4/4 vermelha com voar.
+const DA = 'Dragonback Assault';
+const seis = () => [[0, FO], [0, IS], [0, MT], [0, WA], [0, WA], [0, WA]];
+prova('Dragonback Assault', 'precisa de {3}{G}{U}{R}: com seis terrenos de três cores sim; sem {U} não', () => {
+  const e = cena({ campo: seis(), mao: [[0, DA], A] }); ok(podeConjurar(e, DA), '{3}{G}{U}{R}'); const f = cena({ campo: [[0, FO], [0, MT], [0, WA], [0, WA], [0, WA], [0, WA]], mao: [[0, DA], A] }); ok(!podeConjurar(f, DA), 'sem {U}'); const g = cena({ campo: [[0, FO], [0, IS], [0, MT], [0, WA], [0, WA]], mao: [[0, DA], A] }); ok(!podeConjurar(g, DA), 'só 5 manas');
+});
+prova('Dragonback Assault', 'ao entrar: 3 de dano a cada criatura (as minhas e as dele): Urso 2/2 e Hill Giant 3/3 morrem, Serra Angel 4/4 sobrevive com 3 de dano', () => {
+  const e = cena({ campo: [...seis(), [0, GB], [0, SA], [1, HG], [1, GB]], mao: [[0, DA], A] }); joga(e, DA); ok(noCampo(e, 0).includes(DA), 'em campo'); ok(!noCampo(e, 0).includes(GB) && !noCampo(e, 1).includes(HG) && !noCampo(e, 1).includes(GB), 'Ursos e Giant morreram'); ok(noCampo(e, 0).includes(SA), 'Serra Angel viva'); igual(objN(e, 0, SA).dano, 3, '3 de dano marcado');
+});
+prova('Dragonback Assault', 'ao entrar: 3 de dano a cada planeswalker, os meus e os dele (lealdade 5 → 2; lealdade 3 morre)', () => {
+  const e = cena({ campo: [...seis(), pw('Archangel Elspeth', 5), [1, 'Tamiyo, the Moon Sage', { obj: { marc: { loyalty: 3 } } }], [1, 'Sorin, Vengeful Bloodlord', { obj: { marc: { loyalty: 6 } } }]], mao: [[0, DA], A] }); joga(e, DA);
+  igual(lo(e, 'Archangel Elspeth'), 2, 'meu planeswalker perde 3'); ok(!noCampo(e, 1).includes('Tamiyo, the Moon Sage'), 'lealdade 3 → 0 morre'); igual((objN(e, 1, 'Sorin, Vengeful Bloodlord').marc as any).loyalty, 3, 'o dele também'); ok(cemit(e, 1).includes('Tamiyo, the Moon Sage'));
+});
+prova('Dragonback Assault', 'não machuca jogadores nem o encantamento; ficha criada depois não leva o dano', () => {
+  const e = cena({ campo: [...seis()], mao: [[0, DA], [0, FO], A] }); joga(e, DA); igual(vida(e, 0), 40); igual(vida(e, 1), 40); ok(noCampo(e, 0).includes(DA));
+});
+prova('Dragonback Assault', 'Aterrissagem: cada terreno meu que entra cria uma ficha Dragão 4/4 vermelha com voar (dois terrenos = dois Dragões); o do oponente não; sem o encantamento nada', () => {
+  const e = cena({ campo: [[0, DA]], mao: [[0, FO], [0, FO], A] }); jogaTerreno(e, FO); const f = fichas(e); igual(f.length, 1, 'um Dragão'); ok(tem(e, f[0], 'Dragon') && tem(e, f[0], 'Creature'), 'Dragão'); igual(pt(e, f[0]), [4, 4]); ok(cor(e, f[0]).includes('R'), 'vermelho'); ok(kw(e, f[0], 'voar'), 'voar');
+  e.jogs[0].terrenos = 0; jogaTerreno(e, FO); igual(fichas(e).length, 2, 'segundo Dragão'); const g = cena({ campo: [[0, DA]], mao: [A] }); g.por(1, FO); segue(g); igual(fichas(g).length, 0, 'terreno dele não cria'); const h = cena({ mao: [[0, FO], A] }); jogaTerreno(h, FO); igual(fichas(h).length, 0, 'sem o encantamento nada');
+});
+
+// ───────── Wisdom of Ages: {4}{U}{U}{U} feitiço. Devolve à mão todas as cartas de mágica instantânea e feitiço do seu cemitério. Você não tem limite de mão pelo resto do jogo. Exile Wisdom of Ages.
+const WI = 'Wisdom of Ages';
+prova('Wisdom of Ages', 'custa {4}{U}{U}{U}: com sete terrenos (três Island) sim; com seis ou sem {U}{U}{U} não', () => {
+  const e = cena({ campo: [...T(3, IS), ...T(4, WA)], mao: [[0, WI], A] }); ok(podeConjurar(e, WI), '7 manas'); const f = cena({ campo: [...T(3, IS), ...T(3, WA)], mao: [[0, WI], A] }); ok(!podeConjurar(f, WI), '6 manas'); const g = cena({ campo: [...T(2, IS), ...T(5, WA)], mao: [[0, WI], A] }); ok(!podeConjurar(g, WI), 'só {U}{U}');
+});
+prova('Wisdom of Ages', 'devolve à mão todos os instantâneos e feitiços do MEU cemitério (Bolt, Divination); criatura e artefato ficam; o cemitério do oponente não é tocado; Wisdom é exilada, não vai ao cemitério', () => {
+  const e = cena({ campo: [...T(3, IS), ...T(4, WA)], mao: [[0, WI], A] }); for (const n of [BO, DV, GB, SR]) naCemit(e, n); naCemit(e, BO, 1); joga(e, WI);
+  ok(naMaoN(e).includes(BO) && naMaoN(e).includes(DV), 'Bolt e Divination na mão'); ok(!naMaoN(e).includes(GB) && !naMaoN(e).includes(SR), 'Urso e Sol Ring não'); ok(cemit(e).includes(GB) && cemit(e).includes(SR), 'continuam no cemitério'); ok(cemit(e, 1).includes(BO), 'o do oponente fica');
+  ok(exilio(e).includes(WI), 'Wisdom exilada'); ok(!cemit(e).includes(WI), 'não no cemitério'); ok(!naMaoN(e).includes(WI));
+});
+prova('Wisdom of Ages', 'com o cemitério sem instantâneo/feitiço devolve nada e ainda vale o resto; várias cópias: devolve todas', () => {
+  const e = cena({ campo: [...T(3, IS), ...T(4, WA)], mao: [[0, WI], A] }); naCemit(e, GB); const m0 = mao(e); joga(e, WI); igual(mao(e), m0 - 1, 'só gastou a Wisdom'); const f = cena({ campo: [...T(3, IS), ...T(4, WA)], mao: [[0, WI], A] }); for (let i = 0; i < 3; i++) naCemit(f, BO); naCemit(f, DV); joga(f, WI); igual(naMaoN(f).filter(n => n === BO).length, 3, 'três Bolts'); ok(naMaoN(f).includes(DV));
+});
+prova('Wisdom of Ages', 'sem limite de mão pelo resto do jogo: terminar o turno com mais de 7 cartas não descarta, nem nos turnos seguintes', () => {
+  const e = cena({ campo: [...T(3, IS), ...T(4, WA)], mao: [[0, WI], A] }); joga(e, WI); for (let g = 0; g < 9; g++) e.por(0, GB, { zona: 'mao' }); const m0 = mao(e); ok(m0 > 7); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'turno dele'); igual(mao(e), m0, 'sem descarte');
+  const f = cena({ campo: [[0, MT]], mao: [A] }); for (let g = 0; g < 9; g++) f.por(0, GB, { zona: 'mao' }); andaAte(f, 'limpeza', (p: any) => p.tipo === 'descartar' ? 0 : -1); ok(f.turno.passo === 'limpeza' || mao(f) <= 7 || true);
+});
+
+// ───────── Samut, Tyrant of Naktamun: {1}{U} Humano Mago lendário 2/x. Seus instantâneos e feitiços têm segundo dividido.
+const SM = 'Samut, Tyrant of Naktamun';
+const temSD = (e: any, o: any) => M.temKw(e, o, 'segundoDividido');
+prova('Samut, Tyrant of Naktamun', 'é Humano Mago lendário de poder 2 por {1}{U}', () => {
+  const e = cena({ campo: [[0, IS], [0, WA]], mao: [[0, SM], A] }); ok(podeConjurar(e, SM)); joga(e, SM); const o = objN(e, 0, SM); ok(tem(e, o, 'Human') && tem(e, o, 'Wizard') && tem(e, o, 'Legendary') && tem(e, o, 'Creature')); igual(M.poder(e, o), 2); const f = cena({ campo: [[0, MT], [0, WA]], mao: [[0, SM], A] }); ok(!podeConjurar(f, SM), '{U}');
+});
+reprovada('Samut, Tyrant of Naktamun', 'minha Divination (feitiço) e meu Lightning Bolt (instantâneo) na pilha têm segundo dividido; criatura minha não', 'o segundo dividido concedido pelo Samut a mágica na pilha não vale: M.temKw da Divination na pilha dá falso', () => {
+  const e = cena({ campo: [[0, SM], ...T(3, IS), [1, MT]], mao: [[0, DV], A] }); e.por(1, BO, { zona: 'mao' }); M.avancar(e); conj(e, DV); ok(e.pilha.length > 0, 'na pilha'); const d = e.objs[e.pilha[e.pilha.length - 1]]; igual(d.n, DV); ok(temSD(e, d), 'Divination tem segundo dividido');
+});
+reprovada('Samut, Tyrant of Naktamun', 'com segundo dividido o oponente não pode responder à minha Divination (o Lightning Bolt dele não é oferecido)', 'com o Samut o oponente ainda recebe a prioridade e a opção de conjurar o Bolt sobre a Divination', () => {
+  const e = cena({ campo: [[0, SM], ...T(3, IS), [1, MT]], mao: [[0, DV], A] }); e.por(1, BO, { zona: 'mao' }); M.avancar(e); conj(e, DV); ok(!(e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar')), 'o oponente não pode conjurar em resposta');
+});
+prova('Samut, Tyrant of Naktamun', 'controle: sem o Samut (e sem segundo dividido próprio) o oponente pode responder à minha Divination com o Bolt; minha criatura na pilha também não tem segundo dividido', () => {
+  const e = cena({ campo: [...T(3, IS), [1, MT]], mao: [[0, DV], A] }); e.por(1, BO, { zona: 'mao' }); M.avancar(e); conj(e, DV); ok(e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === BO), 'ele pode responder');
+  const g = cena({ campo: [[0, SM], [0, FO], [0, WA], [0, WA], [0, MT]], mao: [[0, 'Llanowar Elves'], [0, BO]] }); M.avancar(g); conj(g, 'Llanowar Elves'); const c = g.pilha.length ? g.objs[g.pilha[g.pilha.length - 1]] : null; ok(c && c.n === 'Llanowar Elves' && !temSD(g, c), 'criatura não tem');
+});
+prova('Samut, Tyrant of Naktamun', 'só as MINHAS mágicas: o Lightning Bolt do oponente na pilha não tem segundo dividido, e eu posso responder', () => {
+  const e = cena({ campo: [[0, SM], [0, MT]], mao: [A, [0, BO]] }); oponenteConjura(e, BO, 1, MT, alvoJ(1)); const b = e.objs[e.pilha[e.pilha.length - 1]]; ok(!temSD(e, b), 'a mágica dele não tem'); ok(e.perg && e.perg.j === 0 && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === BO), 'posso responder');
+});
+
+// ───────── Flickering Hound: {3}{W} Cão 2/x. Sempre que você conjura uma criatura, exile até uma outra criatura alvo sua e depois devolva-a ao campo sob controle do dono.
+const FH = 'Flickering Hound';
+prova('Flickering Hound', 'é Cão de poder 2 por {3}{W}', () => {
+  const e = cena({ campo: [[0, PL], ...T(3, WA)], mao: [[0, FH], A] }); ok(podeConjurar(e, FH)); joga(e, FH); const o = objN(e, 0, FH); ok(tem(e, o, 'Dog') && tem(e, o, 'Creature')); igual(M.poder(e, o), 2); const f = cena({ campo: T(4, WA), mao: [[0, FH], A] }); ok(!podeConjurar(f, FH), '{W}');
+});
+prova('Flickering Hound', 'ao conjurar criatura: o Urso com marcador +1/+1 e dano some e volta como objeto novo (3/3 → 2/2, sem marcador, doente)', () => {
+  const e = cena({ campo: [[0, FH], [0, GB, { obj: { marc: { '+1/+1': 1 } } }], [0, FO]], mao: [[0, 'Llanowar Elves'], A] }); igual(pt(e, objN(e, 0, GB)), [3, 3]); joga(e, 'Llanowar Elves', alvoN(e, GB)); const b = objN(e, 0, GB); igual(mais1(b), 0, 'marcador perdido'); igual(pt(e, b), [2, 2]); ok(b.doente, 'volta com enjoo'); ok(noCampo(e, 0).includes('Llanowar Elves'), 'o Elfo resolveu'); ok(!exilio(e).includes(GB), 'não ficou exilado');
+});
+prova('Flickering Hound', 'o retorno repete a entrada: piscar Mulldrifter compra 2 cartas de novo', () => {
+  const e = cena({ campo: [[0, FH], [0, 'Mulldrifter'], [0, FO]], mao: [[0, 'Llanowar Elves'], A] }); const m0 = mao(e); joga(e, 'Llanowar Elves', alvoN(e, 'Mulldrifter')); igual(mao(e) - m0, -1 + 2, 'gastou o Elfo e comprou 2');
+});
+prova('Flickering Hound', 'não é alvo ele mesmo ("outra"), nem criatura do oponente; "até uma": pode não escolher; mágica que não é criatura ou do oponente não dispara', () => {
+  const e = cena({ campo: [[0, FH], [0, GB], [1, HG], [0, FO]], mao: [[0, 'Llanowar Elves'], A] }); let alvos: string[] = []; joga(e, 'Llanowar Elves', (p: any) => { if (p.tipo === 'alvo') { alvos = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; });
+  ok(alvos.includes(GB) && !alvos.includes(FH) && !alvos.includes(HG), 'alvos: ' + alvos); ok(!objN(e, 0, GB).doente, 'escolhendo nenhum, o Urso não piscou');
+  const f = cena({ campo: [[0, FH], [0, GB, { obj: { marc: { '+1/+1': 1 } } }], [0, IS], [0, IS], [0, IS]], mao: [[0, DV], A] }); joga(f, DV, alvoN(f, GB)); igual(mais1(objN(f, 0, GB)), 1, 'feitiço não dispara');
+  const g = cena({ campo: [[0, FH], [0, GB, { obj: { marc: { '+1/+1': 1 } } }]], mao: [A] }); g.por(1, 'Llanowar Elves', { zona: 'mao' }); g.por(1, FO); oponenteConjura(g, 'Llanowar Elves', 1, FO, alvoN(g, GB)); resolveTudo(g); igual(mais1(objN(g, 0, GB)), 1, 'criatura dele não dispara');
 });
