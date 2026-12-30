@@ -15,10 +15,10 @@ Object.assign(H, {
   // imposto do comandante é custo adicional e continua, 903.8; X = 0, 107.3b). quem 'controlador': o do evento; 'dono': o de cada; custoJogar: 118.9.
   jogar: {
     campos: ['dura', 'seJogar', 'soConjurar', 'gratis', 'f', 'copia', 'cifra', 'qualquerCor', 'exilaAoSair', 'transformada', 'um',
-      'umDoGrupo', 'umPorTipo', 'custoJogar', 'custoMais', 'pagarVida'],   // pagarVida: Nashi; custoMais: "costs {2} more" (601.2f)
+      'umDoGrupo', 'umPorTipo', 'custoJogar', 'custoMais', 'pagarVida', 'copias'],   // pagarVida: Nashi; custoMais: "costs {2} more" (601.2f)
     qtd: q => q === undefined || typeof q === 'number',
     ok: f => (!f.seJogar || (!!f.dura && M.seOk(f.seJogar))) && (f.em !== undefined) !== (f.f !== undefined) && [undefined, 'fimDoTurno', 'proximoTurnoSeu', 'fimProximoTurnoSeu', 'proximoFinalSeu', 'sempre', 'ateOutra'].includes(f.dura)
-      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || f.qualquerCor === true) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoMais === undefined || (!!f.dura && !!f.custoMais && typeof f.custoMais === 'object')) && (f.custoJogar === undefined || (!f.gratis && !!f.custoJogar && typeof f.custoJogar === "object")),
+      && (f.em === undefined || f.em === 'anterior' || (f.em === 'cifrada' && !!f.cifra && f.copia) || (f.em.todos && M.filtroOk(f.em.todos)) || typeof f.em.alvo === 'number') && !(f.f && f.dura) && !(f.copia && f.dura) && (f.copias === undefined || (!!f.copia && Number.isInteger(f.copias) && f.copias > 1)) && (f.exilaAoSair === undefined || f.exilaAoSair === true) && (f.qualquerCor === undefined || f.qualquerCor === true) && (f.quem === undefined || ((f.quem === 'controlador' || f.quem === 'dono') && !!f.dura)) && (f.custoMais === undefined || (!!f.dura && !!f.custoMais && typeof f.custoMais === 'object')) && (f.custoJogar === undefined || (!f.gratis && !!f.custoJogar && typeof f.custoJogar === "object")),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask: Responder) {
       const j = f.quem === 'controlador' ? jogsDe(e, { op: 'jogar', quem: 'controlador', em: 'doEvento' }, ctx)[0] : ctx.voce; if (j === undefined) return;
       const cand = () => f.em === 'cifrada' ? [e.objs[f.cifra.id]].filter(o => o && o.ts === f.cifra.ts && o.zona === 'exilio')   // 702.99c: ainda codificada
@@ -32,24 +32,24 @@ Object.assign(H, {
       const feitos = ctx.jogo || (ctx.jogo = new Map()), max = typeof f.qtd === 'number' ? f.qtd : f.f ? 1 : Infinity;
       for (;;) {
         const n = feitos.get(f) || 0; if (n >= max) return;
-        const ops: any[] = cand().filter(o => !(f.copia && ctx.copiasFeitas && ctx.copiasFeitas.has(o.id)) && !M.temTipo(e, o, 'Land') && M.podeConjurar(e, j, o, undefined, { agora: true, gratis: !!f.gratis, qualquerCor: !!f.qualquerCor, ...(f.custoJogar ? { custo: f.custoJogar } : {}) })).map(o => ({ a: 'jogar', id: o.id }));
+        const ops: any[] = cand().filter(o => !(f.copia && ctx.copiasFeitas && (ctx.copiasFeitas.get(o.id) || 0) >= (f.copias || 1)) && !M.temTipo(e, o, 'Land') && M.podeConjurar(e, j, o, undefined, { agora: true, gratis: !!f.gratis, qualquerCor: !!f.qualquerCor, ...(f.custoJogar ? { custo: f.custoJogar } : {}) })).map(o => ({ a: 'jogar', id: o.id }));
         if (!ops.length) return;
         if (f.talvez || ops.length > 1 || f.f) ops.push({ a: 'nenhum' });
         const r = ask(j, 'jogar', ops, { gratis: !!f.gratis });
         if (r.a === 'nenhum') return; const P0 = e.proc;
-        let id = r.id;
+        let id = r.id; const chave = f.copia ? r.id + ':' + ((ctx.copiasFeitas && ctx.copiasFeitas.get(r.id)) || 0) : '';   // copias N: Mnemonic Deluge
         if (f.copia) {                                              // CR 707.12: "copy it, and you may cast the copy" (Mizzix's Mastery): a cópia
           const cps = ctx.copiasJogo || (ctx.copiasJogo = new Map());   // nasce na zona da carta e é ela que vai à pilha; fora da pilha deixa de existir
-          if (!cps.has(r.id)) {                                     // (704.5e, M.mover); a original fica onde está. Memo: a pergunta repetida não copia de novo
+          if (!cps.has(chave)) {                                    // (704.5e, M.mover); a original fica onde está. Memo: a pergunta repetida não copia de novo
             const o = e.objs[r.id], c = e.prox++;
             e.objs[c] = { id: c, n: o.n, dono: j, ctrl: j, zona: o.zona, ts: ++e.ts, virada: false, dano: 0, marc: {}, doente: false, cmd: false, face: null, copia: true };
-            M.listaDe(e, e.objs[c]).push(c); cps.set(r.id, c);
+            M.listaDe(e, e.objs[c]).push(c); cps.set(chave, c);
           }
-          id = cps.get(r.id);
+          id = cps.get(chave);
         }
         M.PROC.conjurar(e, { j, id, agora: true, gratis: !!f.gratis, qualquerCor: f.qualquerCor, resp: [], ...(f.custoJogar ? { custo: f.custoJogar } : {}),
           ...(f.transformada ? { face: 0 } : {}) }, ask); e.proc = P0;   // face de trás; custoJogar: a cópia por {3} (Blue Mage's Cane)
-        if (f.copia) { (ctx.copiasFeitas || (ctx.copiasFeitas = new Set())).add(r.id); if (e.objs[id].zona !== 'pilha') M.mover(e, id, 'fora'); }   // desistiu: a cópia some
+        if (f.copia) { const cf = ctx.copiasFeitas || (ctx.copiasFeitas = new Map()); cf.set(r.id, (cf.get(r.id) || 0) + 1); if (e.objs[id].zona !== 'pilha') M.mover(e, id, 'fora'); }   // desistiu: a cópia some
         feitos.set(f, n + 1); if (f.talvez) ctx.pagou = true; if (f.exilaAoSair && e.objs[id].zona === 'pilha') e.objs[id].exPerm = true;   // Gearhulk
         ask.etapa();                                                // o conjurar mexeu no estado: a próxima pergunta começa do zero
       }

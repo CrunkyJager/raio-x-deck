@@ -146,9 +146,9 @@ prova(SE, 'controle: sem comandante no campo não há alvo; "Activate only durin
 
 // ── Mnemonic Deluge ──
 const MD = 'Mnemonic Deluge';
-prova(MD, 'exila instantânea/feitiço de um cemitério e conjura uma cópia de graça (as outras duas estão em falta); o Deluge vai ao exílio', () => {
+prova(MD, 'exila instantânea/feitiço de um cemitério e conjura as três cópias de graça; o Deluge vai ao exílio', () => {
   const e = cena({ campo: terrenos(9, 0, 'Island'), mao: [[0, MD]] }); e.por(1, 'Divination', { zona: 'cemiterio' }); const m0 = mao(e);
   joga(e, MD, (p: any) => p.tipo === 'alvo' ? pega(e, 'Divination')(p) : p.tipo === 'sim' || p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
   ok(naZona(e, 1, 'exilio').includes('Divination'), 'a carta exilada (do cemitério dele)'); ok(naZona(e, 0, 'exilio').includes(MD), 'Deluge exilado');
-  igual(mao(e), m0 - 1 + 2, 'uma cópia da Divination: duas cartas');
+  igual(mao(e), m0 - 1 + 6, 'três cópias da Divination: seis cartas');
 });
