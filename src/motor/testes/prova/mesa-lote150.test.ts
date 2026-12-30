@@ -379,16 +379,17 @@ const nenhum = (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a 
 prova('Experimental Synthesizer', 'custa {R}; ao entrar exilia o topo do grimório (Urso), é oferecido jogá-lo (de graça não: paga {1}{G}) e entra no campo', () => {
   const e = cena({ campo: [[0, MT], [0, FO], [0, FO]], mao: [[0, ES], A] }); grimTopo(e, GB); const g0 = grim(e); const reg: any[] = [];
   joga(e, ES, (p: any) => { if (p.tipo === 'jogar') reg.push(p.ops.map((o: any) => o.a)); return jogar(p); }); ok(tem(e, objN(e, 0, ES), 'Artifact')); igual(cor(e, objN(e, 0, ES)), 'R'); igual(grim(e), g0 - 1, 'um do topo saiu');
-  igual(reg.length, 1, 'perguntou se quero jogar'); ok(noCampo(e, 0).includes(GB), 'Urso conjurado do exílio'); ok(!exilio(e).includes(GB)); ok(!naMaoN(e).includes(GB));
+  // "Until end of turn, you may play that card": permissão do turno (wraith30-11), não pergunta na resolução
+  ok(exilio(e).includes(GB), 'Urso exilado'); ok(pode(e, GB), 'Urso exilado conjurável'); joga(e, GB); ok(noCampo(e, 0).includes(GB), 'Urso conjurado do exílio'); ok(!exilio(e).includes(GB)); ok(!naMaoN(e).includes(GB));
   ok(!podeConjurar(cena({ campo: T(2, WA), mao: [[0, ES], A] }), ES), 'sem {R}');
 });
 prova('Experimental Synthesizer', 'recusar ("nenhum") deixa o Urso exilado e fora do campo', () => {
   const e = cena({ campo: [[0, MT], [0, FO], [0, FO]], mao: [[0, ES], A] }); grimTopo(e, GB); joga(e, ES, nenhum); ok(exilio(e).includes(GB), 'continua no exílio'); ok(!noCampo(e, 0).includes(GB));
 });
-reprovada('Experimental Synthesizer', 'se a carta exilada for terreno (Forest), posso jogá-la como minha jogada de terreno do turno', 'a carta exilada que é terreno não aparece como jogada: ao resolver o gatilho nenhuma pergunta é feita e depois só há "passar" e a Ornithopter entre as opções (nenhum "terreno")', () => {
+prova('Experimental Synthesizer', 'se a carta exilada for terreno (Forest), posso jogá-la como minha jogada de terreno do turno', () => {
   const f = cena({ campo: [[0, MT]], mao: [[0, ES], A] }); grimTopo(f, FO); joga(f, ES, jogar); ok(pode(f, FO) || noCampo(f, 0).includes(FO), 'Forest deveria ser jogável do exílio'); if (!noCampo(f, 0).includes(FO)) jogaTerreno(f, FO); ok(noCampo(f, 0).includes(FO));
 });
-reprovada('Experimental Synthesizer', 'a permissão dura até o fim do turno: sem pagar na hora (Urso custa {1}{G}, só sobra 1 mana), depois de jogar um Forest da mão o Urso exilado ainda pode ser conjurado', 'o motor só oferece jogar a carta exilada no instante em que a habilidade resolve (pergunta jogar/nenhum); se não dá para pagar ali ou se recuso, a permissão some e o Urso não aparece mais entre as jogadas do turno', () => {
+prova('Experimental Synthesizer', 'a permissão dura até o fim do turno: sem pagar na hora (Urso custa {1}{G}, só sobra 1 mana), depois de jogar um Forest da mão o Urso exilado ainda pode ser conjurado', () => {
   const e = cena({ campo: [[0, MT], [0, FO]], mao: [[0, ES], [0, FO], A] }); grimTopo(e, GB); joga(e, ES, nenhum); ok(exilio(e).includes(GB));
   jogaTerreno(e, FO); ok(pode(e, GB), 'Urso exilado deveria poder ser conjurado até o fim do turno'); joga(e, GB); ok(noCampo(e, 0).includes(GB));
 });

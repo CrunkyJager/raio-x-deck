@@ -66,3 +66,13 @@ prova("Hawkeye's Bow", 'o Hill Giant equipado (alcance) é oferecido para bloque
   ok(M.temKw(e, objN(e, 0, 'Hill Giant'), 'alcance')); turnoDoOponente(e); ok(bloqueadores(e).includes('Hill Giant'), 'Gigante com alcance pode bloquear');
   const f = cena({ campo: [[0, "Hawkeye's Bow"], [0, 'Hill Giant'], [1, 'Serra Angel'], [0, WA]], mao: [A] }); turnoDoOponente(f); ok(!bloqueadores(f).includes('Hill Giant'), 'sem o Arco não bloqueia voador');
 });
+
+// ───────── Experimental Synthesizer: a permissão "until end of turn" (família do wraith30-11) já cobre terreno e mágica depois
+prova('Experimental Synthesizer', 'Forest exilado ao entrar: jogo como minha jogada de terreno do turno', () => {
+  const e = cena({ campo: [[0, MT]], mao: [[0, 'Experimental Synthesizer'], A] }); noGrim(e, FO); joga(e, 'Experimental Synthesizer'); ok(exilio(e).includes(FO)); ok(pode(e, FO), 'Forest jogável do exílio');
+  respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === FO); ok(noCampo(e, 0).includes(FO));
+});
+prova('Experimental Synthesizer', 'Urso exilado sem mana para pagar na hora: depois de jogar um Forest da mão, conjuro o Urso no mesmo turno', () => {
+  const e = cena({ campo: [[0, MT], [0, FO]], mao: [[0, 'Experimental Synthesizer'], [0, FO], A] }); noGrim(e, GB); joga(e, 'Experimental Synthesizer'); ok(exilio(e).includes(GB)); ok(!pode(e, GB), 'só 1 mana: ainda não');
+  respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === FO); ok(pode(e, GB), 'agora pode'); joga(e, GB); ok(noCampo(e, 0).includes(GB));
+});
