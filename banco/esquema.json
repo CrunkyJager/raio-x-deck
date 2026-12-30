@@ -4334,7 +4334,7 @@
           "items": {
             "type": "string"
           },
-          "description": "dobraGatilho/naoDispara: só gatilhos destes eventos"
+          "description": "dobraGatilho/naoDispara: só gatilhos destes eventos, lidos pela causa (700.4): \"sai\" vale para todo gatilho de saída do campo (morre, vai ao cemitério vindo do campo, sacrificado); \"morre\" também para \"vai ao cemitério vindo do campo\" de criatura"
         },
         "magicas": {
           "type": "boolean",

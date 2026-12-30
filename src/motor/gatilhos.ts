@@ -152,21 +152,21 @@ function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os cria
 } M.temporariosNovos = temporarios;
 
 // ---------- dobraGatilho (CR 603.2d): "dispara uma vez a mais" ----------
-// est {modo:'dobraGatilho', afeta: filtro da FONTE do gatilho, evs?: só esses eventos, causa?: filtro do objeto que
-// causa o evento}. Cada estática que vale soma 1 (duas Harmonic Prodigy = 3 vezes). Afeta só gatilho de permanente.
+// est {modo:'dobraGatilho', afeta: filtro da FONTE, evs?: só esses eventos, causa?: objeto que causa}. Cada uma soma 1 (duas Harmonic Prodigy = 3).
 // naoDispara, mesmos campos (Elesh Norn do lado do oponente, Torpor Orb): uma que vale e o gatilho não dispara (-1).
 const causasDe = (e: Estado, ev: Evento): Obj[] => {
   if (ev.ev === 'atacantesDeclarados') return ((e.turno.combate || {}).atk || []).map((r: Atacante) => e.objs[r.id]).filter(Boolean);
   const o = ev.snap || e.objs[ev.id];
   return o ? [o] : [];
 };
+const evsBatem = (e: Estado, evs: string[], g: Gatilho, ev: Evento) => evs.includes(g.ev) || (ev.ev === 'zona' && ev.de === 'campo' && SAIDA.has(g.ev) && g.ev !== 'desanexa' && (evs.includes('sai') || (evs.includes('morre') && g.ev !== 'sacrificado' && ev.para === 'cemiterio' && !!ev.snap && M.temTipo(e, ev.snap, 'Creature'))));   // evs pela CAUSA (700.4): 'sai' = todo gatilho de saída do campo; 'morre' = criatura do campo ao cemitério
 function extras(e: Estado, F: Obj, g: Gatilho, ev: Evento) {
   let n = 0;
   for (const id of M.indiceCampo(e).est) {                                               // só quem tem estática
     const S = e.objs[id];
     for (const s of M.dadoDe(e, S).est || []) {
       if ((s.modo !== 'dobraGatilho' && s.modo !== 'naoDispara') || !s.afeta || typeof s.afeta !== 'object') continue;
-      if (s.evs && !s.evs.includes(g.ev)) continue;
+      if (s.evs && !evsBatem(e, s.evs, g, ev)) continue;
       const ctx = { voce: S.ctrl, este: S.id }, naPilha = F.zona === 'pilha'; if (naPilha && !s.magicas) continue;   // mágica: Echoes of Eternity
       const Fz = F.zona === 'campo' || naPilha ? F : { ...F, zona: 'campo' as const };   // olhou para trás (603.10a): era permanente
       if (!M.filtroOk(s.afeta) || !bate(e, Fz, naPilha ? { ...s.afeta, zona: 'pilha' } : s.afeta, ctx)) continue;
