@@ -15,7 +15,7 @@ prova('Trenzalore Clocktower', 'com 12 marcadores e Time Lord, mas só mana inco
 });
 
 // ── Leyline of Mutation: "spells you cast" — vale também para o comandante na zona de comando ──
-reprovada('Leyline of Mutation', 'o comandante (Serra Angel, {3}{W}{W}) conjurado da zona de comando pode pagar {W}{U}{B}{R}{G}; sem a Leyline, com os mesmos cinco terrenos, não', 'o custo alternativo só vale para cartas na mão (est afeta zona mao); Oracle: "spells you cast", inclui comandante na zona de comando', () => {
+prova('Leyline of Mutation', 'o comandante (Serra Angel, {3}{W}{W}) conjurado da zona de comando pode pagar {W}{U}{B}{R}{G}; sem a Leyline, com os mesmos cinco terrenos, não', () => {
   ok(podeConjurar(cena({ cmd: [SA], campo: [[0, 'Leyline of Mutation'], ...cincoCores()] }), SA), 'com a Leyline');
   ok(!podeConjurar(cena({ cmd: [SA], campo: cincoCores() }), SA), 'sem a Leyline');
 });

@@ -4323,7 +4323,7 @@
         },
         "pagar": {
           "$ref": "#/$defs/custoAtv",
-          "description": "custoAlternativo: o que paga em vez do custo de mana"
+          "description": "custoAlternativo: o que paga em vez do custo de mana. Em afeta, zona \"mao\" só quando o Oracle diz \"from your hand\"; \"spells you cast\" sem zona = zona \"qualquer\" (comandante, cemitério, exílio, topo; 601.2b)"
         },
         "f": {
           "$ref": "#/$defs/filtro",
