@@ -15,7 +15,7 @@ prova(MK, 'Creatures with power 3 or greater don\'t untap during their controlle
 
 // ── Crystalline Crawler ──
 const CC = 'Crystalline Crawler';
-reprovada(CC, 'Converge: paga com W, U, B e R e entra com quatro marcadores +1/+1', 'a conta coresPagas (de este) não chega à substituição de entrar de permanente: entra com 0', () => {
+prova(CC, 'Converge: paga com W, U, B e R e entra com quatro marcadores +1/+1', () => {
   const e = cena({ campo: [[0, 'Plains'], [0, 'Island'], [0, 'Swamp'], [0, 'Mountain']], mao: [[0, CC]] }); conjura(e, CC);
   igual(mais1(objN(e, 0, CC)), 4);
 });
