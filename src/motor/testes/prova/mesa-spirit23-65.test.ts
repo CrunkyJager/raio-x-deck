@@ -133,9 +133,11 @@ prova(SE, '{T}: {C}; {2},{T}: o meu comandante sai do campo (só ele é alvo; o 
   M.avancar(e); ativa(e, SE); resolveTudo(e, alvoN(e, GB)); ok(!objN(e, 0, GB), 'o comandante saiu do campo'); ok(objN(e, 0, HG), 'o Gigante (não comandante) fica');
   ok(objN(e, 0, SE).virada, 'o Sanctum virou');
 });
-reprovada(SE, 'Return target commander you own … to your hand: vai para a MÃO', 'o op mover não passa a pergunta 903.9b (cmdVaiAoComando sem ask): o comandante sempre vai para a zona de comando em vez da mão', () => {
+prova(SE, 'Return target commander you own … to your hand: vai para a MÃO', () => {
   const e = cena({ campo: [[0, SE], ...terrenos(2, 0, 'Wastes'), [0, GB, { obj: { cmd: true } }]] });
-  M.avancar(e); ativa(e, SE); resolveTudo(e, alvoN(e, GB)); ok(naZona(e, 0, 'mao').includes(GB), 'comandante na mão');
+  const vistos: string[] = [];
+  M.avancar(e); ativa(e, SE); resolveTudo(e, (p: any) => { vistos.push(p.tipo); return p.tipo === 'cmdMao' ? p.ops.findIndex((o: any) => o.a === 'irPara') : alvoN(e, GB)(p); });
+  ok(vistos.includes('cmdMao'), 'o dono escolhe (903.9b) ' + vistos); ok(naZona(e, 0, 'mao').includes(GB), 'comandante na mão');
 });
 prova(SE, 'controle: sem comandante no campo não há alvo; "Activate only during your turn" (no turno do oponente, não)', () => {
   const e = cena({ campo: [[0, SE], ...terrenos(2, 0, 'Wastes'), [0, HG]] }); M.avancar(e);

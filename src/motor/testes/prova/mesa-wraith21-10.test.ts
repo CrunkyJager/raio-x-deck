@@ -103,8 +103,12 @@ prova('regra: mover "a counter" sem tipo pergunta qual (122.5)', 'Nesting Ground
 });
 
 // ── reprovadas (causa no motor grande demais para esta rodada; ver provas-falhas.md) ──
-reprovada('Witness Protection', 'a criatura encantada se chama Legitimate Businessperson (perde o nome)',
-  'o nome do objeto é o.n (a chave do banco) em todo o motor: não há camada de nome (613.1a) para trocar só o nome copiável', () => {});
+// Witness Protection: virada pela WRAITHSEER nuvem 30/12 (o conserto da camada de nome veio no wraith-faltas23-1: estado/nome.ts)
+prova('Witness Protection', 'a criatura encantada se chama Legitimate Businessperson (perde o nome)', () => {
+  const e = cenaBase({ campo: [[0, 'Witness Protection'], [0, 'Grizzly Bears']] }); const W = objN(e, 0, 'Witness Protection'), c = objN(e, 0, 'Grizzly Bears');
+  W.anexo = { id: c.id, ts: c.ts }; e.vCamada = (e.vCamada || 0) + 1;
+  igual(M.dadoDe(e, c).n, 'Legitimate Businessperson'); ok(!M.bate(e, c, { nome: 'Grizzly Bears' }, { voce: 0 }), 'sem o nome antigo');
+});
 reprovada('Havengul Laboratory', 'ao transformar em Havengul Mystery, volta criatura alvo do cemitério; quando ela sai do campo, transforma de volta',
   'não existe gatilho "transforma em [face]" (gatilhos.ts) nem o vínculo "a criatura posta no campo por esta" para o sai; mesma causa da Hostile Hostel e Zenos', () => {});
 reprovada('Jace, Reality Sculptor', '0: com 25+ de lealdade somada entre seus Jaces, exila o grimório de cada oponente menos a última carta',

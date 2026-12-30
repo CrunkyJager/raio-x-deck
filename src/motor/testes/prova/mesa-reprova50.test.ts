@@ -559,7 +559,7 @@ prova(MBIO, 'o poder conta no momento: com +1/+1 a mais (poder 3) a criatura ent
   conj(e, 'Grizzly Bears'); resolveTudo(e); const u = objN(e, 0, 'Grizzly Bears'); igual(u.marc['+1/+1'], 3, 'três marcadores'); ok(M.dadoDe(e, u).sub.includes('Mutant'), 'Mutante');
   const w = e.por(2, 'Grizzly Bears', { zona: 'mao' }); M.mover(e, w.id, 'campo'); igual(w.marc['+1/+1'] || 0, 0, 'J2 sem marcadores'); ok(!M.dadoDe(e, w).sub.includes('Mutant'), 'J2 sem Mutante');
 });
-reprovada(MBIO, 'ficha criada por mágica (Dragon Fodder) também entra Mutante com 2 marcadores', 'a subst entra não vale para ficha: as fichas Goblin entram sem marcadores e sem Mutant (entraComMarcadores/criarFichas)', () => {
+prova(MBIO, 'ficha criada por mágica (Dragon Fodder) também entra Mutante com 2 marcadores', () => {
   const e = cena({ campo: [[0, MBIO], ...terrenos(2, 0, 'Mountain')], mao: [[0, 'Dragon Fodder']] }); conj(e, 'Dragon Fodder'); resolveTudo(e);
   const ts = e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ficha); igual(ts.length, 2, 'duas fichas');
     for (const t of ts) { igual(t.marc['+1/+1'], 2, 'ficha com 2'); ok(M.dadoDe(e, t).sub.includes('Mutant') && M.dadoDe(e, t).sub.includes('Goblin'), 'Mutante e Goblin'); }
