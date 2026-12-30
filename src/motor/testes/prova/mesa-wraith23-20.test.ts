@@ -135,5 +135,4 @@ prova(BD, "controle: If you don't, put that card into your hand", () => {
 });
 
 // ── reprovadas desta rodada (o motivo diz a peça que falta) ──
-reprovada('Vexing Puzzlebox', '{T}: Add one mana of any color. Roll a d20; whenever you roll one or more dice, charge counters equal to the result',
-  'habilidade de mana do motor não resolve outros efeitos junto (605.3b: rolar o d20 na própria habilidade de mana); o gatilho ev rolaDado existe, mas a conta não lê o resultado do evento ({de evento} sem v), e sem o d20 na mana quase nunca rola. Mexer no caminho de mana (mana.ts, plano de pagamento) não é seguro nesta rodada', () => {});
+// Vexing Puzzlebox: consertada depois (28/12); os casos dela estão em mesa-spirit23-59.test.ts.

@@ -147,7 +147,7 @@ function temporarios(e: Estado, ev: Evento, desde = 0) {   // desde: só os cria
     for (const g of t.gat) {
       if (M.tempGasto(e, t, g) || !bateEv(e, g, ev, F) || !M.contaNoTurnoOk(e, g, ev, F) || !cond(e, g.se, { voce: t.ctrl, este: id, ev })) continue; M.tempUsar(e, t, g);   // gat-temp-uso.ts
       if (g.ev === 'danoUmaVez' && juntarDano(e, g, ev, p => p.g === g && p.ts === t.ts)) continue;   // Jace, Cunning Castaway +1
-      e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined }, mem: g._mem });
+      for (let v = 1 + (t.emb ? M.gatExtrasEmblema(e, t.ctrl, g, ev) : 0); v > 0; v--) e.pend.push({ fonte: id, ts: t.ts, ctrl: t.ctrl, k: 'atrasado', g, n: t.n, face: null, ficha: null, lki: null, ev: { ...ev, snap: undefined }, mem: g._mem });
     }
   }
 } M.temporariosNovos = temporarios;
@@ -177,7 +177,7 @@ function extras(e: Estado, F: Obj, g: Gatilho, ev: Evento) {
     }
   }
   return n;
-} M.gatExtras = extras;
+} M.gatExtras = extras; M.gatEvsBatem = evsBatem; M.gatCausas = causasDe;
 // fabricar N (CR 702.123a): gatilho de entrar implícito da palavra-chave
 const GAT_PERSISTIR = { ev: 'morre', fx: [{ op: 'persistir' }] };
 const GAT_IMORTAL = { ev: 'morre', fx: [{ op: 'persistir', marc: '+1/+1' }] };   // imortal (undying, 702.93a): o mesmo retorno, com +1/+1

@@ -1,4 +1,5 @@
 // src/motor/testes/prova/mesa-spirit23-52.test.ts — SPIRITSEER nuvem 23/12: cartas novas do EDHREC (Capital City … Devilish Valet). Esperado: Oracle.
+import fs from 'node:fs';
 import { prova, reprovada, cena as cenaBase, M, ok, igual, naZona, noCampo, respE, resolveTudo, objN, terrenos, andaAte, ate, fecha, atacaCom } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const conjura = (e: any, n: string, f = (_p: any) => -1) => { if (!e.perg) M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); resolveTudo(e, f); };
@@ -74,6 +75,27 @@ prova(MS, 'As long as equipped creature is attacking, it has first strike (Urso 
 prova(MS, 'gatilho de morte da equipada dispara mais uma vez (Garna equipada: outra criatura parada morre → 2 de dano em cada oponente)', () => {
   const e = cena({ campo: [[0, MS], [0, 'Garna, Bloodfist of Keld'], [0, GB], ...terrenos(2, 0, PL)] }); equipa(e, MS, 'Garna, Bloodfist of Keld');
   const v1 = vida(e, 1); destroi(e, objN(e, 0, GB)); M.avancar(e); resolveTudo(e); igual(vida(e, 1), v1 - 2, 'duas vezes');
+});
+
+// "If a creature dying causes a triggered ability of this creature or an emblem you own to trigger, that ability triggers an additional time"
+// (a parte do emblema): o emblema do Sephiroth (fx copiado da carta) — criatura morre: perde 1 / ganho 1, duas vezes com a Masamune presa.
+const SEPH = JSON.parse(fs.readFileSync('banco/cartas/sephiroth-fabled-soldier.json', 'utf8'));
+const EMB = SEPH.gat.find((g: any) => g.ev === 'morre').fx.find((f: any) => f.op === 'efeitoTemporario');
+const emblema = (e: any, j: number) => M.executar(e, { ...EMB, se: undefined }, { voce: j, este: -1, alvos: [], ilegal: {}, lki: {} }, () => ({ a: 'nao' }));
+prova(MS, 'emblema meu: criatura morre e o gatilho do emblema dispara uma vez a mais (Sephiroth: oponente −2, eu +2)', () => {
+  const e = cena({ campo: [[0, MS], [0, GB], [0, HG], ...terrenos(2, 0, PL)] }); equipa(e, MS, GB); emblema(e, 0);
+  const v0 = vida(e, 0), v1 = vida(e, 1); destroi(e, objN(e, 0, HG)); M.avancar(e); resolveTudo(e);
+  igual([vida(e, 0), vida(e, 1)], [v0 + 2, v1 - 2], 'duas vezes');
+});
+prova(MS, 'controle: Masamune solta (sem criatura equipada), o emblema dispara uma vez só', () => {
+  const e = cena({ campo: [[0, MS], [0, HG]] }); emblema(e, 0);
+  const v0 = vida(e, 0), v1 = vida(e, 1); destroi(e, objN(e, 0, HG)); M.avancar(e); resolveTudo(e);
+  igual([vida(e, 0), vida(e, 1)], [v0 + 1, v1 - 1], 'uma vez');
+});
+prova(MS, 'controle: emblema do oponente não dobra com a minha Masamune', () => {
+  const e = cena({ campo: [[0, MS], [0, GB], [1, HG], ...terrenos(2, 0, PL)] }); equipa(e, MS, GB); emblema(e, 1);
+  const v0 = vida(e, 0), v1 = vida(e, 1); destroi(e, objN(e, 1, HG)); M.avancar(e); resolveTudo(e);
+  igual([vida(e, 0), vida(e, 1)], [v0 - 1, v1 + 1], 'uma vez');
 });
 
 // ── Garna, Bloodfist of Keld ──

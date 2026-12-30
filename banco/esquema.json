@@ -4370,6 +4370,10 @@
           },
           "description": "dobraGatilho/naoDispara: só gatilhos destes eventos, lidos pela causa (700.4): \"sai\" vale para todo gatilho de saída do campo (morre, vai ao cemitério vindo do campo, sacrificado); \"morre\" também para \"vai ao cemitério vindo do campo\" de criatura"
         },
+        "emblemas": {
+          "type": "boolean",
+          "description": "dobraGatilho: vale para os gatilhos dos emblemas de quem controla a fonte, no lugar do afeta (\"or an emblem you own\": The Masamune); se (ex.: objBate equipada) é lido na hora"
+        },
         "magicas": {
           "type": "boolean",
           "description": "dobraGatilho: vale também para os gatilhos das mágicas na pilha que batem o afeta (\"a triggered ability of a colorless spell you control\": Echoes of Eternity)"
