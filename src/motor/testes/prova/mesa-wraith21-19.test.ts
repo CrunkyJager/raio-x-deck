@@ -118,7 +118,6 @@ prova(NS, 'manutenção cumulativa {3}: 1º marcador paga {3} (3 terrenos) e fic
   manut(e, true); igual(noCampo(e, 0).includes(NS), false, '{6} com três terrenos: sacrificado');
 });
 // Naked Singularity: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
-reprovada('Tezzeret, Cruel Machinist', '−7: põe qualquer número de cartas da mão no campo viradas para baixo; são criaturas artefato 5/5',
-  'falta "pôr no campo virada para baixo" com características escolhidas pelo efeito (708.2a: 2/2 é o padrão do disfarce/manifestar; aqui artefato 5/5 sem nome); peça nova de face para baixo parametrizada', () => {});
+// Tezzeret, Cruel Machinist: caso antigo de corpo vazio virado (WRAITHSEER nuvem 30/12): provas com cena em mesa-wraith30-36.test.ts (mover da mão com faceBaixo {tipos, pt})
 reprovada('Standard Procedure', '{1}, revelar da mão: vira uma instantânea ou feitiço de VM ≤ 3 legal no Standard (Alchemy, carta digital)',
   'carta digital (perpetual/"legal in Standard"): não existe em Commander de papel nem há lista de legalidade no motor; fica fora do formato', () => {});
