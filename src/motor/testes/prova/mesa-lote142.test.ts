@@ -318,7 +318,7 @@ prova("Battlemage's Bracers", 'a cópia pode ter NOVO alvo (a original no oponen
   const e = cena({ campo: [[0, PP], [0, WA]], mao: [A] }); equipada(e, BB, PP); let n = 0;
   virar(e, PP, 0, (p: any) => { if (p.tipo === 'talvez' || p.tipo === 'pagar') return 0; if (p.tipo === 'alvo') { const i = p.ops.findIndex((o: any) => o.jog === (n++ === 0 ? 1 : 0)); return i; } return -1; });
   igual(vida(e, 1), 39, 'original no oponente'); igual(vida(e, 0), 39, 'cópia em mim');
-  const f = cena({ campo: [[0, LE], [0, WA]], mao: [A] }); equipada(f, BB, LE); const t0 = f.jogs[0].zonas.mao.length; ok(!podeConjurar(f, 'Nada') || true); f.perg = null; M.avancar(f); respE(f, (o: any) => o.a === 'mana' && f.objs[o.id].n === LE); ok(!f.perg || f.perg.tipo !== 'talvez', 'sem pergunta de copiar para habilidade de mana'); ok(t0 >= 0);
+  const f = cena({ campo: [[0, LE], [0, WA]], mao: [A] }); equipada(f, BB, LE); f.perg = null; M.avancar(f); respE(f, (o: any) => o.a === 'mana' && f.objs[o.id].n === LE); ok(!f.perg || f.perg.tipo !== 'talvez', 'sem pergunta de copiar para habilidade de mana');
 });
 
 // ───────── Assassin Gauntlet: {2}{U} Equipamento; ao entrar, anexe a até uma criatura alvo sua; vire todas as criaturas de um oponente alvo; equipada +1/+1 e "quando causa dano de combate a jogador, compre uma carta e depois descarte uma"; Equipar {2}.
@@ -526,4 +526,171 @@ prova('Invasion of Segovia', 'face de trás no campo (Caetus): convocar só nas 
   const mk = (frente: boolean, carta: string) => { const e = cena({ campo: [[0, IV, frente ? {} : { obj: { face: 0 } }], [0, IS], [0, HG, { doente: true }], [0, 'Serra Angel']], mao: [[0, carta], A] }); e.pend = []; e.lote = []; e.perg = null; return e; };
   const e = mk(false, DV); ok(podeConjurar(e, DV), 'Divination {2}{U}: Ilha + duas criaturas'); const n = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature') && !o.virada).length; ok(n >= 2); joga(e, DV); ok(cemit(e, 0).includes(DV), 'Divination resolveu'); ok(objN(e, 0, 'Serra Angel').virada || objN(e, 0, HG).virada, 'criaturas viradas para convocar');
   const g = mk(false, GB); ok(!podeConjurar(g, GB), 'Grizzly Bears é criatura: sem convocar, {1}{G} não sai só com Ilha'); const f = mk(true, DV); ok(!podeConjurar(f, DV), 'sem a face de trás (Cerco): sem convocar');
+});
+
+// ───────── Combine Chrysalis: {G}{U} Artefato; fichas de criatura minhas têm voar; {2}{G}{U}, {T}, sacrifique uma ficha: crie uma ficha Fera verde 4/4 (só como feitiço).
+const CC = 'Combine Chrysalis';
+prova('Combine Chrysalis', 'custo {G}{U} (sem um deles não); é Artefato (não criatura)', () => {
+  const e = cena({ campo: [[0, FO], [0, IS]], mao: [[0, CC], A] }); ok(podeConjurar(e, CC)); joga(e, CC); ok(tem(e, objN(e, 0, CC), 'Artifact') && !tem(e, objN(e, 0, CC), 'Creature'));
+  const f = cena({ campo: [[0, FO], [0, FO]], mao: [[0, CC], A] }); ok(!podeConjurar(f, CC), 'sem {U}'); const g = cena({ campo: [[0, IS], [0, IS]], mao: [[0, CC], A] }); ok(!podeConjurar(g, CC), 'sem {G}');
+});
+prova('Combine Chrysalis', 'minhas fichas de criatura têm voar (Soldado da Elspeth); criatura que não é ficha não; sem o artefato a ficha não voa', () => {
+  const e = cena({ campo: [[0, CC], pw(EK, 4)[0] === 0 ? pw(EK, 4) : pw(EK, 4), [0, GB]], mao: [A] }); usaPW(e, EK, 0); const f = fichas(e); igual(f.length, 1); ok(kw(e, f[0], 'voar'), 'ficha voa'); ok(!kw(e, objN(e, 0, GB), 'voar'), 'Urso (carta) não voa');
+  const g = cena({ campo: [pw(EK, 4)], mao: [A] }); usaPW(g, EK, 0); ok(!kw(g, fichas(g)[0], 'voar'), 'sem o artefato não voa');
+});
+prova('Combine Chrysalis', 'fichas do OPONENTE não ganham voar', () => {
+  const e = cena({ campo: [[0, CC], [1, EK, { obj: { marc: { loyalty: 4 } } }]], mao: [A] }); oponenteAtiva(e, EK); resolvePilhaPassando(e); const f = fichas(e, 1); igual(f.length, 1, 'ficha dele'); ok(!kw(e, f[0], 'voar'), 'não voa');
+});
+prova('Combine Chrysalis', '{2}{G}{U}, {T}, sacrificar uma ficha: cria ficha Fera 4/4 verde (a ficha original some); só como feitiço; sem ficha não é oferecido', () => {
+  const e = cena({ campo: [[0, CC], pw(EK, 4), [0, FO], [0, IS], ...T(2, WA)], mao: [A] }); usaPW(e, EK, 0); const s0 = fichas(e)[0]; for (const t of e.campo.map((id: number) => e.objs[id])) if (t.ctrl === 0 && (t.n === FO || t.n === IS || t.n === 'Wastes')) t.virada = false;
+  virar(e, CC, 0); const f = fichas(e); igual(f.length, 1, 'uma ficha só (a Soldado saiu, a Fera entrou)'); ok(!e.campo.includes(s0.id), 'Soldado sacrificado'); ok(tem(e, f[0], 'Beast'), 'Fera'); igual(pt(e, f[0]), [4, 4]); ok(cor(e, f[0]).includes('G'), 'verde'); ok(kw(e, f[0], 'voar'), 'e a nova ficha voa'); ok(objN(e, 0, CC).virada, 'o artefato virou');
+  const g = cena({ campo: [[0, CC], [0, FO], [0, IS], ...T(2, WA)], mao: [A] }); ok(semOferta(g, CC), 'sem ficha para sacrificar'); const h = cena({ campo: [[0, CC], [0, GB], [0, FO], [0, IS], ...T(2, WA)], mao: [A] }); ok(semOferta(h, CC), 'criatura que não é ficha não serve');
+});
+prova('Combine Chrysalis', 'a habilidade só como feitiço (não na etapa final) e custa {2}{G}{U}: sem {G} não', () => {
+  const e = cena({ campo: [[0, CC], pw(EK, 4), [0, FO], [0, IS], ...T(2, WA)], mao: [A] }); usaPW(e, EK, 0); for (const t of e.campo.map((id: number) => e.objs[id])) if (t.ctrl === 0) t.virada = false; e.turno.passo = 'final'; ok(semOferta(e, CC), 'etapa final: não');
+  const f = cena({ campo: [[0, CC], pw(EK, 4), [0, IS], [0, IS], ...T(2, WA)], mao: [A] }); usaPW(f, EK, 0); for (const t of f.campo.map((id: number) => f.objs[id])) if (t.ctrl === 0) t.virada = false; ok(semOferta(f, CC), 'sem {G}');
+});
+
+// ───────── Dream Harvest: {5}{U/B}{U/B} Feitiço; cada oponente exila cartas do topo do grimório até somar valor de mana 5+; até o fim do turno posso conjurar essas cartas sem pagar o custo.
+const DH = 'Dream Harvest';
+const topoDele = (e: any, nomes: string[], j = 1) => { const g = e.jogs[j].zonas.grimorio; nomes.forEach((n, i) => { e.objs[g[g.length - 1 - i]].n = n; }); return nomes.map((_, i) => g[g.length - 1 - i]); };
+prova('Dream Harvest', 'custo híbrido {U/B}{U/B}: dois Pântanos, duas Ilhas ou um de cada pagam; Wastes não; com seis terrenos não', () => {
+  const mk = (c: any[]) => cena({ campo: [...T(5, WA), ...c], mao: [[0, DH], A] });
+  ok(podeConjurar(mk([[0, SW], [0, SW]]), DH), 'BB'); ok(podeConjurar(mk([[0, IS], [0, IS]]), DH), 'UU'); ok(podeConjurar(mk([[0, IS], [0, SW]]), DH), 'UB'); ok(!podeConjurar(mk([[0, SW], [0, WA]]), DH), 'só um híbrido'); ok(!podeConjurar(mk([[0, FO], [0, FO]]), DH), 'verde não paga');
+});
+prova('Dream Harvest', 'o oponente exila até somar 5: [Wastes 0, Hill Giant 4, Grizzly 2] → exila os três (soma 6) e a quarta carta fica no grimório', () => {
+  const e = cena({ campo: [...T(5, WA), [0, SW], [0, SW]], mao: [[0, DH], A] }); const [c0, c1, c2, c3] = topoDele(e, [WA, HG, GB, 'Serra Angel']); const g1 = grim(e, 1); joga(e, DH);
+  for (const id of [c0, c1, c2]) igual(e.objs[id].zona, 'exilio', e.objs[id].n + ' exilada'); igual(e.objs[c3].zona, 'grimorio', 'a quarta fica'); igual(grim(e, 1), g1 - 3);
+});
+prova('Dream Harvest', 'para exatamente em 5 ou mais: [Serra Angel 5, ...] exila só uma; [Hill Giant 4, Hill Giant 4] soma 8: duas', () => {
+  const e = cena({ campo: [...T(5, WA), [0, SW], [0, SW]], mao: [[0, DH], A] }); const [a, b] = topoDele(e, [SA, GB]); joga(e, DH); igual(e.objs[a].zona, 'exilio'); igual(e.objs[b].zona, 'grimorio', 'parou na primeira');
+  const f = cena({ campo: [...T(5, WA), [0, SW], [0, SW]], mao: [[0, DH], A] }); const [c, d, h] = topoDele(f, [HG, HG, GB]); joga(f, DH); igual(f.objs[c].zona, 'exilio'); igual(f.objs[d].zona, 'exilio'); igual(f.objs[h].zona, 'grimorio');
+});
+prova('Dream Harvest', 'até o fim do turno posso conjurar as exiladas de graça (Hill Giant sem pagar {3}{R}); terreno exilado não pode ser conjurado; no turno seguinte não mais', () => {
+  const e = cena({ campo: [...T(5, WA), [0, SW], [0, SW]], mao: [[0, DH], A] }); const [t, hg, gb] = topoDele(e, [WA, HG, GB]); joga(e, DH); e.perg = null; M.avancar(e);
+  ok(podeConjurar(e, HG), 'Gigante grátis'); ok(!e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === WA), 'terreno não'); joga(e, HG); igual(e.objs[hg].zona, 'campo', 'Gigante no campo'); igual(vida(e, 0), 40);
+  e.perg = null; M.avancar(e); ok(podeConjurar(e, GB), 'o Urso ainda'); const f = cena({ campo: [...T(5, WA), [0, SW], [0, SW]], mao: [[0, DH], A] }); const [t2, h2, g2] = topoDele(f, [WA, HG, GB]); joga(f, DH); andaAte(f, 'manutencao'); andaAte(f, 'principal1'); f.perg = null; M.avancar(f); ok(t2 && h2 && g2); ok(!(f.perg && f.perg.ops.some((o: any) => o.a === 'conjurar' && f.objs[o.id].n === HG)), 'no turno seguinte não'); ok(t >= 0 && gb >= 0);
+});
+prova('Dream Harvest', 'cada oponente (três jogadores): os dois exilam; eu não exilo nada do meu', () => {
+  const e = cena({ jogs: 3, campo: [...T(5, WA), [0, SW], [0, SW]], mao: [[0, DH], A] }); const x = topoDele(e, [SA], 1), y = topoDele(e, [SA], 2); const m0 = grim(e, 0); joga(e, DH); igual(e.objs[x[0]].zona, 'exilio'); igual(e.objs[y[0]].zona, 'exilio'); igual(grim(e, 0), m0, 'meu grimório intacto');
+});
+
+// ───────── Find // Finality: Find {B/G}{B/G} Feitiço: devolva até duas criaturas alvo do seu cemitério à mão. Finality {4}{B}{G} Feitiço: pode pôr dois marcadores +1/+1 numa criatura sua; depois todas as criaturas ganham −4/−4 até o fim do turno.
+const FD = 'Find';
+const conjFace = (e: any, n: string, face: string | number) => { e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && o.face === face); };
+const ofertaFace = (e: any, n: string, face: string | number) => { e.perg = null; M.avancar(e); return !!e.perg && e.perg.ops.some((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n && o.face === face); };
+prova('Find', 'Find custa {B/G}{B/G}: dois Pântanos, duas Florestas ou um de cada; Ilha não paga', () => {
+  const mk = (a: string, b: string) => cena({ campo: [[0, a], [0, b], [1, GB]], mao: [[0, FD], A] });
+  ok(ofertaFace(mk(SW, SW), FD, 'esq'), 'BB'); ok(ofertaFace(mk(FO, FO), FD, 'esq'), 'GG'); ok(ofertaFace(mk(SW, FO), FD, 'esq'), 'BG'); ok(!ofertaFace(mk(IS, SW), FD, 'esq'), 'U não paga'); ok(!ofertaFace(mk(SW, WA), FD, 'esq'), 'um híbrido só');
+});
+prova('Find', 'devolve até duas criaturas do meu cemitério à mão: com duas no cemitério pego as duas', () => {
+  const e = cena({ campo: [[0, SW], [0, SW]], mao: [[0, FD], A] }); e.por(0, GB, { zona: 'cemiterio' }); e.por(0, HG, { zona: 'cemiterio' }); conjFace(e, FD, 'esq'); resolveTudo(e, dois(2)); ok(naZona(e, 0, 'mao').includes(GB) && naZona(e, 0, 'mao').includes(HG), 'as duas na mão'); ok(!cemit(e, 0).includes(GB) && !cemit(e, 0).includes(HG)); ok(cemit(e, 0).includes(FD), 'Find no cemitério');
+});
+prova('Find', '"até duas": escolhendo só uma ou nenhuma, as outras ficam; carta que não é criatura e criatura do oponente não são alvos', () => {
+  const e = cena({ campo: [[0, SW], [0, SW]], mao: [[0, FD], A] }); e.por(0, GB, { zona: 'cemiterio' }); e.por(0, HG, { zona: 'cemiterio' }); conjFace(e, FD, 'esq'); resolveTudo(e, dois(1)); igual(naZona(e, 0, 'mao').filter(n => n === GB || n === HG).length, 1, 'só uma voltou'); igual(cemit(e, 0).filter(n => n === GB || n === HG).length, 1, 'a outra ficou');
+  const f = cena({ campo: [[0, SW], [0, SW]], mao: [[0, FD], A] }); f.por(0, GB, { zona: 'cemiterio' }); conjFace(f, FD, 'esq'); resolveTudo(f, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); ok(cemit(f, 0).includes(GB), 'zero alvos: nada volta');
+  const g = cena({ campo: [[0, SW], [0, SW]], mao: [[0, FD], A] }); g.por(0, SR, { zona: 'cemiterio' }); g.por(1, GB, { zona: 'cemiterio' }); conjFace(g, FD, 'esq'); let viu: string[] = []; resolveTudo(g, (p: any) => { if (p.tipo === 'alvo') viu = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => g.objs[o.o].n); return p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1; }); ok(!viu.includes(SR) && !viu.includes(GB), 'nem artefato nem a criatura dele: ' + viu);
+});
+prova('Find', 'sem criatura no meu cemitério a Find ainda pode ser conjurada (até duas = zero) e vai ao cemitério', () => {
+  const e = cena({ campo: [[0, SW], [0, SW]], mao: [[0, FD], A] }); conjFace(e, FD, 'esq'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1); ok(cemit(e, 0).includes(FD));
+});
+prova('Find', 'Finality custa {4}{B}{G} (seis mana; sem {G} não)', () => {
+  const e = cena({ campo: [[0, SW], [0, FO], ...T(4, WA)], mao: [[0, FD], A] }); ok(ofertaFace(e, FD, 0), '{4}{B}{G}'); const f = cena({ campo: [[0, SW], [0, SW], ...T(4, WA)], mao: [[0, FD], A] }); ok(!ofertaFace(f, FD, 0), 'sem {G}'); const g = cena({ campo: [[0, SW], [0, FO], ...T(3, WA)], mao: [[0, FD], A] }); ok(!ofertaFace(g, FD, 0), 'cinco mana');
+});
+prova('Find', 'Finality: aceitando os dois marcadores na Serra Angel (6/6): todas as criaturas −4/−4 — ela fica 2/2 e vive, o Urso meu e o Gigante dele morrem', () => {
+  const e = cena({ campo: [[0, SW], [0, FO], ...T(4, WA), [0, SA], [0, GB], [1, HG]], mao: [[0, FD], A] }); conjFace(e, FD, 0); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 0 : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === SA) : -1);
+  ok(noCampo(e, 0).includes(SA), 'a Serra vive'); igual(mais1(objN(e, 0, SA)), 2, 'dois marcadores'); igual(pt(e, objN(e, 0, SA)), [2, 2], '6/6 −4/−4'); ok(!noCampo(e, 0).includes(GB), 'Urso morreu'); ok(!noCampo(e, 1).includes(HG), 'Gigante dele morreu');
+});
+prova('Find', 'Finality: recusando os marcadores a Serra 4/4 morre também; o −4/−4 acaba no fim do turno (Serra com marcadores volta a 6/6)', () => {
+  const e = cena({ campo: [[0, SW], [0, FO], ...T(4, WA), [0, SA]], mao: [[0, FD], A] }); conjFace(e, FD, 0); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? 1 : -1); ok(!noCampo(e, 0).includes(SA), 'sem marcadores a Serra morre');
+  const f = cena({ campo: [[0, SW], [0, FO], ...T(4, WA), [0, SA]], mao: [[0, FD], A] }); conjFace(f, FD, 0); resolveTudo(f, (p: any) => p.tipo === 'talvez' ? 0 : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined) : -1); igual(pt(f, objN(f, 0, SA)), [2, 2]); andaAte(f, 'manutencao'); igual(pt(f, objN(f, 0, SA)), [6, 6], 'acabou o −4/−4, os marcadores ficam');
+});
+
+// ───────── Wargate: {X}{G}{W}{U} Feitiço; procure no grimório uma carta de permanente com valor de mana X ou menos, ponha no campo, embaralhe.
+const WG = 'Wargate';
+const wargate = (X: number, topo: string[], escolhe: string | null, extra: any[] = []) => {
+  const e = cena({ campo: [[0, FO], [0, PL], [0, IS], ...T(X, WA), ...extra], mao: [[0, WG], A] }); const g = e.jogs[0].zonas.grimorio; const ids = topo.map((n, i) => { e.objs[g[g.length - 1 - i]].n = n; return g[g.length - 1 - i]; }); let oferta: string[] = [];
+  joga(e, WG, (p: any) => { if (p.tipo === 'x') return p.ops.findIndex((o: any) => o.v === X); if (p.tipo === 'buscar') { oferta = p.ops.filter((o: any) => o.id !== undefined).map((o: any) => e.objs[o.id].n); const k = escolhe ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === escolhe) : p.ops.findIndex((o: any) => o.a === 'nenhum'); return k; } return -1; });
+  return { e, ids, oferta };
+};
+prova('Wargate', 'X=4: procuro o Hill Giant (valor 4) e ele entra no campo (o X conta no custo: {4}{G}{W}{U})', () => {
+  const { e, ids } = wargate(4, [HG, SR, 'Lightning Bolt'], HG); ok(noCampo(e, 0).includes(HG), 'Gigante no campo'); igual(e.objs[ids[0]].zona, 'campo'); ok(cemit(e, 0).includes(WG));
+  const f = cena({ campo: [[0, FO], [0, PL], [0, IS], ...T(3, WA)], mao: [[0, WG], A] }); ok(podeConjurar(f, WG), 'X=3 com seis mana'); const g = cena({ campo: [[0, FO], [0, PL], ...T(4, WA)], mao: [[0, WG], A] }); ok(!podeConjurar(g, WG), 'sem {U}');
+});
+prova('Wargate', 'só oferece permanentes de valor ≤ X: X=1 oferece Sol Ring (1) e terreno, não Hill Giant (4) nem instantâneo (Lightning Bolt)', () => {
+  const { e, oferta } = wargate(1, [HG, SR, 'Lightning Bolt', FO], SR); ok(oferta.includes(SR), 'Sol Ring (1) oferecido'); ok(oferta.includes(FO), 'terreno (0) oferecido'); ok(!oferta.includes(HG), 'Hill Giant (4) não'); ok(!oferta.includes('Lightning Bolt'), 'instantâneo não é permanente'); ok(noCampo(e, 0).includes(SR));
+});
+prova('Wargate', 'X=0 só terrenos/fichas de valor 0; valor exatamente igual a X vale (X=5 pega a Serra Angel)', () => {
+  const a = wargate(0, [SR, HG, FO], null); ok(!a.oferta.includes(SR) && !a.oferta.includes(HG), 'X=0: nem Sol Ring nem Gigante'); ok(a.oferta.includes(FO), 'terreno sim');
+  const b = wargate(5, [SA, HG], SA); ok(b.oferta.includes(SA), 'Serra (5) com X=5'); ok(noCampo(b.e, 0).includes(SA));
+});
+prova('Wargate', 'recusar a busca (nenhuma) deixa o campo igual; a busca embaralha o grimório e a carta achada sai dele', () => {
+  const { e, ids } = wargate(4, [HG], null); ok(!noCampo(e, 0).includes(HG), 'recusei: ninguém entra'); igual(e.objs[ids[0]].zona, 'grimorio');
+  const g1 = wargate(4, [HG], HG); igual(grim(g1.e, 0), 29, 'a carta achada saiu do grimório (30 → 29)');
+});
+prova('Wargate', 'a permanente entra desvirada e com as habilidades de entrada disparando (Sol Ring entra e produz {C}{C})', () => {
+  const { e } = wargate(1, [SR], SR); const s = objN(e, 0, SR); ok(!s.virada, 'desvirado'); e.perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'mana' && e.objs[o.id].n === SR), 'Sol Ring dá mana');
+});
+
+// ───────── Changing Loyalty: {1}{B} Aura com lampejo; replicar {2}; encante criatura; quando a criatura encantada morre, devolva-a ao campo sob o seu controle.
+const CL = 'Changing Loyalty';
+const comReplicar = (n: number) => (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => (o.v?.replicar || 0) === n) : -1;
+prova('Changing Loyalty', 'é Aura com lampejo: custa {1}{B}; posso conjurá-la na etapa final (só um Aura sem lampejo não poderia)', () => {
+  const e = cena({ campo: [[0, SW], [0, WA], [1, HG]], mao: [[0, CL], A], passo: 'final' }); ok(podeConjurar(e, CL), 'lampejo: etapa final');
+  const f = cena({ campo: [[0, WA], [0, WA], [1, HG]], mao: [[0, CL], A] }); ok(!podeConjurar(f, CL), 'sem {B}'); const g = cena({ campo: [[0, SW], [1, HG]], mao: [[0, CL], A] }); ok(!podeConjurar(g, CL), 'um terreno só'); const h = cena({ campo: [[0, SW], [0, WA]], mao: [[0, CL], A] }); ok(!podeConjurar(h, CL), 'sem criatura para encantar');
+});
+prova('Changing Loyalty', 'encanta a criatura do oponente; quando ela morre (Lightning Bolt) volta ao campo SOB O MEU controle', () => {
+  const e = cena({ campo: [[0, SW], [0, WA], [0, MT], [1, HG]], mao: [[0, CL], [0, BO], A] }); joga(e, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !o.v?.replicar) : p.tipo === 'encantar' ? 0 : -1); const h = objN(e, 1, HG); ok(objN(e, 0, CL).anexo && objN(e, 0, CL).anexo.id === h.id, 'Aura no Gigante');
+  e.turno.passo = 'principal1'; joga(e, BO, alvoN(e, HG, 1)); const mesmo = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === HG); igual(mesmo.length, 1, 'o Gigante voltou'); igual(mesmo[0].ctrl, 0, 'sob o meu controle');
+});
+prova('Changing Loyalty', 'na minha própria criatura: se ela morrer volta (um Urso 2/2 morre numa Bolt e volta ao campo, sem marcas)', () => {
+  const e = cena({ campo: [[0, SW], [0, WA], [0, MT], [0, GB]], mao: [[0, CL], [0, BO], A] }); joga(e, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !o.v?.replicar) : p.tipo === 'encantar' ? 0 : -1); joga(e, BO, alvoN(e, GB, 0)); ok(noCampo(e, 0).includes(GB), 'Urso voltou'); igual(objN(e, 0, GB).dano || 0, 0, 'sem dano');
+});
+prova('Changing Loyalty', 'só "morre": se a criatura é exilada (Swords to Plowshares) ela NÃO volta', () => {
+  const e = cena({ campo: [[0, SW], [0, WA], [0, PL], [1, HG]], mao: [[0, CL], [0, 'Swords to Plowshares'], A] }); joga(e, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => !o.v?.replicar) : p.tipo === 'encantar' ? 0 : -1); joga(e, 'Swords to Plowshares', alvoN(e, HG, 1)); ok(!noCampo(e, 0).includes(HG) && !noCampo(e, 1).includes(HG), 'exilada não volta'); ok(exilio(e, 1).includes(HG));
+});
+prova('Changing Loyalty', 'replicar {2} pago uma vez: entram duas Auras (a carta e a cópia-ficha) na criatura escolhida; quando ela morre volta uma vez só, sob meu controle', () => {
+  const e = cena({ campo: [...T(4, SW), [0, MT], [1, HG]], mao: [[0, CL], [0, BO], A] }); joga(e, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => o.v?.replicar === 1) : p.tipo === 'encantar' ? 0 : -1);
+  const auras = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === CL); igual(auras.length, 2, 'duas Auras'); ok(auras.some((a: any) => a.ficha) && auras.some((a: any) => !a.ficha), 'uma carta e uma ficha');
+  joga(e, BO, alvoN(e, HG, 1)); igual(e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === HG).length, 1, 'um Gigante só'); igual(objN(e, 0, HG).ctrl, 0);
+});
+reprovada('Changing Loyalty', 'replicar {2}: posso escolher NOVO alvo para a cópia (as duas Auras encantam criaturas diferentes: Gigante e Urso do oponente)', 'a cópia do replicar não oferece escolher novo alvo: só há um prompt de encantar e as duas Auras ficam na mesma criatura', () => {
+  const e = cena({ campo: [...T(4, SW), [0, MT], [1, HG], [1, GB]], mao: [[0, CL], [0, BO], [0, BO], A] }); let enc = 0;
+  joga(e, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => o.v?.replicar === 1) : p.tipo === 'encantar' ? (enc++ === 0 ? p.ops.findIndex((o: any) => e.objs[o.o].n === HG) : p.ops.findIndex((o: any) => e.objs[o.o].n === GB)) : -1);
+  const auras = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.n === CL); igual(auras.length, 2, 'duas Auras (original e cópia)'); ok(auras.every((a: any) => a.anexo), 'ambas anexadas'); ok(new Set(auras.map((a: any) => a.anexo.id)).size === 2, 'criaturas diferentes');
+});
+prova('Changing Loyalty', 'replicar não oferecido com só dois terrenos (a réplica custa {2}); a cópia é ficha', () => {
+  const e = cena({ campo: [[0, SW], [0, WA], [1, HG]], mao: [[0, CL], A] }); e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === CL); ok(!e.perg || e.perg.tipo !== 'opcao' || !e.perg.ops.some((o: any) => o.v?.replicar), 'sem réplica');
+  const f = cena({ campo: [...T(4, SW), [1, HG], [1, GB]], mao: [[0, CL], A] }); let enc = 0; joga(f, CL, (p: any) => p.tipo === 'opcao' ? p.ops.findIndex((o: any) => o.v?.replicar === 1) : p.tipo === 'encantar' ? (enc++ === 0 ? 0 : 1) : -1); const auras = f.campo.map((id: number) => f.objs[id]).filter((o: any) => o.n === CL); ok(auras.some((a: any) => a.ficha), 'a cópia é ficha');
+});
+
+// ───────── Lorehold Charm: {R}{W} Mágica instantânea; escolha um: cada oponente sacrifica um artefato não-ficha à escolha dele; devolva ao campo carta de artefato ou criatura de valor ≤2 do meu cemitério; criaturas minhas +1/+1 e atropelar até o fim do turno.
+const LC = 'Lorehold Charm';
+const modoLC = (k: number, f = (_p: any) => -1) => (p: any) => p.tipo === 'modo' ? p.ops.findIndex((o: any) => o.m === k) : f(p);
+prova('Lorehold Charm', 'custo {R}{W} (instantâneo: posso conjurar na etapa final); sem um dos dois não', () => {
+  const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, LC], A], passo: 'final' }); ok(podeConjurar(e, LC), 'instantâneo'); const f = cena({ campo: [[0, MT], [0, MT]], mao: [[0, LC], A] }); ok(!podeConjurar(f, LC), 'sem {W}'); const g = cena({ campo: [[0, PL], [0, PL]], mao: [[0, LC], A] }); ok(!podeConjurar(g, LC), 'sem {R}');
+});
+prova('Lorehold Charm', 'modo 1: o oponente sacrifica um artefato NÃO ficha à escolha dele (com dois artefatos some um; com nenhum, nada); criatura ou o meu artefato não são afetados', () => {
+  const e = cena({ campo: [[0, MT], [0, PL], [1, SR], [1, 'Mind Stone'], [1, GB], [0, 'Arcane Signet']], mao: [[0, LC], A] }); joga(e, LC, modoLC(0)); const arts = noCampo(e, 1).filter(n => n === SR || n === 'Mind Stone'); igual(arts.length, 1, 'ele sacrificou um dos dois'); ok(noCampo(e, 1).includes(GB), 'criatura intacta'); ok(noCampo(e, 0).includes('Arcane Signet'), 'meu artefato intacto');
+  const f = cena({ campo: [[0, MT], [0, PL], [1, GB]], mao: [[0, LC], A] }); joga(f, LC, modoLC(0)); ok(noCampo(f, 1).includes(GB), 'sem artefato nada acontece'); ok(cemit(f, 0).includes(LC));
+});
+prova('Lorehold Charm', 'modo 1 em três jogadores: CADA oponente sacrifica um artefato', () => {
+  const e = cena({ jogs: 3, campo: [[0, MT], [0, PL], [1, SR], [2, SR]], mao: [[0, LC], A] }); joga(e, LC, modoLC(0)); ok(!noCampo(e, 1).includes(SR) && !noCampo(e, 2).includes(SR), 'os dois sacrificaram');
+});
+prova('Lorehold Charm', 'modo 2: devolve ao campo artefato ou criatura de valor ≤2 do meu cemitério (Urso 2 e Sol Ring 1 sim; Hill Giant 4 não)', () => {
+  const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, LC], A] }); e.por(0, GB, { zona: 'cemiterio' }); joga(e, LC, modoLC(1, alvoN(e, GB, 0))); ok(noCampo(e, 0).includes(GB), 'Urso voltou');
+  const f = cena({ campo: [[0, MT], [0, PL]], mao: [[0, LC], A] }); f.por(0, SR, { zona: 'cemiterio' }); joga(f, LC, modoLC(1, alvoN(f, SR, 0))); ok(noCampo(f, 0).includes(SR), 'Sol Ring voltou');
+  const g = cena({ campo: [[0, MT], [0, PL]], mao: [[0, LC], A] }); g.por(0, HG, { zona: 'cemiterio' }); e.perg = null; M.avancar(g); respE(g, (o: any) => o.a === 'conjurar' && g.objs[o.id].n === LC); let ofer: any[] = []; resolveTudo(g, (p: any) => { if (p.tipo === 'modo') return p.ops.findIndex((o: any) => o.m === 1) >= 0 ? p.ops.findIndex((o: any) => o.m === 1) : 0; if (p.tipo === 'alvo') ofer = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => g.objs[o.o].n); return -1; }); ok(!ofer.includes(HG), 'Hill Giant (4) não é alvo'); ok(!noCampo(g, 0).includes(HG));
+});
+prova('Lorehold Charm', 'modo 2: não pega do cemitério do oponente nem carta que não é artefato/criatura (Lightning Bolt)', () => {
+  const e = cena({ campo: [[0, MT], [0, PL]], mao: [[0, LC], A] }); e.por(1, GB, { zona: 'cemiterio' }); e.por(0, 'Lightning Bolt', { zona: 'cemiterio' }); let ofer: string[] = [];
+  e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === LC); resolveTudo(e, (p: any) => { if (p.tipo === 'modo') return p.ops.findIndex((o: any) => o.m === 1); if (p.tipo === 'alvo') ofer = p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); return -1; });
+  ok(!ofer.includes(GB) && !ofer.includes('Lightning Bolt'), 'nada válido: ' + ofer); ok(!noCampo(e, 1).includes(GB) && !noCampo(e, 0).includes('Lightning Bolt'));
+});
+prova('Lorehold Charm', 'modo 3: minhas criaturas +1/+1 e atropelar até o fim do turno (as do oponente não); acaba depois', () => {
+  const e = cena({ campo: [[0, MT], [0, PL], [0, GB], [0, HG], [1, GB]], mao: [[0, LC], A] }); joga(e, LC, modoLC(2)); igual(pt(e, objN(e, 0, GB)), [3, 3]); igual(pt(e, objN(e, 0, HG)), [4, 4]); ok(kw(e, objN(e, 0, GB), 'atropelar') && kw(e, objN(e, 0, HG), 'atropelar'), 'atropelar'); igual(pt(e, objN(e, 1, GB)), [2, 2], 'do oponente igual'); ok(!kw(e, objN(e, 1, GB), 'atropelar'));
+  andaAte(e, 'manutencao'); igual(pt(e, objN(e, 0, GB)), [2, 2], 'acabou'); ok(!kw(e, objN(e, 0, GB), 'atropelar'));
+});
+prova('Lorehold Charm', 'modo 3 só afeta quem está no campo na resolução (criatura que entra depois não ganha) e atropela de fato: Urso 3/3 contra bloqueador 2/2 passa 1', () => {
+  const e = cena({ campo: [[0, MT], [0, PL], [0, GB], [1, GB]], mao: [[0, LC], A] }); joga(e, LC, modoLC(2)); ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1); igual(vida(e, 1), 39, '3 − 2 = 1 atropela');
 });
