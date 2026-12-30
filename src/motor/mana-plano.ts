@@ -84,9 +84,14 @@ M.pacModalMana = (e: Estado, o: Obj, f: Efeito, pac: Mana[], ctx: any): Mana[] |
 // {2},{T} do Cabal Coffers; 1 por 1 troca a cor: White Lotus Hideout). Só entram no plano: a mana do custo vem de fontes viradas antes (o plano as põe no fim e
 // paga o custo com pagarDaReserva, a mesma conta do ativarMana). custo = a mana do custo; liq = o que soma de fato.
 // manaMax (pilha/custos.ts): o líquido dos filtros, uma vez por permanente que não é fonte de virar (limite de cima)
+// CR 602.2b/605.3a: só o {T} gasta a permanente; a habilidade de mana sem {T} da mesma permanente (terra de depósito: "{1}, Remove
+// X storage counters: Add X mana", Saltcrusted Steppe) ativa no mesmo pagamento, depois do {T}: {C} dela (que pode pagar o {1})
+const usoFiltro = (f: any) => f.vira ? f.id : f.id + ':f' + f.k;
 M.liqFiltros = (e: Estado, j: number, para: Obj | null, excluir: number[] | null, fs: { id: number }[]) => {
   const vira = new Set(fs.map(f => f.id)); let t = 0;
-  for (const f of M.filtrosDeMana(e, j, para, excluir)) if (!vira.has(f.id)) { t += Math.max(0, f.liq) * (f.rep || 1); vira.add(f.id); }
+  for (const f of M.filtrosDeMana(e, j, para, excluir)) {
+    const uso = usoFiltro(f); if (!vira.has(uso)) { t += Math.max(0, f.liq) * (f.rep || 1); vira.add(uso); }
+  }
   return t;
 };
 // vida no custo (Spire of Industry, Ramunap Ruins: "{T}, Pay 1 life") entra pelo mesmo caminho, no fim do plano
@@ -112,7 +117,7 @@ M.filtrosDeMana = (e: Estado, j: number, para: Obj | null = null, excluir: numbe
       const p = M.pacotesFonte(e, o, a, { para }).pac;   // com tirarMarcador: um pacote por quantos tira (o ativarMana lê o mesmo índice)
       const sm = a.custo.mana && simbolos(a.custo.mana, 0), n = sm ? sm.g + sm.cor.length + sm.hib.length + sm.dois.length + sm.fir.length : 0;
       if (p && p.length && p.some((x: Mana) => soma(x) > 0))   // pode dar menos do que custa: troca a cor (Cabal Stronghold com 2 Pântanos)
-        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n, rep: repete(e, j, a) });
+        r.push({ id, k, pacotes: p, sac: 0, custo: a.custo.mana, liq: Math.max(...p.map(soma)) - n, rep: repete(e, j, a), vira: !!a.custo.virar });
     });
   }
   return r;
@@ -139,7 +144,7 @@ M.planoMana = (e: Estado, j: number, custo: Custo, { x = 0, vidaDisp = 0, limite
       perde: perdeAoVirar(e, e.objs[f.id]) }))   // perde: terreno antes de criatura/fonte com outro {T}
     .sort((a, b) => a.sac - b.sac || a.propria - b.propria || a.dor - b.dor || a.perde - b.perde || a.flex - b.flex || b.max - a.max);   // sacrifica por último
   for (const f of M.filtrosDeMana(e, j, para, excluir)) {
-    for (let k = 0; k < f.rep; k++) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length, uso: k ? f.id + ':' + k : f.id });
+    for (let k = 0; k < f.rep; k++) fontes.push({ ...f, max: f.liq, flex: f.pacotes.length, uso: k ? usoFiltro(f) + ':' + k : usoFiltro(f) });
   }
   const sufixo: any[] = []; let acc = 0;
   for (let i = fontes.length - 1; i >= 0; i--) { acc += Math.max(0, fontes[i].max); sufixo[i] = acc; }

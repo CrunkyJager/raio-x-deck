@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-lote153.test.ts — T69 lote 153: as 24 cartas mais jogadas do EDHREC ainda sem prova (de Prodigal Pyromancer a Saltcrusted Steppe).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas.
 // O grimório da cena é só Wastes (o topo é o fim da lista). "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
-import { prova, reprovada, cena as cenaBase, M, podeConjurarAgora, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena as cenaBase, M, podeConjurarAgora, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const tem = (e: any, o: any, t: string) => M.temTipo(e, o, t) || (M.dadoDe(e, o).sub || []).includes(t) || (M.dadoDe(e, o).super || []).includes(t);
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
@@ -566,11 +566,11 @@ prova('Saltcrusted Steppe', 'X mana em combinação: com 3 marcadores e um Waste
   ok(podeConjurar(cena({ campo: [[0, SP, { obj: { marc: { storage: 3 } } }], [0, WA]], mao: [[0, GB], A] }), GB), 'Urso: G + qualquer'); ok(!podeConjurar(cena({ campo: [[0, SP, { obj: { marc: { storage: 3 } } }], [0, WA]], mao: [[0, BO], A] }), BO), 'não {R}');
   ok(!podeConjurar(cena({ campo: [[0, SP], [0, WA]], mao: [[0, IH], A] }), IH), 'sem marcadores: sem {W}');
 });
-prova('Saltcrusted Steppe', 'X=4: quatro manas {W}/{G} + um Wastes: 4 marcadores e 2 Wastes (um paga o {1}) pagam Serra Angel ({3}{W}{W}) gastando os 4 marcadores; com 3 marcadores e os mesmos 2 Wastes não paga (só tem 4 manas)', () => {
+prova('Saltcrusted Steppe', 'X=4: 4 marcadores e 2 Wastes (um paga o {1}) pagam Serra Angel ({3}{W}{W}); o plano pode virar o Steppe para {C} e guardar um marcador (wraith30-15: o {T}: {C} soma com a remoção)', () => {
   const mk = (n: number) => cena({ campo: [[0, SP, { obj: { marc: { storage: n } } }], [0, WA], [0, WA]], mao: [[0, SA], A] });
-  const e = mk(4); ok(podeConjurar(e, SA), 'cinco manas com WW'); joga(e, SA); ok(vivo(e, SA), 'Serra entrou'); igual(marcas(e, SP, 'storage'), 0, 'gastou os 4 marcadores');
+  const e = mk(4); ok(podeConjurar(e, SA), 'cinco manas com WW'); joga(e, SA); ok(vivo(e, SA), 'Serra entrou'); ok(marcas(e, SP, 'storage') <= 1, 'gastou ao menos 3 marcadores');
 });
-reprovada('Saltcrusted Steppe', 'o {T}: {C} do próprio terreno soma com a remoção de marcadores no mesmo pagamento: 2 marcadores + 3 Wastes dão {W}{W} + {C}{C}{C} (Wastes paga o {1}, outros dois Wastes e o Steppe viram {C}) = Serra Angel ({3}{W}{W})', 'o planejador de mana não usa o {T}: {C} do Steppe junto com a habilidade de remover marcadores: 2 marcadores + 3 Wastes (e 3 marcadores + 2 Wastes) não pagam Serra Angel, que precisa de 5 manas; com 4 marcadores + 2 Wastes paga; e 3 marcadores sem outro terreno não pagam nem Grizzly Bears ({1}{G}: o Steppe viraria {C} para o {1} da remoção)', () => {
+prova('Saltcrusted Steppe', 'o {T}: {C} do próprio terreno soma com a remoção de marcadores no mesmo pagamento: 2 marcadores + 3 Wastes dão {W}{W} + {C}{C}{C} (Wastes paga o {1}, outros dois Wastes e o Steppe viram {C}) = Serra Angel ({3}{W}{W})', () => {
   const mk = (n: number, w: number) => cena({ campo: [[0, SP, { obj: { marc: { storage: n } } }], ...T(w, WA)], mao: [[0, SA], A] }); ok(podeConjurar(mk(2, 3), SA), '2 marcadores + 3 Wastes'); ok(podeConjurar(mk(3, 2), SA), '3 marcadores + 2 Wastes');
   ok(podeConjurar(cena({ campo: [[0, SP, { obj: { marc: { storage: 3 } } }]], mao: [[0, GB], A] }), GB), 'sozinho: o Steppe vira {C} e paga o {1} da remoção');
 });

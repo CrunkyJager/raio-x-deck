@@ -39,3 +39,29 @@ prova('Invasion of Ixalan', 'ao entrar: olha cinco, pega uma permanente; o resto
   joga(e, 'Invasion of Ixalan', pegaCav(e, GB)); const g = grimN(e);
   ok(mao(e).includes(GB), 'Urso na mão'); igual([...g.slice(0, 4)].sort(), [EM, HG, WA, WA].sort(), 'quatro no fundo'); igual(g.slice(4), g0);
 });
+
+// ───────── família "terra de depósito" (CR 602.2b/605.3a): a habilidade de mana sem {T} ("{1}, Remove X storage counters: Add X
+// mana in any combination") é outra ativação da mesma permanente: o plano de mana a soma ao {T}: {C} dela, que pode pagar o {1}.
+// Antes o plano usava uma habilidade só por permanente (mana-plano.ts, usoFiltro).
+const DEPOSITO: [string, string][] = [['Calciform Pools', 'W'], ['Dreadship Reef', 'U'], ['Fungal Reaches', 'R'], ['Molten Slagheap', 'B'], ['Saltcrusted Steppe', 'G']];
+const marcN = (e: any, n: string) => (e.objs[e.campo.find((id: number) => e.objs[id].n === n)].marc || {}).storage || 0;
+prova('Saltcrusted Steppe', 'regra (602.2b): as cinco terras de depósito sozinhas, com 2 marcadores, pagam {1}{cor} ({T}: {C} paga o {1} da remoção, saem 2 da cor); com 1 marcador não, e {2}{cor} não', () => {
+  for (const [n, cor] of DEPOSITO) {
+    const mk = (k: number) => cena({ campo: [[0, n, { obj: { marc: { storage: k } } }]], mao: [A] });
+    ok(!!M.planoMana(mk(2), 0, { g: 1, p: [cor] }), n + ': {1}{' + cor + '} com 2 marcadores');
+    ok(!M.planoMana(mk(1), 0, { g: 1, p: [cor] }), n + ': com 1 marcador só sai 1 mana');
+    ok(!M.planoMana(mk(2), 0, { g: 2, p: [cor] }), n + ': 3 manas não');
+  }
+});
+const SP = 'Saltcrusted Steppe', SA = 'Serra Angel';
+const passo = (n: number, w: number) => cena({ campo: [[0, SP, { obj: { marc: { storage: n } } }], ...T(w, WA)], mao: [[0, SA], A] });
+prova('Saltcrusted Steppe', 'Serra Angel ({3}{W}{W}) com 2 marcadores + 3 Wastes e com 3 marcadores + 2 Wastes; jogando: gasta os 2 marcadores e o Steppe vira', () => {
+  ok(podeConjurar(passo(2, 3), SA), '2 + 3'); ok(podeConjurar(passo(3, 2), SA), '3 + 2'); ok(podeConjurar(passo(4, 1), SA), '4 + 1: o {T}: {C} do Steppe paga o {1}');
+  const e = passo(2, 3); joga(e, SA); ok(e.campo.some((id: number) => e.objs[id].n === SA), 'Serra entrou'); igual(marcN(e, SP), 0, 'os 2 marcadores');
+  ok(e.objs[e.campo.find((id: number) => e.objs[id].n === SP)].virada, 'o Steppe virou para {C}');
+});
+prova('Saltcrusted Steppe', 'controle: 1 marcador + 3 Wastes não pagam Serra (4 manas); sem marcadores o Steppe dá só {C}; Grizzly Bears com 3 marcadores sozinho paga', () => {
+  ok(!podeConjurar(passo(1, 3), SA), '1 + 3'); ok(!podeConjurar(passo(0, 4), SA), 'sem {W}');
+  ok(podeConjurar(cena({ campo: [[0, SP, { obj: { marc: { storage: 3 } } }]], mao: [[0, GB], A] }), GB), 'Urso sozinho');
+  ok(!podeConjurar(cena({ campo: [[0, SP, { obj: { marc: { storage: 3 } } }]], mao: [[0, 'Lightning Bolt'], A] }), 'Lightning Bolt'), 'não {R}');
+});

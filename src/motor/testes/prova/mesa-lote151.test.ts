@@ -200,13 +200,13 @@ prova('Dreadship Reef', '{T}: {C}; {1},{T}: põe um marcador de armazenamento (W
 });
 prova('Dreadship Reef', '{1}, remova X marcadores: X manas de {U}/{B}; o X é só o que falta: Vampire Nighthawk {1}{B}{B} com 3 marcadores e 2 Wastes deixa 1 marcador; com 1 Wastes só usa os 3 (0 sobram)', () => {
   const e = cena({ campo: [[0, DRF, { obj: { marc: { storage: 3 } } }], [0, WA], [0, WA]], mao: [[0, VN], A] }); joga(e, VN); ok(noCampo(e, 0).includes(VN), 'Nighthawk entrou'); igual(armaz(e), 1, 'X = 2: sobrou 1 marcador'); ok(!virado(e, DRF), 'não precisou virar o Reef');
-  const f = cena({ campo: [[0, DRF, { obj: { marc: { storage: 3 } } }], [0, WA]], mao: [[0, VN], A] }); joga(f, VN); ok(noCampo(f, 0).includes(VN), 'Nighthawk com 1 Wastes + 3 marcadores'); igual(armaz(f), 0, 'X = 3');
-  const g = cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }], [0, WA]], mao: [[0, VN], A] }); ok(!podeConjurar(g, VN), '2 marcadores + 1 Wastes = só 2 manas (+ nada) não paga 3');
+  const f = cena({ campo: [[0, DRF, { obj: { marc: { storage: 3 } } }], [0, WA]], mao: [[0, VN], A] }); joga(f, VN); ok(noCampo(f, 0).includes(VN), 'Nighthawk com 1 Wastes + 3 marcadores'); ok(armaz(f) <= 1, 'X = 3, ou X = 2 com o {T}: {C} do Reef (wraith30-15)');
+  const g = cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }], [0, WA]], mao: [[0, VN], A] }); ok(podeConjurar(g, VN), '2 marcadores + 1 Wastes + o {T}: {C} do Reef = 3 manas (wraith30-15)'); ok(!podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 1 } } }], [0, WA]], mao: [[0, VN], A] }), VN), '1 marcador + 1 Wastes: só 2 manas');
 });
 prova('Dreadship Reef', 'combinação livre de {U} e {B}: Baleful Strix {U}{B} paga com 2 marcadores; Brainstorm {U} com 1; Merfolk Looter {1}{U}; só U/B (não paga {R} nem {G}); precisa do {1} extra', () => {
   ok(podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }], [0, WA]], mao: [[0, 'Baleful Strix'], A] }), 'Baleful Strix'), '{U}{B}'); ok(podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 1 } } }], [0, WA]], mao: [[0, 'Brainstorm'], A] }), 'Brainstorm'), '{U}');
   ok(!podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }], [0, WA]], mao: [[0, BO], A] }), BO), 'não dá {R}'); ok(!podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }], [0, WA]], mao: [[0, GB], A] }), GB), 'não dá {G}');
-  ok(!podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }]], mao: [[0, 'Baleful Strix'], A] }), 'Baleful Strix'), 'sem a mana do {1} não remove marcador'); ok(!podeConjurar(cena({ campo: [[0, DRF], [0, WA]], mao: [[0, 'Brainstorm'], A] }), 'Brainstorm'), 'sem marcadores nada de {U}');
+  ok(podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 2 } } }]], mao: [[0, 'Baleful Strix'], A] }), 'Baleful Strix'), 'sozinho: o {T}: {C} do Reef paga o {1} (wraith30-15)'); ok(!podeConjurar(cena({ campo: [[0, DRF, { obj: { marc: { storage: 1 } } }]], mao: [[0, 'Baleful Strix'], A] }), 'Baleful Strix'), 'com 1 marcador sozinho só sai 1 mana'); ok(!podeConjurar(cena({ campo: [[0, DRF], [0, WA]], mao: [[0, 'Brainstorm'], A] }), 'Brainstorm'), 'sem marcadores nada de {U}');
 });
 
 // ───────── Seaside Haven: terreno; {T}: {C}; {W}{U}, {T}, sacrifique um Pássaro: compre uma carta.
