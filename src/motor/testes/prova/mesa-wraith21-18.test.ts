@@ -89,4 +89,3 @@ prova(SV, '−8: até o fim do turno seus Vampiros ganham "{T}: ganhe o controle
 
 // ── reprovadas nesta rodada (sem peça segura no motor; motivo no provas-falhas.md) ──
 reprovada('Tolaria', '{T}: criatura alvo perde agrupar e "agrupa com outras" até o fim do turno, só na manutenção', 'o motor não tem agrupar (banding, 702.22): perder algo que não existe seria um efeito vazio', () => {});
-reprovada('Unscythe, Killer of Kings', 'quando morre uma criatura ferida pela equipada neste turno, pode exilá-la e criar um Zumbi 2/2 preto', 'falta o registro "ferida pela criatura equipada neste turno" (só há feridaPorEsteNoTurno, da própria fonte)', () => {});

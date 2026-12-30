@@ -792,6 +792,10 @@
           ],
           "description": "texto = tem ao menos 1 marcador deste tipo; true = tem algum marcador (Mutational Advantage)"
         },
+        "feridaPelaAnexadaNoTurno": {
+          "type": "boolean",
+          "description": "recebeu neste turno dano da permanente à qual este está anexado (Unscythe: 'a creature dealt damage by equipped creature this turn dies')"
+        },
         "feridaPorEsteNoTurno": {
           "type": "boolean",
           "description": "recebeu dano deste objeto neste turno (Markov Enforcer: 'a creature dealt damage by this creature this turn dies')"
