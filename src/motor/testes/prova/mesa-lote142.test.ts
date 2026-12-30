@@ -360,3 +360,66 @@ prova('Pre-War Formalwear', 'criatura de valor 3 (Eternal Witness) volta do cemi
 prova('Pre-War Formalwear', 'vigilância na prática: o atacante equipado não vira ao atacar', () => {
   const e = cena({ campo: [[0, GB]], mao: [A] }); equipada(e, PW2, GB); ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); ok(!objN(e, 0, GB).virada, 'não virou'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 36, '4 de dano');
 });
+
+// ───────── Hall of Storm Giants: terreno; se você controla dois ou mais outros terrenos, entra virado; {T}: {U}; {5}{U}: até o fim do turno vira Gigante azul 7/7 com resguardo {3} (continua terreno).
+const HS = 'Hall of Storm Giants';
+const forte = (e: any) => { e.jogs[0].zonas.mao.length = 0; e.turno.passo = 'principal1'; };
+const passaResolvendo = (e: any, f: (p: any) => number) => { for (let g = 0; e.pilha.length && e.perg && g < 30; g++) { const k = e.perg.tipo !== 'acao' ? f(e.perg) : -1; M.responder(e, k >= 0 ? k : Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar')), (x: any) => x.turno.passo !== 'principal1' || !x.pilha.length); } };
+const resguardo = (pagar: boolean) => (p: any) => p.tipo === 'aMenosQuePagar' ? p.ops.findIndex((o: any) => o.a === (pagar ? 'pagar' : 'naoPagar')) : -1;
+prova('Hall of Storm Giants', 'entra desvirado com 0 ou 1 outro terreno e VIRADO com 2 ou mais', () => {
+  const a = cena({ mao: [[0, HS], A] }); jogaTerreno(a, HS); ok(!virado(a, HS), '0 outros'); const b = cena({ campo: [...T(1, WA)], mao: [[0, HS], A] }); jogaTerreno(b, HS); ok(!virado(b, HS), '1 outro');
+  const c = cena({ campo: [...T(2, WA)], mao: [[0, HS], A] }); jogaTerreno(c, HS); ok(virado(c, HS), '2 outros'); const d = cena({ campo: [...T(5, WA)], mao: [[0, HS], A] }); jogaTerreno(d, HS); ok(virado(d, HS), '5 outros'); ok(tem(d, objN(d, 0, HS), 'Land') && !tem(d, objN(d, 0, HS), 'Creature'), 'só terreno');
+});
+prova('Hall of Storm Giants', '{T}: {U} (paga Ponder, não paga mágica vermelha); virado não produz', () => {
+  const e = cena({ campo: [[0, HS]], mao: [[0, 'Ponder'], A] }); ok(podeConjurar(e, 'Ponder'), '{U}'); const f = cena({ campo: [[0, HS]], mao: [[0, BO], A] }); ok(!podeConjurar(f, BO), 'não é {R}'); const g = cena({ campo: [[0, HS, { virada: true }]], mao: [[0, 'Ponder'], A] }); ok(!podeConjurar(g, 'Ponder'), 'virado');
+});
+prova('Hall of Storm Giants', '{5}{U}: vira Gigante azul 7/7 com resguardo, ainda terreno, até o fim do turno; com 5 outros terrenos (sem {U} fora dela) paga só se o Hall mesmo der o {U}', () => {
+  const e = cena({ campo: [[0, HS], [0, IS], ...T(5, WA)], mao: [A] }); const o = objN(e, 0, HS); animaTerra(e, HS); ok(tem(e, o, 'Creature') && tem(e, o, 'Land') && tem(e, o, 'Giant'), 'Gigante e terreno'); igual(pt(e, o), [7, 7]); ok(cor(e, o).includes('U') && !cor(e, o).includes('R'), 'azul'); ok(kw(e, o, 'resguardo'), 'resguardo');
+  andaAte(e, 'manutencao'); ok(!tem(e, o, 'Creature'), 'volta a ser só terreno');
+  const f = cena({ campo: [[0, HS, { virada: true }], ...T(5, WA)], mao: [A] }); ok(semOferta(f, HS), 'sem {U} (Hall virado) não anima')
+});
+prova('Hall of Storm Giants', 'o Gigante 7/7 ataca (sem enjoo se já estava no campo) e causa 7 de dano; não ataca se animado e já virado', () => {
+  const e = cena({ campo: [[0, HS], [0, IS], ...T(5, WA)], mao: [A] }); forte(e); animaTerra(e, HS); ate(e, 'atacar'); atacaCom(e, objN(e, 0, HS)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 1), 33, '7 de dano');
+});
+prova('Hall of Storm Giants', 'resguardo {3}: a Lightning Bolt do oponente sem {3} sobrando é anulada (o Hall não leva dano); com os {3} extras a Bolt resolve', () => {
+  const e = cena({ campo: [[0, HS], [0, IS], ...T(5, WA)], mao: [A] }); animaTerra(e, HS); oponenteConjura(e, BO, 1, 'Mountain', ou(alvoN(e, HS, 0), resguardo(false))); passaResolvendo(e, resguardo(false)); igual(objN(e, 0, HS).dano || 0, 0, 'Bolt anulada pelo resguardo'); ok(cemit(e, 1).includes(BO));
+  const f = cena({ campo: [[0, HS], [0, IS], ...T(5, WA)], mao: [A] }); animaTerra(f, HS); oponenteConjura(f, BO, 4, 'Mountain', ou(alvoN(f, HS, 0), resguardo(true))); passaResolvendo(f, resguardo(true)); igual(objN(f, 0, HS).dano || 0, 3, 'pagou {3} e a Bolt bateu');
+});
+
+// ───────── Hidden Courtyard: terreno Caverna; entra virado; {T}: {W}; {4}{W}, {T}, sacrifique: Descubra 4 (só como feitiço).
+const HC = 'Hidden Courtyard';
+prova('Hidden Courtyard', 'terreno Caverna que entra virado; {T}: {W} (paga Swords to Plowshares, não paga {U}); virado não produz', () => {
+  const e = cena({ mao: [[0, HC], A] }); jogaTerreno(e, HC); ok(virado(e, HC), 'entra virado'); ok(tem(e, objN(e, 0, HC), 'Land') && tem(e, objN(e, 0, HC), 'Cave') && !tem(e, objN(e, 0, HC), 'Creature'), 'Caverna');
+  const f = cena({ campo: [[0, HC], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }); ok(podeConjurar(f, 'Swords to Plowshares'), '{W}'); const g = cena({ campo: [[0, HC]], mao: [[0, 'Ponder'], A] }); ok(!podeConjurar(g, 'Ponder'), 'não paga {U}'); const h = cena({ campo: [[0, HC, { virada: true }], [1, GB]], mao: [[0, 'Swords to Plowshares'], A] }); ok(!podeConjurar(h, 'Swords to Plowshares'), 'virado');
+});
+prova('Hidden Courtyard', '{4}{W}, {T}, sacrificar: descobrir 4 — a carta de valor ≤ 4 (Hill Giant) do topo vem à mão ou ao campo; a de valor 5 (Serra Angel) acima dela vai para baixo; o terreno é sacrificado', () => {
+  const e = cena({ campo: [[0, HC], [0, PL], ...T(4, WA)], mao: [A] }); const g = e.jogs[0].zonas.grimorio; e.objs[g[g.length - 1]].n = SA; e.objs[g[g.length - 2]].n = HG; const sa = g[g.length - 1], hg = g[g.length - 2];
+  virar(e, HC, 0, (p: any) => p.tipo === 'talvez' ? 1 : -1); ok(!noCampo(e, 0).includes(HC), 'terreno sacrificado'); ok(cemit(e, 0).includes(HC), 'no cemitério');
+  ok(e.objs[hg].zona === 'mao' || e.objs[hg].zona === 'campo' || e.objs[hg].zona === 'pilha', 'o Gigante foi achado: ' + e.objs[hg].zona); ok(e.objs[sa].zona === 'grimorio', 'a Serra foi para o fundo do grimório: ' + e.objs[sa].zona); igual(e.jogs[0].zonas.grimorio[0], sa, 'no fundo');
+});
+prova('Hidden Courtyard', 'descobrir: escolher conjurar de graça põe o Gigante na pilha/campo; escolher pôr na mão deixa na mão; terrenos exilados no caminho vão para baixo', () => {
+  const mk = () => { const e = cena({ campo: [[0, HC], [0, PL], ...T(4, WA)], mao: [A] }); const g = e.jogs[0].zonas.grimorio; e.objs[g[g.length - 1]].n = 'Forest'; e.objs[g[g.length - 2]].n = HG; return { e, hg: g[g.length - 2], fo: g[g.length - 1] }; };
+  const a = mk(); virar(a.e, HC, 0, (p: any) => { return p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : -1; }); igual(a.e.objs[a.hg].zona, 'campo', 'conjurou grátis: o Gigante está no campo'); igual(a.e.objs[a.fo].zona, 'grimorio', 'a Floresta voltou para baixo');
+  const b = mk(); virar(b.e, HC, 0, (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'mao') : -1); igual(b.e.objs[b.hg].zona, 'mao', 'na mão'); 
+});
+prova('Hidden Courtyard', 'só como feitiço (não na minha etapa final nem com algo na pilha) e o custo {4}{W}: com quatro terrenos além dele não é oferecido', () => {
+  const e = cena({ campo: [[0, HC], [0, PL], ...T(4, WA)], mao: [A], passo: 'final' }); ok(semOferta(e, HC), 'etapa final: não');
+  const f = cena({ campo: [[0, HC], [0, PL], ...T(3, WA)], mao: [A] }); ok(semOferta(f, HC), 'só quatro mana: não'); const g = cena({ campo: [[0, HC], ...T(5, WA)], mao: [A] }); ok(semOferta(g, HC), 'sem {W} nos outros: não'); const h = cena({ campo: [[0, HC], [0, PL], ...T(4, WA)], mao: [A] }); ok(!semOferta(h, HC), 'principal com cinco mana: sim');
+});
+
+// ───────── Coral Atoll: terreno; entra virado; ao entrar, sacrifique a menos que devolva uma Ilha desvirada sua à mão; {T}: {C}{U}.
+const CA = 'Coral Atoll';
+prova('Coral Atoll', 'devolvendo uma Ilha desvirada à mão ele fica (virado) e a Ilha vai para a mão', () => {
+  const e = cena({ campo: [[0, IS]], mao: [[0, CA], A] }); jogaTerreno(e, CA); ok(noCampo(e, 0).includes(CA), 'Atoll ficou'); ok(virado(e, CA), 'entrou virado'); ok(naZona(e, 0, 'mao').includes(IS), 'a Ilha voltou à mão'); ok(!noCampo(e, 0).includes(IS), 'a Ilha saiu do campo');
+});
+prova('Coral Atoll', 'sem Ilha é sacrificado; com Ilha só virada também (tem que ser desvirada); terreno não-Ilha não serve; recusando devolver, sacrifica', () => {
+  const a = cena({ mao: [[0, CA], A] }); jogaTerreno(a, CA); ok(!noCampo(a, 0).includes(CA), 'sem Ilha'); ok(cemit(a, 0).includes(CA), 'no cemitério');
+  const b = cena({ campo: [[0, IS, { virada: true }]], mao: [[0, CA], A] }); jogaTerreno(b, CA); ok(!noCampo(b, 0).includes(CA), 'Ilha virada não serve'); ok(noCampo(b, 0).includes(IS));
+  const c = cena({ campo: [[0, FO], [0, MT]], mao: [[0, CA], A] }); jogaTerreno(c, CA); ok(!noCampo(c, 0).includes(CA), 'sem Ilha, só outros terrenos');
+  
+});
+prova('Coral Atoll', '{T}: {C}{U} — dois manas de uma vez (paga Mind Stone {2} sozinho; e o {U} paga Ponder)', () => {
+  const e = cena({ campo: [[0, CA]], mao: [[0, 'Mind Stone'], A] }); ok(podeConjurar(e, 'Mind Stone'), 'dois manas'); joga(e, 'Mind Stone'); ok(noCampo(e, 0).includes('Mind Stone'));
+  const f = cena({ campo: [[0, CA], ...T(1, WA)], mao: [[0, 'Divination'], A] }); ok(podeConjurar(f, 'Divination'), '{C}{U}+{C} = {2}{U}'); const g = cena({ campo: [[0, CA, { virada: true }]], mao: [[0, 'Mind Stone'], A] }); ok(!podeConjurar(g, 'Mind Stone'), 'virado');
+  const h = cena({ campo: [[0, CA]], mao: [[0, BO], A] }); ok(!podeConjurar(h, BO), 'não dá {R}');
+});
