@@ -7,6 +7,11 @@ Atualizado em 17/12/2026 10h (sessão /raiox). Quem retomar lê ESTE arquivo pri
 - Sinergia sem Forge: ramo `forge-fora` gera o sinergia-db.js do nosso banco (ferramentas/sinergia/do_banco.py); banco de 30 rodando (47396085959). Não piorou → junta.
 - Teste isolado de carta na main: `CARTA="A|B" npx vitest run src/motor/testes/carta.test.ts --silent=false`; banco inteiro com BANCO=1 SAIDA=fila.json.
 
+## 30/12 manhã — ramo v368 (v0.368.0 a caminho)
+- Juntados: wraith29-12 (Gandalf the White, Settle the Wreckage), prova-nuvem-138 (23 verdes; reprovada Trenzalore Clocktower: "Time Lord" gravado como 2 subtipos). raiox-testes verde, erros 0.
+- Na nuvem, base v368: WRAITHSEER wraith30-1 (Fist of Suns: custo alternativo só quando mais barato) e wraith30-2 (Trenzalore); EXARCH reprova66/67 (24 das 48 consertadas de 29/12 aguardando prova independente; lista ~/oficina/pend-2912.txt) e prova-nuvem-139.
+- Fila: 127 cartas "aguardando EXARCH" (última linha de cada carta na tabela provas-falhas.md).
+
 ## 29/12 ~18h — main = v0.367.0 (PC desliga às 19h; parado até amanhã)
 - v0.366.0 e v0.367.0 publicadas (CI verde). Testadas em jogo 4783/5427 (88,1%); mesa 719/719; raiox-testes = base, erros 0.
 - Na nuvem, base v367: WRAITHSEER wraith29-12 (run 52606997756: Gandalf the White, Settle the Wreckage). Amanhã: ramo novo v368 a partir da main, juntar origin/wraith29-12 (conflito em provas-falhas: HEAD + linhas novas).
