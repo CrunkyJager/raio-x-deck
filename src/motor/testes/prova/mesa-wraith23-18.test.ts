@@ -151,5 +151,4 @@ test('regra: cores repetidas entre as lembradas — incolor e terreno filtrado n
 reprovada('Jeweled Amulet', "Note the type of mana spent…; {T}, remove a charge counter: add one mana of the last noted type",
   'família "mana do tipo anotado": o motor não guarda o tipo da mana gasta num custo de ativação, e a fonte de mana com tirarMarcador + tipo variável não cabe no plano de pagamento', () => {});
 // The Masamune (parte do emblema): consertada 30/12 (extrasEmblema em gatilhos.ts); casos em mesa-spirit23-52.test.ts.
-reprovada('Rona, Herald of Invasion // Rona, Tolarian Obliterator', "Whenever a source deals damage to Rona, that source's controller exiles a card from their hand at random…",
-  'família "dano ao este, efeito do controlador da fonte": exilar da mão ao acaso por outro jogador e conjurar/pôr sob seu controle depois pede gatilho com quem = controlador da fonte e permissão de jogar a carta exilada; sem peça genérica segura', () => {});
+// Rona, Herald of Invasion // Rona, Tolarian Obliterator: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)

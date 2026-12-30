@@ -107,6 +107,6 @@ prova(EK, 'do topo: criatura vai ao campo; terreno no topo fica lá', () => {
 });
 
 // ── reprovadas nesta rodada (sem tempo seguro na máquina de 60 min; motivo em provas-falhas.md) ──
-reprovada('Doc Aurlock, Grizzled Genius', 'tramar da mão custa {2} a menos', 'falta redução no custo de tramar (M.tramaDe paga o custo cheio; a reduzCusto só vê mágica na pilha)', () => {});
+// Doc Aurlock, Grizzled Genius: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
 // Dragonfire Blade: caso antigo virado (WRAITHSEER nuvem 30/12; consertado no wraith21-42): prova em mesa-reprova37/38 e mesa-wraith30-29
-reprovada("Dragonhawk, Fate's Tempest", 'na sua próxima etapa final, 2 de dano a cada oponente por carta que ainda estiver no exílio', 'falta gatilho atrasado que guarda as cartas exiladas pelo cavar (mem.lembradas do atrasado só pega fichas/alvos)', () => {});
+// Dragonhawk, Fate's Tempest: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)

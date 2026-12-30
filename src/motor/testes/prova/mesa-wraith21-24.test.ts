@@ -92,6 +92,5 @@ prova(GX, 'controle: se não pago, não compro nem perco vida', () => {
 });
 
 // ───────── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md)
-reprovada('Flesh Duplicate', 'entra como cópia com desaparecer 3 se a original não tem desaparecer',
-  'a exceção da cópia não tem kw condicional ("if that creature doesn\'t have vanishing") e não foi conferido se a entrada como cópia põe os marcadores de tempo (702.63a)', () => {});
+// Flesh Duplicate: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
 // Food Chain: caso antigo virado (WRAITHSEER nuvem 30/12; consertado no wraith21-39/23-1): prova em mesa-wraith23-1 e mesa-wraith30-29

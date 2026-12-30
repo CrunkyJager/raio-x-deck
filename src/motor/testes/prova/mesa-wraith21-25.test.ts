@@ -97,7 +97,7 @@ prova(GW, 'ao atacar: até o fim do turno olha o topo e joga cartas do topo; a m
 });
 
 // ── não consertadas (ver planejamento/provas-falhas.md) ──
-reprovada('Grafted Exoskeleton', 'quando o Equipamento é desanexado de uma permanente, sacrifica essa permanente', 'não há evento "desanexa": o anexo muda em vários pontos (equipar de novo, ações de estado, desanexar, o Equipamento sair do campo) sem aviso', () => {});
+// Grafted Exoskeleton: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
 reprovada('Grip of Chaos', 'mágica ou habilidade com um único alvo posta na pilha: o alvo é sorteado de novo', 'não há gatilho "posto na pilha" para habilidades nem troca de alvo ao acaso (115.7)', () => {});
 prova("Hazel's Brewmaster", 'Comidas suas têm todas as habilidades ativadas das cartas de criatura exiladas com ela (consertada no wraith29-11)', () => {
   const e: any = cena({ campo: [[0, "Hazel's Brewmaster"]] }); const H0 = e.campo.map((i: number) => e.objs[i]).find((o: any) => o.n === "Hazel's Brewmaster");

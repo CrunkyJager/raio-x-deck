@@ -117,8 +117,7 @@ prova(NS, 'manutenção cumulativa {3}: 1º marcador paga {3} (3 terrenos) e fic
   for (const id of e.campo) e.objs[id].virada = false;
   manut(e, true); igual(noCampo(e, 0).includes(NS), false, '{6} com três terrenos: sacrificado');
 });
-reprovada(NS, 'se virados para mana, Planícies produzem {R}, Ilhas {G}, Pântanos {W}, Montanhas {U} e Florestas {B} em vez de outro tipo',
-  'peça nova: substituição do TIPO de mana produzida por terreno (106.6/614.1a) teria de entrar no plano de pagamento (mana-custo/mana-sac), não só no virar; arriscado sem tempo de passar o banco de 30', () => {});
+// Naked Singularity: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
 reprovada('Tezzeret, Cruel Machinist', '−7: põe qualquer número de cartas da mão no campo viradas para baixo; são criaturas artefato 5/5',
   'falta "pôr no campo virada para baixo" com características escolhidas pelo efeito (708.2a: 2/2 é o padrão do disfarce/manifestar; aqui artefato 5/5 sem nome); peça nova de face para baixo parametrizada', () => {});
 reprovada('Standard Procedure', '{1}, revelar da mão: vira uma instantânea ou feitiço de VM ≤ 3 legal no Standard (Alchemy, carta digital)',

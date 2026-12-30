@@ -93,5 +93,5 @@ prova(CF, 'controle: sem o −2 o Bolt não copia', () => {
 reprovada('Ether', '{T}, exila: {U}; a próxima instantânea ou feitiço deste turno é copiada', 'habilidade de mana com efeito a mais (gatilhoAtrasado) deixa de ser fonte no plano de pagamento: Divination não fica conjurável', () => {});
 
 // ── reprovadas nesta rodada (sem tempo para a peça genérica; ver provas-falhas.md) ──
-reprovada("Master's Guide-Mural", 'Craft: exila este e volta transformado; o artefato exilado pode vir do campo ou do cemitério', 'falta a peça genérica de Craft (702.167: exilar a fonte e voltar transformada + material do campo e/ou cemitério)', () => {});
+// Master's Guide-Mural: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
 reprovada('Ashiok, Wicked Manipulator', 'pagar vida vira exilar do topo; −2 fichas que crescem se algo foi ao exílio; −7 exila X = soma dos VM no exílio', 'falta substituição de custo de vida por exílio do topo e contagem de cards exilados no turno', () => {});

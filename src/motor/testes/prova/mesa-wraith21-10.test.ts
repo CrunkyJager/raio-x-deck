@@ -111,5 +111,4 @@ prova('Witness Protection', 'a criatura encantada se chama Legitimate Businesspe
 });
 reprovada('Havengul Laboratory', 'ao transformar em Havengul Mystery, volta criatura alvo do cemitério; quando ela sai do campo, transforma de volta',
   'não existe gatilho "transforma em [face]" (gatilhos.ts) nem o vínculo "a criatura posta no campo por esta" para o sai; mesma causa da Hostile Hostel e Zenos', () => {});
-reprovada('Jace, Reality Sculptor', '0: com 25+ de lealdade somada entre seus Jaces, exila o grimório de cada oponente menos a última carta',
-  'falta contar lealdade somada por subtipo e o exilar "todas menos a do fundo"; não deu tempo de conferir o Oracle exato nesta rodada', () => {});
+// Jace, Reality Sculptor: caso antigo de corpo vazio retirado (líder 30/12; já PROVADA na tabela, provas com cena em outros arquivos)
