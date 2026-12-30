@@ -546,9 +546,9 @@ prova('Junk Jet', 'sem criatura equipada, dobrar não faz nada além de custar: 
   virar(e, JJ, 0, (p: any) => p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id]?.n === 'Junk')); igual(junks(e).length, 0, 'Junk sacrificada'); igual(pt(e, objN(e, 0, GB)), [2, 2]); ok(noCampo(e, 0).includes(JJ));
 });
 // a ficha Junk ({T}, sacrifique: exile o topo e posso jogar neste turno; só como feitiço) é a habilidade que o texto da carta descreve
-reprovada('Junk Jet', 'a ficha Junk criada: {T}, sacrifique: exila o topo do grimório e posso jogar a carta neste turno (Urso do topo, pago com {1}{G})', 'a ficha Junk existe mas a habilidade dela não é oferecida (o motor só cria a ficha; efeitos.ts diz que o op da Junk não existe)', () => {
+prova('Junk Jet', 'a ficha Junk criada: {T}, sacrifique: exila o topo do grimório e posso jogar a carta neste turno (Urso do topo, pago com {1}{G})', () => {
   const e = cena({ campo: [[0, MT], [0, FO], [0, FO], [0, FO]], mao: [[0, JJ], A] }); grimTopo(e, GB); joga(e, JJ); const j = junks(e)[0]; ok(j, 'ficha');
-  e.perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Junk'), 'a ficha Junk oferece a habilidade'); ativa(e, 'Junk', 0); resolveTudo(e, jogar); ok(noCampo(e, 0).includes(GB), 'Urso jogado do topo'); ok(junks(e).length === 0, 'ficha sacrificada');
+  e.perg = null; M.avancar(e); ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Junk'), 'a ficha Junk oferece a habilidade'); ativa(e, 'Junk', 0); resolveTudo(e, jogar); ok(exilio(e).includes(GB), 'Urso exilado'); joga(e, GB); ok(noCampo(e, 0).includes(GB), 'Urso jogado do topo'); ok(junks(e).length === 0, 'ficha sacrificada');
 });
 
 // ───────── Zof Consumption // Zof Bloodbog (cartão de duas faces): feitiço {4}{B}{B}: cada oponente perde 4 de vida e eu ganho 4; ou terreno que entra virado e dá {B}.
