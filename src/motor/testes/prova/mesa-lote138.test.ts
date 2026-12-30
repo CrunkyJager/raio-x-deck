@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-lote138.test.ts — T69 lote 138: as 24 cartas mais jogadas do EDHREC ainda sem prova (de Machinist's Arsenal a Long-Range Sensor).
 // O esperado vem do texto Oracle (cards-db.js), não do banco/cartas. O grimório da cena é só Wastes.
 // "Âncora": um Ornithopter ({0}) na mão segura a cena na principal1.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
+import { prova, cena as cenaBase, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, terrenos, respE, conj, ate, atacaCom, fecha, andaAte, podeConjurar } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const tem = (e: any, o: any, t: string) => M.temTipo(e, o, t) || (M.dadoDe(e, o).sub || []).includes(t) || (M.dadoDe(e, o).super || []).includes(t);
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
@@ -548,7 +548,7 @@ prova('Trenzalore Clocktower', 'terreno lendário; {T}: {U} e um marcador de tem
   const g = cena({ campo: [[0, TC, { obj: { marc: { time: 4 } } }]], mao: [[0, 'Brainstorm'], A] }); joga(g, 'Brainstorm'); igual(objN(g, 0, TC).marc.time, 5);
   const h = cena({ campo: [[0, TC]], mao: [[0, LB], A] }); ok(!podeConjurar(h, LB), 'só {U}');
 });
-reprovada('Trenzalore Clocktower', 'com 12 marcadores e um Time Lord: {1}{U},{T}, remove os doze e exila — mão e cemitério voltam ao grimório e compro sete (precisa de um Time Lord; sem ele, com 11 marcadores ou sem {1}{U} de outra fonte não é oferecido)', 'o banco de The Second Doctor (e de The Master, Multiplied) grava os subtipos separados (Time, Lord, Doctor): o filtro "Time Lord" do Clocktower nunca acha um Time Lord e a habilidade de {1}{U} jamais aparece', () => {
+prova('Trenzalore Clocktower', 'com 12 marcadores e um Time Lord: {1}{U},{T}, remove os doze e exila — mão e cemitério voltam ao grimório e compro sete (precisa de um Time Lord; sem ele, com 11 marcadores ou sem {1}{U} de outra fonte não é oferecido)', () => {
   const e = cena({ campo: [[0, TC, { obj: { marc: { time: 12 } } }], [0, DOC], [0, IS], [0, WA]], mao: [A, [0, GB]] }); e.por(0, HG, { zona: 'cemiterio' }); const total = grim(e) + mao(e) + cemit(e).length; ok(ofertaAtiv(e, TC), 'oferecido'); ativa(e, TC, 0); resolveTudo(e);
   ok(!noCampo(e, 0).includes(TC), 'saiu do campo'); ok(exilio(e).includes(TC), 'exilado'); igual(mao(e), 7, 'sete cartas'); igual(cemit(e).length, 0, 'cemitério vazio'); igual(grim(e) + mao(e), total, 'cartas conservadas');
 });
