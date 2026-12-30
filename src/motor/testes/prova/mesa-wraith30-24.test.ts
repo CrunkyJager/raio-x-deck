@@ -61,3 +61,77 @@ prova(HH, '"you may": sem exilar nada, ninguém perde nem ganha vida', () => {
 });
 prova(HH, 'a face de terreno (Hostile Hostel) não tem o gatilho: só a criatura ataca', () => { igual((M.carta(HH).gat || []).length, 0); });
 
+// ── família: gatilho "whenever you activate a [palavra-chave] ability" — o evento ativa leva a palavra-chave (kwAtv) ──
+// Satoru Umezawa: "Whenever you activate a ninjutsu ability, look at the top three cards of your library. Put one of them into your hand and the rest
+// on the bottom of your library in any order. This ability triggers only once each turn."
+const SU = 'Satoru Umezawa', IS = 'Island', SW = 'Swamp';
+const terras = (n: number) => Array(n).fill(0).map(() => [0, IS]);
+const ninjutsu = (e: any, ninjas: string[], quem: string[]) => {
+  ate(e, 'atacar'); for (const q of quem) atacaCom(e, objN(e, 0, q)); fecha(e, 'atacar'); const feitos: string[] = []; const resta = [...ninjas];
+  for (let g = 0; g < 60 && e.perg && e.turno.passo !== 'principal2'; g++) {
+    const k = e.perg.tipo === 'acao' && resta.length && !e.pilha.length ? e.perg.ops.findIndex((q: any) => q.a === 'ativar' && e.objs[q.id].n === resta[0] && e.objs[q.id].zona === 'mao') : -1;
+    if (k >= 0) { feitos.push(resta.shift()!); M.responder(e, k, (x: any) => !!x.perg); continue; }
+    if (e.perg.tipo === 'acao' || e.perg.tipo === 'bloquear') { M.responder(e, e.perg.tipo === 'bloquear' ? e.perg.ops.findIndex((q: any) => q.a === 'pronto') : Math.max(0, e.perg.ops.findIndex((q: any) => q.a === 'passar')), (x: any) => !!x.perg); continue; }
+    const nm = (o: any) => { const id = o.id ?? o.o; return id === undefined ? '' : e.objs[id].n; };
+    const kq = e.perg.ops.findIndex((o: any) => quem.includes(nm(o)));   // devolve um dos atacantes de antes, não o ninja que entrou
+    M.responder(e, Math.max(0, kq >= 0 ? kq : e.perg.ops.findIndex((o: any) => nm(o) !== '')), (x: any) => !!x.perg);
+  }
+  return feitos;
+};
+const marcaTopo = (e: any) => { const g = e.jogs[0].zonas.grimorio;
+  const ids = [...g.slice(0, 3), ...g.slice(-3)]; return { ini: g.slice(0, 3), fim: g.slice(-3), ids }; };
+prova(SU, 'ao ativar o ninjutsu (dado pelo Satoru ao Hill Giant), olha as 3 do topo: 1 vai para a mão e as outras 2 para o fundo', () => {
+  const e = cena({ campo: [[0, SU], [0, GB], ...terras(3), [0, SW]], mao: [[0, HG]] }); const g = e.jogs[0].zonas.grimorio; const n0 = g.length;
+  const antes = marcaTopo(e); igual(ninjutsu(e, [HG], [GB]), [HG]);
+  ok(noCampo(e, 0).includes(HG), 'o Gigante entrou'); const mao = e.jogs[0].zonas.mao;
+  igual(mao.length, 2, 'Urso de volta + 1 do topo'); igual(g.length, n0 - 1, 'grimório perde só 1');
+  const pegou = mao.find((id: number) => e.objs[id].n !== GB); ok(pegou !== undefined, 'uma carta do grimório na mão');
+  const lado = antes.ini.includes(pegou) ? 'ini' : antes.fim.includes(pegou) ? 'fim' : ''; ok(lado !== '', 'veio de uma ponta do grimório');
+  const outras = (lado === 'ini' ? antes.ini : antes.fim).filter((id: number) => id !== pegou);
+  const fundo = lado === 'ini' ? g.slice(-2) : g.slice(0, 2); igual([...fundo].sort(), [...outras].sort(), 'as outras duas no fundo');
+});
+prova(SU, 'regra: o gatilho é só de ninjutsu — atacar e ativar outra coisa (ou não ativar) não olha o grimório', () => {
+  const e = cena({ campo: [[0, SU], [0, GB], ...terras(3), [0, SW]], mao: [[0, HG]] }); ninjutsu(e, [], [GB]); igual(e.jogs[0].zonas.mao.length, 1, 'só o Gigante');
+});
+prova(SU, '"triggers only once each turn": dois ninjutsus no mesmo combate dão uma carta só', () => {
+  const e = cena({ campo: [[0, SU], [0, GB], [0, 'Ornithopter'], ...terras(6), [0, SW], [0, SW]], mao: [[0, HG], [0, HG]] });
+  const f = ninjutsu(e, [HG, HG], [GB, 'Ornithopter']); igual(f.length, 2, 'os dois ninjutsus'); igual(noCampo(e, 0).filter(n => n === HG).length, 2);
+  igual(e.jogs[0].zonas.mao.length, 3, 'Urso + Ornithopter de volta + 1 do topo (não 2)');
+});
+
+// ── não consertadas nesta rodada (o "falta" fica) ──
+reprovada('The Master, Multiplied', 'gatilhos seus não fazem você sacrificar nem exilar fichas de criatura suas (a ficha do mítico fica no fim do combate)',
+  'o motor não marca se o sacrificar/exilar/mover vem de habilidade desencadeada (nem os atrasados do mítico): pede um ctx.deGatilho em todos esses ops', () => {
+    const e = cena({ campo: [[0, 'The Master, Multiplied']] }); ok(noCampo(e, 0).includes('The Master, Multiplied'));
+  });
+reprovada("Biomancer's Familiar", '{T}: a próxima adaptação da criatura alvo neste turno ignora os marcadores +1/+1',
+  'o motor não tem a ação adaptar (701.46) e nenhuma carta do banco adapta: não há o que testar até existir a primeira carta com Adapt', () => {
+    const e = cena({ campo: [[0, "Biomancer's Familiar"]] }); ok(noCampo(e, 0).length === 1);
+  });
+
+// ── família: filtro "nome diferente de cada [objeto que bate em f]" (nomeUnico {f}) + buscar e pôr presa à fonte ──
+// Light-Paws: "Whenever an Aura you control enters, if you cast it, you may search your library for an Aura card with mana value less than or equal to
+// that Aura and with a different name than each Aura you control, put that card onto the battlefield attached to Light-Paws, then shuffle."
+const LP = "Light-Paws, Emperor's Voice", SM = 'Spirit Mantle', EA = 'Ethereal Armor', AG = 'All That Glitters', AM = 'Ancestral Mask';
+const lightPaws = (pega: string) => { const vistas: string[][] = [];
+  const e = cena({ campo: [[0, LP], [0, GB], [0, 'Plains'], [0, 'Plains'], [0, 'Plains'], [0, EA, { zona: 'grimorio' }], [0, AG, { zona: 'grimorio' }],
+    [0, AM, { zona: 'grimorio' }], [0, SM, { zona: 'grimorio' }]], mao: [[0, SM]] });
+  e.perg = null!; M.avancar(e); respE(e, (o: any) => o.a === 'conjurar' && e.objs[o.id].n === SM);
+  resolveTudo(e, (p: any) => { if (p.tipo === 'alvo') return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB);
+    const ids = p.ops.map((o: any) => o.id ?? o.o).filter((id: any) => id !== undefined && e.objs[id] && e.objs[id].zona === 'grimorio');
+    if (ids.length) { vistas.push(ids.map((id: number) => e.objs[id].n).sort()); return p.ops.findIndex((o: any) => (o.id ?? o.o) !== undefined && e.objs[o.id ?? o.o].n === pega); }
+    return -1; });
+  const aura: any = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.n === pega && o.zona === 'campo');
+  return { e, vistas, aura, lp: objN(e, 0, LP) };
+};
+prova(LP, 'conjurou o Spirit Mantle (VM 2): a busca oferece só Aura de VM ≤ 2 e de outro nome (Ethereal Armor, All That Glitters); a escolhida entra presa à Light-Paws', () => {
+  const r = lightPaws(AG); igual(r.vistas[0], [AG, EA], 'sem Ancestral Mask (VM 3) e sem outro Spirit Mantle');
+  ok(r.aura, 'All That Glitters no campo'); igual(r.aura.anexo && r.aura.anexo.id, r.lp.id, 'presa à Light-Paws');
+  ok(noCampo(r.e, 0).includes(SM), 'o Spirit Mantle conjurado também');
+});
+prova(LP, 'regra (nomeUnico {f}): uma Aura já em campo com o nome de uma do grimório tira essa da busca', () => {
+  const e = cena({ campo: [[0, 'Grizzly Bears'], [0, EA]] }); const ea = objN(e, 0, EA);
+  const naoEm = { nomeUnico: { f: { sub: ['Aura'], ctrl: 'voce', zona: 'campo' } } };
+  const outra = e.por(0, EA, { zona: 'grimorio' }); const ag = e.por(0, AG, { zona: 'grimorio' }); void ea;
+  ok(!M.bate(e, outra, naoEm, { voce: 0 }), 'Ethereal Armor: mesmo nome de uma sua'); ok(M.bate(e, ag, naoEm, { voce: 0 }), 'All That Glitters: outro nome');
+});

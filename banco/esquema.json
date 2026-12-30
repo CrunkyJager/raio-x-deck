@@ -823,9 +823,15 @@
             },
             {
               "const": "criaturaOuCemiterio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["f"],
+              "properties": { "f": { "$ref": "#/$defs/filtro" } }
             }
           ],
-          "description": "true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)"
+          "description": "{f}: não tem o nome de nenhum objeto que bate em f (\"with a different name than each Aura you control\": Light-Paws); true = não tem o mesmo nome de outra permanente que você controla; 'criaturaOuCemiterio' = nem de outra criatura sua nem de carta de criatura no seu cemitério (Guardian Project)"
         },
         "maiorPoder": {
           "enum": [true, "empate", "doCtrl"],
@@ -4072,6 +4078,10 @@
         "comX": {
           "const": true,
           "description": "ativa: só habilidade com {X} no custo de ativação (Magus Lucea Kane)"
+        },
+        "kwAtv": {
+          "enum": ["ninjutsu", "ciclar", "equipar", "tripular", "eternizar"],
+          "description": "ativa: só a ativada desta palavra-chave (\"Whenever you activate a ninjutsu ability\": Satoru Umezawa; com limite umaPorTurno: \"triggers only once each turn\")"
         },
         "deLealdade": {
           "const": true,

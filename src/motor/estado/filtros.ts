@@ -100,13 +100,7 @@ M.bate = (e, o, f, ctx: any = {}) => {
   // 'doCtrl' = maior ou empatada entre as do MESMO controlador ("greatest power among creatures that player controls": Crackling Doom)
   if (f.maiorPoder && !(M.temTipo(e, o, 'Creature') && e.campo.every(id => { const x = e.objs[id]; if (id === o.id || !M.temTipo(e, x, 'Creature') || (f.maiorPoder === 'doCtrl' && x.ctrl !== o.ctrl)) return true; return f.maiorPoder === true ? M.poder(e, x) < M.poder(e, o) : M.poder(e, x) <= M.poder(e, o); }))) return false;
   if (!bateHabPt(e, o, f, d, ctx)) return false;   // poder/resistência e habilidades ativadas: estado/filtros-hab.ts
-  // nome único: true = "doesn't have the same name as another permanent you control" (Yenna); 'criaturaOuCemiterio' =
-  // "… as another creature you control or a creature card in your graveyard" (Guardian Project)
-  if (f.nomeUnico) {
-    const nm = o.n, J = e.jogs[voce], cr = f.nomeUnico === 'criaturaOuCemiterio';
-    if (e.campo.some(id => id !== o.id && e.objs[id].ctrl === voce && e.objs[id].n === nm && (!cr || M.temTipo(e, e.objs[id], 'Creature')))) return false;
-    if (cr && J && J.zonas.cemiterio.some(id => id !== o.id && e.objs[id].n === nm && M.temTipo(e, e.objs[id], 'Creature'))) return false;
-  }
+  if (f.nomeUnico && !M.nomeUnicoOk(e, o, f.nomeUnico, ctx)) return false;   // estado/filtros-hab.ts (Yenna, Guardian Project, Light-Paws)
   if (f.modificada !== undefined && (Object.values(o.marc || {}).some((n: any) => n > 0) || M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')
     || (M.temTipo(e, x, 'Enchantment') && (M.dadoDe(e, x).sub || []).includes('Aura') && x.ctrl === o.ctrl))) !== !!f.modificada) return false;
   if (f.comEquipamento !== undefined && M.anexosDe(e, o).some((x: Obj) => (M.dadoDe(e, x).sub || []).includes('Equipment')) !== !!f.comEquipamento) return false;   if (f.corEmComum && !M.objetosQue(e, f.corEmComum, ctx).some((x: Obj) => x.id !== o.id && [...(M.dadoDe(e, x).cores || '')].some(c => (d.cores || '').includes(c)))) return false;   // "shares a color with" (Ringsight)
