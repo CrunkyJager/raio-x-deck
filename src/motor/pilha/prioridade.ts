@@ -51,7 +51,7 @@ M.proxVivo = (e: Estado, j: number) => { const n = e.jogs.length; let p = j; do 
 // opções de quem tem prioridade. O núcleo só pergunta quando há algo além de passar e virar mana.
 // segundo dividido (CR 702.61): uma mágica com ela na pilha (cópia também tem: 707.2)
 M.segundoDividido = (e: Estado) => e.pilha.some(id => {
-  const o = e.objs[id]; return !o.hab && (M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === 'segundoDividido'); });
+  const o = e.objs[id]; return !!o && !o.hab && M.temKw(e, o, 'segundoDividido'); });   // a dada por efeito contínuo também (Samut: M.kwDadasNaPilha)
 // soAcao (T49 p4): quem só quer saber se há jogada além de passar/mana (o laço de prioridade) — sem jogada, volta sem
 // as opções de mana (o laço passa sem olhá-las); com jogada, a lista vem inteira
 M.opcoesPrioridade = (e, j, soAcao = false) => {
@@ -62,11 +62,6 @@ function opcoes(e: Estado, j: number, soAcao = false) {
   const J = e.jogs[j], ops: any[] = [{ a: 'passar' }];
   if (M.segundoDividido(e)) {                                         // CR 702.61a: com ela na pilha, só habilidade de mana (e ação especial: prever, 702.61b)
     for (const id of J.zonas.mao) if (M.podePrever(e, j, e.objs[id])) ops.push({ a: 'prever', id });
-    for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p: Mana, k: number) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
-    ops.push(...M.manaEscOps(e, j));
-    return ops;
-  }
-  if (e.pilha.some(id => { const o = e.objs[id]; return o && !o.hab && M.temKw(e, o, 'segundoDividido'); })) {   // 702.61a: só mana (e passar) enquanto a mágica com segundo dividido está na pilha
     for (const f of M.fontesDeMana(e, j)) f.pacotes.forEach((p: Mana, k: number) => ops.push({ a: 'mana', id: f.id, k: f.k, escolha: k }));
     ops.push(...M.manaEscOps(e, j));
     return ops;

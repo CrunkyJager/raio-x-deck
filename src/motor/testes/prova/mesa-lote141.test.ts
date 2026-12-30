@@ -379,7 +379,7 @@ prova('Tamiyo, the Moon Sage', '−8 (lealdade 8): Tamiyo vai ao cemitério e eu
   for (let g = 0; g < 4; g++) e.por(0, GB, { zona: 'mao' }); for (let g = 0; g < 4; g++) e.por(0, HG, { zona: 'mao' }); const m0 = mao(e); ok(m0 > 7, 'mão cheia'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'passou o turno'); igual(mao(e), m0, 'sem descarte na limpeza');
   const f = cena({ campo: [[0, MT]], mao: [A] }); for (let g = 0; g < 9; g++) f.por(0, GB, { zona: 'mao' }); andaAte(f, 'limpeza', (p: any) => p.tipo === 'descartar' ? 0 : -1); ok(mao(f) <= 7 || f.turno.passo === 'limpeza', 'sem emblema: descarta até 7');
 });
-reprovada('Tamiyo, the Moon Sage', '−8: com o emblema, carta que vai ao meu cemitério pode voltar à mão (Lightning Bolt conjurado volta); recusando fica no cemitério', 'o gatilho do emblema pergunta "pode devolver?" e, respondendo sim, a carta continua no cemitério (a Bolt não volta à mão)', () => {
+prova('Tamiyo, the Moon Sage', '−8: com o emblema, carta que vai ao meu cemitério pode voltar à mão (Lightning Bolt conjurado volta); recusando fica no cemitério', () => {
   const e = cena({ campo: [pw(TA, 8), [0, MT]], mao: [[0, BO], A] }); usaPW(e, TA, 2); joga(e, BO, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
   ok(naMaoN(e).includes(BO), 'Bolt voltou à mão'); ok(!cemit(e).includes(BO), 'não ficou no cemitério');
 });
@@ -608,13 +608,15 @@ prova('Wisdom of Ages', 'sem limite de mão pelo resto do jogo: terminar o turno
 // ───────── Samut, Tyrant of Naktamun: {1}{U} Humano Mago lendário 2/x. Seus instantâneos e feitiços têm segundo dividido.
 const SM = 'Samut, Tyrant of Naktamun';
 const temSD = (e: any, o: any) => M.temKw(e, o, 'segundoDividido');
+const pilhaJa = (e: any, j: number, n: string) => { e.por(j, n, { zona: 'mao' }); const Z = e.jogs[j].zonas.mao, id = Z.pop(); e.objs[id].zona = 'pilha'; e.pilha.push(id); return e.objs[id]; };   // a mágica já na pilha (leitura da camada)
 prova('Samut, Tyrant of Naktamun', 'é Humano Mago lendário de poder 2 por {1}{U}', () => {
   const e = cena({ campo: [[0, IS], [0, WA]], mao: [[0, SM], A] }); ok(podeConjurar(e, SM)); joga(e, SM); const o = objN(e, 0, SM); ok(tem(e, o, 'Human') && tem(e, o, 'Wizard') && tem(e, o, 'Legendary') && tem(e, o, 'Creature')); igual(M.poder(e, o), 2); const f = cena({ campo: [[0, MT], [0, WA]], mao: [[0, SM], A] }); ok(!podeConjurar(f, SM), '{U}');
 });
-reprovada('Samut, Tyrant of Naktamun', 'minha Divination (feitiço) e meu Lightning Bolt (instantâneo) na pilha têm segundo dividido; criatura minha não', 'o segundo dividido concedido pelo Samut a mágica na pilha não vale: M.temKw da Divination na pilha dá falso', () => {
-  const e = cena({ campo: [[0, SM], ...T(3, IS), [1, MT]], mao: [[0, DV], A] }); e.por(1, BO, { zona: 'mao' }); M.avancar(e); conj(e, DV); ok(e.pilha.length > 0, 'na pilha'); const d = e.objs[e.pilha[e.pilha.length - 1]]; igual(d.n, DV); ok(temSD(e, d), 'Divination tem segundo dividido');
+prova('Samut, Tyrant of Naktamun', 'minha Divination (feitiço) e meu Lightning Bolt (instantâneo) na pilha têm segundo dividido; criatura minha não', () => {
+  const e = cena({ campo: [[0, SM]], mao: [A] }); const d = pilhaJa(e, 0, DV), b = pilhaJa(e, 0, BO), c = pilhaJa(e, 0, GB); ok(temSD(e, d), 'Divination tem segundo dividido'); ok(temSD(e, b), 'Bolt também'); ok(!temSD(e, c), 'criatura não');
+  const f = cena({ campo: [[0, SM], ...T(3, IS), [1, MT]], mao: [[0, DV], A] }); f.por(1, BO, { zona: 'mao' }); const m0 = mao(f); f.perg = null; M.avancar(f); conj(f, DV); resolveTudo(f); igual(mao(f), m0 + 1, 'ninguém pôde responder e a Divination resolveu (−1 +2)');
 });
-reprovada('Samut, Tyrant of Naktamun', 'com segundo dividido o oponente não pode responder à minha Divination (o Lightning Bolt dele não é oferecido)', 'com o Samut o oponente ainda recebe a prioridade e a opção de conjurar o Bolt sobre a Divination', () => {
+prova('Samut, Tyrant of Naktamun', 'com segundo dividido o oponente não pode responder à minha Divination (o Lightning Bolt dele não é oferecido)', () => {
   const e = cena({ campo: [[0, SM], ...T(3, IS), [1, MT]], mao: [[0, DV], A] }); e.por(1, BO, { zona: 'mao' }); M.avancar(e); conj(e, DV); ok(!(e.perg && e.perg.j === 1 && e.perg.ops.some((o: any) => o.a === 'conjurar')), 'o oponente não pode conjurar em resposta');
 });
 prova('Samut, Tyrant of Naktamun', 'controle: sem o Samut (e sem segundo dividido próprio) o oponente pode responder à minha Divination com o Bolt; minha criatura na pilha também não tem segundo dividido', () => {

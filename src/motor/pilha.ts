@@ -37,7 +37,7 @@ M.continuarProc = (e: Estado, k: number) => { e.proc.resp.push(k); rodarProc(e);
 // T49 p4: sem a k no dado e sem fonte que a dê (M.kwCamadaPode), o kwDe não a teria: não monta as camadas
 M.temKw = (e, o, k) => {   // 'caminhadaTerreno:Island': com parâmetro (grafia do kwTira; Stormtide)
   const dois = k.indexOf(':'); if (dois > 0) return M.temKw(e, o, k.slice(0, dois)) && M.kwDe(e, o).some(x => !!x.tipo && M.kwTirada(k, x));
-  if (!M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === k) && !M.kwCamadaPode(e, k)) return false;
+  if (o.zona !== 'pilha' && !M.kwMarcPode(k) && !(M.dadoDe(e, o).kw || []).some((x: PalavraChave) => x.k === k) && !M.kwCamadaPode(e, k)) return false;
   return M.kwDe(e, o).some(x => x.k === k); };   // com as palavras-chave dadas pelas camadas (estado.ts)
 // "você pode conjurar X como se tivesse lampejo" (CR 702.8, 601.3e): estática de permanente (Liberator, Singer of Swift
 // Rivers, Sigarda's Aid; Quick Sliver vale para todos) ou efeito temporário (Alchemist's Refuge, Progenitor's Icon)
