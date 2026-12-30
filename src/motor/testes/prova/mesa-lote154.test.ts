@@ -92,9 +92,14 @@ prova('Memorial to Unity', 'posso recusar a criatura: nada na mão e a carta ain
   const e = cena({ campo: [[0, MU], [0, FO], ...T(2, WA)], mao: [A] }); topo(e, HG, BO, FO, 'Divination', SA); const m0 = mao(e); const v = olha(e, ''); e.perg = null; M.avancar(e); ativa(e, MU); resolveTudo(e, v.f);
   igual(mao(e), m0, 'nada na mão'); ok(cemit(e).includes(MU), 'sacrificado mesmo assim');
 });
-reprovada('Memorial to Unity', 'o resto das 5 cartas vai ao FUNDO do grimório em ordem aleatória (as não escolhidas saem de cima)', 'cavar com resto grimorio sem fundo:true: as 4 cartas voltam ao TOPO, a 6ª carta fica enterrada', () => {
+prova('Memorial to Unity', 'o resto das 5 cartas vai ao FUNDO do grimório em ordem aleatória (as não escolhidas saem de cima)', () => {
   const e = cena({ campo: [[0, MU], [0, FO], ...T(2, WA)], mao: [A] }); topo(e, BO, FO, HG, 'Divination', SA, 'Giant Growth'); const v = olha(e, HG); e.perg = null; M.avancar(e); ativa(e, MU); resolveTudo(e, v.f);
   const nomes = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); igual(nomes[nomes.length - 1], 'Giant Growth', 'a 6ª carta continua no topo'); igual(nomes.slice(0, 4).sort(), [BO, FO, 'Divination', SA].sort(), 'as 4 foram para o fundo');
+});
+
+prova('Kinnan, Bonder Prodigy', '{5}{G}{U}: olha as 5 de cima, põe uma criatura não Humana no campo e o resto vai ao FUNDO em ordem aleatória (a 6ª carta fica no topo)', () => {
+  const e = cena({ campo: [[0, 'Kinnan, Bonder Prodigy'], ...T(3, FO), ...T(4, IS)], mao: [A] }); topo(e, BO, HG, FO, 'Divination', SA, 'Giant Growth'); const v = olha(e, HG); e.perg = null; M.avancar(e); ativa(e, 'Kinnan, Bonder Prodigy'); resolveTudo(e, v.f);
+  ok(noCampo(e, 0, HG), 'Hill Giant no campo'); const nomes = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); igual(nomes[nomes.length - 1], 'Giant Growth', 'a 6ª carta continua no topo'); igual(nomes.slice(0, 4).sort(), [BO, FO, 'Divination', SA].sort(), 'as 4 foram para o fundo');
 });
 
 // ───────── Blighted Cataract: terreno; {T}: {C}; {5}{U}, {T}, sacrifique: compre duas cartas.
@@ -503,7 +508,7 @@ prova('Invasion of Ixalan', 'posso recusar tudo (nada na mão); sem permanente e
   const e = cena({ campo: [[0, FO], [0, WA]], mao: [[0, II], A] }); topo(e, BO, FO, HG, 'Divination', SA); const m0 = mao(e); const v = olha(e, ''); joga(e, II, v.f); igual(mao(e), m0 - 1, 'só saiu a Invasion');
   const f = cena({ campo: [[0, FO], [0, WA]], mao: [[0, II], A] }); topo(f, BO, 'Divination', 'Giant Growth', 'Brainstorm', 'Dark Ritual'); const n0 = mao(f); joga(f, II); igual(mao(f), n0 - 1, 'nada a pegar');
 });
-reprovada('Invasion of Ixalan', 'o resto das 5 cartas vai ao FUNDO do grimório em ordem aleatória', 'cavar com resto grimorio sem fundo:true: as não escolhidas voltam ao TOPO (a 6ª carta fica enterrada)', () => {
+prova('Invasion of Ixalan', 'o resto das 5 cartas vai ao FUNDO do grimório em ordem aleatória', () => {
   const e = cena({ campo: [[0, FO], [0, WA]], mao: [[0, II], A] }); topo(e, BO, 'Divination', FO, HG, 'Sol Ring', 'Giant Growth'); const v = olha(e, 'Sol Ring'); joga(e, II, v.f);
   const nomes = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); igual(nomes[nomes.length - 1], 'Giant Growth', 'a 6ª carta continua no topo'); igual(nomes.slice(0, 4).sort(), [BO, 'Divination', FO, HG].sort(), 'as 4 foram para o fundo');
 });
