@@ -1163,6 +1163,8 @@ export interface RxFx {
     | 'prevenirDeFonte'
     | 'prevenirProximo'
     | 'suspeitar'
+    | 'adaptar'
+    | 'proximaAdaptacaoLivre'
     | 'escolherObjeto'
     | 'escolherJogador'
     | 'fundir'

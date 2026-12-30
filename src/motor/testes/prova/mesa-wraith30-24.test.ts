@@ -104,9 +104,9 @@ reprovada('The Master, Multiplied', 'gatilhos seus não fazem você sacrificar n
   'o motor não marca se o sacrificar/exilar/mover vem de habilidade desencadeada (nem os atrasados do mítico): pede um ctx.deGatilho em todos esses ops', () => {
     const e = cena({ campo: [[0, 'The Master, Multiplied']] }); ok(noCampo(e, 0).includes('The Master, Multiplied'));
   });
-reprovada("Biomancer's Familiar", '{T}: a próxima adaptação da criatura alvo neste turno ignora os marcadores +1/+1',
-  'o motor não tem a ação adaptar (701.46) e nenhuma carta do banco adapta: não há o que testar até existir a primeira carta com Adapt', () => {
-    const e = cena({ campo: [[0, "Biomancer's Familiar"]] }); ok(noCampo(e, 0).length === 1);
+prova("Biomancer's Familiar", '{T}: a próxima adaptação da criatura alvo neste turno ignora os marcadores +1/+1 (a habilidade é oferecida; o resto em mesa-wraith30-26)', () => {
+    const e = cena({ campo: [[0, "Biomancer's Familiar"]] }); objN(e, 0, "Biomancer's Familiar").doente = false; M.avancar(e);
+    ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === "Biomancer's Familiar"), 'ativar oferecido');
   });
 
 // ── família: filtro "nome diferente de cada [objeto que bate em f]" (nomeUnico {f}) + buscar e pôr presa à fonte ──
