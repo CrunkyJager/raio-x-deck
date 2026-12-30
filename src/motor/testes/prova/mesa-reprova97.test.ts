@@ -21,7 +21,7 @@ prova(MS, 'duas Masamunes na mesma criatura: a criatura tem duas instâncias →
   emblema(e, 0); const v0 = vida(e, 0), v1 = vida(e, 1); destroi(e, objN(e, 0, 'Hill Giant')); M.avancar(e); resolveTudo(e);
   igual([vida(e, 0), vida(e, 1)], [v0 + 3, v1 - 3], 'três vezes');
 });
-reprovada(MS, 'a própria equipada morre: ainda dobra o emblema (a habilidade vale na hora em que ela morre, 603.10a)', 'a condição se objBate equipada é lida depois da morte (o equipamento já se soltou): o emblema dispara uma vez só (41/39 em vez de 42/38); falta olhar para trás (LKI) no dobraGatilho de emblemas', () => {
+prova(MS, 'a própria equipada morre: ainda dobra o emblema (a habilidade vale na hora em que ela morre, 603.10a)', () => {
   const e = cena({ campo: [[0, MS], [0, 'Grizzly Bears']] }); prende(e, MS, 'Grizzly Bears'); emblema(e, 0);
   const v0 = vida(e, 0), v1 = vida(e, 1); destroi(e, objN(e, 0, 'Grizzly Bears')); M.avancar(e); resolveTudo(e);
   igual([vida(e, 0), vida(e, 1)], [v0 + 2, v1 - 2], 'duas vezes');

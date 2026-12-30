@@ -270,7 +270,10 @@ M.condicao = (e, se, ctx) => {
   if (se.esteEm) { const E = e.objs[ctx.este]; if (!E || !se.esteEm.includes(E.zona)) return false; }   // "as long as this is in your graveyard" (Anger, Wonder)
   if (se.objBate) {                                                 // o objeto (este, doEvento, equipada, criadas, alvo) bate no filtro? nao: o contrário
     // doEvento que saiu do campo: como estava ao sair (LKI, 603.10a — "criatura sem voar morre" olha o marcador que ela tinha)
-    const lki = se.objBate.em === 'doEvento' && ctx.ev && ctx.ev.snap && ctx.ev.de === 'campo' ? [ctx.ev.snap] : M.antesDe(ctx, se.objBate.em, e);
+    // a própria equipada saiu do campo: como estava (The Masamune, 603.10a)
+    const sn = ctx.ev && ctx.ev.de === 'campo' ? ctx.ev.snap : null, F0 = sn && se.objBate.em === 'equipada' ? e.objs[ctx.este] : null;
+    const lki = se.objBate.em === 'doEvento' && sn ? [sn]
+      : F0 && F0.anexo && F0.anexo.id === sn.id && F0.anexo.ts === sn.ts ? [sn] : M.antesDe(ctx, se.objBate.em, e);
     const naPilha = se.objBate.em === 'doEvento' && ctx.ev && (ctx.ev.ev === 'conjura' || ctx.ev.ev === 'copia');   // a mágica conjurada está na pilha (Boromir, Warden)
     const b = (lki || M.objsDe(e, { em: se.objBate.em, ...(naPilha ? { de: 'pilha' } : {}) }, ctx)).some((o: Obj) => M.bate(e, o, se.objBate.f || {}, ctx));
     if (b === !!se.objBate.nao) return false;
