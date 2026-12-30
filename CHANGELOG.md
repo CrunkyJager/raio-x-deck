@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.376.0 — 30/12/2026 · Sunburst dado por outra carta, "if you do" com marcador, pague {X} da diferença, emblema que dobra gatilho
+- Lux Artillery: a criatura artefato conjurada entra com sunburst (conta as cores pagas); duas Lux somam (702.44b).
+- "If you/a player does" com marcador opcional conta o marcador posto ou tirado, não o "sim" (Orzhov Advokist, Ingenious Prodigy).
+- "Pay {X}, where X is the difference" e busca usada depois na mesma resolução (Transmute Artifact); mana restrita a habilidades entra no teto do X (Boommobile, The Enigma Jewel).
+- Masamune dobra gatilho também com emblema; Chocobo Camp dá o marcador só à próxima mágica de Pássaro; Vexing Puzzlebox e Drowner of Truth com caso virado.
+- Cartas provadas em jogo: 5381/5427 (99,2%). Decks da Mesa 719/719. Vitest verde (19527), erros 0.
+
 ## v0.375.0 — 30/12/2026 · Embaralhar só se procurou no grimório, adaptar, entrar sob controle do oponente, gatilho que não sacrifica ficha
 - "If you search your library this way, shuffle": achando a carta só no cemitério o grimório não é embaralhado (Grand Master of Flowers, Raven Clan War-Axe, Finale of Devastation, Sanctum of All, Elspeth, Undaunted Hero, Invasion of Arcavios e Invasion of Ikoria).
 - Adaptar (CR 701.46) e "a próxima adaptação como se sem marcadores" (Biomancer's Familiar).
