@@ -136,7 +136,7 @@ const flayer = () => {
 prova(FL, 'ao conjurar: ganha a criatura alvo até o fim do turno, desvira, base 10/10 com atropelar e pressa', () => {
   const e = flayer(); const u = objN(e, 0, 'Grizzly Bears'); ok(u, 'Urso é meu'); ok(!u.virada, 'desvirado');
   igual([M.poder(e, u), M.resistencia(e, u)], [10, 10]); ok(M.temKw(e, u, 'atropelar') && M.temKw(e, u, 'pressa'), 'atropelar e pressa');
-  ok(noCampo(e, 0).includes(FL), 'o Flayer também entra');   // o aniquilador 2 dado ao Urso está na falta
+  ok(noCampo(e, 0).includes(FL), 'o Flayer também entra'); ok(M.temKw(e, u, 'aniquilador'), 'aniquilador 2 dado ao Urso');
 });
 prova(FL, 'no fim do turno o Urso volta ao dono, 2/2 sem as habilidades', () => {
   const e = flayer(); andaAte(e, 'limpeza'); M.avancar(e); const u = objN(e, 1, 'Grizzly Bears'); ok(u, 'voltou');

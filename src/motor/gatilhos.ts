@@ -345,8 +345,8 @@ M.evento = (e, ev) => { if (ev.ev === 'conjura' && ev.x === undefined && e.objs[
   }
   if (ev.ev === 'ataca' && e.objs[ev.id]) {   // miríade (702.116a): um gatilho por instância
     const F = e.objs[ev.id];
-    for (const x of M.kwDe(e, F)) if (GAT_ATACA[x.k]) e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: x.k, g: GAT_ATACA[x.k],
-      n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } });
+    for (const x of M.kwDe(e, F)) { const g = GAT_ATACA[x.k] || M.kwAtacaGat(x); if (g) e.pend.push({ fonte: F.id, ts: F.ts, ctrl: F.ctrl, k: x.k, g,
+      n: F.n, face: F.face ?? null, ficha: F.ficha || null, lki: M.lkiDe(e, F), ev: { ...ev } }); }   // aniquilador: gatilhos-kw.ts
   }
   // pós-vida N (CR 702.135a): "quando vai do campo para o cemitério, crie N Espíritos 1/1 brancos e pretos voadores";
   // a palavra-chave é lida como estava no campo (603.10a: snap); quem controla o gatilho = quem a controlava

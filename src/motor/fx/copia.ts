@@ -37,7 +37,8 @@ M.comExceto = (base: Dado, x: any, meu?: Dado) => {
   if (x.ptCopia) r.pt = [...x.ptCopia]; if (x.soCores !== undefined) r.cores = x.soCores;   // "except it's a 4/4 black Zombie" (Lazotep Convert)
   if (meu && x.mantemNome) r.n = meu.n;
   if (meu && x.mantemHabil === true) for (const k of ['kw', 'est', 'atv', 'gat']) r[k] = soma(r[k], meu[k]);
-  if (meu && x.mantemHabil === 'esta') r.atv = soma(r.atv, (meu.atv || []).filter(ehCopia));
+  if (meu && x.mantemHabil === 'esta') {   // "it has this ability": a ativada (Thespian's Stage) ou o gatilho (Court of Vantress) que copia
+    r.atv = soma(r.atv, (meu.atv || []).filter(ehCopia)); r.gat = soma(r.gat, (meu.gat || []).filter(ehCopia)); }
   for (const k of ['tipos', 'sub', 'super', 'kw', 'atv', 'gat', 'pt']) if (r[k] === undefined) delete r[k];
   return r;
 };

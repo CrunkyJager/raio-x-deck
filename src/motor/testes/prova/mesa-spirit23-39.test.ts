@@ -66,7 +66,7 @@ prova(CV, 'entra: você vira monarca; na manutenção sendo monarca, cria ficha 
   meuProximo(e, 'compra', ou(sim, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Sol Ring') : -1));
   resolveTudo(e, sim); igual(fichas(e, 0, 'Sol Ring').length, 1, 'cópia do Sol Ring');
 });
-prova(CV, 'controle: sem ser monarca não cria a ficha cópia (a outra parte está na falta)', () => {
+prova(CV, 'controle: sem ser monarca não cria a ficha cópia (vira cópia: mesa-wraith30-22)', () => {
   const e = cena({ campo: [[0, CV], [0, 'Sol Ring']] }); e.monarca = 1;
   meuProximo(e, 'compra', ou(sim, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Sol Ring') : -1));
   resolveTudo(e, sim); igual(fichas(e, 0, 'Sol Ring').length, 0);

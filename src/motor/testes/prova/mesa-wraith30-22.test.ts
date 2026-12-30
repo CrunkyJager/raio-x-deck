@@ -1,7 +1,9 @@
 // src/motor/testes/prova/mesa-wraith30-22.test.ts — WRAITHSEER nuvem 30/12: cartas com "falta", conserto pela causa.
 // Família 1 (cópias e conjurar de graça): op jogar com copias N (707.12: "copy that card three times"), Mnemonic Deluge.
+// Família 2 (controle e entrada): aniquilador N vira palavra-chave (702.86a, gatilhos-kw.ts M.kwAtacaGat), pode ser dada: Flayer of Loyalties.
+//   mantemHabil 'esta' guarda também o GATILHO que copia (fx/copia.ts M.comExceto): Court of Vantress. Xantcha: reprovada.
 // O esperado vem do texto Oracle (Scryfall).
-import { prova, reprovada, cena as cenaBase, M, ok, igual, resolveTudo, naZona, terrenos, conj, objN } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, resolveTudo, naZona, noCampo, terrenos, conj, objN, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
 const joga = (e: any, n: string, f = (_p: any) => -1) => { e.perg = null!; M.avancar(e); conj(e, n); resolveTudo(e, f); };
@@ -64,4 +66,43 @@ prova(RO, 'Oracle: a fonte é do OPONENTE — ele exila ao acaso da mão dele; t
   const e = comRona([]); e.por(1, 'Forest', { zona: 'mao' });
   boltDele(e, naRona(e)); igual(objN(e, 0, RO)?.dano, 3, 'a Rona levou 3');
   ok(!e.jogs[1].zonas.mao.some((i: number) => e.objs[i].n === 'Forest'), 'a mão dele perdeu a Forest'); ok(e.campo.some((i: number) => e.objs[i].n === 'Forest' && e.objs[i].ctrl === 0), 'a Forest dele está no campo sob o meu controle');
+});
+
+// ───────── Família 2: controle e entrada
+const FL = 'Flayer of Loyalties';
+const sacrifica = (p: any) => p.tipo === 'sacrificar' ? p.ops.findIndex((o: any) => o.a === 'sacrificar') : -1;
+prova(FL, 'regra: aniquilador N como palavra-chave dada até o fim do turno (modificar kw) dispara ao atacar: o defensor sacrifica N', () => {
+  const e = cena({ campo: [[0, GB], [1, 'Forest'], [1, 'Sol Ring'], [1, 'Mind Stone']] }); const u = objN(e, 0, GB); u.doente = false;
+  M.executar(e, { op: 'modificar', em: 'este', kw: [{ k: 'aniquilador', n: 2 }], dura: 'fimDoTurno' } as any, { voce: 0, este: u.id, alvos: [], ilegal: {}, lki: {} } as any, (() => 0) as any);
+  ok(M.temKw(e, u, 'aniquilador'), 'o Urso tem aniquilador'); ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar'); andaAte(e, 'principal2', sacrifica);
+  igual(noCampo(e, 1).length, 1, 'o defensor sacrificou duas');
+});
+prova(FL, 'Oracle: ao conjurar, ganha o Urso até o fim do turno com aniquilador 2; o Urso ataca e o dono dele sacrifica duas permanentes', () => {
+  const e = cena({ campo: [...terrenos(10, 0, 'Wastes'), [1, GB], [1, 'Forest'], [1, 'Sol Ring'], [1, 'Mind Stone']], mao: [[0, FL]] });
+  M.avancar(e); conj(e, FL); resolveTudo(e, pega(e, GB)); const u = objN(e, 0, GB); ok(u && M.temKw(e, u, 'aniquilador'), 'Urso meu, com aniquilador');
+  ate(e, 'atacar'); atacaCom(e, u); fecha(e, 'atacar'); andaAte(e, 'principal2', sacrifica);
+  igual(noCampo(e, 1).length, 1, 'o oponente ficou com uma permanente (sacrificou duas; o Urso está comigo)');
+  andaAte(e, 'limpeza'); M.avancar(e); const v = objN(e, 1, GB); ok(v && !M.temKw(e, v, 'aniquilador'), 'no fim do turno volta ao dono, sem aniquilador');
+});
+
+const CV = 'Court of Vantress';
+const meuProximo = (e: any, f = (_p: any) => -1) => { andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'turno do oponente'); andaAte(e, 'compra'); andaAte(e, 'manutencao', f); igual(e.turno.ativo, 0, 'meu turno'); andaAte(e, 'compra', f); };
+const alvoCV = (e: any, n: string) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n) : sim(p);
+prova(CV, "regra: cópia com mantemHabil 'esta' guarda o gatilho que copia (não só a ativada) e nada mais da original", () => {
+  const meu = M.carta(CV), r = M.comExceto(M.carta('Sol Ring'), { mantemHabil: 'esta' }, meu);
+  igual(r.n, 'Sol Ring', 'nome copiado'); igual((r.gat || []).length, 1, 'só o gatilho da manutenção (o de virar monarca não)'); igual(r.gat[0].passo, 'manutencao');
+});
+prova(CV, 'Oracle: sem ser monarca, na manutenção vira cópia do Sol Ring mantendo a habilidade; na próxima vira cópia da Mind Stone', () => {
+  const e = cena({ campo: [[0, CV], [0, 'Sol Ring'], [0, 'Mind Stone']] }); e.monarca = 1; const c = objN(e, 0, CV);
+  meuProximo(e, alvoCV(e, 'Sol Ring')); resolveTudo(e, sim);
+  igual(M.dadoDe(e, c).n, 'Sol Ring', 'o Court virou Sol Ring'); ok(M.dadoDe(e, c).tipos.includes('Artifact') && !M.dadoDe(e, c).tipos.includes('Enchantment'), 'artefato, não encantamento');
+  igual(fichas0(e), 0, 'sem ficha (não é monarca)'); e.monarca = 1;
+  meuProximo(e, alvoCV(e, 'Mind Stone')); resolveTudo(e, sim); igual(M.dadoDe(e, c).n, 'Mind Stone', 'a habilidade ficou: agora é Mind Stone');
+});
+const fichas0 = (e: any) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 0).length;
+
+const XA = 'Xantcha, Sleeper Agent';
+reprovada(XA, 'Oracle: entra sob o controle de um oponente à minha escolha (substituição, não gatilho); qualquer jogador ativa {3}',
+  'faltam três peças: substituição de controlador na entrada (614.12/110.2a), naoPodeAtacar contra planeswalker do dono e ativação por qualquer jogador (602.1b); fica para uma rodada própria', () => {
+  const e = cena({ campo: terrenos(3), mao: [[0, XA]] }); joga(e, XA); ok(objN(e, 1, XA), 'entrou direto com o oponente');
 });
