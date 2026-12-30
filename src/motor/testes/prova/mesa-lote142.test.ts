@@ -423,3 +423,56 @@ prova('Coral Atoll', '{T}: {C}{U} — dois manas de uma vez (paga Mind Stone {2}
   const f = cena({ campo: [[0, CA], ...T(1, WA)], mao: [[0, 'Divination'], A] }); ok(podeConjurar(f, 'Divination'), '{C}{U}+{C} = {2}{U}'); const g = cena({ campo: [[0, CA, { virada: true }]], mao: [[0, 'Mind Stone'], A] }); ok(!podeConjurar(g, 'Mind Stone'), 'virado');
   const h = cena({ campo: [[0, CA]], mao: [[0, BO], A] }); ok(!podeConjurar(h, BO), 'não dá {R}');
 });
+
+// ───────── Treetop Village: terreno; entra virado; {T}: {G}; {1}{G}: até o fim do turno vira Macaco verde 3/3 com atropelar (continua terreno).
+const TV = 'Treetop Village';
+prova('Treetop Village', 'terreno que entra virado; {T}: {G} (paga Llanowar Elves, não paga {U}); virado não produz', () => {
+  const e = cena({ mao: [[0, TV], A] }); jogaTerreno(e, TV); ok(virado(e, TV), 'entra virado'); ok(tem(e, objN(e, 0, TV), 'Land') && !tem(e, objN(e, 0, TV), 'Creature'), 'só terreno');
+  const f = cena({ campo: [[0, TV]], mao: [[0, LE], A] }); ok(podeConjurar(f, LE), '{G}'); const g = cena({ campo: [[0, TV]], mao: [[0, 'Ponder'], A] }); ok(!podeConjurar(g, 'Ponder'), 'não é {U}'); const h = cena({ campo: [[0, TV, { virada: true }]], mao: [[0, LE], A] }); ok(!podeConjurar(h, LE), 'virado');
+});
+prova('Treetop Village', '{1}{G}: vira Macaco verde 3/3 com atropelar, continua terreno; volta ao fim do turno; sem {G} fora dele (ele virado) não anima', () => {
+  const e = cena({ campo: [[0, TV], [0, FO], [0, WA]], mao: [A] }); const o = objN(e, 0, TV); animaTerra(e, TV); ok(tem(e, o, 'Creature') && tem(e, o, 'Land') && tem(e, o, 'Ape'), 'Macaco e terreno'); igual(pt(e, o), [3, 3]); ok(kw(e, o, 'atropelar'), 'atropelar'); ok(cor(e, o).includes('G') && !cor(e, o).includes('R'), 'verde');
+  andaAte(e, 'manutencao'); ok(!tem(e, o, 'Creature'), 'volta a ser só terreno');
+  const f = cena({ campo: [[0, TV, { virada: true }], [0, WA], [0, WA]], mao: [A] }); ok(semOferta(f, TV), 'sem {G}'); const g = cena({ campo: [[0, TV], [0, WA]], mao: [A] }); ok(!semOferta(g, TV), 'ele mesmo paga o {G} (e fica virado)');
+});
+prova('Treetop Village', 'o Macaco ataca (3) e atropela: bloqueado por Urso 2/2, 1 de dano passa ao jogador', () => {
+  const e = cena({ campo: [[0, TV], [0, FO], [0, WA], [1, GB]], mao: [A] }); forte(e); animaTerra(e, TV); ate(e, 'atacar'); atacaCom(e, objN(e, 0, TV)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1);
+  igual(vida(e, 1), 39, '3 - 2 = 1 atropela'); ok(!noCampo(e, 1).includes(GB), 'o Urso morreu');
+  const f = cena({ campo: [[0, TV], [0, FO], [0, WA]], mao: [A] }); forte(f); animaTerra(f, TV); ate(f, 'atacar'); atacaCom(f, objN(f, 0, TV)); fecha(f, 'atacar'); andaAte(f, 'principal2', semBloqueio()); igual(vida(f, 1), 37, 'sem bloqueio: 3');
+});
+
+// ───────── Leafkin Druid: {1}{G} 0/3 Elemental Druida; {T}: adicione {G}; se você controla quatro ou mais criaturas, adicione {G}{G}.
+const LD = 'Leafkin Druid';
+prova('Leafkin Druid', 'é uma criatura Elemental Druida 0/3 verde de {1}{G}; custo: com dois terrenos conjura, com um não', () => {
+  const e = cena({ campo: [[0, LD]], mao: [A] }); const o = objN(e, 0, LD); ok(tem(e, o, 'Creature') && tem(e, o, 'Elemental') && tem(e, o, 'Druid'), 'tipos'); igual(pt(e, o), [0, 3]); ok(cor(e, o).includes('G'));
+  const f = cena({ campo: [[0, FO], [0, WA]], mao: [[0, LD], A] }); ok(podeConjurar(f, LD), '{1}{G}'); joga(f, LD); ok(noCampo(f, 0).includes(LD)); const g = cena({ campo: [[0, FO]], mao: [[0, LD], A] }); ok(!podeConjurar(g, LD), 'um terreno só'); const h = cena({ campo: [...T(2, WA)], mao: [[0, LD], A] }); ok(!podeConjurar(h, LD), 'sem {G}');
+});
+prova('Leafkin Druid', '{T}: {G} com menos de quatro criaturas: um só mana (Urso {1}{G} NÃO sai sozinho; Llanowar {G} sai)', () => {
+  const e = cena({ campo: [[0, LD]], mao: [[0, GB], A] }); ok(!podeConjurar(e, GB), 'só {G}'); const f = cena({ campo: [[0, LD]], mao: [[0, LE], A] }); ok(podeConjurar(f, LE), '{G} paga Llanowar');
+  const g = cena({ campo: [[0, LD], [0, HG], [0, GB]], mao: [[0, GB], A] }); ok(!podeConjurar(g, GB), 'três criaturas: ainda um mana');
+});
+prova('Leafkin Druid', '{T}: com quatro ou mais criaturas adiciona {G}{G} (Urso {1}{G} sai só com ele); com a quarta no meio da contagem não antes', () => {
+  const e = cena({ campo: [[0, LD], [0, HG], [0, GB], [0, GB]], mao: [[0, GB], A] }); ok(podeConjurar(e, GB), 'quatro criaturas: {G}{G}'); joga(e, GB); igual(noCampo(e, 0).filter(n => n === GB).length, 3);
+  const f = cena({ campo: [[0, LD], [0, HG], [0, GB], [1, GB], [1, GB]], mao: [[0, GB], A] }); ok(!podeConjurar(f, GB), 'criaturas do oponente não contam');
+  const g = cena({ campo: [[0, LD], [0, HG], [0, GB], [0, LE], [0, WA]], mao: [[0, HG], A] }); ok(!podeConjurar(g, HG), 'GG não paga {3}{R}');
+});
+prova('Leafkin Druid', 'a habilidade de mana exige virar: Druida virada não produz; ficha conta como criatura para o limite de quatro', () => {
+  const e = cena({ campo: [[0, LD, { virada: true }]], mao: [[0, LE], A] }); ok(!podeConjurar(e, LE), 'virada');
+  const k = cena({ campo: [pw(EK, 4), [0, LD], [0, GB], [0, GB]], mao: [[0, GB], A] }); ok(!podeConjurar(k, GB), 'três criaturas: não'); usaPW(k, EK, 0); igual(fichas(k).length, 1); ok(podeConjurar(k, GB), 'a ficha Soldado é a quarta criatura');
+  const f = cena({ campo: [[0, LD], [0, GB], [0, GB]], mao: [[0, GB], A] }); ok(!podeConjurar(f, GB), 'três criaturas não bastam');
+});
+
+// ───────── Typhoid Rats: {B} 1/1 Rato com toque mortal.
+const TR = 'Typhoid Rats';
+prova('Typhoid Rats', 'é um Rato preto 1/1 de {B} com toque mortal (sem outras palavras-chave)', () => {
+  const e = cena({ campo: [[0, TR]], mao: [A] }); const o = objN(e, 0, TR); ok(tem(e, o, 'Creature') && tem(e, o, 'Rat'), 'Rato'); igual(pt(e, o), [1, 1]); ok(kw(e, o, 'toqueMortifero'), 'toque mortal'); ok(!kw(e, o, 'voar') && !kw(e, o, 'vigilancia'), 'só toque mortal'); ok(cor(e, o).includes('B'));
+  const f = cena({ campo: [[0, SW]], mao: [[0, TR], A] }); ok(podeConjurar(f, TR), '{B}'); joga(f, TR); ok(noCampo(f, 0).includes(TR)); const g = cena({ campo: [[0, FO]], mao: [[0, TR], A] }); ok(!podeConjurar(g, TR), 'sem {B}');
+});
+prova('Typhoid Rats', 'bloqueando o Gigante 3/3 do oponente: o Rato (1 de dano) mata por toque mortífero e morre', () => {
+  const e = cena({ campo: [[0, TR], [1, HG]], mao: [A], passo: 'final' }); andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); e.perg = null; M.avancar(e); ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === HG && o.jog === 0); fecha(e, 'atacar');
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1); ok(!noCampo(e, 1).includes(HG), 'o Gigante morreu'); ok(!noCampo(e, 0).includes(TR), 'o Rato morreu'); igual(vida(e, 0), 40, 'nenhum dano em mim');
+});
+prova('Typhoid Rats', 'atacando: um Gigante bloqueia o Rato e morre (toque mortal); sem bloqueio o Rato bate 1', () => {
+  const e = cena({ campo: [[0, TR], [1, HG]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, TR)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1); ok(!noCampo(e, 1).includes(HG), 'Gigante morreu'); ok(!noCampo(e, 0).includes(TR), 'Rato morreu');
+  const f = cena({ campo: [[0, TR]], mao: [A] }); ataca(f, [TR]); igual(vida(f, 1), 39, 'sem bloqueio: 1');
+});
