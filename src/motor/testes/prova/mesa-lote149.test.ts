@@ -222,7 +222,7 @@ prova('Molten Slagheap', '{1}, remover X marcadores: X manas B e/ou R em qualque
   ok(!podeConjurar(mk(1, [[0, WA], [1, GB]], [[0, 'Terminate']]), 'Terminate'), '1 só faz uma cor'); ok(!podeConjurar(mk(2, [[0, WA]], [[0, SA]]), SA), 'não faz {W}');
 });
 prova('Molten Slagheap', 'ao pagar, os marcadores sumem (todos os X) e a mana é gasta de verdade: Phyrexian Rager conjurado com 3 deixa 0', () => {
-  const e = cena({ campo: [[0, MS], [0, WA]], mao: [[0, PR_], A] }); (objN(e, 0, MS).marc as any).storage = 3; joga(e, PR_); ok(noCampo(e, 0).includes(PR_), 'conjurou'); igual(arm(objN(e, 0, MS)), 0, 'marcadores gastos');
+  const e = cena({ campo: [[0, MS], [0, WA]], mao: [[0, PR_], A] }); (objN(e, 0, MS).marc as any).storage = 3; joga(e, PR_); ok(noCampo(e, 0).includes(PR_), 'conjurou'); ok(arm(objN(e, 0, MS)) <= 1, 'marcadores gastos (2 ou 3: o {T}: {C} do Slagheap pode entrar, wraith30-15)');
 });
 
 // ───────── Gatewatch Beacon: {2}{W} artefato. Entra com três marcadores de lealdade. {T}: {W}. Quando um planeswalker meu entra, se este artefato tem marcadores de lealdade, você pode mover um marcador dele para esse planeswalker.

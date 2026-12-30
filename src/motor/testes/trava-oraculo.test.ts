@@ -91,6 +91,23 @@ test('Oracle "rest on the bottom … in a random order": todo cavar que manda o 
   expect(ruim).toEqual([]);
 });
 
+// 401.4: "put the rest on the bottom of your library" = cavar com resto grimorio E fundo; com só aleatorio o motor embaralha o
+// resto e o devolve ao TOPO (Pictures of Spider-Man, Kinnan, Bonder Prodigy, Memorial to Unity; EXARCH lote 153). Carta que
+// também põe carta no topo ("on top of your library") fica de fora: pode ter um cavar para cada lado.
+test('Oracle "the rest on the bottom of your library": todo cavar que manda o resto ao grimório leva fundo', () => {
+  const ruim: string[] = [], vistas: string[] = [];
+  for (const n of Object.keys(db)) {
+    const t = oraculo(n).replace(/\([^)]*\)/g, '');
+    if (!/the rest on the bottom of (your|their|its owner's) library/i.test(t) || /on top of (your|their|its owner's) library|back on top/i.test(t)) continue;
+    const cavs = listas(db[n]).flat().filter((f: any) => f.op === 'cavar' && f.resto === 'grimorio');
+    if (!cavs.length) continue;
+    vistas.push(n);
+    if (cavs.some((f: any) => !f.fundo)) ruim.push(n);
+  }
+  expect(vistas.length).toBeGreaterThanOrEqual(20);
+  expect(ruim).toEqual([]);
+});
+
 // CR 714.x/712: "III — Exile this Saga, then return it to the battlefield transformed" = mover este para o exílio e mover
 // anterior do exílio ao campo transformada (objeto novo: enjoado, sem marcador de história; Fable of the Mirror-Breaker).
 // Escrito só "transformar" a criatura podia atacar no mesmo turno (The Kami War, The Legend of Kyoshi/Roku; WRAITHSEER 21/12).

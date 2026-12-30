@@ -487,7 +487,7 @@ prova('Calciform Pools', 'os marcadores se acumulam turno a turno (2 marcadores 
 });
 prova('Calciform Pools', '{1}, remova X marcadores: adiciona X de {W} e/ou {U}: com 2 marcadores paga {W}{U} (Unbender Tine {2}{W}{U} com 3 Wastes extra)', () => {
   const com = (n: number, mais: number) => cena({ campo: [[0, CP, { obj: { marc: { storage: n } } }], ...T(mais, WA)], mao: [[0, OT], A] });
-  ok(podeConjurar(com(2, 3), OT), '2 marcadores + 3 Wastes (1 paga a habilidade, 2 genéricos)'); ok(!podeConjurar(com(1, 4), OT), '1 marcador: só uma cor'); ok(!podeConjurar(com(0, 4), OT), 'sem marcador: só {C}'); ok(!podeConjurar(com(2, 2), OT), 'faltou mana para pagar o {1}');
+  ok(podeConjurar(com(2, 3), OT), '2 marcadores + 3 Wastes (1 paga a habilidade, 2 genéricos)'); ok(!podeConjurar(com(1, 4), OT), '1 marcador: só uma cor'); ok(!podeConjurar(com(0, 4), OT), 'sem marcador: só {C}'); ok(podeConjurar(com(2, 2), OT), 'o {T}: {C} das Pools entra no lugar do 3º Wastes (wraith30-15)'); ok(!podeConjurar(com(2, 1), OT), 'faltou mana para pagar o {1}');
 });
 prova('Calciform Pools', 'com 2 marcadores: pago {W}{W} ou {U}{U} também ("qualquer combinação"): Swords + Swords ou Brainstorm + Brainstorm; nunca {R}', () => {
   const com = (n: number, m: any[]) => cena({ campo: [[0, CP, { obj: { marc: { storage: n } } }], [0, WA], [1, GB]], mao: [...m, A] });

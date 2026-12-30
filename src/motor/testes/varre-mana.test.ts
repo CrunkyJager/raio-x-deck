@@ -133,10 +133,11 @@ test('regra: depletion (Peat Bog): tira o último marcador e sacrifica', () => {
 test('regra: custo de mana + tirar marcadores da própria fonte (depósito) entra no plano; tira só o que precisa', () => {
   const e = cena({ campo: [[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }], [0, 'Wastes']], mao: [[0, 'Thalia, Guardian of Thraben'], [0, 'Ornithopter']] });
   joga(e, 'Thalia, Guardian of Thraben'); expect(noCampo(e, 0)).toContain('Thalia, Guardian of Thraben');
-  expect(objN(e, 0, 'Calciform Pools').marc.storage).toBe(1); expect(objN(e, 0, 'Calciform Pools').virada).toBeFalsy();   // não vira (o custo é {1} e os marcadores)
-  // controle: com 1 marcador o {1} come o Wastes e sobra 1 mana; sem fonte para o {1}, nada
-  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 1 } } }], [0, 'Wastes']], 'Thalia, Guardian of Thraben')).toBe(false);
-  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], 'Thalia, Guardian of Thraben')).toBe(false);
+  expect(objN(e, 0, 'Calciform Pools').marc.storage).toBeGreaterThanOrEqual(1);   // tira só o que precisa (1 ou 2: o {T}: {C} da Pools pode pagar o {1}, 602.2b)
+  // controle: com 1 marcador + Wastes paga (o {T}: {C} da Pools soma, 602.2b); sozinha com 3 paga (o {T}: {C} dela paga o {1}), com 1 não
+  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 1 } } }], [0, 'Wastes']], 'Thalia, Guardian of Thraben')).toBe(true);   // {C} da Pools + Wastes: {1} da habilidade + {1} da Thalia
+  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 3 } } }]], 'Thalia, Guardian of Thraben')).toBe(true);   // sozinha: {T}: {C} paga o {1} (wraith30-15)
+  expect(pode([[0, 'Calciform Pools', { obj: { marc: { storage: 1 } } }]], 'Thalia, Guardian of Thraben')).toBe(false);
 });
 test('Calciform Pools, Dreadship Reef, Fungal Reaches, Molten Slagheap, Saltcrusted Steppe: 3 marcadores + Wastes pagam as duas cores', () => {
   const duas: Record<string, string> = { 'Calciform Pools': 'WU', 'Dreadship Reef': 'UB', 'Fungal Reaches': 'RG', 'Molten Slagheap': 'BR', 'Saltcrusted Steppe': 'GW' };
