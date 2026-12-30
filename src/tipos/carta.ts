@@ -2522,6 +2522,10 @@ export interface RxAtv {
    */
   xMin?: number;
   /**
+  /**
+   * habilidade ativada: "Any player may activate this ability" (602.2): qualquer jogador com prioridade ativa e paga; quem ativa é o controlador da habilidade ('voce' no efeito); o controlador da permanente é quem:'controlador' com em:'este' (Xantcha, Sleeper Agent; pilha/prioridade.ts)
+   */
+  qualquerJogador?: true;
    * "This ability costs {1} less to activate for each …": tira N do genérico desta habilidade (CR 601.2f/602.2b; Voldaren Estate, Otawara)
    */
   reduz?: RxQtd;
@@ -3221,6 +3225,10 @@ export interface RxSubst {
      * o evento não acontece (não pode ser anulada)
      */
     impedir?: boolean;
+    /**
+     * ev entra, quem este: "enters under the control of an opponent of your choice" (614.12/110.2a) — quem a poria escolhe o oponente e ela já entra sob o controle dele (entrada.ts M.ctrlNaEntrada; Xantcha, Sleeper Agent)
+     */
+    ctrl?: 'oponenteEscolhido';
     /**
      * cria também esta ficha (Peregrin Took)
      */

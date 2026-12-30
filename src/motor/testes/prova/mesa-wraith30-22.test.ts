@@ -1,7 +1,7 @@
 // src/motor/testes/prova/mesa-wraith30-22.test.ts — WRAITHSEER nuvem 30/12: cartas com "falta", conserto pela causa.
 // Família 1 (cópias e conjurar de graça): op jogar com copias N (707.12: "copy that card three times"), Mnemonic Deluge.
 // Família 2 (controle e entrada): aniquilador N vira palavra-chave (702.86a, gatilhos-kw.ts M.kwAtacaGat), pode ser dada: Flayer of Loyalties.
-//   mantemHabil 'esta' guarda também o GATILHO que copia (fx/copia.ts M.comExceto): Court of Vantress. Xantcha: reprovada.
+//   mantemHabil 'esta' guarda também o GATILHO que copia (fx/copia.ts M.comExceto): Court of Vantress. Xantcha: provada em mesa-wraith30-26.
 // O esperado vem do texto Oracle (Scryfall).
 import { prova, reprovada, cena as cenaBase, M, ok, igual, resolveTudo, naZona, noCampo, terrenos, conj, objN, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
@@ -102,7 +102,7 @@ prova(CV, 'Oracle: sem ser monarca, na manutenção vira cópia do Sol Ring mant
 const fichas0 = (e: any) => e.campo.filter((i: number) => e.objs[i].ficha && e.objs[i].ctrl === 0).length;
 
 const XA = 'Xantcha, Sleeper Agent';
-reprovada(XA, 'Oracle: entra sob o controle de um oponente à minha escolha (substituição, não gatilho); qualquer jogador ativa {3}',
-  'faltam três peças: substituição de controlador na entrada (614.12/110.2a), naoPodeAtacar contra planeswalker do dono e ativação por qualquer jogador (602.1b); fica para uma rodada própria', () => {
-  const e = cena({ campo: terrenos(3), mao: [[0, XA]] }); joga(e, XA); ok(objN(e, 1, XA), 'entrou direto com o oponente');
+prova(XA, 'Oracle: entra sob o controle de um oponente à minha escolha (substituição, não gatilho); o resto em mesa-wraith30-26', () => {
+  const e = cena({ campo: [[0, 'Swamp'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, XA]] }); joga(e, XA); ok(objN(e, 1, XA), 'entrou direto com o oponente');
+  igual(e.pilha.length, 0, 'sem gatilho');
 });
