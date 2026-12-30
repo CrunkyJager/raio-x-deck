@@ -48,3 +48,22 @@ test('Oracle "choose new targets for the copy": banco com copiar* novoAlvo', () 
   expect(vistas).toBeGreaterThanOrEqual(5);
   expect(ruim).toEqual([]);
 });
+
+// 115.1 / 109.1 (WRAITHSEER nuvem 30/12, família "any other target / another target que exclui a própria fonte"): numa
+// habilidade cujo primeiro alvo já vem com "another"/"other" ("deals 3 damage to any other target", "another target creature"),
+// o "outro" é em relação à FONTE (ou à criatura encantada, Pain for All; ou ao jogador do evento, The Lord of Pain), não a um
+// alvo anterior. O banco tem de dizer isso no alvo: exceto 'este'/'equipada'/'doEvento' ou f/ou com outro. Sem isso a própria
+// Batalha mirava a si mesma (Invasion of Ulgrotha, lote 158). "other target" depois de outro "target" no mesmo parágrafo
+// (Return to Dust, Comet Storm, Ral Zarek) é diferente do alvo anterior e fica de fora.
+test('Oracle "any other target"/"another target" sem alvo antes: o alvo do banco exclui a fonte', () => {
+  const re = /\b(any other|another|other) target/i, ruim: string[] = []; let vistas = 0;
+  const exclui = (y: any) => ['este', 'equipada', 'doEvento'].includes(y.exceto) || (y.f && typeof y.f === 'object' && y.f.outro) || (y.ou && y.ou.outro);
+  for (const n of Object.keys(db)) {
+    const ps = oraculo(n).replace(/\([^)]*\)/g, '').split('\n').filter(l => { const m = l.search(re); return m >= 0 && !/\btarget/i.test(l.slice(0, m)); });
+    if (!ps.length) continue;
+    vistas++;
+    if (!achar(db[n], y => Array.isArray(y.alvos) && y.alvos.some(exclui)).length && !(db[n] as any).falta) ruim.push(n);
+  }
+  expect(vistas).toBeGreaterThanOrEqual(60);
+  expect(ruim).toEqual([]);
+});

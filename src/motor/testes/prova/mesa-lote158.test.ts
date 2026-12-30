@@ -463,7 +463,7 @@ prova('Invasion of Ulgrotha', 'o alvo pode ser criatura (o Gigante 3/3 do oponen
   const f = cena({ campo: [[0, SW], ...T(4, WA), [1, SA]], mao: [[0, IU], A] }); joga(f, IU, alvoN(f, SA, 1)); ok(vivo(f, SA, 1)); igual(objN(f, 1, SA).dano, 3);
   const g = cena({ campo: [[0, SW], ...T(4, WA), [1, SA]], mao: [[0, IU], A] }); g.perg = null; M.avancar(g); conj(g, IU); ok(g.perg.tipo === 'alvo'); ok(g.perg.ops.some((o: any) => o.jog === 0) && g.perg.ops.some((o: any) => o.jog === 1), 'jogadores são alvos');
 });
-reprovada('Invasion of Ulgrotha', '"any OTHER target": a própria Batalha não pode ser o alvo dos 3 de dano', 'a lista de alvos do gatilho de entrada inclui a própria Invasion of Ulgrotha (alvo "qualquerAlvo" sem excluir a fonte)', () => {
+prova('Invasion of Ulgrotha', '"any OTHER target": a própria Batalha não pode ser o alvo dos 3 de dano', () => {
   const g = cena({ campo: [[0, SW], ...T(4, WA), [1, SA]], mao: [[0, IU], A] }); g.perg = null; M.avancar(g); conj(g, IU); ok(g.perg.tipo === 'alvo'); ok(!g.perg.ops.some((o: any) => o.o !== undefined && g.objs[o.o].n === IU), 'a Batalha não é alvo dela mesma');
 });
 prova('Invasion of Ulgrotha', 'dano de combate na Batalha tira defesa (Gigante 3 → 5 − 3 = 2; segue Batalha) e o oponente não leva o dano', () => {

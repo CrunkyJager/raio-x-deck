@@ -99,7 +99,7 @@ prova('Memorial to Unity', 'o resto das 5 cartas vai ao FUNDO do grimório em or
 
 prova('Kinnan, Bonder Prodigy', '{5}{G}{U}: olha as 5 de cima, põe uma criatura não Humana no campo e o resto vai ao FUNDO em ordem aleatória (a 6ª carta fica no topo)', () => {
   const e = cena({ campo: [[0, 'Kinnan, Bonder Prodigy'], ...T(3, FO), ...T(4, IS)], mao: [A] }); topo(e, BO, HG, FO, 'Divination', SA, 'Giant Growth'); const v = olha(e, HG); e.perg = null; M.avancar(e); ativa(e, 'Kinnan, Bonder Prodigy'); resolveTudo(e, v.f);
-  ok(noCampo(e, 0, HG), 'Hill Giant no campo'); const nomes = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); igual(nomes[nomes.length - 1], 'Giant Growth', 'a 6ª carta continua no topo'); igual(nomes.slice(0, 4).sort(), [BO, FO, 'Divination', SA].sort(), 'as 4 foram para o fundo');
+  ok(noCampo(e, 0).includes(HG), 'Hill Giant no campo'); const nomes = e.jogs[0].zonas.grimorio.map((i: number) => e.objs[i].n); igual(nomes[nomes.length - 1], 'Giant Growth', 'a 6ª carta continua no topo'); igual(nomes.slice(0, 4).sort(), [BO, FO, 'Divination', SA].sort(), 'as 4 foram para o fundo');
 });
 
 // ───────── Blighted Cataract: terreno; {T}: {C}; {5}{U}, {T}, sacrifique: compre duas cartas.
