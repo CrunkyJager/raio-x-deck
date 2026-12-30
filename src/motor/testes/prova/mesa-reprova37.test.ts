@@ -83,7 +83,7 @@ const passaTurnos = (e: any, n: number, alvoTurno?: number) => { const t = e.tur
     M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => ['passar', 'pronto', 'nenhum', 'nao'].includes(o.a)))); } };
 
 // ---------- Dragonfire Blade: equipar custa {1} a menos por cor da criatura alvo ----------
-reprovada('Dragonfire Blade', 'equipar custa {1} a menos por cor da criatura alvo (Urso verde: {3}; incolor: {4})', 'o JSON ainda tem "falta" no equipar mais barato por cor e o equipar sai sempre {4}', () => {
+prova('Dragonfire Blade', 'equipar custa {1} a menos por cor da criatura alvo (Urso verde: {3}; incolor: {4})', () => {
   const e = cena({ campo: [[0, 'Dragonfire Blade'], [0, URSO], ...terrenos(3, 0, 'Forest')] }); M.avancar(e);
   ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === 'Dragonfire Blade'), 'equipar oferecido com 3 terrenos para criatura de 1 cor');
 });
@@ -124,7 +124,7 @@ prova('Emrakul, the World Anew', 'permanente conjurada DE VERDADE neste turno é
 });
 
 // ---------- Volatile Stormdrake: habilidade real do Pyromancer x Bolt real ----------
-reprovada('Volatile Stormdrake', 'a habilidade do Pyromancer não mira o Stormdrake, mas o Bolt (mágica) conjurado da mão mira', 'a antimagia lista a zona mao e a mágica ainda está na mão ao escolher alvos: o Bolt de verdade não mira o Stormdrake', () => {
+prova('Volatile Stormdrake', 'a habilidade do Pyromancer não mira o Stormdrake, mas o Bolt (mágica) conjurado da mão mira', () => {
   const e = cena({ campo: [[0, 'Prodigal Pyromancer'], [1, 'Volatile Stormdrake'], ...terrenos(1, 0, 'Mountain')], mao: [[0, 'Lightning Bolt']] }); M.avancar(e);
   const vistos: string[][] = []; const grava = (p: any) => { if (p.tipo === 'alvo') vistos.push(p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return alvoJ(1)(p); };
   ativa(e, 'Prodigal Pyromancer', 0); resolveTudo(e, grava); M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, grava);

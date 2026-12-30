@@ -56,7 +56,10 @@ M.maiorMesmoNome = (e: Estado, os: Obj[]) => { const n: Record<string, number> =
 // f (filtro contra o OBJETO fonte, como na proteção): "hexproof from monocolored" (Dragonfire Blade: nCores 1) e "from activated
 // and triggered abilities" (Volatile Stormdrake: a fonte fora da pilha — mágica é a carta na pilha, habilidade é a permanente)
 M.antimagiaVale = (e: Estado, k: any, F?: Obj) => k.k === 'antimagia' && (!k.de || (!!F && M.protKwBate(k.de, M.dadoDe(e, F))))
-  && (!k.f || (!!F && M.bateSeguro(e, F, k.f, { voce: F.ctrl, este: F.id })));
+  && (!k.f || (!!F && M.bateSeguro(e, fonteNaPilha(e, F), k.f, { voce: F.ctrl, este: F.id })));
+// 601.2a: a mágica vai à pilha ANTES dos alvos (601.2c); o motor só a move no fim, então quem está sendo conjurado conta como na pilha
+const fonteNaPilha = (e: Estado, F: Obj): Obj =>
+  e.proc && e.proc.tp === 'conjurar' && e.proc.id === F.id && F.zona !== 'pilha' ? { ...F, zona: 'pilha' } as Obj : F;
 /** pode ser alvo de quem controla voce, vindo da fonte F (702.18 manto, 702.11 antimagia) */
 M.alcancavel = (e: Estado, o: Obj, voce: number, F?: Obj) => !(M.temKw(e, o, 'manto')
   || (o.ctrl !== voce && M.kwDe(e, o).some((k: any) => M.antimagiaVale(e, k, F)) && !M.ignoraAntimagia(e, o, voce)));   // Nowhere to Run: sem-antimagia.ts
