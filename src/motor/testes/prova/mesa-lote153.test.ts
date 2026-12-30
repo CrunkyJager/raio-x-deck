@@ -505,7 +505,7 @@ prova('Pictures of Spider-Man', 'ao entrar: olha as 5 do topo; posso pegar até 
   e.perg = null; M.avancar(e); conj(e, PS); const f = pegaCav(e, GB, HG); resolveTudo(e, (p: any) => { if (p.tipo === 'cavar') for (const o of p.ops) if (o.a === 'cavar') ofertas.push(e.objs[o.id].n); return f(p); });
   ok(naMaoN(e).includes(GB) && naMaoN(e).includes(HG), 'Urso e Giant na mão'); ok(!naMaoN(e).includes(EM), 'Mystic ficou'); igual(mao(e), m0 - 1 + 2, 'Pictures saiu, duas entraram'); igual(grim(e), g0 - 2, 'grimório −2'); ok(!ofertas.includes(WA), 'terrenos não são oferecidos');
 });
-reprovada('Pictures of Spider-Man', 'o resto das cinco vai ao FUNDO do grimório em ordem aleatória (o Elvish Mystic deixado fica entre as três primeiras posições, não no topo)', 'o resto fica no topo: o banco tem resto grimorio + aleatorio mas sem fundo: true, então as três cartas voltam em cima', () => {
+prova('Pictures of Spider-Man', 'o resto das cinco vai ao FUNDO do grimório em ordem aleatória (o Elvish Mystic deixado fica entre as três primeiras posições, não no topo)', () => {
   const e = cena({ campo: [[0, FO], ...T(2, WA)], mao: [[0, PS], A] }); topo5(e, [WA, GB, WA, HG, EM]); joga(e, PS, pegaCav(e, GB, HG)); const grims = e.jogs[0].zonas.grimorio.map((id: number) => e.objs[id].n); ok(grims.slice(0, 3).includes(EM), 'Mystic no fundo');
 });
 prova('Pictures of Spider-Man', 'posso pegar só uma, ou nenhuma (recusando): nada vai à mão e tudo volta ao fundo', () => {
