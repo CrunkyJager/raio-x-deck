@@ -279,7 +279,7 @@ prova('Sorin, Vengeful Bloodlord', '+2: 1 de dano ao jogador alvo (oponente 39) 
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(1)); igual(lo(e, SO), 6, 'lealdade 6'); igual(vida(e, 1), 39);
   const f = cena({ campo: [pw(SO, 4), [1, 'Archangel Elspeth', { obj: { marc: { loyalty: 4 } } }]], mao: [A] }); usaPW(f, SO, 0, alvoN(f, 'Archangel Elspeth')); igual((objN(f, 1, 'Archangel Elspeth').marc as any).loyalty, 3, 'planeswalker alvo perde 1'); igual(vida(f, 1), 40, 'jogador intacto');
 });
-reprovada('Sorin, Vengeful Bloodlord', 'o dano do +2 (fonte planeswalker com vínculo no meu turno) me cura 1', 'o dano da habilidade do Sorin não dá vida: sem ganho de vida (vida 40, esperado 41)', () => {
+prova('Sorin, Vengeful Bloodlord', 'o dano do +2 (fonte planeswalker com vínculo no meu turno) me cura 1', () => {
   const e = cena({ campo: [pw(SO, 4)], mao: [A] }); usaPW(e, SO, 0, alvoJ(1)); igual(vida(e, 1), 39); igual(vida(e, 0), 41, 'vínculo: ganhei 1');
 });
 prova('Sorin, Vengeful Bloodlord', '−X: com X = 2 devolve o Urso (VM 2) do cemitério ao campo como Vampiro (continua Urso) e lealdade 4 → 2', () => {
