@@ -9,7 +9,7 @@
 //   exilaParaPagar com de 'campo' + sacrifica, o mesmo do "exile any number of … cards", pilha/exilar-paga.ts): Rottenmouth Viper.
 //   Mesma família (custo que exila/sacrifica um número variável e o efeito lê o total): Fabrication Foundry ("exile one or more other
 //   artifacts you control with total mana value X": exilarDe do campo com min 1; o alvo volta se VM ≤ soma das exiladas, 608.2b).
-//   Reprovada: Transmute Artifact (falta busca com destino pela comparação de VM e "you may pay {X}, the difference").
+//   Transmute Artifact: consertada no wraith30-27 (buscar fica + mover por VM + pagando com xPaga), virou prova.
 // O esperado vem do texto Oracle.
 import { prova, reprovada, cena as cenaBase, M, ok, igual, objN, conj, resolveTudo, noCampo, podeConjurarAgora, naZona, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
@@ -104,8 +104,7 @@ prova('Fabrication Foundry', 'controle: exilando só o Ornithopter (VM 0) o Sol 
   ok(naZona(e, 0, 'cemiterio').includes(SOL), 'o Sol Ring fica no cemitério'); ok(naZona(e, 0, 'exilio').includes(OR), 'o Ornithopter foi exilado');
 });
 
-reprovada('Transmute Artifact', 'achado de VM maior que o sacrificado: pagar {X} da diferença põe no campo; sem pagar vai ao cemitério',
-  'o buscar não guarda a carta achada para comparar o VM com o do sacrificado e oferecer "you may pay {X}" (X = diferença); hoje só busca até o VM do sacrificado', () => {
+prova('Transmute Artifact', 'achado de VM maior que o sacrificado: pagar {X} da diferença põe no campo; sem pagar vai ao cemitério', () => {
   const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island'], [0, OR]], mao: [[0, 'Transmute Artifact']] }); e.por(0, SOL, { zona: 'grimorio' });
   e.perg = null; M.avancar(e); conj(e, 'Transmute Artifact'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
   ok(noCampo(e, 0).includes(SOL), 'pagou {1} (1 − 0) e o Sol Ring entrou');

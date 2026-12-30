@@ -115,4 +115,9 @@ function pagarXDe(e: Estado, f: Efeito, ctx: Ctx, ask: Perguntar, j: number) {
 /** o "você pode pagar; se pagar" como aMenosQue: paga você; decide 'ativo' = o do turno (Dance of the Dead); quem controlador/dono
  *  sem decide = esse jogador paga ("its controller may pay 1 life. If they do, they draw a card", Gix, Yawgmoth Praetor) */
 export const pagandoComo = (f: Efeito): Efeito => { const dele = !f.decide && ['controlador', 'dono'].includes(f.quem);
-  return { op: 'pagando', em: dele ? f.em : undefined, aMenosQue: { quem: dele ? f.quem : f.decide === 'ativo' ? 'atacante' : 'voce', custo: f.pagando } }; };
+  const quem = dele ? f.quem : f.decide === 'ativo' ? 'atacante' : 'voce';
+  return { op: 'pagando', em: dele ? f.em : undefined, aMenosQue: { quem, custo: f.pagando, ...xPagaQtd(f) } }; };
+/** xPaga: o {X} do pagando é uma quantidade contada ("you may pay {X}, where X is the difference", Transmute Artifact); só com
+ *  mana {x} e sem xAte — fora disso a chave estranha faz o amqOk recusar a carta */
+export const xPagaQtd = (f: Efeito) => f.xPaga === undefined ? {}
+  : f.pagando && f.pagando.mana && f.pagando.mana.x && f.xAte === undefined ? { qtd: f.xPaga } : { xPagaSemX: true };
