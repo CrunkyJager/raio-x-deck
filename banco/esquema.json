@@ -2136,7 +2136,7 @@
         },
         "x": {
           "$ref": "#/$defs/qtd",
-          "description": "gatilhoAtrasado: quantia fixada ao criar o atrasado (608.2h), lida nos efeitos dele como {conta:{de:'X'}} (Nine-Lives Familiar: \"with one fewer revival counter\" = marcadores do evento menos 1)"
+          "description": "gatilhoAtrasado e reflexo: quantia fixada ao criar o gatilho (608.2h; reflexo: \"where X is the number of creatures tapped this way\", Teferi Akosa of Zhalfir), lida nos efeitos dele como {conta:{de:'X'}} (Nine-Lives Familiar: \"with one fewer revival counter\" = marcadores do evento menos 1)"
         },
         "quando": {
           "$ref": "#/$defs/gat",

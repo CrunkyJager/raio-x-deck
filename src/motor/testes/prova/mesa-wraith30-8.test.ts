@@ -34,3 +34,31 @@ prova('Immoral Bargain', 'controle: com uma criatura minha o X vai no máximo a 
   ok(Math.max(...xs) <= 1, 'X máximo 1: ' + xs); ok(noCampo(e, 0).includes(GB), 'X = 0: Urso fica'); ok(noCampo(e, 1).includes(HG), 'nada destruído');
 });
 
+// ───────── família 2: Invasion of New Phyrexia // Teferi Akosa of Zhalfir. "−3: Tap any number of untapped creatures you control.
+// When you do, shuffle target nonland permanent an opponent controls with mana value X or less into its owner's library,
+// where X is the number of creatures tapped this way."
+const INP = 'Invasion of New Phyrexia';
+const teferi = (campo: any[]) => {
+  const e = cena({ campo: [[0, INP], ...campo], mao: [A] }); e.perg = null; const t = objN(e, 0, INP); t.face = 0; t.marc.loyalty = 5; t.doente = false; return { e, t };
+};
+const virarN = (n: number) => { let k = 0; return (p: any) => p.tipo === 'virar' || (p.tipo === 'escolherCarta' && p.meta?.ctx?.op === 'virar') ? (k++ < n ? p.ops.findIndex((o: any) => o.id !== undefined) : p.ops.findIndex((o: any) => o.a === 'pronto' || o.a === 'nenhum')) : -1; };
+prova('regra: reflexo com X da contagem', '608.2h: reflexo x {conta resultado} — o X do gatilho reflexo é o número fixado ao criar; o alvo "VM ≤ X" usa esse X', () => {
+  const f = { op: 'reflexo', x: { conta: { de: 'resultado' } }, quando: { ev: 'reflexo', alvos: [{ f: { tipo: ['Permanent'], vm: { max: 'X' }, zona: 'campo' } }], fx: [{ op: 'destruir', em: { alvo: 0 } }] } };
+  ok(M.fxSuportado([f]), 'aceito'); const e = cena({}); e.perg = null; const ctx: any = { voce: 0, este: -1, alvos: [], ilegal: {}, lki: {}, resultado: 3 };
+  M.executar(e, f as any, ctx, null as any); igual(e.pend[e.pend.length - 1].mem.x, 3, 'X = 3 guardado no reflexo');
+});
+prova(INP, 'Teferi −3: viro duas criaturas minhas → X = 2: o Grizzly Bears (VM 2) do oponente vai ao grimório; lealdade 5 → 2', () => {
+  const { e, t } = teferi([[0, GB], [0, 'Llanowar Elves'], [1, GB], [1, HG], [1, FO]]); const g0 = e.jogs[1].zonas.grimorio.length; const vistos: string[] = [];
+  ativa(e, INP, 2); resolveTudo(e, ou(virarN(2), (p: any) => { if (p.tipo === 'alvo') vistos.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)); return -1; }, alvoN(e, GB, 1)));
+  igual(t.marc.loyalty, 2, '−3'); ok(!noCampo(e, 1).includes(GB), 'Urso do oponente saiu'); igual(e.jogs[1].zonas.grimorio.length, g0 + 1, 'foi ao grimório dele');
+  ok(!vistos.includes(HG), 'Hill Giant (VM 4) não é alvo com X = 2'); ok(!vistos.includes(FO), 'terreno não'); ok(!vistos.some((n: string) => n === 'Llanowar Elves'), 'minha não');
+  igual(e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && o.virada && o.n !== INP).length, 2, 'viradas as duas');
+});
+prova(INP, 'Teferi −3: com quatro viradas o Hill Giant (VM 4) já é alvo e volta ao grimório do dono', () => {
+  const { e } = teferi([[0, GB], [0, GB], [0, GB], [0, GB], [1, HG]]);
+  ativa(e, INP, 2); resolveTudo(e, ou(virarN(4), alvoN(e, HG, 1))); ok(!noCampo(e, 1).includes(HG), 'Gigante embaralhado'); ok(e.jogs[1].zonas.grimorio.some((i: number) => e.objs[i].n === HG));
+});
+prova(INP, 'controle: Teferi −3 sem virar nenhuma ("When you do" não acontece): nada sai do campo do oponente', () => {
+  const { e, t } = teferi([[0, GB], [1, 'Ornithopter']]);
+  ativa(e, INP, 2); resolveTudo(e, virarN(0)); igual(t.marc.loyalty, 2); ok(noCampo(e, 1).includes('Ornithopter'), 'Ornithopter (VM 0) fica: X = 0 mas não virei');
+});
