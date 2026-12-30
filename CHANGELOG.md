@@ -2,6 +2,14 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.372.0 — 30/12/2026 · Fichas predefinidas que ativam, restrição de ataque contra um jogador, "quantas quiser" entre as movidas, pagamento que não perde nada
+- Ficha predefinida com habilidade (CR 111.10): a Junk ativa (Junk Jet, Junktown, Mister Gutsy).
+- Restrição de ataque contra um jogador só (508.1c): Vow of Duty tira aquele jogador e os planeswalkers dele.
+- "Any number of … this way": Vivien on the Hunt escolhe de 0 a N entre as cartas movidas.
+- Pagamento usa primeiro a fonte que não perde nada (Gold Myr livre no Gruesome Slaughter). Hawkeye's Bow e Experimental Synthesizer passam.
+- Lotes 150, 151, 152 e 153 provados em jogo. Prova de novo (reprova 81): Chandra, Dressed to Kill e Thunderous Velocipede provadas.
+- Cartas provadas em jogo: 5170/5427 (95,3%). Decks da Mesa 719/719. Vitest verde (18314), erros 0.
+
 ## v0.371.0 — 30/12/2026 · "Você controla" ≠ "é seu", última informação com palavras-chave dadas, afinidade por filtro, permissão do exílio até o fim do turno, marcador na ficha
 - Mover por filtro "you control" sem dono implícito (CR 110.2, 108.3): Karoo devolve Plains que controlo de outro dono.
 - Fonte fora do campo usa a última informação com as palavras-chave concedidas (113.7a, 702.15b): Sorin, Vengeful Bloodlord.
