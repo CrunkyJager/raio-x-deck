@@ -1891,6 +1891,7 @@
             "virarParaCima",
             "pilhasTopo",
             "votar",
+            "escolherOpcao",
             "terminarTurno",
             "rolarDado",
             "apostaDano",
@@ -2478,6 +2479,9 @@
           "type": "boolean",
           "description": "op jogar: conjura uma CÓPIA da carta (CR 707.12, Mizzix's Mastery); a carta fica onde está"
         },
+        "opcoes": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/fxs" }, "description": "op escolherOpcao: as listas de efeitos; quem (padrão você; 'cadaAtual' dentro de repetirCada) escolhe UMA na resolução e ela acontece (Ensnared by the Mara)" },
+        "vilanesca": { "type": "boolean", "description": "op escolherOpcao: é uma escolha vilanesca (\"faces a villainous choice\", CR 701.56a): só muda o log e o que o agente pesa" },
+        "copias": { "type": "integer", "minimum": 2, "description": "op jogar com copia: quantas cópias de cada carta (\"copy that card three times. You may cast the copies\", Mnemonic Deluge: 3); cada uma é conjurada (ou não) por vez" },
         "soConjurar": {
           "type": "boolean",
           "description": "op jogar: true = só conjurar (mágica); sem o campo = jogar (terreno também)"
@@ -3558,6 +3562,7 @@
             "furtividade",
             "faseamento",
             "decaida",
+            "aniquilador",
             "infectar",
             "definhar",
             "toxico",

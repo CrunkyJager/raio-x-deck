@@ -90,3 +90,8 @@ M.fimAtrasados = (e: Estado) => { if (e.atras && e.atras.length) e.atras = e.atr
 // "fully unlock a Room" (709.5): destrancar a última porta trancada; o evento destranca do quem destrancou (j) deixou as duas abertas
 M.destrancouTotal = (e: Estado, ev: any, j: number) => { const R = ev.ev === 'destranca' ? e.objs[ev.id] : null;
   return !!R && R.ts === ev.ts && !!R.portas && !!R.portas.e && !!R.portas.d && ev.j === j; };
+// aniquilador N (CR 702.86a): "Whenever this creature attacks, defending player sacrifices N permanents"; uma instância,
+// um gatilho (702.86b). Como palavra-chave, pode ser DADA por modificar kw até o fim do turno (Flayer of Loyalties).
+const ANIQ = new Map<number, any>();
+M.kwAtacaGat = (x: PalavraChave) => x.k !== 'aniquilador' || !Number.isInteger(x.n) || x.n! < 1 ? null : ANIQ.get(x.n!) || (ANIQ.set(x.n!,
+  { ev: 'ataca', quem: { este: true }, fx: [{ op: 'sacrificar', quem: 'atacado', f: { tipo: ['Permanent'], zona: 'campo' }, qtd: x.n }] }), ANIQ.get(x.n!));

@@ -57,6 +57,7 @@ import './fx/porjogador';
 import './fx/incubar';   // 701.53: incubar e a ficha de dupla face
 import './fx/dia-noite';   // 726/702.145: dia e noite, diurno/noturno
 import './fx/jogador-escolhido';   // choose an opponent sem mirar (Shinryu)
+import './fx/escolha-opcao';   // escolha de opção na resolução / escolha vilanesca (701.56a)
 import './fx/lutar';
 import './fx/mentor';   // evento mentora (702.134a: "whenever … mentors a creature")
 import './fx/escolher-bloqueios';
