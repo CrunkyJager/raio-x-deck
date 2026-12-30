@@ -14,6 +14,7 @@ const A: any = [0, 'Ornithopter'];
 const cemit = (e: any, j = 0) => naZona(e, j, 'cemiterio');
 const exilio = (e: any, j = 0) => naZona(e, j, 'exilio');
 const naMaoN = (e: any, j = 0) => naZona(e, j, 'mao');
+const semAtaque = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
 const semBloqueio = (f = (_p: any) => -1) => (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : f(p);
 const joga = (e: any, n: string, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); conj(e, n); resolveTudo(e, f); };
 const jogaTerreno = (e: any, n: string) => { e.turno.feito = false; e.perg = null; M.avancar(e); respE(e, (o: any) => o.a === 'terreno' && e.objs[o.id].n === n); resolveTudo(e); return objN(e, 0, n); };
@@ -695,9 +696,9 @@ prova("Hawkeye's Bow", 'já virada (não "fica" virada outra vez): a equipada qu
 prova("Hawkeye's Bow", 'com três jogadores o dano vai a CADA oponente (1 em cada)', () => {
   const e = cena({ jogs: 3, campo: [[0, HB], [0, GB], [0, WA]], mao: [A] }); virar(e, HB, 0, alvoN(e, GB, 0)); e.jogs[0].zonas.mao.length = 0; ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB)); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio()); igual(vida(e, 2), 39, 'o jogador 2 levou 1 do gatilho'); igual(vida(e, 1), 36, 'o atacado: 1 + 3');
 });
-reprovada("Hawkeye's Bow", 'alcance: o Hill Giant 4/3 (3+1) equipado bloqueia a Serra Angel do oponente que ataca voando', 'o alcance dado pelo Equipamento aparece em temKw mas a regra de bloqueio não o usa: Hill Giant equipado não é oferecido como bloqueador da Serra Angel voadora (Giant Spider, com alcance impresso, é)', () => {
+prova("Hawkeye's Bow", 'alcance: o Hill Giant 4/3 (3+1) equipado bloqueia a Serra Angel do oponente que ataca voando', () => {   // o Gigante não ataca no meu turno (atacando, ficaria virado e não bloquearia)
   const e = cena({ campo: [[0, HB], [0, HG], [1, SA], [0, WA]], mao: [A] }); virar(e, HB, 0, alvoN(e, HG, 0)); ok(kw(e, objN(e, 0, HG), 'alcance'));
-  e.jogs[0].zonas.mao.length = 0; andaAte(e, 'manutencao'); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === SA && o.jog === 0); fecha(e, 'atacar');
+  e.jogs[0].zonas.mao.length = 0; andaAte(e, 'manutencao', semAtaque); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); ok(!objN(e, 0, HG).virada, 'Gigante desvirado'); ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === SA && o.jog === 0); fecha(e, 'atacar');
   let bloqueou = false; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { const k = p.ops.findIndex((o: any) => o.a !== 'pronto' && o.a !== 'passar'); bloqueou = k >= 0; return k >= 0 ? k : p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; }); ok(bloqueou, 'o Gigante com alcance foi oferecido como bloqueador'); igual(vida(e, 0), 40, 'sem dano em mim');
 });
 

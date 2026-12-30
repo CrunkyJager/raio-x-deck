@@ -56,3 +56,13 @@ prova('Gruesome Slaughter', 'Gold Myr (incolor, com {T}: {W}) também ganha "{T}
 prova('Gruesome Slaughter', 'controle: com só 6 manas no total (5 Wastes + Gold Myr) o Myr paga e fica virado, sem usar a habilidade', () => {
   const e = cena({ campo: [[0, 'Gold Myr'], [1, GB], ...T(5, WA)], mao: [[0, 'Gruesome Slaughter'], A] }); joga(e, 'Gruesome Slaughter'); ok(objN(e, 0, 'Gold Myr').virada); ok(!temAtivN(e, 'Gold Myr'));
 });
+
+// ───────── Hawkeye's Bow: o alcance dado pelo Equipamento vale no bloqueio (702.17b). O caso antigo deixava o Gigante atacar no meu turno: virado, não bloqueia
+const semAtaque = (p: any) => p.tipo === 'atacar' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
+const turnoDoOponente = (e: any) => { e.jogs[0].zonas.mao.length = 0; andaAte(e, 'manutencao', semAtaque); andaAte(e, 'principal1'); igual(e.turno.ativo, 1); ate(e, 'atacar'); respE(e, (o: any) => o.a === 'atacar' && e.objs[o.id].n === 'Serra Angel' && o.jog === 0); fecha(e, 'atacar'); };
+const bloqueadores = (e: any) => { const r: string[] = []; andaAte(e, 'principal2', (p: any) => { if (p.tipo === 'bloquear') { for (const o of p.ops) if (o.id !== undefined && o.a !== 'pronto') r.push(e.objs[o.id].n); return p.ops.findIndex((o: any) => o.a === 'pronto'); } return -1; }); return r; };
+prova("Hawkeye's Bow", 'o Hill Giant equipado (alcance) é oferecido para bloquear a Serra Angel voadora; desequipado, não', () => {
+  const e = cena({ campo: [[0, "Hawkeye's Bow"], [0, 'Hill Giant'], [1, 'Serra Angel'], [0, WA]], mao: [A] }); virar(e, "Hawkeye's Bow", 0, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant') : -1);
+  ok(M.temKw(e, objN(e, 0, 'Hill Giant'), 'alcance')); turnoDoOponente(e); ok(bloqueadores(e).includes('Hill Giant'), 'Gigante com alcance pode bloquear');
+  const f = cena({ campo: [[0, "Hawkeye's Bow"], [0, 'Hill Giant'], [1, 'Serra Angel'], [0, WA]], mao: [A] }); turnoDoOponente(f); ok(!bloqueadores(f).includes('Hill Giant'), 'sem o Arco não bloqueia voador');
+});
