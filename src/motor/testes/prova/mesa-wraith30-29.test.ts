@@ -50,3 +50,12 @@ prova("Songbirds' Blessing", 'a Aura revelada entra presa à criatura encantada 
   const r = objN(e, 0, 'Rancor'); ok(r, 'Rancor no campo'); igual(M.anexadoA(e, r)?.n, URSO);
 });
 
+// ---------- Silent Hallcreeper: o caso antigo contava a cópia pelo nome da carta (o.n), não pelo nome copiado (706.2) ----------
+prova('Silent Hallcreeper', 'modo 3 com duas criaturas minhas: pede o alvo, só entre as minhas, e vira cópia da escolhida (Hill Giant 3/3)', () => {
+  const e = cena({ campo: [[0, 'Silent Hallcreeper'], [0, 'Hill Giant'], [0, URSO], [1, 'Craterhoof Behemoth']] }); const h = objN(e, 0, 'Silent Hallcreeper');
+  ate(e, 'atacar'); atacaCom(e, h); fecha(e, 'atacar'); const vistos: string[] = [];
+  andaAte(e, 'principal2', (p: any) => p.tipo === 'modo' ? p.ops.findIndex((x: any) => x.m === 2)
+    : p.tipo === 'alvo' ? (vistos.push(...p.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n)), p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Hill Giant')) : -1);
+  igual(vistos.slice().sort(), ['Grizzly Bears', 'Hill Giant'], 'alvos: só as outras minhas');
+  const d = M.dadoDe(e, h); igual([d.n, M.poder(e, h), M.resistencia(e, h)], ['Hill Giant', 3, 3]);
+});

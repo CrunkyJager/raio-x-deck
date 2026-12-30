@@ -729,10 +729,11 @@ prova(HCR, 'modo "compre um card" realmente compra (1 só)', () => {
   const e = cena({ campo: [[0, HCR], [0, URSO]] }); const m0 = naZona(e, 0, 'mao').length; ataqueHC(e, 1);
   igual(naZona(e, 0, 'mao').length - m0, 1, 'comprou 1'); igual(mais1(objN(e, 0, HCR)), 0, 'sem marcador');
 });
-reprovada(HCR, 'modo "vira cópia de outra criatura sua alvo": vira o Hill Giant 3/3 (alvo é MINHA, não a do oponente)', 'escolhido o modo 3 (cópia) nada vira cópia', () => {
+prova(HCR, 'modo "vira cópia de outra criatura sua alvo": vira o Hill Giant 3/3 (alvo é MINHA, não a do oponente)', () => {
   const e = cena({ campo: [[0, HCR], [0, 'Hill Giant'], [1, 'Craterhoof Behemoth']] }); ataqueHC(e, 2, 'Hill Giant');
   const d = M.dadoDe(e, objN(e, 0, 'Hill Giant') ?? e.objs[e.campo.find((id: number) => e.objs[id].ctrl === 0 && e.objs[id].id !== objN(e, 0, 'Hill Giant')?.id)!]);
-  ok(e.campo.filter((id: number) => e.objs[id].ctrl === 0 && e.objs[id].n === 'Hill Giant').length === 2, 'agora dois Hill Giant meus'); ok(!!d);
+  // WRAITHSEER nuvem 30/12: o nome copiado está no dado (706.2), não em o.n (nome da carta): o caso contava pelo o.n
+  ok(e.campo.filter((id: number) => e.objs[id].ctrl === 0 && M.dadoDe(e, e.objs[id]).n === 'Hill Giant').length === 2, 'agora dois Hill Giant meus'); ok(!!d);
 });
 const SCH2 = 'Scholar of New Horizons';
 reprovada(SCH2, 'oponente com mais terrenos mas EU RECUSO pôr no campo: a Plains vai à mão (Oracle: "if you don\'t put the card onto the battlefield, put it into your hand")', 'recusando pôr no campo a Plains volta ao grimório: o buscar-à-mão só vale se o oponente NÃO tem mais terrenos (falta o "se não pôs no campo")', () => {
