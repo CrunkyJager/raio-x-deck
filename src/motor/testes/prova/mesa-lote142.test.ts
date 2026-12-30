@@ -134,7 +134,7 @@ prova('Jace, Unraveler of Secrets', '−8: lealdade 8 usa e vai a 0 (cemitério)
   const e = cena({ campo: [pw(JU, 8)], mao: [A] }); usaPW(e, JU, 1); ok(!noCampo(e, 0).includes(JU), 'o Jace foi embora com 0');
   igual(duasBolts(e)[0], 40, 'com o emblema: a primeira Bolt do oponente é anulada');
 });
-reprovada('Jace, Unraveler of Secrets', 'emblema: só a primeira mágica de cada turno do oponente é anulada; a segunda no mesmo turno resolve', 'o emblema anula também a segunda mágica do oponente no mesmo turno (controle sem emblema: 37 e 34; com emblema: 40 e 40)', () => {
+prova('Jace, Unraveler of Secrets', 'emblema: só a primeira mágica de cada turno do oponente é anulada; a segunda no mesmo turno resolve', () => {
   /** o oponente conjura duas Lightning Bolt em mim no mesmo turno dele; devolve a minha vida depois de cada uma */
   const duasBolts = (e: any) => {
     e.por(1, BO, { zona: 'mao' }); e.por(1, BO, { zona: 'mao' }); for (let i = 0; i < 4; i++) e.por(1, 'Mountain');
