@@ -2,11 +2,12 @@
 // M.aplicarEntrada mexe. Saiu de efeitos.ts em 01/12/2026 (ver MAPA.md); M.entrarPermanente (efeitos.ts) junta as duas.
 import { M, type Dado, type Estado, type Obj, type Perguntar } from './nucleo';
 import type { PalavraChave, Subst } from './nucleo';
-import { TIPOS_DE_CARTA, entraComMarcadores, escolherN, sacEntraOk, viradaPorOutras } from './efeitos';
+import { SUBST, TIPOS_DE_CARTA, entraComMarcadores, escolherN, sacEntraOk, viradaPorOutras } from './efeitos';
 import { opcoesDeNome } from './nomear';
 
-M.decidirEntrada = (e: Estado, id: number, ctrl: number, { virada = false, face = undefined }: any = {}, ask: Perguntar) => {
-  const o = e.objs[id], d = face === undefined ? M.dadoDe(e, o) : M.dadoFace(M.carta(o.n), face), ctx = { voce: ctrl, este: id };
+M.decidirEntrada = (e: Estado, id: number, ctrl0: number, { virada = false, face = undefined }: any = {}, ask: Perguntar) => {
+  const o = e.objs[id], d = face === undefined ? M.dadoDe(e, o) : M.dadoFace(M.carta(o.n), face);
+  const ctrl = M.ctrlNaEntrada(e, id, ctrl0, d, ask), ctx = { voce: ctrl, este: id };   // "enters under the control of an opponent of your choice" (614.12)
   let vir = virada, pagaVida = 0;
   // as de outras permanentes (614.12: vê como vai entrar, sob ctrl). Desvirada e virada juntas: quem controla a que entra
   // escolhe a ordem (616.1), aplica a desvirada por último → entra desvirada. A própria: a 1ª cuja condição vale (Starting Town).
@@ -131,6 +132,18 @@ const sacUm = (c: any) => Object.keys(c).length === 1 && !!c.sacrificar && Objec
 const descUm = (c: any) => c.descartar === 1 && Object.keys(c).every(k => k === 'descartar' || k === 'descartarF') && M.filtroOk(c.descartarF || {});
 M.desvioEntraOk = (s: Subst) => typeof s.muda.para === 'string'
   && (!s.aMenosQue || (s.aMenosQue.quem === 'voce' && (sacUm(s.aMenosQue.custo) || descUm(s.aMenosQue.custo))));
+// "[this] enters under the control of an opponent of your choice" (614.12, 110.2a): substituição — quem a poria escolhe o oponente
+// antes de ela entrar, e ela já entra sob o controle dele (gatilhos de "entra sob o seu controle" veem o novo controlador).
+// subst {ev:'entra', quem:{este:true}, muda:{ctrl:'oponenteEscolhido'}} (Xantcha, Sleeper Agent).
+M.ctrlNaEntrada = (e: Estado, id: number, ctrl: number, d: Dado, ask: Perguntar | null) => {
+  if (!(d.subst || []).some((x: Subst) => x.ev === 'entra' && x.muda && x.muda.ctrl === 'oponenteEscolhido' && x.quem && x.quem.este)) return ctrl;
+  const l = M.vivos(e).filter((j: number) => j !== ctrl); if (!l.length) return ctrl;
+  const j = l.length < 2 || !ask ? l[0] : ask(ctrl, 'escolha', l.map((x: number) => ({ a: 'jogador', jog: x })), { o: 'jogador', fonte: e.objs[id].n, id }).jog;
+  M.log(e, e.jogs[ctrl].nome, 'escolhe', e.jogs[j].nome, 'para controlar', e.objs[id].n); return j;
+};
+const entraAntes = SUBST.entra;   // a subst que o motor sabe aplicar (cobertura): + muda.ctrl
+SUBST.entra = (s: Subst) => entraAntes(s)
+  || (!!s.muda && Object.keys(s.muda).length === 1 && s.muda.ctrl === 'oponenteEscolhido' && !!s.quem && s.quem.este);
 function temTumulto(e: Estado, o: Obj, d: Dado, ctrl: number) {
   if (!(d.tipos || []).includes('Creature')) return false;
   if ((d.kw || []).some((x: PalavraChave) => x.k === 'tumulto')) return true;

@@ -15,7 +15,7 @@ M.podeVangloriar = (e: Estado, o: Obj, k: number) => {
   return usou < (e.turno.ativo === o.ctrl && M.estSeu(e, o.ctrl, 'vangloriarDuas') ? 2 : 1);
 };
 M.podeAtivar = (e, j, o, k) => {
-  const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k]; if (!a || a.deMana || o.ctrl !== j || o.zona !== (a.zona || 'campo')) return false;
+  const d = M.dadoDe(e, o), a = M.atvDe(e, o)[k]; if (!a || a.deMana || (o.ctrl !== j && !a.qualquerJogador) || o.zona !== (a.zona || 'campo')) return false;
   if (M.ativBloqueada(e, o, a)) return false;   // Linvala, Myrel (602.5); fora do campo só se o filtro disser a zona (Pithing Needle, Overwhelming Splendor)
   if (!M.atvSeOk(e, a, o) || (modalTopo(a as any) && !M.modosBastam(e, j, a as any))) return false;   // 602.5b; Breya
   if ((d.falta || []).some((s: string) => s.startsWith('Cost'))) return false;   // custo que o conversor não leu: não ativa errado
@@ -98,7 +98,8 @@ function opcoes(e: Estado, j: number, soAcao = false) {
         else if (M.altManaConj(e, j, e.objs[id], face) && M.podeConjurar(e, j, e.objs[id], face, { normal: true })) ops.push({ ...op, normal: true }); if (M.altCaroConj(e, j, e.objs[id], face) && M.podeConjurar(e, j, e.objs[id], face, { altCaro: true })) ops.push({ ...op, altCaro: true });   // 118.9: alternativo de permanente (alt-caro.ts)
       }
   for (const id of [...e.campo, ...e.emblemas || []]) {   // + emblema com habilidade ativada (114.4: Karn −7), na zona de comando
-    const o = e.objs[id]; if (o.ctrl !== j) continue;
+    // "any player may activate this ability" (602.2): quem ativa paga e controla a habilidade (Xantcha)
+    const o = e.objs[id]; if (o.ctrl !== j && !M.atvDe(e, o).some(a => a.qualquerJogador)) continue;
     M.atvDe(e, o).forEach((a, k) => { if (!a.deMana && !desistiu(e, id, k) && M.podeAtivar(e, j, o, k)) ops.push({ a: 'ativar', id, k }); });
   }
   // habilidade ativada da mão (atv zona 'mao': canalizar, Trumpeting Carnosaur); do cemitério logo abaixo

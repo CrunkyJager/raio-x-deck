@@ -62,6 +62,8 @@ Leia isto antes de mexer no motor. As regras de trabalho estão no fim.
 | `fx/numero.ts` | op numeroSecreto (cada jogador escolhe um número em segredo) e os quem numMaior/numNaoMenor (Wheel of Misfortune) | 101.4 |
 | `fx/magia-pilha.ts` | a mágica que já está na pilha muda: op dobrarX (Unbound Flourishing) e est copiaMais, a cópia a mais lida no copiarMagica (Twinning Staff) | 107.3, 614.1a |
 | `fx/proliferar.ts` | op proliferar (N vezes, Tekuthal): a fila e a rodada ficam no ctx e cada rodada fecha uma etapa, senão a escolha de uma rodada se repete na seguinte | 701.34 |
+| `fx/adaptar.ts` | op adaptar N (só põe os +1/+1 se não há nenhum) e op proximaAdaptacaoLivre (o.adaptaLivre = turno: a próxima adaptação desse turno ignora os marcadores; Biomancer's Familiar) | 701.46 |
+| `fx/origem-gatilho.ts` | origem do efeito na resolução: M.resolvendoGatilhoDe (item com hab.gat, inclusive atrasado) e est gatilhoNaoTiraFicha lido em M.naoSacrificavel e no M.mover para o exílio (The Master, Multiplied) | 603.7, 701.21 |
 | `fx/dobrar-marcadores.ts` | op dobrarMarcadores: cada tipo de marcador de permanentes (em) ou de um jogador (quem) dobra (Deepglow Skate, Aetheric Amplifier) | 701.10e |
 | `fx/descobrir.ts` | op descobrir (701.57), cascata (702.85) e soFiltro: exila do topo até a 1ª que bate em f, terreno incluso; fundoCom 'anterior': o exilado pelo efeito anterior vai junto ao fundo (Possibility Storm) | 701.57, 702.85 |
 | `fx/ripple.ts` | op ripple (revela N do topo, conjura de graça as de mesmo nome, resto no fundo; Thrumming Stone) e M.gatCascRipple, os gatilhos de cascata e ripple que o PROC.conjurar põe na fila | 702.60, 702.85 |

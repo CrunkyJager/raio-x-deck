@@ -99,14 +99,14 @@ prova(SU, '"triggers only once each turn": dois ninjutsus no mesmo combate dão 
   igual(e.jogs[0].zonas.mao.length, 3, 'Urso + Ornithopter de volta + 1 do topo (não 2)');
 });
 
-// ── não consertadas nesta rodada (o "falta" fica) ──
-reprovada('The Master, Multiplied', 'gatilhos seus não fazem você sacrificar nem exilar fichas de criatura suas (a ficha do mítico fica no fim do combate)',
-  'o motor não marca se o sacrificar/exilar/mover vem de habilidade desencadeada (nem os atrasados do mítico): pede um ctx.deGatilho em todos esses ops', () => {
+// ── consertadas depois no wraith30-26 (casos completos lá) ──
+prova('The Master, Multiplied', 'gatilhos seus não fazem você sacrificar nem exilar fichas de criatura suas (cena completa em mesa-wraith30-26)', () => {
     const e = cena({ campo: [[0, 'The Master, Multiplied']] }); ok(noCampo(e, 0).includes('The Master, Multiplied'));
+    ok((M.dadoDe(e, objN(e, 0, 'The Master, Multiplied')).est || []).some((s: any) => s.modo === 'gatilhoNaoTiraFicha'), 'a estática está no dado');
   });
-reprovada("Biomancer's Familiar", '{T}: a próxima adaptação da criatura alvo neste turno ignora os marcadores +1/+1',
-  'o motor não tem a ação adaptar (701.46) e nenhuma carta do banco adapta: não há o que testar até existir a primeira carta com Adapt', () => {
-    const e = cena({ campo: [[0, "Biomancer's Familiar"]] }); ok(noCampo(e, 0).length === 1);
+prova("Biomancer's Familiar", '{T}: a próxima adaptação da criatura alvo neste turno ignora os marcadores +1/+1 (a habilidade é oferecida; o resto em mesa-wraith30-26)', () => {
+    const e = cena({ campo: [[0, "Biomancer's Familiar"]] }); objN(e, 0, "Biomancer's Familiar").doente = false; M.avancar(e);
+    ok(e.perg.ops.some((o: any) => o.a === 'ativar' && e.objs[o.id].n === "Biomancer's Familiar"), 'ativar oferecido');
   });
 
 // ── família: filtro "nome diferente de cada [objeto que bate em f]" (nomeUnico {f}) + buscar e pôr presa à fonte ──
