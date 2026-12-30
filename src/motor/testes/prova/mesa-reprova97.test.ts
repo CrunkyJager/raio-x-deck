@@ -56,7 +56,7 @@ prova(LX, 'mana toda de uma só cor repetida em três terrenos (Solemn Simulacru
 const entra = (e: any, escolhe: (p: any) => number = (p: any) => p.ops.findIndex((o: any) => o.v === 'R')) => {
   conj(e, 'Boommobile'); resolveTudo(e, (p: any) => p.tipo === 'escolha' ? escolhe(p) : sim(p));
 };
-reprovada('Boommobile', '"add four mana of any one color": a cor é escolhida UMA vez para as quatro manas', 'o banco tem combinar:true ("qualquer combinação") mas o Oracle atual diz "any one color": o motor pergunta a cor quatro vezes, uma por mana, e dá para sair R, G, U, B; falta tirar o combinar do JSON', () => {
+prova('Boommobile', '"add four mana of any one color": a cor é escolhida UMA vez para as quatro manas', () => {
   const e = cena({ campo: terrenos(4, 0, 'Mountain'), mao: [[0, 'Boommobile']] }); let perguntas = 0;
   entra(e, (p: any) => { perguntas++; return p.ops.findIndex((o: any) => o.v === 'R'); });
   igual(perguntas, 1, 'uma só pergunta de cor');
