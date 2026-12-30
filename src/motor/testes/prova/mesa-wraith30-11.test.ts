@@ -32,3 +32,27 @@ prova('Thunderous Velocipede', 'controle: sem o Velocipede a ficha entra sem mar
 prova('Renata, Called to the Hunt', 'caso de regra (614.1c em ficha): outra criatura minha entra com +1 — também a ficha criada (Dragon Fodder: duas fichas 2/2)', () => {
   const e = cena({ campo: [[0, 'Renata, Called to the Hunt'], ...T(2, MT)], mao: [[0, DF], A] }); joga(e, DF); igual(fichas(e).map(mais1), [1, 1]);
 });
+
+// ───────── família "você pode conjurar/jogar neste turno" (impulso, CR 601.2/305.1 com permissão até o fim do turno):
+// a carta exilada fica marcada (permJogar) e é oferecida sempre que houver prioridade na velocidade dela; nada é perguntado na resolução.
+const CD = 'Chandra, Dressed to Kill', topo = (e: any, n: string) => noGrim(e, n);
+const temPergJogar = (f: (r: (p: any) => number) => void) => { let viu = false; f((p: any) => { if (p.tipo === 'jogar') viu = true; return -1; }); return viu; };
+const oferecidas = (e: any) => M.opcoesPrioridade(e, 0).filter((o: any) => (o.a === 'conjurar' || o.a === 'terreno') && e.objs[o.id].zona === 'exilio').map((o: any) => e.objs[o.id].n).sort();
+prova('Chandra, Dressed to Kill', '+1 (exilar): "you may cast it this turn" — sem pergunta na resolução; sem mana na hora (Montanha virada), com mana depois o Bolt exilado é conjurado no mesmo turno; no turno seguinte não', () => {
+  const e = cena({ campo: [pw(CD, 3), [0, MT, { virada: true }]], mao: [A] }); topo(e, BO); e.perg = null; M.avancar(e); ativa(e, CD, 1); ok(!temPergJogar(r => resolveTudo(e, r)), 'não pergunta jogar/nenhum na resolução');
+  ok(exilio(e).includes(BO), 'Bolt exilado'); ok(!podeConjurar(e, BO), 'sem mana ainda não'); objN(e, 0, MT).virada = false; e.perg = null; ok(podeConjurar(e, BO), 'com a Montanha desvirada depois: pode'); joga(e, BO, alvoJ(1)); igual(vida(e, 1), 37); ok(cemit(e).includes(BO));
+  const g = cena({ campo: [pw(CD, 3), [0, MT]], mao: [A] }); topo(g, BO); g.perg = null; M.avancar(g); ativa(g, CD, 1); resolveTudo(g); ok(podeConjurar(g, BO), 'neste turno sim');
+  andaAte(g, 'final'); andaAte(g, 'manutencao'); andaAte(g, 'principal1'); andaAte(g, 'final'); andaAte(g, 'manutencao'); andaAte(g, 'principal1'); ok(exilio(g).includes(BO)); ok(!podeConjurar(g, BO), 'acabou o turno: não mais');
+});
+prova('Chandra, Dressed to Kill', '−7: o emblema já existe quando as vermelhas exiladas são conjuradas: Bolt 3 + X=1 (vida 36), depois o Hill Giant dispara X=4 (vida 32); a verde exilada não é oferecida', () => {
+  const e = cena({ campo: [pw(CD, 7), ...T(5, MT)], mao: [A] }); noGrim(e, GB); noGrim(e, HG); noGrim(e, BO); e.perg = null; M.avancar(e); ativa(e, CD, 2); resolveTudo(e);
+  igual(oferecidas(e), [BO, HG].sort(), 'só as vermelhas'); joga(e, BO, alvoJ(1)); igual(vida(e, 1), 36, 'Bolt + emblema'); joga(e, HG, alvoJ(1)); igual(vida(e, 1), 32, 'emblema X=4 pelo Hill Giant'); ok(noCampo(e, 0).includes(HG));
+});
+prova('Chandra, Fire Artisan', '+1: "you may PLAY it this turn" — terreno exilado (Montanha) pode ser jogado como jogada de terreno; sem pergunta na resolução', () => {
+  const e = cena({ campo: [pw('Chandra, Fire Artisan', 4)], mao: [A] }); topo(e, MT); e.perg = null; M.avancar(e); ativa(e, 'Chandra, Fire Artisan', 0); ok(!temPergJogar(r => resolveTudo(e, r)));
+  igual(oferecidas(e), [MT], 'a Montanha do exílio é oferecida como terreno');
+});
+prova('Experimental Synthesizer', 'ao entrar: exila o topo e "until end of turn, you may play that card" — o Bolt exilado fica conjurável neste turno (com a Montanha), não na hora da resolução', () => {
+  const e = cena({ campo: [[0, MT], [0, MT]], mao: [[0, 'Experimental Synthesizer'], A] }); topo(e, BO); e.perg = null; M.avancar(e); conj(e, 'Experimental Synthesizer'); ok(!temPergJogar(r => resolveTudo(e, r)));
+  ok(exilio(e).includes(BO)); ok(podeConjurar(e, BO), 'Bolt conjurável do exílio'); joga(e, BO, alvoJ(1)); igual(vida(e, 1), 37);
+});

@@ -14439,6 +14439,12 @@ caso('614.1c', "wraith30-11: substituição 'entra com marcadores' de outra perm
   const [t] = M.criarFichas(e, 0, { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' }, 1); igual((t.marc as any)['+1/+1'] || 0, 1, 'ficha com +1');
   const [u] = M.criarFichas(e, 1, { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' }, 1); igual((u.marc as any)['+1/+1'] || 0, 0, 'ficha do oponente: nada');
 });
+caso('601.2', "wraith30-11: jogar com dura fimDoTurno (\"you may cast it this turn\") não pergunta na resolução: deixa a permissão na carta exilada até o fim do turno", () => {
+  const e = cena({ campo: [[0, 'Mountain']] }); e.pend = []; const b = e.por(0, 'Lightning Bolt', { zona: 'exilio' }); let perguntou = false;
+  const ask: any = (_j: number, tipo: string, ops: any[]) => { if (tipo === 'jogar') perguntou = true; return ops[0]; }; ask.etapa = () => {};
+  M.executar(e, { op: 'jogar', talvez: true, em: 'anterior', dura: 'fimDoTurno' }, { ...ctxFonte(0, b.id), movidos: [{ id: b.id, ts: b.ts }] }, ask);
+  igual(perguntou, false, 'sem pergunta'); igual(b.zona, 'exilio', 'segue exilada'); igual(!!M.permJogar(e, 0, b), true, 'permissão marcada'); igual(!!M.permJogar(e, 1, b), false, 'só para quem resolveu');
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

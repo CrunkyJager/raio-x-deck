@@ -355,24 +355,23 @@ prova('Chandra, Dressed to Kill', '+1 (mana): o dano vai também a planeswalker 
   const e = cena({ campo: [pw(CD, 3), [1, 'Archangel Elspeth', { obj: { marc: { loyalty: 4 } } }], [1, GB]], mao: [A] }); e.perg = null; M.avancar(e); ativa(e, CD, 0); const nomes = e.perg.ops.filter((o: any) => o.o !== undefined).map((o: any) => e.objs[o.o].n); ok(nomes.includes('Archangel Elspeth') && !nomes.includes(GB), 'planeswalker sim, criatura não: ' + nomes);
   respE(e, (o: any) => o.o !== undefined && e.objs[o.o].n === 'Archangel Elspeth'); resolveTudo(e); igual((objN(e, 1, 'Archangel Elspeth').marc as any).loyalty, 3);
 });
-const jogarN = (e: any, n: string) => (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar' && e.objs[o.id].n === n) : p.tipo === 'alvo' ? alvoJ(1)(p) : -1;
 const recusaJogar = (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'nenhum') : -1;
-prova('Chandra, Dressed to Kill', '+1 (exilar): exila o topo; se vermelha (Lightning Bolt) o motor oferece conjurá-la (paga com Montanha) e ela resolve; se não vermelha (Urso) fica exilada sem oferta', () => {
-  const e = cena({ campo: [pw(CD, 3), [0, MT]], mao: [A] }); topo(e, BO); let oferta = false; e.perg = null; M.avancar(e); ativa(e, CD, 1); resolveTudo(e, (p: any) => { if (p.tipo === 'jogar') oferta = p.ops.some((o: any) => o.a === 'jogar' && e.objs[o.id].n === BO); return jogarN(e, BO)(p); });
-  igual(lo(e, CD), 4); ok(oferta, 'ofereceu conjurar o Bolt'); ok(cemit(e).includes(BO), 'Bolt conjurado e resolvido'); igual(vida(e, 1), 37); ok(virado(e, MT), 'pagou com a Montanha');
+prova('Chandra, Dressed to Kill', '+1 (exilar): exila o topo; se vermelha (Lightning Bolt) fica a permissão de conjurá-la neste turno (paga com Montanha) e ela resolve; se não vermelha (Urso) fica exilada sem oferta', () => {
+  const e = cena({ campo: [pw(CD, 3), [0, MT]], mao: [A] }); topo(e, BO); e.perg = null; M.avancar(e); ativa(e, CD, 1); resolveTudo(e); const oferta = podeConjurar(e, BO); joga(e, BO, alvoJ(1));
+  igual(lo(e, CD), 4); ok(oferta, 'pode conjurar o Bolt do exílio'); ok(cemit(e).includes(BO), 'Bolt conjurado e resolvido'); igual(vida(e, 1), 37); ok(virado(e, MT), 'pagou com a Montanha');
   const f = cena({ campo: [pw(CD, 3), [0, MT], [0, MT]], mao: [A] }); topo(f, GB); let ofertou = false; f.perg = null; M.avancar(f); ativa(f, CD, 1); resolveTudo(f, (p: any) => { if (p.tipo === 'jogar') ofertou = true; return -1; }); ok(exilio(f).includes(GB), 'Urso exilado'); ok(!ofertou, 'verde: sem oferta'); ok(!podeConjurar(f, GB), 'verde: não conjura');
   const g = cena({ campo: [pw(CD, 3)], mao: [A] }); topo(g, BO); g.perg = null; M.avancar(g); ativa(g, CD, 1); resolveTudo(g, recusaJogar); ok(exilio(g).includes(BO), 'recusei: segue exilada'); esperaMeuTurno(g); ok(!podeConjurar(g, BO), 'no turno seguinte já não');
 });
-reprovada('Chandra, Dressed to Kill', '+1 (exilar): "pode conjurá-la neste turno" — recusar na hora e conjurar depois, ainda no mesmo turno (com mana nova)', 'a permissão só vale no instante da resolução (pergunta "jogar"/"nenhum"); recusado, o Bolt exilado nunca mais é oferecido neste turno', () => {
+prova('Chandra, Dressed to Kill', '+1 (exilar): "pode conjurá-la neste turno" — recusar na hora e conjurar depois, ainda no mesmo turno (com mana nova)', () => {
   const e = cena({ campo: [pw(CD, 3), [0, MT]], mao: [A] }); topo(e, BO); e.perg = null; M.avancar(e); ativa(e, CD, 1); resolveTudo(e, recusaJogar); ok(podeConjurar(e, BO), 'ainda neste turno posso conjurar o Bolt do exílio');
 });
 prova('Chandra, Dressed to Kill', '−7 (lealdade 7): exila as cinco do topo; só as vermelhas (Bolt, Hill Giant) são oferecidas, não a verde (Urso), a branca (Serra) nem a incolor; Chandra morre e dá emblema', () => {
   const e = cena({ campo: [pw(CD, 7), ...T(5, MT)], mao: [A] }); noGrim(e, SA); noGrim(e, GB); noGrim(e, HG); noGrim(e, 'Ornithopter'); noGrim(e, BO); let oferta: string[] = []; e.perg = null; M.avancar(e); ativa(e, CD, 2);
-  resolveTudo(e, (p: any) => { if (p.tipo === 'jogar' && !oferta.length) oferta = p.ops.filter((o: any) => o.a === 'jogar').map((o: any) => e.objs[o.id].n).sort(); return recusaJogar(p); });
+  resolveTudo(e); oferta = M.opcoesPrioridade(e, 0).filter((o: any) => o.a === 'conjurar' && e.objs[o.id].zona === 'exilio').map((o: any) => e.objs[o.id].n).sort();
   ok(!noCampo(e, 0).includes(CD), 'Chandra morreu'); ok(cemit(e).includes(CD)); igual(emb(e), 1, 'emblema'); igual(exilio(e).length, 5, 'cinco exiladas'); igual(oferta, [BO, HG].sort(), 'só as vermelhas');
 });
-reprovada('Chandra, Dressed to Kill', '−7: as mágicas vermelhas conjuradas do exílio disparam o emblema (X = mana gasta: Bolt causa 3 + 1; Hill Giant 4 de dano extra); as duas podem ser conjuradas neste turno', 'o motor oferece conjurar durante a resolução do −7, antes de o emblema existir: o Bolt conjurado do exílio causa só 3 (vida 37 em vez de 36) e o emblema não dispara', () => {
-  const e = cena({ campo: [pw(CD, 7), ...T(5, MT)], mao: [A] }); noGrim(e, HG); noGrim(e, BO); e.perg = null; M.avancar(e); ativa(e, CD, 2); resolveTudo(e, jogarN(e, BO)); igual(vida(e, 1), 36, '3 do Bolt + X=1 do emblema');
+prova('Chandra, Dressed to Kill', '−7: as mágicas vermelhas conjuradas do exílio disparam o emblema (X = mana gasta: Bolt causa 3 + 1; Hill Giant 4 de dano extra); as duas podem ser conjuradas neste turno', () => {
+  const e = cena({ campo: [pw(CD, 7), ...T(5, MT)], mao: [A] }); noGrim(e, HG); noGrim(e, BO); e.perg = null; M.avancar(e); ativa(e, CD, 2); resolveTudo(e); joga(e, BO, alvoJ(1)); igual(vida(e, 1), 36, '3 do Bolt + X=1 do emblema'); ok(podeConjurar(e, HG), 'o Hill Giant segue conjurável neste turno');
 });
 prova('Chandra, Dressed to Kill', 'emblema: mágica NÃO vermelha não dispara; mágica vermelha da mão dispara também (X = mana gasta); sem emblema nada', () => {
   const e = cena({ campo: [pw(CD, 7), ...T(5, MT), ...T(4, PL)], mao: [A, [0, BO], [0, SA]] }); usaPW(e, CD, 2); e.perg = null; joga(e, SA); igual(vida(e, 1), 40, 'Serra Angel não é vermelha'); joga(e, BO, alvoJ(1)); igual(vida(e, 1), 36, '3 + 1');
