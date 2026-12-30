@@ -89,14 +89,14 @@ prova(GM, 'EXARCH: 2º +1 acha o Monk NO GRIMÓRIO (não só no cemitério) e em
   leal(e, GM, 3); ativa(e, GM, 0); resolveTudo(e, ou(pega(e, MK), sim));
   igual(naZona(e, 0, 'mao'), [MK], 'Monk na mão'); igual(e.jogs[0].zonas.grimorio.length, n0 - 1, 'só o Monk saiu');
 });
-reprovada(GM, 'EXARCH: achando o Monk só no cemitério o grimório NÃO é embaralhado ("if you search your library"); sem Monk algum nada acontece', 'o motor embaralha o grimório mesmo quando a carta veio do cemitério (embaralhar solto no fx; Oracle: só se procurou no grimório)', () => {
+prova(GM, 'EXARCH: achando o Monk só no cemitério o grimório NÃO é embaralhado ("if you search your library"); sem Monk algum nada acontece', () => {
   const e = cena({ campo: [[0, GM]] }); comNome(e, MK, 'cemiterio'); enchePilha(e); const antes = ordem(e);
   leal(e, GM, 3); ativa(e, GM, 0); resolveTudo(e, ou(pega(e, MK), sim));
   igual(naZona(e, 0, 'mao'), [MK], 'do cemitério'); igual(ordem(e), antes, 'grimório intacto: não procurou nele');
-  const f = cena({ campo: [[0, GM]] }); enchePilha(f); leal(f, GM, 3); ativa(f, GM, 0); resolveTudo(f, ou(pega(f, MK), sim));
-  igual(naZona(f, 0, 'mao'), [], 'sem Monk: mão vazia'); igual(f.jogs[0].zonas.grimorio.length, 12, 'grimório igual');
+  const f = cena({ campo: [[0, GM]] }); enchePilha(f); const nf = f.jogs[0].zonas.grimorio.length; leal(f, GM, 3); ativa(f, GM, 0); resolveTudo(f, ou(pega(f, MK), sim));
+  igual(naZona(f, 0, 'mao'), [], 'sem Monk: mão vazia'); igual(f.jogs[0].zonas.grimorio.length, nf, 'grimório igual');
 });
-reprovada(RV, 'EXARCH: achando Eivor só no cemitério o grimório NÃO é embaralhado (a regra do shuffle é só se procurou no grimório)', 'o motor embaralha o grimório mesmo quando Eivor veio do cemitério (embaralhar solto no fx; Oracle: só se procurou no grimório)', () => {
+prova(RV, 'EXARCH: achando Eivor só no cemitério o grimório NÃO é embaralhado (a regra do shuffle é só se procurou no grimório)', () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Plains'], [0, 'Plains']], mao: [[0, RV]] }); comNome(e, EV, 'cemiterio'); enchePilha(e); const antes = ordem(e);
   M.avancar(e); conj(e, RV); resolveTudo(e, ou(pega(e, EV), sim));
   ok(naZona(e, 0, 'mao').includes(EV), 'Eivor na mão'); igual(ordem(e), antes, 'grimório intacto');
