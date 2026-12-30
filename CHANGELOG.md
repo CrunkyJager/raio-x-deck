@@ -2,6 +2,15 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.371.0 — 30/12/2026 · "Você controla" ≠ "é seu", última informação com palavras-chave dadas, afinidade por filtro, permissão do exílio até o fim do turno, marcador na ficha
+- Mover por filtro "you control" sem dono implícito (CR 110.2, 108.3): Karoo devolve Plains que controlo de outro dono.
+- Fonte fora do campo usa a última informação com as palavras-chave concedidas (113.7a, 702.15b): Sorin, Vengeful Bloodlord.
+- Afinidade por filtro (702.41), banco padronizado: The Circle of Loyalty.
+- "Pode conjurar/jogar neste turno" vira permissão até o fim do turno, não pergunta na resolução: Chandra, Dressed to Kill (e Chandra Fire Artisan, Pyromaster, Experimental Synthesizer, Parapet Thrasher).
+- Ficha criada recebe "entra com marcadores" (614.1c): Thunderous Velocipede (e Renata, Master Biomancer, Arwen, Giada, Metallic Mimic…).
+- Lotes 144, 146, 147, 148 e 149 provados em jogo. Prova de novo (reprovas 79 e 80): Immoral Bargain, Invasion of New Phyrexia, Jace Unraveler, Changing Loyalty, Karoo, Sorin e The Circle of Loyalty provadas.
+- Cartas provadas em jogo: 5077/5427 (93,6%). Decks da Mesa 719/719. Vitest verde, erros 0.
+
 ## v0.370.0 — 30/12/2026 · Objeto novo do evento de zona, X do custo antes dos alvos, primeira mágica do turno, réplica de Aura com novo alvo
 - Objeto novo do evento de zona (CR 400.7d): o emblema da Tamiyo, the Moon Sage devolve a carta que acabou de chegar ao cemitério.
 - Palavra-chave dada a mágica na pilha: Samut, Tyrant of Naktamun (split second). Vínculo com a vida no dano de habilidade da própria permanente (702.15b).
