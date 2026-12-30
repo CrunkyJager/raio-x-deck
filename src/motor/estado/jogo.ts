@@ -1,7 +1,7 @@
 // src/motor/estado/jogo.ts — parte de estado.ts (dividido em 01/12/2026; ver MAPA.md).
 import { M, type Atacante, type CtrlEf, type Ctx, type Dado, type Estado, type Estatica, type Obj } from '../nucleo';
 import type { PalavraChave, Quantidade, Ref } from '../nucleo';
-import { afeta, estTipoFiltro } from './base';
+import { afeta, estTipoFiltro } from './base'; import { subDeOk } from './sub-de';
 import { camadas, indice, presoA } from './dados';
 import { EQ_K, TERRA_BASICA, equipMais, equipMuda, ptBaseOk, semEquip } from './estaticas';
 
@@ -149,7 +149,7 @@ export const equiparDe = (kw: PalavraChave) => {
 const CONT_OK = new Set(['modo', 'afeta', 'p', 'r', 'kw', 'se', 'habil', 'cores', 'tiraKw', 'barraKw', 'tiraTudo', 'primeiraNoTurno', 'doComandante']);   // tiraTudo: "perdem todas as habilidades" (Poppet Factory, 613.1f; lido no M.dadoDe)   // tiraKw: "e perde voar" (Colossus Hammer, 613.1f)
 const TIPOS_CARTA = new Set(['Creature', 'Artifact', 'Enchantment', 'Land', 'Planeswalker', 'Battle']);
 // tipo/sub dado a 'este' (camada 4): lido no M.dadoDe; com filtro (Ashaya, Dryad): M.estTipoFiltroOk, também no M.dadoDe
-M.estTipoOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'tiraTipo', 'se', 'pBase', 'rBase'].includes(k)) && ptBaseOk(s)
+M.estTipoOk = (s: Estatica) => !!s && s.modo === 'continuo' && s.afeta === 'este' && (s.tipo || s.sub || s.tiraTipo || s.subDe) && Object.keys(s).every(k => ['modo', 'afeta', 'tipo', 'sub', 'subDe', 'tiraTipo', 'se', 'pBase', 'rBase'].includes(k)) && ptBaseOk(s) && (s.subDe === undefined || subDeOk(s.subDe))
   && (s.tiraTipo === undefined || (Array.isArray(s.tiraTipo) && s.tiraTipo.every((t: string) => TIPOS_CARTA.has(t))))
   && (s.tipo || []).every((t: string) => TIPOS_CARTA.has(t)) && (s.sub || []).every((x: unknown) => typeof x === 'string') && (!s.se || M.seOk(s.se));
 // contagens da estática (sem evento/alvo): M.contaOk(c, 'est') em contagem.ts — antes CONTA_EST + PROP_EST
