@@ -476,3 +476,54 @@ prova('Typhoid Rats', 'atacando: um Gigante bloqueia o Rato e morre (toque morta
   const e = cena({ campo: [[0, TR], [1, HG]], mao: [A] }); ate(e, 'atacar'); atacaCom(e, objN(e, 0, TR)); fecha(e, 'atacar'); andaAte(e, 'principal2', (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'bloquear') : -1); ok(!noCampo(e, 1).includes(HG), 'Gigante morreu'); ok(!noCampo(e, 0).includes(TR), 'Rato morreu');
   const f = cena({ campo: [[0, TR]], mao: [A] }); ataca(f, [TR]); igual(vida(f, 1), 39, 'sem bloqueio: 1');
 });
+
+// ───────── Introduction to Annihilation: {5} Feitiço Lição; exile a permanente alvo que não seja terreno; o controlador dela compra uma carta.
+const IA = 'Introduction to Annihilation';
+prova('Introduction to Annihilation', 'exila a criatura do oponente (vai ao exílio, não ao cemitério) e ELE compra uma carta; eu não', () => {
+  const e = cena({ campo: [[1, HG], ...T(5, WA)], mao: [[0, IA], A] }); const m1 = mao(e, 1), m0 = mao(e); joga(e, IA, alvoN(e, HG, 1)); ok(exilio(e, 1).includes(HG), 'exilada'); ok(!cemit(e, 1).includes(HG), 'não foi ao cemitério'); igual(mao(e, 1), m1 + 1, 'ele comprou'); igual(mao(e), m0 - 1, 'eu só gastei a carta'); ok(tem(e, objN(e, 0, 'Wastes'), 'Land') && cemit(e, 0).includes(IA), 'a Lição foi ao meu cemitério');
+});
+prova('Introduction to Annihilation', 'a minha própria permanente também pode: eu exilo o meu Sol Ring e EU compro', () => {
+  const e = cena({ campo: [[0, SR], ...T(5, WA)], mao: [[0, IA], A] }); const m0 = mao(e); joga(e, IA, alvoN(e, SR, 0)); ok(exilio(e, 0).includes(SR)); igual(mao(e), m0 - 1 + 1, 'gastei a Lição e comprei uma'); igual(mao(e, 1), 0, 'o oponente não comprou');
+});
+prova('Introduction to Annihilation', 'exila artefato e planeswalker do oponente (cada controlador compra); terreno NÃO é alvo; {5} exato (com quatro terrenos não conjura)', () => {
+  const e = cena({ campo: [[1, SR], [1, 'Elspeth Tirel', { obj: { marc: { loyalty: 4 } } }], [1, FO], ...T(5, WA)], mao: [[0, IA], [0, IA], A] });
+  joga(e, IA, alvoN(e, SR, 1)); ok(exilio(e, 1).includes(SR), 'artefato'); igual(mao(e, 1), 1, 'ele comprou'); e.turno.feito = false; e.jogs[0].zonas.mao.forEach((id: number) => { e.objs[id].doente = false; }); for (let i = 0; i < 5; i++) { const t = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && o.virada); if (t) t.virada = false; }
+  joga(e, IA, alvoN(e, 'Elspeth Tirel', 1)); ok(exilio(e, 1).includes('Elspeth Tirel'), 'planeswalker'); igual(mao(e, 1), 2, 'comprou de novo');
+  const f = cena({ campo: [[1, FO], ...T(5, WA)], mao: [[0, IA], A] }); ok(!podeConjurar(f, IA), 'só terreno em campo: sem alvo'); const g = cena({ campo: [[1, HG], ...T(4, WA)], mao: [[0, IA], A] }); ok(!podeConjurar(g, IA), 'quatro terrenos');
+});
+prova('Introduction to Annihilation', 'é Feitiço Lição; exilar uma ficha: ela some e o controlador compra mesmo assim', () => {
+  const e = cena({ campo: [[1, HG], ...T(5, WA)], mao: [[0, IA], A] }); const o = e.jogs[0].zonas.mao.map((id: number) => e.objs[id]).find((x: any) => x.n === IA); ok(M.temTipo(e, o, 'Sorcery') && (M.dadoDe(e, o).sub || []).includes('Lesson'), 'Feitiço Lição');
+  const f = cena({ campo: [pw(EK, 4), ...T(5, WA)], mao: [[0, IA], A] }); usaPW(f, EK, 0); const ficha = fichas(f)[0]; ok(ficha, 'tenho um Soldado'); for (const t of f.campo.map((id: number) => f.objs[id])) if (t.ctrl === 0 && t.n === 'Wastes') t.virada = false;
+  const m0 = mao(f); joga(f, IA, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((x: any) => x.o === ficha.id) : -1); ok(!noCampo(f, 0).includes('Soldier') && !f.campo.includes(ficha.id), 'a ficha saiu'); igual(mao(f), m0 - 1 + 1, 'comprei');
+});
+
+// ───────── Invasion of Segovia: {2}{U} Batalha Cerco (defesa 4); ao entrar, duas fichas Kraken 1/1 azuis com atropelar. Derrotada: exilada e conjurada transformada (Serpente lendária: mágicas não-criatura suas têm convocar; no início da etapa final, desvire até quatro criaturas alvo).
+const IV = 'Invasion of Segovia';
+prova('Invasion of Segovia', 'custo {2}{U} (sem {U} não); entra como Batalha Cerco e cria duas fichas Kraken 1/1 azuis com atropelar', () => {
+  const e = cena({ campo: [[0, IS], ...T(2, WA)], mao: [[0, IV], A] }); joga(e, IV); const b = objN(e, 0, IV); ok(tem(e, b, 'Battle') && tem(e, b, 'Siege'), 'Batalha Cerco'); ok(!tem(e, b, 'Creature'), 'não é criatura');
+  const f = fichas(e); igual(f.length, 2, 'duas fichas'); for (const x of f) { ok(tem(e, x, 'Kraken') && tem(e, x, 'Creature'), 'Kraken'); igual(pt(e, x), [1, 1]); ok(cor(e, x).includes('U'), 'azul'); ok(kw(e, x, 'atropelar'), 'atropelar'); }
+  const g = cena({ campo: [...T(3, WA)], mao: [[0, IV], A] }); ok(!podeConjurar(g, IV), 'sem {U}');
+});
+prova('Invasion of Segovia', 'o Cerco tem defesa 4 e o oponente é o protetor (ele o defende)', () => {
+  const e = cena({ campo: [[0, IS], ...T(2, WA)], mao: [[0, IV], A] }); joga(e, IV); const b = objN(e, 0, IV); const d = (b.marc as any)?.defense ?? (b.marc as any)?.defesa; igual(d, 4, 'defesa 4'); igual(b.protetor, 1, 'protegida pelo oponente');
+});
+prova('Invasion of Segovia', 'derrotada (4 de dano de combate nela; 3 não bastam): é exilada e conjurada transformada — vira Serpente lendária criatura no campo', () => {
+  const e = cena({ campo: [[0, IS], ...T(2, WA), [0, HG], [0, GB]], mao: [[0, IV], A] }); joga(e, IV); const b = objN(e, 0, IV); for (const x of fichas(e)) x.doente = false; forte(e);
+  ate(e, 'atacar'); for (const o of [objN(e, 0, HG), objN(e, 0, GB), ...fichas(e)]) atacaCom(e, o, { o: b.id }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio((p: any) => p.tipo === 'jogar' ? 0 : p.tipo === 'talvez' ? 0 : -1));
+  const c = e.campo.map((id: number) => e.objs[id]).find((o: any) => o.ctrl === 0 && o.n === IV); ok(c, 'voltou ao campo'); ok(tem(e, c, 'Creature') && tem(e, c, 'Serpent') && tem(e, c, 'Legendary'), 'Serpente lendária criatura'); ok(!tem(e, c, 'Battle'), 'não é mais Batalha');
+});
+prova('Invasion of Segovia', 'só 3 de dano não derrota o Cerco (defesa 4): ele continua batalha no campo', () => {
+  const e = cena({ campo: [[0, IS], ...T(2, WA), [0, HG]], mao: [[0, IV], A] }); joga(e, IV); const b = objN(e, 0, IV); forte(e); ate(e, 'atacar'); atacaCom(e, objN(e, 0, HG), { o: b.id }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio());
+  const c = objN(e, 0, IV); ok(tem(e, c, 'Battle') && !tem(e, c, 'Creature'), 'segue Batalha'); igual((c.marc as any)?.defense ?? (c.marc as any)?.defesa, 1, 'defesa 4 − 3 = 1');
+});
+prova('Invasion of Segovia', 'face de trás: mágicas NÃO criatura minhas têm convocar (pago tocando criaturas) e na etapa final desvira até quatro criaturas', () => {
+  const e = cena({ campo: [[0, IS], ...T(2, WA), [0, HG], [0, GB]], mao: [[0, IV], A] }); joga(e, IV); const b = objN(e, 0, IV); for (const x of fichas(e)) x.doente = false; forte(e);
+  ate(e, 'atacar'); for (const o of [objN(e, 0, HG), objN(e, 0, GB), ...fichas(e)]) atacaCom(e, o, { o: b.id }); fecha(e, 'atacar'); andaAte(e, 'principal2', semBloqueio((p: any) => p.tipo === 'jogar' ? 0 : p.tipo === 'talvez' ? 0 : -1));
+  ok(objN(e, 0, HG).virada, 'Gigante virou ao atacar'); const virads = () => e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature') && o.virada).length; const antes = virads(); ok(antes >= 2, 'várias viradas: ' + antes);
+  andaAte(e, 'manutencao', dois(4)); ok(virads() < antes, 'a etapa final desvirou criaturas: ' + antes + ' → ' + virads());
+});
+prova('Invasion of Segovia', 'face de trás no campo (Caetus): convocar só nas mágicas que NÃO são criatura (Divination paga tocando criaturas; Grizzly Bears não)', () => {
+  const mk = (frente: boolean, carta: string) => { const e = cena({ campo: [[0, IV, frente ? {} : { obj: { face: 0 } }], [0, IS], [0, HG, { doente: true }], [0, 'Serra Angel']], mao: [[0, carta], A] }); e.pend = []; e.lote = []; e.perg = null; return e; };
+  const e = mk(false, DV); ok(podeConjurar(e, DV), 'Divination {2}{U}: Ilha + duas criaturas'); const n = e.campo.map((id: number) => e.objs[id]).filter((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Creature') && !o.virada).length; ok(n >= 2); joga(e, DV); ok(cemit(e, 0).includes(DV), 'Divination resolveu'); ok(objN(e, 0, 'Serra Angel').virada || objN(e, 0, HG).virada, 'criaturas viradas para convocar');
+  const g = mk(false, GB); ok(!podeConjurar(g, GB), 'Grizzly Bears é criatura: sem convocar, {1}{G} não sai só com Ilha'); const f = mk(true, DV); ok(!podeConjurar(f, DV), 'sem a face de trás (Cerco): sem convocar');
+});
