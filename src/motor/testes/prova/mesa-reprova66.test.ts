@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-reprova66.test.ts — EXARCH nuvem 30/12: ângulos extras das cartas consertadas no wraith29 (3 jogadores, X=0, fim do turno, alvo do oponente).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas.
-import { prova, reprovada, cena as cenaBase, M, ok, igual, objN, resolveTudo, naZona, noCampo, terrenos, conj, ativa, podeConjurar } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, objN, resolveTudo, naZona, noCampo, terrenos, conj, ativa, ate, atacaCom, fecha, andaAte } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const A: any = [0, 'Ornithopter'];
 const ctxFonte = (j: number, id: number) => ({ voce: j, este: id, alvos: [], ilegal: {}, lki: { alvos: [] } });
@@ -166,4 +166,78 @@ prova(EM, 'ao conjurar do exílio: desvira todos os meus terrenos (gatilho ao co
   e.perg = null; M.avancar(e); conj(e, EM);
   const lands = () => e.campo.map((i: number) => e.objs[i]).filter((o: any) => o.ctrl === 0 && M.temTipo(e, o, 'Land'));
   resolveTudo(e); ok(noCampo(e, 0).includes(EM), 'Emrakul no campo'); ok(lands().every((o: any) => !o.virada), 'terrenos desvirados pelo gatilho'); igual(M.atvDe(e, fo).length, n0, 'sem o ganho');
+});
+
+// ───────── Karn Liberated: "−14: Restart the game, leaving in exile all non-Aura permanent cards exiled with Karn Liberated. Then put those cards onto the battlefield under your control."
+const KL = 'Karn Liberated', GB = 'Grizzly Bears';
+const todosObjs = (e: any) => Object.values<any>(e.objs);
+prova(KL, 'três jogadores: o jogo recomeça para os três (40 de vida, sem veneno); a exilada de um terceiro jogador entra no MEU campo; permanente de token/Aura fica de fora', () => {
+  const e = cena({ jogs: 3, campo: [[0, KL], [1, 'Hill Giant'], [2, 'Forest']], mao: [A] }); const K = objN(e, 0, KL); K.marc.loyalty = 14;
+  for (const [j, n] of [[2, GB], [1, 'Sol Ring'], [2, 'Lightning Bolt']] as [number, string][]) { const x = e.por(j, n, { zona: 'exilio' }); x.exPor = { id: K.id, ts: K.ts, t: e.turno.n }; }
+  e.jogs[0].vida = 3; e.jogs[1].vida = 17; e.jogs[2].vida = 22; e.jogs[2].veneno = 5;
+  ativa(e, KL, 2); resolveTudo(e);
+  igual(e.jogs.length, 3, 'três jogadores'); igual(e.jogs.map((J: any) => J.vida), [40, 40, 40]); igual(e.jogs[2].veneno, 0);
+  const urso = todosObjs(e).find((o: any) => o.n === GB), anel = todosObjs(e).find((o: any) => o.n === 'Sol Ring');
+  ok(urso && urso.zona === 'campo' && urso.ctrl === 0 && urso.dono === 2, 'o Urso do jogador 2 entra sob o meu controle'); ok(anel && anel.zona === 'campo' && anel.ctrl === 0 && anel.dono === 1, 'a Sol Ring do jogador 1 também');
+  igual(todosObjs(e).find((o: any) => o.n === 'Lightning Bolt').zona, 'exilio', 'a instantânea segue exilada (não é permanente)');
+  ok(!e.campo.some((i: number) => ['Hill Giant', 'Forest', KL].includes(e.objs[i].n)), 'o campo antigo foi embora');
+});
+prova(KL, '−14 sem nada exilado com ele: recomeça mesmo assim e o campo novo fica vazio', () => {
+  const e = cena({ campo: [[0, KL], [1, 'Hill Giant']], mao: [A] }); objN(e, 0, KL).marc.loyalty = 14; ativa(e, KL, 2); resolveTudo(e);
+  igual(e.jogs.map((J: any) => J.vida), [40, 40]); ok(!e.campo.some((i: number) => e.objs[i].n === 'Hill Giant'), 'Hill Giant saiu');
+});
+
+// ───────── Blue Mage's Cane: "Whenever this creature attacks, exile up to one target instant or sorcery card from defending player's graveyard. If you do, copy it. You may cast the copy by paying {3} rather than paying its mana cost."
+const BC = "Blue Mage's Cane";
+const bengala = (n: number, jogs: number) => { const e = cena({ jogs, campo: [[0, BC], [0, 'Grizzly Bears'], ...terrenos(n, 0, 'Wastes')], mao: [A] });
+  M.avancar(e); ativa(e, BC); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1); return e; };
+const ataca = (e: any, defensor: number, pedido: (p: any) => number) => { ate(e, 'atacar'); atacaCom(e, objN(e, 0, GB), { jog: defensor }); fecha(e, 'atacar'); andaAte(e, 'fimCombate', pedido); };
+prova(BC, 'três jogadores: atacando o jogador 2 só se exila do cemitério DELE (o Bolt do jogador 1 fica); a cópia do Shock custa {3}', () => {
+  const e = bengala(5, 3); e.por(1, 'Lightning Bolt', { zona: 'cemiterio' }); e.por(2, 'Shock', { zona: 'cemiterio' }); const ofertados: string[] = [];
+  ataca(e, 2, (p: any) => { if (p.tipo === 'alvo') { p.ops.forEach((o: any) => o.o !== undefined && ofertados.push(e.objs[o.o].n)); return p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === 'Shock'); }
+    return p.tipo === 'jogar' ? p.ops.findIndex((o: any) => o.a === 'jogar') : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1; });
+  ok(ofertados.includes('Shock') && !ofertados.includes('Lightning Bolt'), 'só o cemitério do defensor: ' + ofertados);
+  ok(naZona(e, 2, 'exilio').includes('Shock'), 'Shock exilado'); ok(naZona(e, 1, 'cemiterio').includes('Lightning Bolt'), 'o Bolt do jogador 1 intacto');
+});
+prova(BC, 'cemitério do defensor só com criatura (nenhuma instantânea/feitiço): nada é exilado nem copiado', () => {
+  const e = bengala(5, 2); e.por(1, GB, { zona: 'cemiterio' }); const v = e.jogs[1].vida; ataca(e, 1, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined) : -1);
+  ok(!naZona(e, 1, 'exilio').includes(GB), 'criatura não é alvo'); igual(e.jogs[1].vida, v - 2, 'só o Urso bateu');
+});
+prova(BC, 'a criatura só ganha o gatilho EQUIPADA: o Urso sem a bengala ataca e não exila nada', () => {
+  const e = cena({ campo: [[0, BC], [0, GB], ...terrenos(5, 0, 'Wastes')], mao: [A] }); e.por(1, 'Lightning Bolt', { zona: 'cemiterio' });
+  ataca(e, 1, () => -1); ok(naZona(e, 1, 'cemiterio').includes('Lightning Bolt'), 'Bolt fica');
+});
+
+// ───────── Crystal Fragments // Summon: Alexander
+const CF = 'Crystal Fragments', SA = 'Summon: Alexander', HG = 'Hill Giant';
+const alexandre = (jogs = 2) => { const e = cena({ jogs, campo: [[0, CF], [0, GB], ...terrenos(7, 0, 'Plains'), [0, 'Mountain']], mao: [[0, 'Lightning Bolt'], A] }); M.avancar(e); ativa(e, CF, 0); resolveTudo(e); return e; };
+prova(CF, 'capítulo II (meu turno seguinte): de novo previne o dano às MINHAS criaturas (Bolt no meu Urso)', () => {
+  const e = alexandre(); const t0 = e.turno.n; irAte(e, t0 + 2, 'principal1'); igual(objN(e, 0, CF).marc.lore, 2, 'capítulo II'); resolveTudo(e);   // o gatilho do capítulo resolve antes do meu Bolt
+  e.por(0, 'Mountain'); e.perg = null; M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB && e.objs[o.o].ctrl === 0) : -1);
+  ok(noCampo(e, 0).includes(GB), 'Urso sobrevive ao Bolt no capítulo II');
+});
+prova(CF, 'capítulo I vale só NESTE turno: no turno do oponente o Bolt dele já mata meu Urso', () => {
+  const e = alexandre(); e.por(1, 'Lightning Bolt', { zona: 'mao' }); e.por(1, 'Mountain'); const t0 = e.turno.n; irAte(e, t0 + 1, 'principal1'); igual(e.turno.ativo, 1);
+  M.avancar(e); conj(e, 'Lightning Bolt'); resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === GB) : -1);
+  ok(!noCampo(e, 0).includes(GB), 'sem prevenção no turno dele');
+});
+prova(CF, 'capítulo III com três jogadores: vira as criaturas dos DOIS oponentes, não as minhas', () => {
+  const e = alexandre(3); e.por(1, 'Ornithopter'); e.por(2, 'Ornithopter'); const t0 = e.turno.n; irAte(e, t0 + 6, 'principal2');   // com três jogadores meus turnos são t0, t0+3, t0+6
+  ok(objN(e, 1, 'Ornithopter').virada && objN(e, 2, 'Ornithopter').virada, 'as dos dois oponentes viradas');
+});
+
+// ───────── Unidentified Hovership
+const UH = 'Unidentified Hovership';
+prova(UH, 'três jogadores: exilo o Urso do jogador 2; ao sair do campo QUEM manifesta é o jogador 2 (não o 1, nem eu)', () => {
+  const e = cena({ jogs: 3, campo: terrenos(3, 0, 'Plains'), mao: [[0, UH], [0, 'Disenchant'], A] }); e.por(2, GB); e.por(1, HG); e.por(0, 'Plains'); e.por(0, 'Plains');
+  const alvoN = (n: string, j: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && e.objs[o.o].ctrl === j) : -1;
+  conj(e, UH); resolveTudo(e, alvoN(GB, 2)); ok(naZona(e, 2, 'exilio').includes(GB), 'Urso do jogador 2 exilado');
+  e.perg = null; M.avancar(e); conj(e, 'Disenchant'); resolveTudo(e, alvoN(UH, 0));
+  const man = (j: number) => todosObjs(e).filter((o: any) => o.zona === 'campo' && o.ctrl === j && o.viradaComo === 'manifestar').length;
+  igual([man(0), man(1), man(2)], [0, 0, 1], 'só o dono da carta exilada manifesta');
+});
+prova(UH, 'resistência 6 não é alvo ("toughness 5 or less"): o Gigante 3/3 sim, o Dreadmaw 6/6 não', () => {
+  const e = cena({ campo: terrenos(3, 0, 'Plains'), mao: [[0, UH], A] }); e.por(1, 'Colossal Dreadmaw'); e.por(1, HG); const ofertados: string[] = [];
+  conj(e, UH); resolveTudo(e, (p: any) => { if (p.tipo !== 'alvo') return -1; p.ops.forEach((o: any) => o.o !== undefined && ofertados.push(e.objs[o.o].n)); return -1; });
+  ok(ofertados.includes(HG), 'Hill Giant é alvo'); igual(M.resistencia(e, objN(e, 1, 'Colossal Dreadmaw')), 6, 'Dreadmaw é 6/6'); ok(!ofertados.includes('Colossal Dreadmaw'), 'resistência 6 não é alvo: ' + ofertados);
 });
