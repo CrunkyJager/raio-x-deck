@@ -467,7 +467,7 @@ prova('Chandra, Novice Pyromancer', '+1: só Elementais MEUS ganham +2/+0 até o
   const e = chandra([[0, GB], [1, HG]]); const el = elemental(e, 0), ele2 = elemental(e, 1); habil(e, CN, 0); igual(lealdade(e, CN), 6); igual(pt(e, el), [4, 2], 'meu Elemental'); igual(pt(e, objN(e, 0, GB)), [2, 2]); igual(pt(e, ele2), [2, 2], 'o do oponente não'); igual(pt(e, objN(e, 1, HG)), [3, 3]);
   andaAte(e, 'manutencao'); igual(pt(e, el), [2, 2], 'acabou com o turno');
 });
-reprovada('Chandra, Novice Pyromancer', '+1 vale só para os Elementais que já existem quando resolve (611.2c): um Elemental que entra depois, no mesmo turno, fica 2/2', 'o +2/+0 também vale para o Elemental que entra depois do +1 (4/2 em vez de 2/2)', () => {
+prova('Chandra, Novice Pyromancer', '+1 vale só para os Elementais que já existem quando resolve (611.2c): um Elemental que entra depois, no mesmo turno, fica 2/2', () => {
   const e = chandra(); habil(e, CN, 0); const tardio = elemental(e, 0); igual(pt(e, tardio), [2, 2]);
 });
 prova('Chandra, Novice Pyromancer', '+1 de verdade em combate: ficha Elemental 2/2 ataca com +2/+0 e causa 4 (40 → 36)', () => {
