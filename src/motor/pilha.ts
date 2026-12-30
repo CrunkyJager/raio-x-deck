@@ -338,7 +338,7 @@ M.resolverTopo = (e: Estado) => {
   const id = e.pilha[e.pilha.length - 1];
   M.iniciarProc(e, { tp: 'resolver', id });
 };
-M.conjurar = (e: Estado, j: number, id: number, face?: number, baixo?: boolean, semVida?: boolean, normal?: boolean) => M.iniciarProc(e, baixo ? { tp: 'conjurar', j, id, baixo } : { tp: 'conjurar', j, id, ...(face === undefined ? {} : { face }), ...(semVida ? { semVida: true } : {}), ...(normal ? { normal: true } : {}) });
+M.conjurar = (e: Estado, j: number, id: number, face?: number, baixo?: boolean, semVida?: boolean, normal?: boolean, altCaro?: boolean) => M.iniciarProc(e, baixo ? { tp: 'conjurar', j, id, baixo } : { tp: 'conjurar', j, id, ...(face === undefined ? {} : { face }), ...(semVida ? { semVida: true } : {}), ...(normal ? { normal: true } : {}), ...(altCaro ? { altCaro: true } : {}) });
 // face de terreno de uma carta modal cuja frente não é terreno (Bala Ged Recovery → Bala Ged Sanctuary); 712.9
 M.faceTerreno = (e: Estado, o: Obj) => M.formaDe(e, o) === 'modal' && ((M.carta(o.n).faces[0] || {}).tipos || []).includes('Land');
 M.ativar = (e: Estado, j: number, id: number, k: number) => M.iniciarProc(e, { tp: 'ativar', j, id, k });

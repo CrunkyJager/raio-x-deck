@@ -64,7 +64,8 @@ const basico = (e: Estado, p: Pergunta) => {
         if (op.baixo) { if (meu && !p.ops.some(x => x.a === 'conjurar' && x.id === op.id && !x.baixo) && 3 > bv) { bv = 3; b = i; } return; }   // 702.37c: virada por {3} só quando não dá para conjurar normal
         const d = dOp(op), inst = (d.tipos || []).includes('Instant');
         if (!meu && !inst) return;
-        const vida = op.semVida ? 0 : M.vidaConj(e, p.j, o(op.id), op.face);   // 118.9/119.4: pagar vida no lugar da mana só se sobrar mais de 10
+        const vida = op.semVida ? 0
+          : M.vidaConj(e, p.j, o(op.id), op.face, op.altCaro ? { altCaro: true } : {});   // 118.9/119.4: pagar vida no lugar da mana só se sobrar mais de 10
         if (vida && e.jogs[p.j].vida - vida <= 10) return;
         if (op.normal && p.ops.some(x => x.a === 'conjurar' && x.id === op.id && x.face === op.face && !x.normal)) return;   // 118.9: o alternativo mais barato
         if (op.semVida && e.jogs[p.j].vida - M.vidaConj(e, p.j, o(op.id), op.face) > 10 && p.ops.some(x => x.a === 'conjurar' && x.id === op.id && x.face === op.face && !x.semVida)) return;   // com vida sobrando, paga a vida e guarda a mana

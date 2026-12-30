@@ -100,7 +100,7 @@ function opcoes(e: Estado, j: number, soAcao = false) {
         const op: any = face === undefined ? { a: 'conjurar', id } : { a: 'conjurar', id, face };
         if (M.podeConjurar(e, j, e.objs[id], face)) ops.push(op);   // cada jeito de pagar vale sozinho (Nulldrifter: o {7} sem a evocação)
         if (M.vidaConj(e, j, e.objs[id], face) && !permVida(e, j, e.objs[id])) { if (M.podeConjurar(e, j, e.objs[id], face, { semVida: true })) ops.push({ ...op, semVida: true }); }
-        else if (M.altManaConj(e, j, e.objs[id], face) && M.podeConjurar(e, j, e.objs[id], face, { normal: true })) ops.push({ ...op, normal: true });
+        else if (M.altManaConj(e, j, e.objs[id], face) && M.podeConjurar(e, j, e.objs[id], face, { normal: true })) ops.push({ ...op, normal: true }); if (M.altCaroConj(e, j, e.objs[id], face) && M.podeConjurar(e, j, e.objs[id], face, { altCaro: true })) ops.push({ ...op, altCaro: true });   // 118.9: alternativo de permanente (alt-caro.ts)
       }
   for (const id of [...e.campo, ...e.emblemas || []]) {   // + emblema com habilidade ativada (114.4: Karn −7), na zona de comando
     const o = e.objs[id]; if (o.ctrl !== j) continue;

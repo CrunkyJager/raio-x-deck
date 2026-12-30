@@ -467,7 +467,7 @@ prova('Fist of Suns', 'o custo normal continua possível com a Fist em campo (ci
   const e = cena({ campo: [[0, FS], ...cincoCores()], mao: [[0, LB], A] }); joga(e, LB, alvoJ(1)); igual(vida(e, 1), 37);
   const f = cena({ campo: [[0, FS], ...terrenos(5, 0, PL)], mao: [[0, SA], A] }); ok(ofertaConj(f, SA), 'custo normal'); joga(f, SA); ok(noCampo(f, 0).includes(SA));
 });
-reprovada('Fist of Suns', 'a escolha do custo alternativo {W}{U}{B}{R}{G} existe mesmo quando ele não é mais barato que o normal: a Serra Angel ({3}{W}{W}) com um terreno de cada cor', 'o motor só oferece o custo alternativo de uma permanente quando o total de manas é MENOR que o do custo normal (altInfo em pilha/conjurar.ts, "vmDe(melhor) < vmDe(custo)"): com Fist e W/U/B/R/G a Serra Angel (5 = 5) não é oferecida, e uma mágica de custo ≤ 4 impossível de pagar normal (ex.: {B}{B}{B}) também não', () => {
+prova('Fist of Suns', 'a escolha do custo alternativo {W}{U}{B}{R}{G} existe mesmo quando ele não é mais barato que o normal: a Serra Angel ({3}{W}{W}) com um terreno de cada cor', () => {
   const f = cena({ campo: [[0, FS], ...cincoCores()], mao: [[0, SA], A] }); ok(ofertaConj(f, SA), 'pelo custo alternativo (5 = 5)'); joga(f, SA); ok(noCampo(f, 0).includes(SA)); igual(f.campo.filter((i: number) => f.objs[i].ctrl === 0 && f.objs[i].virada).length, 5);
 });
 
