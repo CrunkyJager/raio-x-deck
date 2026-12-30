@@ -470,7 +470,7 @@ prova('The Circle of Loyalty', '{4}{W}{W} sem Cavaleiros: conjura com seis manas
   const pl2 = [[0, PL], [0, PL]]; ok(podeConjurar(cena({ campo: [...pl2, ...terrenos(4, 0, WA)], mao: [[0, CL], A] }), CL), 'seis'); ok(!podeConjurar(cena({ campo: [...pl2, ...terrenos(3, 0, WA)], mao: [[0, CL], A] }), CL), 'cinco sem Cavaleiro');
   ok(!podeConjurar(cena({ campo: [[0, PL], ...terrenos(5, 0, WA)], mao: [[0, CL], A] }), CL), 'faltam {W}{W}'); const e = cena({ campo: [...pl2, ...terrenos(4, 0, WA)], mao: [[0, CL], A] }); joga(e, CL); const o = objN(e, 0, CL); ok(tem(e, o, 'Artifact') && !tem(e, o, 'Creature')); ok(M.dadoDe(e, o).super.includes('Legendary'));
 });
-reprovada('The Circle of Loyalty', 'afinidade por Cavaleiros: com dois Cavaleiros meus custa {2}{W}{W} (quatro manas); Cavaleiros do oponente não reduzem', 'o banco escreve a afinidade como f:{sub:[Knight]} e mana.ts só lê k.tipo: a redução nunca acontece (nem com 1, 2 ou 4 Cavaleiros)', () => {
+prova('The Circle of Loyalty', 'afinidade por Cavaleiros: com dois Cavaleiros meus custa {2}{W}{W} (quatro manas); Cavaleiros do oponente não reduzem', () => {
   const pl2 = [[0, PL], [0, PL]]; ok(podeConjurar(cena({ campo: [...pl2, ...terrenos(2, 0, WA), [0, KN], [0, KN]], mao: [[0, CL], A] }), CL), 'dois Cavaleiros: quatro manas'); ok(!podeConjurar(cena({ campo: [...pl2, ...terrenos(1, 0, WA), [0, KN], [0, KN]], mao: [[0, CL], A] }), CL), 'dois Cavaleiros: três não');
   ok(!podeConjurar(cena({ campo: [...pl2, ...terrenos(2, 0, WA), [1, KN], [1, KN]], mao: [[0, CL], A] }), CL), 'Cavaleiros do oponente não reduzem');
 });
