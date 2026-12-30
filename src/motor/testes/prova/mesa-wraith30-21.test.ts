@@ -5,8 +5,13 @@
 //   como a Camellia, the Seedmiser; a de exilar do cemitério é escolha de quem paga (manaEsc): Thornvault Forager.
 // Família 2 (mana para outro jogador: "{T}: A player of your choice adds {C}", op mana quem 'umJogador'; pelo plano vai para
 //   quem ativa, e a manaEsc oferece dá-la a cada outro jogador, op.jog, pilha/manaesc.ts): Victory Chimes.
+// Família 3 (custo adicional variável: "you may sacrifice any number of nonland permanents. This spell costs {1} less for each",
+//   exilaParaPagar com de 'campo' + sacrifica, o mesmo do "exile any number of … cards", pilha/exilar-paga.ts): Rottenmouth Viper.
+//   Mesma família (custo que exila/sacrifica um número variável e o efeito lê o total): Fabrication Foundry ("exile one or more other
+//   artifacts you control with total mana value X": exilarDe do campo com min 1; o alvo volta se VM ≤ soma das exiladas, 608.2b).
+//   Reprovada: Transmute Artifact (falta busca com destino pela comparação de VM e "you may pay {X}, the difference").
 // O esperado vem do texto Oracle.
-import { prova, cena as cenaBase, M, ok, igual, objN, conj, resolveTudo, noCampo, podeConjurarAgora } from './ajuda';
+import { prova, reprovada, cena as cenaBase, M, ok, igual, objN, conj, resolveTudo, noCampo, podeConjurarAgora, naZona, ativa } from './ajuda';
 const cena = (cfg?: any): any => cenaBase(cfg);
 const GB = 'Grizzly Bears', HZ = 'Hazel of the Rootbloom';
 const fichas = (e: any, n: string) => { for (const id of e.campo) if (e.objs[id].n === n) { const o = e.objs[id]; o.ficha = M.dadoDe(e, o); } };
@@ -66,3 +71,42 @@ prova('Victory Chimes', 'controle: escolhendo a si mesmo, a mana paga a minha m�
   ok(noCampo(e, 0).includes(GB), 'o Urso entrou'); ok(objN(e, 0, VC).virada, 'o Chimes pagou');
 });
 
+// ───────── Família 3: sacrificar quantas quiser como custo adicional, cada uma abate {1} (601.2b, 601.2f)
+const RV = 'Rottenmouth Viper', OR = 'Ornithopter', SR = 'Swamp';
+prova('Rottenmouth Viper', 'regra: com 4 terrenos e 2 permanentes não-terreno, conjura a Viper ({5}{B}) sacrificando as 2 (custa {3}{B}); os terrenos não são sacrificados', () => {
+  const e = cena({ campo: [[0, SR], [0, SR], [0, SR], [0, SR], [0, GB], [0, OR]], mao: [[0, RV], [0, 'Ornithopter']] }); e.perg = null; M.avancar(e);
+  ok(podeConjurarAgora(e, RV), 'pode conjurar com 4 terrenos'); conj(e, RV); resolveTudo(e, (p: any) => p.tipo === 'escolha' ? 0 : -1);
+  ok(noCampo(e, 0).includes(RV), 'a Viper entrou'); igual(noCampo(e, 0).filter((n: string) => n === SR).length, 4, 'os 4 Pântanos ficam');
+  ok(!noCampo(e, 0).includes(GB) && naZona(e, 0, 'cemiterio').includes(GB), 'o Urso foi sacrificado'); ok(naZona(e, 0, 'cemiterio').includes(OR), 'o Ornithopter também');
+});
+prova('Rottenmouth Viper', 'controle: com 6 terrenos não sacrifica nada (opcional); com 4 terrenos e 1 não-terreno não dá (faltaria {1})', () => {
+  const e = cena({ campo: [...Array(6).fill(0).map(() => [0, SR]), [0, GB]], mao: [[0, RV], [0, 'Ornithopter']] }); e.perg = null; M.avancar(e);
+  conj(e, RV); resolveTudo(e, (p: any) => p.tipo === 'escolha' ? 0 : -1); ok(noCampo(e, 0).includes(RV), 'entrou'); ok(noCampo(e, 0).includes(GB), 'o Urso fica');
+  const f = cena({ campo: [[0, SR], [0, SR], [0, SR], [0, SR], [0, GB]], mao: [[0, RV], [0, 'Ornithopter']] }); f.perg = null; M.avancar(f);
+  ok(!podeConjurarAgora(f, RV), 'não dá: 4 + 1 < 6');
+});
+
+const FF = 'Fabrication Foundry', SOL = 'Sol Ring', PL = 'Plains';
+const usaFoundry = (e: any, exila: string[], alvo: string) => {
+  e.perg = null; M.avancar(e); ativa(e, FF, 0); let n = 0;
+  resolveTudo(e, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === alvo)
+    : p.tipo === 'custo' ? (n < exila.length ? p.ops.findIndex((o: any) => o.a === 'exilar' && e.objs[o.id].n === exila[n++]) : p.ops.findIndex((o: any) => o.a === 'parar')) : -1);
+};
+prova('Fabrication Foundry', 'regra: exila Sol Ring + Ornithopter (VM total 1) e devolve um Ornithopter (VM 0) do cemitério ao campo', () => {
+  const e = cena({ campo: [[0, FF], [0, PL], [0, PL], [0, PL], [0, SOL], [0, OR], [0, OR, { zona: 'cemiterio' }]], mao: [[0, 'Ornithopter']] }); objN(e, 0, FF).doente = false;
+  usaFoundry(e, [SOL, OR], OR);
+  igual(naZona(e, 0, 'exilio').sort(), [OR, SOL].sort(), 'as duas exiladas'); igual(noCampo(e, 0).filter((n: string) => n === OR).length, 1, 'o Ornithopter voltou');
+  igual(naZona(e, 0, 'cemiterio').length, 0, 'cemitério vazio'); ok(objN(e, 0, FF).virada, 'a Foundry virou');
+});
+prova('Fabrication Foundry', 'controle: exilando só o Ornithopter (VM 0) o Sol Ring (VM 1) do cemitério não volta', () => {
+  const e = cena({ campo: [[0, FF], [0, PL], [0, PL], [0, PL], [0, OR], [0, SOL, { zona: 'cemiterio' }]], mao: [[0, 'Ornithopter']] }); objN(e, 0, FF).doente = false;
+  usaFoundry(e, [OR], SOL);
+  ok(naZona(e, 0, 'cemiterio').includes(SOL), 'o Sol Ring fica no cemitério'); ok(naZona(e, 0, 'exilio').includes(OR), 'o Ornithopter foi exilado');
+});
+
+reprovada('Transmute Artifact', 'achado de VM maior que o sacrificado: pagar {X} da diferença põe no campo; sem pagar vai ao cemitério',
+  'o buscar não guarda a carta achada para comparar o VM com o do sacrificado e oferecer "you may pay {X}" (X = diferença); hoje só busca até o VM do sacrificado', () => {
+  const e = cena({ campo: [[0, 'Island'], [0, 'Island'], [0, 'Island'], [0, OR]], mao: [[0, 'Transmute Artifact']] }); e.por(0, SOL, { zona: 'grimorio' });
+  e.perg = null; M.avancar(e); conj(e, 'Transmute Artifact'); resolveTudo(e, (p: any) => p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
+  ok(noCampo(e, 0).includes(SOL), 'pagou {1} (1 − 0) e o Sol Ring entrou');
+});
