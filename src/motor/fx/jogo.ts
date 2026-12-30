@@ -57,9 +57,9 @@ Object.assign(H, {
     campos: ['prod', 'combinar', 'ficaNoTurno', 'ficaNoCombate', 'so', 'aoGastar', 'semGenerico'],
     ok: f => f.prod !== undefined && !M.ehReflexo(f.prod) && (f.so === undefined || !!M.filtroSo({}, f.so)),
     fx(e: Estado, f: Efeito, ctx: Ctx, ask) {
-      if (f.quem === 'alvoJogador') { for (const j of jogsDe(e, f, ctx)) H.mana.fx(e, { ...f, quem: undefined }, { ...ctx, voce: j }, ask); return; }   // 106.4
-      const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return;
-      const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
+      if (f.quem && f.quem !== 'voce' && f.quem !== 'controlador') {   // 106.4 "that/target player adds" (Tangleroot); 'controlador' já vem em ctx.voce
+        for (const j of jogsDe(e, f, ctx)) H.mana.fx(e, { ...f, quem: undefined }, { ...ctx, voce: j }, ask); return; }
+      const q = qtdDe(e, f.qtd, ctx); if (q <= 0) return; const F = e.objs[ctx.este] || { ctrl: ctx.voce, escolha: null };
       const cs: string[] = M.coresDeProd(e, { ...F, ctrl: ctx.voce }, f.prod); if (!cs || !cs.length) return;
       const escolher = (op: string[]) => ask!(ctx.voce, 'escolha', op.map(v => ({ a: 'cor', v })), { o: 'cor' }).v;   // diferentes: mana-plano.ts
       const vs = f.combinar && cs.length > 1 ? M.coresCombinar(cs, q, f.combinar === 'diferentes', escolher) : 0;

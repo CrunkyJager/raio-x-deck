@@ -355,7 +355,7 @@ prova('Tangleroot', 'só mágica de CRIATURA dá {G}: um Bolt (instantâneo) con
   const e = cena({ campo: [[0, TG], [0, MT], [1, HG]], mao: [[0, BO], A] }); e.perg = null; M.avancar(e); conj(e, BO); resolveTudo(e, alvoJ(1)); igual(reserva(e, 0).G || 0, 0, 'Bolt não dá {G}');
   const f = cena({ campo: [[0, TG], [0, FO]], mao: [[0, EM], A] }); f.perg = null; M.avancar(f); conj(f, EM); resolveTudo(f); igual(reserva(f, 0).G || 0, 1);
 });
-reprovada('Tangleroot', '"that player adds {G}": a conjuração de criatura do OPONENTE dá {G} a ELE e não a mim', 'o {G} vai para o controlador do Tangleroot (jogs[0].reserva.G = 1) em vez de quem conjurou: o banco usa quem "doEvento" mas o motor entrega ao dono do artefato', () => {
+prova('Tangleroot', '"that player adds {G}": a conjuração de criatura do OPONENTE dá {G} a ELE e não a mim', () => {
   const e = cena({ campo: [[0, TG], [1, FO]], mao: [A] }); e.jogs[1].zonas.mao.length = 0; e.por(1, EM, { zona: 'mao' }); e.turno.ativo = 1; e.turno.passo = 'principal1'; e.perg = null; M.avancar(e);
   ok(e.perg && e.perg.j === 1, 'prioridade do oponente'); M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'conjurar'), (x: any) => x.jogs[1].reserva.G > 0 || x.jogs[0].reserva.G > 0); igual(reserva(e, 1).G || 0, 1, 'o oponente ganhou {G}'); igual(reserva(e, 0).G || 0, 0, 'eu não');
 });
