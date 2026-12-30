@@ -38,6 +38,10 @@ M.feridosCombatePor = (e: Estado, o: any): number[] => (o && feriu(e, o) && o.fe
 const filtroExtra0 = M.filtroExtra;
 M.filtroExtra = (e: Estado, o: any, f: any, ctx: any) =>
   (!!f.feriuVoceNoTurno && !(feriu(e, o) && o.feriuJog.js.includes(ctx.voce)))
+  || (!!f.feriuVoceEmCombateNoTurno && !(feriu(e, o) && (o.feriuJog.jc || []).includes(ctrlDaFonte(e, ctx))))   // só o de combate (Witch-king of Angmar)
   || (!!f.ctrlFeridoEmCombatePorEste && !feridoPorEste(e, o, ctx)) || filtroExtra0(e, o, f, ctx);
+// o "você" do filtro é quem controla a fonte que o lê, também quando outro jogador escolhe ("each opponent sacrifices a creature … that dealt
+// combat damage to you": o sacrificar troca o voce pelo de quem sacrifica)
+const ctrlDaFonte = (e: Estado, ctx: any) => (ctx.este >= 0 && e.objs[ctx.este] ? e.objs[ctx.este].ctrl : ctx.voce);
 // "whose controller was dealt combat damage by this creature this turn" (Steel Hellkite): o controlador de o está no jc de 'este'
 const feridoPorEste = (e: Estado, o: any, ctx: any) => { const F: any = e.objs[ctx.este]; return !!F && feriu(e, F) && F.feriuJog.jc.includes(o.ctrl); };

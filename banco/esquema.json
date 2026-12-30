@@ -517,7 +517,8 @@
             "controladorDoFerido",
             "escolhido",
             "numMaior",
-            "numNaoMenor"
+            "numNaoMenor",
+            "atacouVoceUltimoTurno"
           ]
         },
         {
@@ -1074,6 +1075,10 @@
           "const": true,
           "description": "o controlador deste objeto levou dano de combate da fonte que lê o filtro ('este') neste turno, e ela ainda é o mesmo objeto (Steel Hellkite: \"whose controller was dealt combat damage by this creature this turn\")"
         },
+        "feriuVoceEmCombateNoTurno": {
+          "const": true,
+          "description": "este objeto causou dano de COMBATE a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Witch-king of Angmar: \"a creature of their choice that dealt combat damage to you this turn\")"
+        },
         "feriuVoceNoTurno": {
           "const": true,
           "description": "este objeto causou dano a você (o controlador da fonte que lê o filtro) neste turno, e ainda é o mesmo objeto (Spear of Heliod: \"target creature that dealt damage to you this turn\")"
@@ -1230,6 +1235,11 @@
         "porOponente": {
           "type": "boolean",
           "description": "um alvo para cada oponente (até 1 de cada)"
+        },
+        "escolheCtrlDe": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "\"and that opponent chooses target creature\": quem escolhe este alvo é o controlador do escolhido no alvo N (o dono, se for carta fora do campo); sem alvo N, o controlador da fonte (Mogg Assassin)"
         },
         "escolheOponente": {
           "type": "boolean",
@@ -4422,7 +4432,7 @@
               "$ref": "#/$defs/filtro"
             }
           },
-          "description": "naoPodeAtacar/ataqueCusta: o defensor (jogador e/ou permanente)"
+          "description": "naoPodeAtacar/ataqueCusta: o defensor (jogador e/ou permanente) · atacaComDefensor afeta este com jog 'atacouVoceUltimoTurno': só pode atacar (como sem defensor) os jogadores que atacaram você no último turno deles, não os planeswalkers (Weathered Sentinels) · naoPodeAtacar com contra {jog voce} e afeta filtro num efeitoTemporario: as que batem não atacam você nem seus planeswalkers; dentro do repetirCada, ctrl 'cadaAtual' fica preso no jogador da vez (Orzhov Advokist)"
         },
         "deZonas": {
           "type": "array",

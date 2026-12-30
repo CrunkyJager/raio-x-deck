@@ -42,7 +42,8 @@ function tempEstOk(s: Estatica, f: Efeito) {
       && [s.pBase, s.rBase].every(n => n === undefined || Number.isInteger(n) || (!!n && typeof n === 'object' && !!(n as any).conta))
       && (s.pBase !== undefined || s.rBase !== undefined);
     // com filtro: "creatures can't attack this turn" (Orim's Chant com chute): combate.ts estEste
-    case 'naoPodeAtacar': return (so('contra') && contraVoce(s)) || (ehFiltro(s.afeta) && so());
+    // filtro + contra 'voce': "creatures that player controls can't attack you … until your next turn" (Orzhov Advokist; ctrl cadaAtual preso)
+    case 'naoPodeAtacar': return (so('contra') && contraVoce(s)) || (ehFiltro(s.afeta) && (so() || (so('contra') && contraVoce({ ...s, afeta: undefined }))));
     case 'semRegraLenda': return f.em === undefined && ehFiltro(s.afeta) && so();                    // Hall of Echoes: turno.ts (704.5j)
     // "until your next turn, creatures can't attack you unless their controller pays {2}" (Summon: Yojimbo): custoCombate (combate.ts)
     case 'ataqueCusta': return f.em === undefined && ehFiltro(s.afeta) && so('contra', 'custo') && !!s.custo
@@ -104,6 +105,9 @@ const gatOkT = (f: Efeito, g: Gatilho) => (f.em === undefined || (typeof f.em ==
   && M.gatOk(g.proxima ? semProxima(g) : g) && !(g.quem && g.quem.este) && (g.proxima === undefined || g.proxima === true);
 const semProxima = ({ proxima: _p, ...g }: Gatilho) => g as Gatilho;   // "when you next …": só no efeito temporário (gatilhos.ts tira depois da 1ª)
 
+// 611.2c: dentro do repetirCada, o "that player" do filtro (ctrl 'cadaAtual') fica preso no jogador da vez ('jogN', como o por do fx/permanentes.ts)
+const cadaPreso = (x: Estatica, ctx: Ctx) => ehFiltro(x.afeta) && x.afeta.ctrl === 'cadaAtual' && ctx.cadaAtual !== undefined
+  ? { ...x, afeta: { ...x.afeta, ctrl: 'jog' + ctx.cadaAtual } } : x;
 const foraDoCampo = (z: any) => ['cemiterio', 'exilio', 'mao', 'grimorio'].includes(z);
 
 // "jogar do cemitério" dado por efeito temporário ou emblema (611.2, 114.4): Tarrian's Journal ("once this turn": t.pjUso,
@@ -197,7 +201,7 @@ Object.assign(H, {
           // 611.2c: muda características, então vale só para quem já está lá na resolução — no campo ("Elementals you control get
           // +2/+0 until end of turn", Chandra, Novice Pyromancer: o que entra depois não ganha) e fora dele (Will of the Jeskai, Past in Flames)
           : { ...x, _presos: M.objetosQue(e, foraDoCampo(x.afeta.zona) ? x.afeta : { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) });
-      for (let i = 0; i < est.length; i++) est[i] = M.fixarNome(e, est[i], ctx);   // nome 'escolhido' fica gravado (nomear.ts)
+      for (let i = 0; i < est.length; i++) est[i] = cadaPreso(M.fixarNome(e, est[i], ctx), ctx);   // nome 'escolhido' fica gravado (nomear.ts)
       if (!est.length && !subst.length && !(f.gat || []).length && !(f.atv || []).length) return;
       const ctrl = QUEM_JOG.includes(f.quem) ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
       if ((f.atv || []).length) criarEmblema(e, ctrl, n, f.atv);
