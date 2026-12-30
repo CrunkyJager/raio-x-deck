@@ -44,7 +44,7 @@ prova('Stranglehold', 'controlada pelo oponente: o turno extra DELE continua, o 
 });
 
 // ── Boommobile: a mana restrita paga de fato a habilidade ({X}{2}{R}: X de dano) e não paga mágica
-reprovada('Boommobile', 'a mana restrita (4, qualquer cor) paga a habilidade do Boommobile com X=1: o dano X sai', 'pagando {X}{2}{R} só com a mana restrita (soH) o motor não pergunta X: gasta as 4 manas e põe o +1/+1, mas o dano é 0 (com terrenos o mesmo texto dá X=1)', () => {
+prova('Boommobile', 'a mana restrita (4, qualquer cor) paga a habilidade do Boommobile com X=1: o dano X sai', () => {
   const e = cena({ campo: terrenos(4, 0, 'Mountain'), mao: [[0, 'Boommobile'], [0, 'Lightning Bolt']] });
   conj(e, 'Boommobile');
   for (let g = 0; g < 40 && e.pilha.length; g++) { if (!e.perg) M.avancar(e, (x: any) => !x.pilha.length); if (!e.perg) break; M.responder(e, Math.max(0, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.v === 'R')), (x: any) => !x.pilha.length); }

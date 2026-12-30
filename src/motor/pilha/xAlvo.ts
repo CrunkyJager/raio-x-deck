@@ -22,12 +22,13 @@ M.listarXAlvo = (e: Estado, j: number, o: Obj, a: Dado): number[] | null => {
   const teto = porEnergia ? (e.jogs[j].marc || {}).energy || 0 : 30, min = a.xMin || 0;
   return M.filtrarXViaveis(e, j, o, a, Array.from({ length: Math.max(0, teto - min + 1) }, (_, v) => v + min));
 };
-/** ao ativar: as opções de X ({X} na mana, X {E} ou "Sacrifice X"), do maior ao menor; com alvo que depende do X, só os X com alvo (Bronzebeak Foragers) */
+/** ao ativar: as opções de X ({X} na mana, X {E} ou "Sacrifice X"), do maior ao menor; com alvo que depende do X, só os X com alvo
+ *  (Bronzebeak Foragers). O teto do {X} conta a mana que paga ESTA habilidade ("only to activate abilities": Boommobile, Enigma Jewel) */
 M.opsXAtivar = (e: Estado, j: number, o: Obj, a: Dado, mana: any, ex: number[], porMana: boolean, porEn: boolean) => {
   const c = a.custo, ctx = { voce: j, este: o.id }, porDesc = !porMana && !porEn && c.descartar === 'X';
   const porVir = !porMana && !porEn && !porDesc && M.virarXCusto(c);   // "Tap X untapped artifacts" (Secluded Starforge)
   const mn = (porMana ? a.xMin : porEn || porDesc || porVir ? 0 : c.sacrificar.xMin) || 0;
-  const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex)) : porEn ? (e.jogs[j].marc || {}).energy || 0
+  const mx = porMana ? tetoXAlvos(e, a, ctx, maxX(e, j, mana, ex, { ...o, hab: { fonte: o.id } } as any)) : porEn ? (e.jogs[j].marc || {}).energy || 0
     : porDesc ? candDesc(e, j, null).length : porVir ? M.candVir(e, j, c, o.id).length
     : xPorSac(e, a, ctx, candSac(e, j, c, o.id).length);   // "Discard X cards" (Gix): de 0 à mão
   let vs = Array.from({ length: Math.max(0, mx - mn + 1) }, (_, v) => v + mn);

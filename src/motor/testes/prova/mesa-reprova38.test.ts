@@ -1329,7 +1329,7 @@ prova('Bruenor Battlehammer', 'Equipamento do OPONENTE preso a criatura minha ta
   const u = objN(e, 0, URSO); const b = objN(e, 1, 'Swiftfoot Boots'); b.anexo = { id: u.id, ts: u.ts };
   igual(M.poder(e, u), 2 + 2);
 });
-reprovada('Boommobile', 'a mana restrita conta para o X da habilidade: {X}{2}{R} com 4 manas restritos + 2 terrenos permite X>0 (dano X)', 'M.opsXAtivar só oferece X=0 (dano 0) mesmo com 6 manas disponíveis: o teto de X (maxX) não conta a mana restrita a habilidades (soH)', () => {
+prova('Boommobile', 'a mana restrita conta para o X da habilidade: {X}{2}{R} com 4 manas restritos + 2 terrenos permite X>0 (dano X)', () => {
   const e = cena({ campo: [[0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain'], [0, 'Mountain']], mao: [[0, 'Boommobile']] }); M.avancar(e);
   conj(e, 'Boommobile'); for (let g = 0; g < 40 && e.pilha.length; g++) { if (!e.perg) M.avancar(e, (x: any) => !x.pilha.length); if (!e.perg) break;
     M.responder(e, e.perg.ops.findIndex((o: any) => o.a === 'passar' || o.v === 'R'), (x: any) => !x.pilha.length); }
