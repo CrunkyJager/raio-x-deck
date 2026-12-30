@@ -14434,6 +14434,11 @@ caso('115.10a', "wraith21-15: ctrl 'alvo' com alvo jogador-ou-planeswalker conta
   M.executar(g, f, { ...ctxFonte(0, objN(g, 0, 'Chandra Nalaar').id), alvos: [[{ o: jg.id, ts: jg.ts }]], defAlvos: [{ f: { tipo: ['Planeswalker'] } }] }, null); M.abe(g);
   igual(g.campo.some(id => g.objs[id].n === 'Grizzly Bears' && g.objs[id].ctrl === 1), true, 'sem jog no alvo: ctrl alvo não pega o controlador do objeto');
 });
+caso('614.1c', "wraith30-11: substituição 'entra com marcadores' de outra permanente vale para ficha criada (111.1); a ficha não é conjurada", () => {
+  const e = cena({ campo: [[0, 'Renata, Called to the Hunt']] }); e.pend = [];
+  const [t] = M.criarFichas(e, 0, { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' }, 1); igual((t.marc as any)['+1/+1'] || 0, 1, 'ficha com +1');
+  const [u] = M.criarFichas(e, 1, { pt: [1, 1], tipos: ['Creature'], sub: ['Goblin'], cores: 'R' }, 1); igual((u.marc as any)['+1/+1'] || 0, 0, 'ficha do oponente: nada');
+});
 // registra os casos no FIM do arquivo: caso() escrito depois deste laço não rodaria
 for (const c of casos) test(`CR ${c.cr} — ${c.nome}`, ctx => {
   banco.faltas.clear();

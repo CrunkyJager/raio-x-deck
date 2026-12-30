@@ -457,7 +457,7 @@ function criarFicha(e: Estado, j: number, tok0: Ficha, { virada = false }: any =
   const o = { id, n, dono: j, ctrl: j, zona: 'campo' as const, ts: ++e.ts, tEntrou: e.turno.n, virada, dano: 0, marc: {} as any, doente: true, cmd: false, ficha: { ...tok, n } };
   { const vo = viradaPorOutras(e, o); if (vo !== null) o.virada = vo; }   // 614.12: Authority of the Consuls vale para ficha
   e.objs[id] = o; e.campo.push(id);
-  M.campoEntra(e, id); M.registraEntrada(e, o);
+  M.campoEntra(e, id); M.registraEntrada(e, o); entraComMarcadores(e, o);   // 614.1c vale para ficha (Velocipede, Renata)
   if (tok.leal) M.porMarcadores(e, o, 'loyalty', tok.leal);   // 306.5b pela porta (614.1c: Doubling Season)
   if (M.evento) { M.evento(e, { ev: 'zona', id, de: null, para: 'campo' }); M.evento(e, { ev: 'fichaCriada', id, j, ts: o.ts }); }   // CR 111.2: "whenever you create a token"
   return o;

@@ -479,7 +479,7 @@ prova('Thunderous Velocipede', 'criatura minha com VM ≤ 4 entra com +1 marcado
   const e = cena({ campo: [[0, TV], [0, FO], [0, WA]], mao: [[0, GB], A] }); joga(e, GB); const gb = objN(e, 0, GB); igual(mais1(gb), 1, 'Urso: 1'); igual(pt(e, gb), [3, 3]);
   const h = cena({ campo: [[0, TV], [0, MT], ...T(3, WA)], mao: [[0, HG], A] }); joga(h, HG); igual(mais1(objN(h, 0, HG)), 1, 'VM 4: 1'); igual(pt(h, objN(h, 0, HG)), [4, 4]); const f = cena({ campo: [[0, TV], ...T(2, PL), ...T(4, WA)], mao: [[0, SA], A] }); joga(f, SA); igual(mais1(objN(f, 0, SA)), 3, 'VM 5: 3'); igual(pt(f, objN(f, 0, SA)), [7, 7]);
 });
-reprovada('Thunderous Velocipede', 'ficha de criatura (VM 0, ≤ 4) também entra com +1 marcador (Diabrete do Zariel, Herói do Katana, Gatos da Esika)', 'criatura-ficha entra sem o marcador adicional (Diabrete do Zariel fica com marc {}); só mágica conjurada recebe', () => {
+prova('Thunderous Velocipede', 'ficha de criatura (VM 0, ≤ 4) também entra com +1 marcador (Diabrete do Zariel, Herói do Katana, Gatos da Esika)', () => {
   const e = cena({ campo: [[0, TV], pw(ZA, 4)], mao: [A] }); usaPW(e, ZA, 1); igual(mais1(fichas(e)[0]), 1, 'Diabrete 1/1 vira 2/2');
 });
 prova('Thunderous Velocipede', 'outro Veículo meu também entra com marcador (Chariot VM 4: +1); sem o Velocipede em jogo a criatura entra sem marcador', () => {
