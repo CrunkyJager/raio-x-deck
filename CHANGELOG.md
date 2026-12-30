@@ -2,6 +2,16 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.374.0 — 30/12/2026 · Resto ao fundo do grimório, mana para outro jogador, duas habilidades de mana no mesmo objeto, "any other target" exclui a fonte
+- "Put the rest on the bottom … in a random order": o resto vai ao FUNDO, não volta ao topo (Pictures of Spider-Man, Memorial to Unity, Invasion of Ixalan, Kinnan, Bonder Prodigy); trava nova no Oracle exige o fundo em todo cavar assim. Kindred Summons embaralha o resto no grimório.
+- Terra de depósito: o {T}: {C} soma com a remoção de marcadores no mesmo pagamento (Saltcrusted Steppe e a família).
+- "That player adds" (CR 106.4): a mana vai para quem o efeito nomeia (Tangleroot, The Warring Triad).
+- Duas habilidades de mana no mesmo objeto: virar e depois sacrificar rende as duas no mesmo pagamento (Eye, Tooth e Skull of Ramos).
+- "Any other target" exclui a própria fonte (Invasion of Ulgrotha).
+- Vraska the Unseen (+1) conferida pelo Oracle.
+- Lotes 157 a 162 provados em jogo: as cartas populares do EDHREC sem prova acabaram. Prova de novo (reprova 84 e 85): Chandra, Novice Pyromancer, Gruesome Slaughter, Detection Tower, Breaching Dragonstorm, Pictures of Spider-Man e Saltcrusted Steppe provadas.
+- Cartas provadas em jogo: 5373/5427 (99,0%). Decks da Mesa 719/719. Vitest verde (19281), erros 0.
+
 ## v0.373.0 — 30/12/2026 · Efeito contínuo de resolução trava o conjunto (611.2c), sacrificar guarda o sacrificado, ficha do fortalecer Jace
 - Efeito contínuo de mágica/habilidade que mexe em permanentes vale só para as que já estavam em campo (CR 611.2c): Chandra, Novice Pyromancer (+1) e Gruesome Slaughter não pegam a criatura que entra depois.
 - Sacrificar "it" guarda a última informação do sacrificado: Foot Chopper compra pelo poder (PROVADA de novo).
