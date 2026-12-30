@@ -379,7 +379,7 @@ prova('Tamiyo, the Moon Sage', '−8 (lealdade 8): Tamiyo vai ao cemitério e eu
   for (let g = 0; g < 4; g++) e.por(0, GB, { zona: 'mao' }); for (let g = 0; g < 4; g++) e.por(0, HG, { zona: 'mao' }); const m0 = mao(e); ok(m0 > 7, 'mão cheia'); andaAte(e, 'manutencao'); igual(e.turno.ativo, 1, 'passou o turno'); igual(mao(e), m0, 'sem descarte na limpeza');
   const f = cena({ campo: [[0, MT]], mao: [A] }); for (let g = 0; g < 9; g++) f.por(0, GB, { zona: 'mao' }); andaAte(f, 'limpeza', (p: any) => p.tipo === 'descartar' ? 0 : -1); ok(mao(f) <= 7 || f.turno.passo === 'limpeza', 'sem emblema: descarta até 7');
 });
-reprovada('Tamiyo, the Moon Sage', '−8: com o emblema, carta que vai ao meu cemitério pode voltar à mão (Lightning Bolt conjurado volta); recusando fica no cemitério', 'o gatilho do emblema pergunta "pode devolver?" e, respondendo sim, a carta continua no cemitério (a Bolt não volta à mão)', () => {
+prova('Tamiyo, the Moon Sage', '−8: com o emblema, carta que vai ao meu cemitério pode voltar à mão (Lightning Bolt conjurado volta); recusando fica no cemitério', () => {
   const e = cena({ campo: [pw(TA, 8), [0, MT]], mao: [[0, BO], A] }); usaPW(e, TA, 2); joga(e, BO, (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : p.tipo === 'talvez' ? p.ops.findIndex((o: any) => o.a === 'sim') : -1);
   ok(naMaoN(e).includes(BO), 'Bolt voltou à mão'); ok(!cemit(e).includes(BO), 'não ficou no cemitério');
 });

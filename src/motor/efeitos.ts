@@ -3,7 +3,7 @@
 // não jogar do que jogar errado em silêncio. Regra de cada handler: perguntar tudo antes de mexer no estado.
 import { M, type Ctx, type Dado, type Efeito, type Estado, type Obj, type Perguntar, type Quantidade, type Manipulador, type Subst, type Evento,
   type Contagem, type Cond, type Ficha, type EfTemp, type AlvoEscolhido, type Ref, type Estatica, type Ativada, type Gatilho, type Filtro, type ZonaJog,
-  type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo';
+  type FonteSubst, type SubstNoCampo, type FonteDano } from './nucleo'; import { achaNovo } from './objeto-novo';
 
 const BASE = new Set(['op', 'em', 'quem', 'qtd', 'se', 'talvez', 'decide', 'aMenosQue', 'pagando', 'xAte', 'juntaForcas']);
 const QUEM_OK = new Set(['controladorDoFerido', 'encantado', 'escolhido', 'outroEscolhido', 'cadaOutroOponente', 'voce', 'cadaOponente', 'cadaJogador', 'alvoJogador', 'controlador', 'dono', 'doEvento', 'atacado', 'cadaAtual', 'atacadosPorEste', 'oponente', 'umJogador', 'umOutroJogador', 'feridosPorEsteNome', 'atacante', 'controladorDoAtual', 'controladorDoAlvo', 'controladorDoEvento', 'numMaior', 'numNaoMenor']);
@@ -258,7 +258,7 @@ export function objsDe(e: Estado, f: Efeito, ctx: Ctx): Obj[] {
   if (v === 'doEvento') {   // o objeto do evento (no dano, a fonte); anular: "that spell", na pilha (Lavinia; no alvoDe a que mirou)
     const an = f.op === 'anular', ev = ctx.ev, o = ev ? e.objs[ev.ev === 'dano' ? ev.fonte : an && ev.ev === 'alvoDe' ? ev.por : ev.id] : null;
     if (!o || (ev.ts !== undefined && o.ts !== ev.ts)) return [];   // mudou de zona depois do evento: outro objeto (400.7)
-    return o.zona === (f.de || (an ? 'pilha' : 'campo')) ? [o] : [];
+    return o.zona === (f.de || (an ? 'pilha' : 'campo')) || achaNovo(f, ev, o) ? [o] : [];   // achaNovo: 400.7d (objeto-novo.ts)
   }
   throw new Error('em sem suporte: ' + JSON.stringify(v));
 }
