@@ -19,7 +19,6 @@ M.qn = (q: Quantidade) => {
   return v;
 };
 M.traduzQtd = traduzQtd; M.NOMES_VELHOS = NOMES_VELHOS; M.PROPS_VELHOS = PROPS_VELHOS;
-
 // ---------- o que o motor sabe contar, por lugar ----------
 // 'est' = habilidade estática/CDA/mana (sem evento nem alvo); 'cond' = condição e as leituras de M.qtd; 'efeito' = tudo
 const temF = (c: Contagem) => !!c.de && typeof c.de === 'object' && 'f' in c.de && Object.keys(c.de).length === 1;
@@ -47,7 +46,8 @@ function base(c: Contagem) {   // o que existe hoje no motor, sem olhar o lugar
       return o === 'quantos' || o === 'maoVazia' ? chaves(c, []) : o === 'cemiterio' && chaves(c, ['min']) && Number.isInteger(c.min);   // Blackbloom; maoVazia
     case 'jogadores': return o === 'quantos' ? chaves(c, []) : o === 'marcadores' ? chaves(c, ['marc', 'junta']) && typeof c.marc === 'string' && !!c.marc && c.junta === 'soma' : o === 'cemiterio' ? chaves(c, ['min']) && Number.isInteger(c.min)   // "each graveyard with seven or more cards" (Master of Lake-town)
       : ((o === 'vida' && j === 'maior') || ((o === 'grimorio' || o === 'mao') && j === 'menor')) && chaves(c, ['junta']);   // Preacher; Shelldock; Aclazotz
-    case 'X': case 'resultado': case 'moedas': case 'dado': case 'dadoOutro': return chaves(c, []) && o === undefined;
+    case 'X': case 'resultado': case 'moedas': case 'dado': case 'dadoOutro': case 'equipada':   // equipada: a presa à fonte (ultima-info.ts)
+      return chaves(c, []) && (c.de === 'equipada' ? o === 'poder' || o === 'resist' : o === undefined);
     case 'custo': return o === 'marcadores' && chaves(c, []);   // os marcadores tirados no custo ("that much damage", Arcee)
     case 'lembradas': return M.lembradasOk(o, j, c) && chaves(c, ['junta', 'f']);   // fx/extra.ts
     case 'evento': if (o === 'alvos') return chaves(c, ['f']) && !!c.f && M.filtroOk(c.f);   // "that many": quantos alvos da mágica do evento batem no filtro (Arcee)
@@ -196,6 +196,7 @@ M.contar = (e, c, ctx: any = {}) => {
       if (!ob) return 0;
       return o === 'vm' ? M.dadoDe(e, ob).vm || 0 : coresN(M.dadoDe(e, ob).cores);   // "that spell's mana value / colors" (Ramos, 105.2)
     }
+    case 'equipada': return M.contarPresa(e, o, ctx);   // "its power" da equipada/encantada, mesmo morta (608.2h)
     case 'tipoMaisComum': {   // "the greatest number of creatures you control that have a creature type in common" (Basalt Ravager)
       const cs = e.campo.map(id => e.objs[id]).filter(x => x.ctrl === ctx.voce && M.temTipo(e, x, 'Creature')).map(x => M.tiposCriatura(e, x));
       const todos = cs.filter(t => t === 'todos').length, n: Record<string, number> = {};

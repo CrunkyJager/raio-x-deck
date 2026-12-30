@@ -156,6 +156,7 @@ M.lembrarSaida = (e: Estado, o: Obj, zDe: string, zona: string) => {
   if (zDe === 'cemiterio' && zona !== 'cemiterio' && e.jogs[o.dono]) e.jogs[o.dono].saiuCemT = e.turno.n;
   if (zona === 'cemiterio') o.cemT = e.turno.n;   // "put there this turn" (filtro aoCemiterioNoTurno)
   if (zDe === 'campo' && zona !== 'campo' && zona !== 'faseado' && e.jogs[o.ctrl]) e.jogs[o.ctrl].saiuCampoT = e.turno.n;
+  if (zDe === 'campo' && zona !== 'campo') M.guardarUltima(e, o);   // P/R como estava ao sair (608.2h: estado/ultima-info.ts)
 };
 M.PALAVRA.revolt = (e: Estado, ctx: Ctx) => !!e.jogs[ctx.voce] && e.jogs[ctx.voce].saiuCampoT === e.turno.n;
 // danoCombateCom {sub, ctrl?}: "if a player was dealt combat damage by a Zombie this turn" (Lost Monarch of Ifnir): algum jogador

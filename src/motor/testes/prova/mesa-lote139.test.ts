@@ -337,7 +337,7 @@ prova('Fiendlash', 'criatura equipada que sofre dano (Bolt no Serra Angel 6/4) c
   const e = cena({ campo: [[0, FL], [0, SA], ...T(4, MT)], mao: [[0, BO], A] }); virar(e, FL, 0, alvoN(e, SA)); igual(pt(e, objN(e, 0, SA)), [6, 4]); joga(e, BO, ou(alvoN(e, SA), alvoJ(1)));
   igual(vida(e, 1), 34, 'o oponente perdeu 6'); ok(noCampo(e, 0).includes(SA), 'Serra sobreviveu');
 });
-reprovada('Fiendlash', 'criatura equipada que morre pelo dano também dispara, com o poder que tinha (Hill Giant 5/3 leva Bolt → 5 de dano ao oponente)', 'o gatilho dispara e pede o alvo, mas o dano sai 0: a criatura morta não entrega o poder (informação da última vez no campo)', () => {
+prova('Fiendlash', 'criatura equipada que morre pelo dano também dispara, com o poder que tinha (Hill Giant 5/3 leva Bolt → 5 de dano ao oponente)', () => {
   const e = cena({ campo: [[0, FL], [0, HG], ...T(4, MT)], mao: [[0, BO], A] }); virar(e, FL, 0, alvoN(e, HG)); joga(e, BO, ou(alvoN(e, HG), alvoJ(1))); ok(!noCampo(e, 0).includes(HG), 'o Gigante morreu (3 de dano em 3 de resistência)'); igual(vida(e, 1), 35, 'dano igual ao poder (5)');
 });
 prova('Fiendlash', 'sem o equipamento no Serra Angel, o dano do Bolt não faz nada ao oponente', () => {
