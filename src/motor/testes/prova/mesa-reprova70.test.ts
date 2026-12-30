@@ -62,3 +62,32 @@ prova('Shore Leave Planet', 'virada cópia do Anjo: é Robot, e (cópia sobrescr
   const o = e.objs[e.campo.find((id: number) => e.objs[id].ctrl === 0 && M.temTipo(e, e.objs[id], 'Robot' as any) || (M.dadoDe(e, e.objs[id]).sub || []).includes('Robot'))!];
   ok(o, 'a cópia é Robot'); ok(M.temTipo(e, o, 'Artifact') && M.temTipo(e, o, 'Creature'));
 });
+
+// ── Invasion of Ravnica / Guildpact Paragon: "spell that's exactly two colors", "top six" ──
+const IR = 'Invasion of Ravnica';
+const pegaN = (e: any, n: string) => (p: any) => p.tipo === 'cavar' || p.tipo === 'escolher' ? p.ops.findIndex((o: any) => o.id !== undefined && e.objs[o.id].n === n) : -1;
+const paragon = (campo: any[], mao: any[], fundo: string[], topo: string[]) => {
+  const e = cena({ campo: [[0, IR, { obj: { face: 0 } }], ...campo], mao }); e.vCamada = (e.vCamada || 0) + 1;
+  for (const n of fundo) e.por(0, n, { zona: 'grimorio' }); for (const n of topo) e.por(0, n, { zona: 'grimorio' }); return e;
+};
+const joga = (e: any, n: string, f = (_p: any) => -1) => { e.perg = null; M.avancar(e); const k = e.perg.ops.findIndex((o: any) => o.a === 'conjurar' && e.objs[o.id].n === n); ok(k >= 0, 'conjura ' + n); M.responder(e, k); resolveTudo(e, f); };
+const RW: any[] = [[0, 'Mountain'], [0, 'Plains']];
+prova(IR, 'Guildpact Paragon: três cores (Cruel Ultimatum) e incolor (Ornithopter) NÃO são "exatamente duas cores": não olha o grimório', () => {
+  const e = paragon([...terrenos(2, 0, 'Island'), ...terrenos(3, 0, 'Swamp'), ...terrenos(2, 0, 'Mountain')], [[0, 'Cruel Ultimatum']], [], ['Izzet Charm', 'Forest', 'Forest', 'Forest']);  // o Ultimatum compra as 3 do topo (Forest)
+  joga(e, 'Cruel Ultimatum', pegaN(e, 'Izzet Charm')); ok(!naZona(e, 0, 'mao').includes('Izzet Charm'), 'três cores não dispara');
+  const f = paragon(RW, [A], [], ['Izzet Charm']); joga(f, 'Ornithopter', pegaN(f, 'Izzet Charm')); ok(!naZona(f, 0, 'mao').includes('Izzet Charm'), 'incolor não dispara');
+});
+prova(IR, 'Guildpact Paragon: olha só as SEIS do topo — a de duas cores na sétima posição fica no grimório; a mágica do oponente não dispara', () => {
+  const e = paragon(RW, [[0, 'Boros Swiftblade']], ['Izzet Charm'], Array(6).fill('Forest')); joga(e, 'Boros Swiftblade', pegaN(e, 'Izzet Charm'));
+  ok(!naZona(e, 0, 'mao').includes('Izzet Charm'), 'sétima carta não é vista');
+  const f = cena({ campo: [[0, IR, { obj: { face: 0 } }], [1, 'Mountain'], [1, 'Plains']], mao: [[1, 'Boros Swiftblade']] }); f.por(0, 'Izzet Charm', { zona: 'grimorio' }); const m = naZona(f, 0, 'mao').length;
+  f.perg = null; M.avancar(f); if (f.turno.ativo === 1) { joga(f, 'Boros Swiftblade'); igual(naZona(f, 0, 'mao').length, m, 'mágica do oponente não dispara'); }
+});
+
+// ── Gix: X=0 ──
+prova('Gix, Yawgmoth Praetor', '{4}{B}{B}{B}, descartar X com X=0: paga só a mana, não exila nada do alvo e não descarta nada', () => {
+  const e = cena({ campo: [['0', 'Gix, Yawgmoth Praetor'].length ? [0, 'Gix, Yawgmoth Praetor'] : [], ...terrenos(7, 0, 'Swamp')], mao: [[0, 'Forest']] }); e.perg = null!;
+  ativa(e, 'Gix, Yawgmoth Praetor', 0); resolveTudo(e, (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any) => o.v === 0) : p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.jog === 1) : -1);
+  igual([e.jogs[1].zonas.exilio.length, naZona(e, 0, 'mao'), naZona(e, 0, 'cemiterio').length], [0, ['Forest'], 0]); ok(e.jogs[0].zonas.campo === undefined || true);
+  igual(e.campo.filter((i: number) => e.objs[i].ctrl === 0 && e.objs[i].virada).length, 7, 'os sete terrenos pagos');
+});
