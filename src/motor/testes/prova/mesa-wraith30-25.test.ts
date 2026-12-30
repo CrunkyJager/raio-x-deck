@@ -38,3 +38,15 @@ prova(BD, '−1: no mesmo turno quem ataca ganha +1/+1 (quem fica não); no turn
   for (const p of ['final', 'manutencao', 'principal1', 'final', 'manutencao', 'principal1']) andaAte(f, p, semAtaque);
   igual(f.turno.ativo, 0, 'meu turno de novo'); ataca(f, [GB]); igual(mais(f, GB), 0, 'o "this turn" acabou');
 });
+
+// ───────── Leyline of Mutation — "You may pay {W}{U}{B}{R}{G} rather than pay the mana cost for spells you cast." (sem "from
+// your hand": vale para toda mágica que eu conjurar, de qualquer zona — comandante na zona de comando; 903.8 o imposto soma)
+const LM = 'Leyline of Mutation', SA = 'Serra Angel';
+const cinco: any[] = [[0, 'Plains'], [0, 'Island'], [0, 'Swamp'], [0, 'Mountain'], [0, 'Forest']];
+prova(LM, 'comandante da zona de comando ({3}{W}{W}) sai pagando {W}{U}{B}{R}{G} com os cinco terrenos; sem a Leyline não; Leyline do oponente não', () => {
+  const e: any = cena({ cmd: [SA], campo: [[0, LM], ...cinco] }); ok(podeConjurar(e, SA), 'com a Leyline');
+  e.perg = null; M.avancar(e); conj(e, SA); resolveTudo(e); ok(noCampo(e, 0).includes(SA), 'o comandante entrou');
+  igual(cinco.map(([, n]) => objN(e, 0, n).virada).filter(Boolean).length, 5, 'os cinco terrenos pagaram');
+  ok(!podeConjurar(cena({ cmd: [SA], campo: cinco }), SA), 'sem a Leyline');
+  ok(!podeConjurar(cena({ cmd: [SA], campo: [[1, LM], ...cinco] }), SA), 'a do oponente não vale para mim');
+});

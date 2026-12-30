@@ -43,3 +43,21 @@ test('611.2b — gatilho de efeitoTemporario com dura fimDoTurno sai na limpeza 
   for (const n of Object.keys(db)) anda(db[n], n);
   expect(ruim).toEqual([]);
 });
+
+// 118.9 + 601.2b (família "custo alternativo de estática: spells you cast", Leyline of Mutation, EXARCH 30/12; conserto no
+// wraith30-4, a linha se perdeu na junção v373): permanente que dá custo alternativo a mágicas por filtro só prende a zona
+// "mao" quando o Oracle diz "from your hand"; sem isso vale em qualquer zona (comandante na zona de comando, mágica com
+// permissão de outra zona). Trava: nenhuma carta do banco prende a mão sem o texto pedir.
+test('118.9 — custoAlternativo por filtro só fica na mão quando o Oracle diz "from your hand"', () => {
+  const fonte = readFileSync(new URL('../../../cards-db.js', import.meta.url), 'utf8');
+  const cdb = JSON.parse(fonte.slice(fonte.indexOf('{'), fonte.lastIndexOf('}') + 1)).cards as Record<string, any[]>;
+  const db = bancoProprio(); const ruim: string[] = []; let vistas = 0;
+  for (const n of Object.keys(db)) for (const s of ((db[n] as any).est || [])) {
+    if (s.modo !== 'custoAlternativo' || !s.afeta || typeof s.afeta !== 'object') continue;
+    vistas++;
+    const mao = [s.afeta.zona].flat().includes('mao'), texto = String(cdb[n]?.[3] ?? '');
+    if (mao && !/from (your|a player's) hand/i.test(texto)) ruim.push(n);
+  }
+  expect(vistas).toBeGreaterThanOrEqual(8);
+  expect(ruim).toEqual([]);
+});
