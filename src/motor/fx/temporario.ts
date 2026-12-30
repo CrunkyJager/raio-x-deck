@@ -193,9 +193,10 @@ Object.assign(H, {
       const est = (f.est || []).filter((x: Estatica) => x.modo !== 'ptDefinido').map((x: Estatica) => x.modo === 'direcaoAtaque' ? { ...x, dir } : x)
         .map((x: Estatica) => !x.tiraTudo || f.emblema || !ehFiltro(x.afeta) ? x
         : { ...x, _presos: M.objetosQue(e, { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) })   // 611.2c: as de agora
-        .map((x: Estatica) => x.modo !== 'continuo' || x._presos || f.emblema || !ehFiltro(x.afeta) || !foraDoCampo(x.afeta.zona) ? x
-          // 611.2c fora do campo: só as cartas que já estão lá (Will of the Jeskai, Past in Flames)
-          : { ...x, _presos: M.objetosQue(e, x.afeta, ctx).map(o => ({ id: o.id, ts: o.ts })) });
+        .map((x: Estatica) => x.modo !== 'continuo' || x._presos || f.emblema || !ehFiltro(x.afeta) ? x
+          // 611.2c: muda características, então vale só para quem já está lá na resolução — no campo ("Elementals you control get
+          // +2/+0 until end of turn", Chandra, Novice Pyromancer: o que entra depois não ganha) e fora dele (Will of the Jeskai, Past in Flames)
+          : { ...x, _presos: M.objetosQue(e, foraDoCampo(x.afeta.zona) ? x.afeta : { zona: 'campo', ...x.afeta }, ctx).map(o => ({ id: o.id, ts: o.ts })) });
       for (let i = 0; i < est.length; i++) est[i] = M.fixarNome(e, est[i], ctx);   // nome 'escolhido' fica gravado (nomear.ts)
       if (!est.length && !subst.length && !(f.gat || []).length && !(f.atv || []).length) return;
       const ctrl = QUEM_JOG.includes(f.quem) ? jogsDe(e, f, ctx)[0] : ctx.voce; if (ctrl === undefined) return;   // alvo saiu/ilegal (608.2b)
