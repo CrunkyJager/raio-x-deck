@@ -2,6 +2,13 @@
 
 Versão `v0.MENOR.CORREÇÃO` até o beta (T42). MENOR sobe a cada entrega que entra na main (bloco do banco, passo da estrutura, tarefa do roadmap); CORREÇÃO sobe em conserto sem função nova. Cada versão tem tag no git. Como entra: ramo do adepto → `integracao` (CI) → `main` + tag (só o coordenador). Detalhe do dia a dia em `planejamento/diario.md`.
 
+## v0.373.0 — 30/12/2026 · Efeito contínuo de resolução trava o conjunto (611.2c), sacrificar guarda o sacrificado, ficha do fortalecer Jace
+- Efeito contínuo de mágica/habilidade que mexe em permanentes vale só para as que já estavam em campo (CR 611.2c): Chandra, Novice Pyromancer (+1) e Gruesome Slaughter não pegam a criatura que entra depois.
+- Sacrificar "it" guarda a última informação do sacrificado: Foot Chopper compra pelo poder (PROVADA de novo).
+- Ficha do fortalecer Jace é azul, com −1 vigiar 1 e −3 comprar: Way of the Necromancer (PROVADA de novo).
+- Lotes 154, 155 e 156 provados em jogo. Prova de novo (reprova 82 e 83).
+- Cartas provadas em jogo: 5242/5427 (96,6%). Decks da Mesa 719/719. Vitest verde (18649), erros 0.
+
 ## v0.372.0 — 30/12/2026 · Fichas predefinidas que ativam, restrição de ataque contra um jogador, "quantas quiser" entre as movidas, pagamento que não perde nada
 - Ficha predefinida com habilidade (CR 111.10): a Junk ativa (Junk Jet, Junktown, Mister Gutsy).
 - Restrição de ataque contra um jogador só (508.1c): Vow of Duty tira aquele jogador e os planeswalkers dele.
