@@ -2917,7 +2917,7 @@
         },
         "seJogar": {
           "$ref": "#/$defs/cond",
-          "description": "jogar com dura: a permissão só vale enquanto a condição é verdadeira na hora de jogar (Neyali: \"during any turn you attacked with a token, you may play that card\")"
+          "description": "jogar com dura: a permissão só vale enquanto a condição é verdadeira na hora de jogar (Neyali: \"during any turn you attacked with a token, you may play that card\"; \"as long as you control a Lukka planeswalker\" = dura sempre + seJogar controla, Lukka, Coppercoat Outcast)"
         },
         "pagarVida": {
           "const": true,

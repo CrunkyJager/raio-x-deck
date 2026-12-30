@@ -1,5 +1,5 @@
 // src/motor/testes/prova/mesa-wraith21-35.test.ts — WRAITHSEER nuvem 23/12: faltas consertadas pela causa (família). Esperado: Oracle.
-import { prova, reprovada, cena, M, ok, igual, objN, resolveTudo, conj, naZona, ate, atacaCom, fecha, alvoObj } from './ajuda';
+import { prova, cena, M, ok, igual, objN, resolveTudo, conj, naZona, ate, atacaCom, fecha, alvoObj } from './ajuda';
 const semBloqueio = (p: any) => p.tipo === 'bloquear' ? p.ops.findIndex((o: any) => o.a === 'pronto') : -1;
 const cincoCores = () => ['Plains', 'Island', 'Swamp', 'Mountain', 'Forest'].map(t => [0, t]);
 const escolheJogar = (e: any, nome: string | null) => (p: any) => p.tipo === 'jogar' ? p.ops.findIndex((o: any) => nome === null ? o.a === 'nenhum' : o.a === 'jogar' && e.objs[o.id].n === nome) : -1;
@@ -115,7 +115,7 @@ prova('regra: gatilho temporário com alvo herdado', 'controle: sem atacar, nenh
 
 // ── reprovadas nesta rodada (motivo em planejamento/provas-falhas.md) ──
 // Chocobo Camp: consertada pelo líder 30/12 → casos em mesa-lider3012.test.ts
-reprovada('Lukka, Coppercoat Outcast', '+1: criaturas exiladas podem ser conjuradas enquanto você controlar um Lukka; −2: revela até uma criatura de VM maior que a exilada', 'falta permissão de jogar com prazo "enquanto você controlar X" e filtro de VM relativo ao objeto exilado pelo efeito', () => {});
+// Lukka, Coppercoat Outcast: virou prova em mesa-wraith30-35.test.ts (jogar dura sempre + seJogar controla; cavar ateAchar com vm > lembradas, WRAITHSEER nuvem 30/12)
 prova('The Enigma Jewel', 'Locus of Enlightenment tem as habilidades ativadas das exiladas e copia as não-mana que você ativa (artesanato: mesa-wraith29-8; o jogo inteiro: mesa-wraith29-11)', () => {
   const d = M.dadoFace(M.carta('The Enigma Jewel'), 0); ok((d.est || []).some((s: any) => s.modo === 'ganhaAtivadas' && s.f && s.f.exiladaPorEste && s.ganhaUmaPorTurno), 'tem as das exiladas, uma vez por turno');
   ok((d.gat || []).some((g: any) => g.ev === 'ativa' && g.fx.some((x: any) => x.op === 'copiarHabilidade')), 'copia a ativada');
