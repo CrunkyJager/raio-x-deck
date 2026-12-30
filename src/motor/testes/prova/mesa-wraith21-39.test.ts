@@ -281,4 +281,4 @@ prova('regra: ehAlvo no filtro (é o alvo N, mesmo objeto)', 'bate só no alvo N
 // ── Drowner of Truth: reprovada (WRAITHSEER nuvem 23/12). O "if {C} was spent" já existe (manaGasta de este cores C, adamante),
 // mas com o gatilho conjura quem este zonaAtiva pilha a cena com Wastes não criou ficha nenhuma: a causa (gatilho de conjurar
 // desta mágica ou a mana por tipo gravada depois do evento 601.2i) não foi achada a tempo.
-reprovada('Drowner of Truth', 'conjurada com {C} gasto: cria duas fichas Eldrazi Spawn 0/1', 'gatilho "when you cast" com manaGasta C não dispara na cena; causa não achada', () => {});
+// → já dispara (conserto de outra rodada): casos em mesa-lider3012.test.ts (líder 30/12)
