@@ -73,13 +73,13 @@ Object.assign(H, {
   },
   // CR 603.12: gatilho reflexo ("when you do, …"): criado na resolução, dispara na hora; vai à pilha da próxima vez que
   // alguém receberia prioridade, e os alvos dele são escolhidos só então (Inti: o alvo vem depois do descarte); leva o X pago (Electro)
-  reflexo: {   // mem: x, sac e dado passam ao gatilho (fx/dado.ts)
-    campos: ['quando'], ok: f => !!f.quando && f.quando.ev === 'reflexo' && M.gatOk(f.quando),
+  reflexo: {   // mem: x, sac e dado passam ao gatilho (fx/dado.ts); campo x: "X is the number tapped this way" (Teferi Akosa −3, 608.2h)
+    campos: ['quando', 'x'], ok: f => !!f.quando && f.quando.ev === 'reflexo' && M.gatOk(f.quando) && (f.x === undefined || qtdOk(f.x)),
     fx(e: Estado, f: Efeito, ctx: Ctx) {
       const F = e.objs[ctx.este] || {};
       e.pend.push({ fonte: ctx.este, ts: F.ts, ctrl: ctx.voce, k: 'reflexo', g: f.quando, n: F.n, face: F.face ?? null, ficha: F.ficha || null,
         lki: (ctx.lki && ctx.lki.este) || (F.zona === 'campo' ? M.lkiDe(e, F) : null), ev: { ev: 'reflexo', j: ctx.voce },
-        mem: M.memReflexo(ctx) });
+        mem: f.x !== undefined ? { ...M.memReflexo(ctx), x: qtdDe(e, f.x, ctx) } : M.memReflexo(ctx) });
     },
   },
   // "para cada oponente/jogador, …" (Acererak, Tempt with…): os efeitos de dentro valem para o jogador da vez (quem/ctrl/dono

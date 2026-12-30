@@ -1,6 +1,6 @@
 // src/motor/testes/prova/mesa-lote143.test.ts — T69 lote 143: 24 cartas da lista fixa (as mais jogadas do EDHREC sem prova; de Liliana, Waker of the Dead a Kasmina, Enigmatic Mentor).
 // O esperado vem do texto Oracle (Scryfall), não do banco/cartas. O grimório da cena é só Wastes. "Âncora": Ornithopter na mão.
-import { prova, reprovada, resolvePilha, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, respE, conj, andaAte, podeConjurar, mais1, ate, atacaCom, fecha, mana } from './ajuda';
+import { prova, resolvePilha, cena, M, ok, igual, ativa, resolveTudo, naZona, noCampo, objN, respE, conj, andaAte, podeConjurar, mais1, ate, atacaCom, fecha, mana } from './ajuda';
 const pt = (e: any, o: any) => [M.poder(e, o), M.resistencia(e, o)];
 const alvoN = (e: any, n: string, j?: number) => (p: any) => p.tipo === 'alvo' ? p.ops.findIndex((o: any) => o.o !== undefined && e.objs[o.o].n === n && (j === undefined || e.objs[o.o].ctrl === j)) : -1;
 const mao = (e: any, j = 0) => e.jogs[j].zonas.mao.length;
@@ -423,11 +423,11 @@ const xEsc = (n: number) => (p: any) => p.tipo === 'x' ? p.ops.findIndex((o: any
 prova('Immoral Bargain', '{1}{B}{G} feitiço: custo e cores', () => {
   ok(podeConjurar(cena({ campo: [[0, SW], [0, FO], [0, W], [1, HG]], mao: [[0, IB], A] }), IB), 'com alvo'); ok(!podeConjurar(cena({ campo: [[0, SW], [0, W], [0, W], [1, HG]], mao: [[0, IB], A] }), IB), 'sem {G}');
 });
-reprovada('Immoral Bargain', 'X = 1: sacrifico uma criatura minha como custo extra e destruo uma permanente não-terreno alvo (Hill Giant do oponente)', 'sacrifica o Urso mas nunca pergunta os alvos: o Gigante não é destruído', () => {
+prova('Immoral Bargain', 'X = 1: sacrifico uma criatura minha como custo extra e destruo uma permanente não-terreno alvo (Hill Giant do oponente)', () => {
   const e = cena({ campo: [[0, SW], [0, FO], [0, W], [0, GB], [1, HG], [1, FO]], mao: [[0, IB], A] }); joga(e, IB, ou(xEsc(1), alvoN(e, HG, 1)));
   ok(!noCampo(e, 0).includes(GB), 'sacrifiquei o Urso'); ok(cemit(e).includes(GB)); ok(!noCampo(e, 1).includes(HG), 'Gigante destruído'); ok(noCampo(e, 1).includes(FO), 'terreno intacto');
 });
-reprovada('Immoral Bargain', 'X = 2: sacrifico duas criaturas e destruo duas permanentes não-terreno (inclusive artefato/encantamento); terreno nunca é alvo', 'sacrifica as criaturas mas nunca pergunta os alvos: nada é destruído', () => {
+prova('Immoral Bargain', 'X = 2: sacrifico duas criaturas e destruo duas permanentes não-terreno (inclusive artefato/encantamento); terreno nunca é alvo', () => {
   const e = cena({ campo: [[0, SW], [0, FO], [0, W], [0, GB], [0, GB], [1, HG], [1, 'Sol Ring'], [1, FO]], mao: [[0, IB], A] }); const l: string[] = [];
   joga(e, IB, ou(xEsc(2), (p: any) => { if (p.tipo === 'alvo') l.push(...p.ops.map((o: any) => e.objs[o.o]?.n)); return -1; }, alvoN(e, HG, 1), alvoN(e, 'Sol Ring', 1)));
   ok(!l.includes(FO) && !l.includes(W), 'terreno não é alvo: ' + [...new Set(l)]); ok(!noCampo(e, 1).includes(HG) && !noCampo(e, 1).includes('Sol Ring'), 'dois destruídos'); igual(noCampo(e, 0).filter((n: string) => n === GB).length, 0, 'os dois Ursos sacrificados');

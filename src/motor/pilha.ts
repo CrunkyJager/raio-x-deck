@@ -112,9 +112,9 @@ const PROC = {
     const foraCampo = (ls: any[]) => ls.filter(a => a.o !== undefined && e.objs[a.o] && e.objs[a.o].zona !== 'campo').map(a => a.o);   // o delve não exila os alvos
     const cabe = d.impostoPorAlvo || (custo.g && M.temKw(e, o, 'delve'))
       ? (n: number, ls: any[] = []) => !!plano(e, j, comAlvos(n), x, foraCampo(ls), o) : undefined;
-    const adV = M.custoAdDe(e, j, o, d), vidaX = !!adV && !adV.ou && adV.vida === 'X';   // 601.2b: o X da vida é anunciado antes dos alvos (Fire Covenant divide X)
+    const adV = M.custoAdDe(e, j, o, d), vidaX = !!adV && !adV.ou && adV.vida === 'X', sacX = custo.x ? undefined : M.sacXAntesDosAlvos(e, j, o, d, adV, ask, usados);   // 601.2b: o X da vida e o do "sacrifique X" (pilha/sacrificarX.ts) vêm antes dos alvos (Fire Covenant, Immoral Bargain)
     if (vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
-    const alvos = escolherAlvos(e, j, M.unirD(d, opc), M.unirFx(fx, opc), { ...ctx, x, opc }, ask, cabe, opc);          // CR 601.2c
+    x = sacX ?? x; const alvos = escolherAlvos(e, j, M.unirD(d, opc), M.unirFx(fx, opc), { ...ctx, x, opc }, ask, cabe, opc);          // CR 601.2c
     custo = M.descontoAlvo(e, j, o, d, comAlvos(alvos.reduce((s, l) => s + (l ? l.length : 0), 0)), alvos);   // pilha/desconto-alvo.ts
     const encJ = M.ehPermanente(e, o) && M.encantarJog(d) ? ask(j, 'jogador', jogsEncantaveis(e, j, d).map(jj => ({ a: 'jogador', jog: jj })), { id: o.id, encantar: true }).jog : undefined;   // 303.4a/601.2c: a Aura mira o jogador que vai encantar
     const conc = opc.concessao ? (r => ({ o: r.o, ts: r.ts }))(ask(j, 'concessao', M.alvosPossiveis(e, ALVO_CONC, ctx).map((x: Esc) => ({ a: 'alvo', ...x })), { id: o.id })) : null;   // 702.103b: a criatura que vai encantar
@@ -123,7 +123,7 @@ const PROC = {
     if (imp.g) custo = M.somaCusto(custo, { g: imp.g });
     if (encO && custo.g) custo = { ...custo, g: Math.max(0, custo.g - M.reducaoMag(e, j, encO, o)) };   // Strong Back (estado/auras.ts)
     if (!M.vidaPagavel(e, j, imp.vida)) { e.proc = null; o.face = null; M.desisteAtivar(e, j, o, 'c' + (P.face ?? '')); return; }   // 119.4: sem vida para o custo a mais
-    let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x) : null;             // CR 601.2b: anuncia qual custo do "ou"
+    let cad = M.custoAdDe(e, j, o, d) ? escolherAd(e, j, o, M.custoAdDe(e, j, o, d), ask, custo, x, sacX) : null;   // CR 601.2b: anuncia qual custo do "ou"
     cad = M.cadEscala(M.cadEquipe(M.cadOpc(cad, opc, d), P, d), d, modos);   // barganha (702.166a), teamwork e escalate
     if (cad && cad.vida === 'X') {                                                    // 601.2b/119.4: X de vida até a vida que tem
       if (!vidaX) x = ask(j, 'x', Array.from({ length: Math.max(0, e.jogs[j].vida) + 1 }, (_, v) => ({ a: 'x', v })).reverse(), { id: o.id, vida: true }).v;
